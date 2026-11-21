@@ -11,8 +11,10 @@
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
+    "@google-recaptcha/react": "^2.5.3",
     "@react-router/node": "^8.5.2",
     "@react-router/serve": "^8.5.2",
+    "@tanstack/react-form": "^1.33.5",
     "axios": "^1.21.1",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
