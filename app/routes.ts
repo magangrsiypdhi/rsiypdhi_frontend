@@ -7,4 +7,9 @@ export default [
         route('register', 'features/auth/pages/register-page.tsx'),
         route('lupa-password', 'features/auth/pages/lupa-password-page.tsx'),
     ]),
+
+    route('dashboard', 'features/dashboard/layouts/dashboard.tsx', [
+        index('features/dashboard/pages/index.tsx'),
+        route('settings', 'features/dashboard/pages/settings.tsx'),
+    ]),
 ] satisfies RouteConfig
