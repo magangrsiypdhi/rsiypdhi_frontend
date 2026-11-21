@@ -34,8 +34,6 @@ export default function LoginPage() {
                     recaptchaToken = await executeV3('login')
                 }
 
-                console.log({ recaptchaToken })
-
                 await apiInternal.get('/sanctum/csrf-cookie')
                 await apiInternal.post('/api/auth/login', {
                     email: value.email.trim(),
@@ -46,7 +44,10 @@ export default function LoginPage() {
                 navigate('/')
             } catch (error) {
                 const getErrorData = getErrorOnCatch(error)
-                if (getErrorData.status_code === 429) setToManyReqAttempt(true)
+                if (getErrorData.status_code === 429) {
+                    setToManyReqAttempt(true)
+                    setReqAttemptRetry(Number(getErrorData?.errors?.email[0]) ?? 59)
+                }
 
                 toast.add({
                     type: 'error',
@@ -58,8 +59,6 @@ export default function LoginPage() {
 
     useEffect(() => {
         if (!toManyReqAttempt) return
-
-        setReqAttemptRetry(60)
 
         const interval = setInterval(() => {
             setReqAttemptRetry((prev) => {
