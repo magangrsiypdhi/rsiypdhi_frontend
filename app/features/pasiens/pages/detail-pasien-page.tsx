@@ -3,7 +3,8 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '~/components/ui/card'
+import { Field, FieldContent, FieldGroup, FieldTitle } from '~/components/ui/field'
 import { Separator } from '~/components/ui/separator'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~/components/ui/table'
 import { Textarea } from '~/components/ui/textarea'
@@ -83,7 +84,7 @@ function DetailPasienPage() {
     return (
         <div className="flex flex-col gap-4 p-4">
             {/* Header */}
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h1 className="text-lg font-semibold">Rekam Medis Pasien</h1>
                     <p className="text-sm text-muted-foreground">No. RM {rmId}</p>
@@ -94,14 +95,14 @@ function DetailPasienPage() {
                 </Button>
             </div>
 
-            <div className="grid gap-4 xl:grid-cols-[20rem_minmax(0,1fr)]">
+            <div className="grid gap-4 xl:grid-cols-[24rem_minmax(0,1fr)]">
                 {/* Sidebar Pasien */}
                 <div className="flex flex-col gap-4">
-                    <Card className="gap-0 overflow-hidden py-0">
-                        <div className="bg-primary p-4 text-primary-foreground">
+                    <Card className="gap-0 overflow-hidden bg-primary/5 py-0">
+                        <CardHeader className="gap-1 bg-primary p-4 text-primary-foreground">
                             <p className="text-xs font-semibold tracking-wider">RAWAT JALAN</p>
 
-                            <p className="mt-3 text-xs opacity-70">DOKTER</p>
+                            <p className="mt-2 text-xs opacity-70">DOKTER</p>
                             <p className="text-sm font-semibold">dr. Airin Angelina, Sp. S</p>
 
                             <p className="mt-2 text-xs opacity-70">KLINIK SYARAF</p>
@@ -109,49 +110,59 @@ function DetailPasienPage() {
 
                             <p className="mt-4 text-2xl font-bold">{rmId}</p>
                             <p className="text-base font-semibold">{nama}</p>
-                        </div>
+                        </CardHeader>
 
-                        <CardContent className="grid gap-2 p-4 text-sm">
-                            <div className="flex justify-between gap-2">
-                                <span className="text-muted-foreground">Tgl Lahir</span>
-                                <span className="font-medium">18 October 1994</span>
-                            </div>
-                            <div className="flex justify-between gap-2">
-                                <span className="text-muted-foreground">Umur</span>
-                                <span className="font-medium">32 Thn, 1 Bln, 5 Hr</span>
-                            </div>
-                            <div className="flex justify-between gap-2">
-                                <span className="text-muted-foreground">Asuransi</span>
-                                <span className="font-medium">UMUM</span>
-                            </div>
-                            <div className="flex justify-between gap-2">
-                                <span className="text-muted-foreground">No Asuransi</span>
-                                <span className="font-medium">0000097264179</span>
-                            </div>
+                        <CardContent className="p-4">
+                            <FieldGroup className="gap-4">
+                                <Field orientation="horizontal" className="*:data-[slot=field-label]:w-24">
+                                    <FieldTitle className="text-muted-foreground">Tgl Lahir</FieldTitle>
+                                    <FieldContent className="items-end">
+                                        <p className="text-sm font-medium">18 October 1994</p>
+                                    </FieldContent>
+                                </Field>
+                                <Field orientation="horizontal" className="*:data-[slot=field-label]:w-24">
+                                    <FieldTitle className="text-muted-foreground">Umur</FieldTitle>
+                                    <FieldContent className="items-end">
+                                        <p className="text-sm font-medium">32 Thn, 1 Bln, 5 Hr</p>
+                                    </FieldContent>
+                                </Field>
+                                <Field orientation="horizontal" className="*:data-[slot=field-label]:w-24">
+                                    <FieldTitle className="text-muted-foreground">Asuransi</FieldTitle>
+                                    <FieldContent className="items-end">
+                                        <p className="text-sm font-medium">UMUM</p>
+                                    </FieldContent>
+                                </Field>
+                                <Field orientation="horizontal" className="*:data-[slot=field-label]:w-24">
+                                    <FieldTitle className="text-muted-foreground">No Asuransi</FieldTitle>
+                                    <FieldContent className="items-end">
+                                        <p className="text-sm font-medium">0000097264179</p>
+                                    </FieldContent>
+                                </Field>
+                            </FieldGroup>
 
-                            <div className="mt-1 rounded-md border border-destructive/50 bg-destructive/10 p-2">
-                                <div className="flex items-center justify-between gap-2">
-                                    <span className="text-xs font-semibold text-destructive">Catatan</span>
+                            <Field className="mt-3 gap-1 rounded-md border border-destructive/50 bg-destructive/10 p-4">
+                                <div className="flex items-center justify-between gap-4">
+                                    <FieldTitle className="text-xs text-destructive">Catatan</FieldTitle>
                                     <Badge variant="destructive">CTT</Badge>
                                 </div>
-                                <p className="mt-1 text-sm">Tidak ada catatan penting.</p>
-                            </div>
+                                <FieldContent>
+                                    <p className="text-sm">Tidak ada catatan penting.</p>
+                                </FieldContent>
+                            </Field>
                         </CardContent>
                     </Card>
 
-                    <Card className="gap-0 py-0">
-                        <div className="flex items-center gap-2 border-b p-3">
-                            <span className="rounded-md bg-destructive px-2 py-1 text-xs font-semibold text-destructive-foreground">
-                                Pemeriksaan Terakhir
-                            </span>
-                            <span className="text-sm font-medium">08 November 2025</span>
-                        </div>
+                    <Card className="gap-0 py-0 bg-primary/5">
+                        <CardHeader className="flex flex-row items-center gap-2 border-b p-3">
+                            <Badge variant="destructive">Pemeriksaan Terakhir</Badge>
+                            <CardTitle className="text-sm">08 November 2025</CardTitle>
+                        </CardHeader>
                         <CardContent className="p-3 text-sm">
                             RJ: KLINIK UMUM (dr. Dayu Laras Wening, MARS.)
                         </CardContent>
                     </Card>
 
-                    <Card className="gap-0 py-0">
+                    <Card className="gap-0 py-0 bg-primary/5">
                         <CardHeader className="border-b p-3">
                             <CardTitle className="text-sm">Riwayat Pemeriksaan Lain</CardTitle>
                         </CardHeader>
@@ -189,8 +200,8 @@ function DetailPasienPage() {
 
                 {/* Konten Pemeriksaan */}
                 <div className="flex flex-col gap-4">
-                    <Card className="gap-0 py-0">
-                        <CardHeader className="flex flex-row items-center justify-between border-b p-3">
+                    <Card className="gap-0 py-0 bg-primary/5">
+                        <CardHeader className="flex flex-row items-center justify-between border-b p-4">
                             <CardTitle className="text-sm">PEMERIKSAAN</CardTitle>
                             <Badge variant="secondary">Tgl: 23 November 2026</Badge>
                         </CardHeader>
@@ -204,47 +215,63 @@ function DetailPasienPage() {
                             <div className="grid gap-4 md:grid-cols-2">
                                 <div>
                                     <p className="mb-2 font-semibold">Subyektif</p>
-                                    <dl className="grid gap-1.5">
+                                    <FieldGroup className="gap-1.5">
                                         {subjektif.map(([label, value]) => (
-                                            <div key={label} className="grid grid-cols-[9rem_1fr] gap-2">
-                                                <dt className="text-muted-foreground">{label}</dt>
-                                                <dd>{value}</dd>
-                                            </div>
+                                            <Field
+                                                key={label}
+                                                orientation="horizontal"
+                                                className="items-start *:data-[slot=field-label]:w-40 *:data-[slot=field-label]:flex-none"
+                                            >
+                                                <FieldTitle className="text-muted-foreground">{label}</FieldTitle>
+                                                <FieldContent>
+                                                    <p>{value}</p>
+                                                </FieldContent>
+                                            </Field>
                                         ))}
-                                    </dl>
+                                    </FieldGroup>
                                 </div>
 
                                 <div>
                                     <p className="mb-2 font-semibold">Objektif</p>
-                                    <dl className="grid gap-1.5">
+                                    <FieldGroup className="gap-1.5">
                                         {objektif.map(([label, value]) => (
-                                            <div key={label} className="grid grid-cols-[8rem_1fr] gap-2">
-                                                <dt className="text-muted-foreground">{label}</dt>
-                                                <dd>{value}</dd>
-                                            </div>
+                                            <Field
+                                                key={label}
+                                                orientation="horizontal"
+                                                className="items-start *:data-[slot=field-label]:w-40 *:data-[slot=field-label]:flex-none"
+                                            >
+                                                <FieldTitle className="text-muted-foreground">{label}</FieldTitle>
+                                                <FieldContent>
+                                                    <p>{value}</p>
+                                                </FieldContent>
+                                            </Field>
                                         ))}
-                                    </dl>
+                                    </FieldGroup>
                                 </div>
                             </div>
 
                             <div className="mt-4 rounded-md bg-muted/50 p-3">
                                 <p className="font-semibold">Vital Signs</p>
-                                <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+                                <FieldGroup className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
                                     {vitalSigns.map(([label, value]) => (
-                                        <div key={label}>
-                                            <p className="text-xs text-muted-foreground">{label}</p>
-                                            <p className="font-medium">{value}</p>
-                                        </div>
+                                        <Field key={label} className="gap-0.5">
+                                            <FieldTitle className="text-xs font-normal text-muted-foreground">
+                                                {label}
+                                            </FieldTitle>
+                                            <FieldContent>
+                                                <p className="font-medium">{value}</p>
+                                            </FieldContent>
+                                        </Field>
                                     ))}
-                                </div>
+                                </FieldGroup>
                             </div>
                         </CardContent>
                     </Card>
 
                     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                         {/* Diagnosis */}
-                        <Card className="gap-0 py-0">
-                            <div className="flex flex-wrap items-center justify-between gap-2 border-b p-2">
+                        <Card className="gap-0 py-0 bg-primary/5">
+                            <div className="flex flex-wrap items-center justify-between gap-2 border-b p-4">
                                 <div className="flex items-center gap-1">
                                     <Button
                                         type="button"
@@ -267,7 +294,7 @@ function DetailPasienPage() {
                                     Gunakan Diagnosis
                                 </Button>
                             </div>
-                            <CardContent className="p-2">
+                            <CardContent className="p-4">
                                 <Textarea
                                     readOnly
                                     rows={7}
@@ -278,8 +305,8 @@ function DetailPasienPage() {
                         </Card>
 
                         {/* Procedure */}
-                        <Card className="gap-0 py-0">
-                            <div className="flex flex-wrap items-center justify-between gap-2 border-b p-2">
+                        <Card className="gap-0 py-0 bg-primary/5">
+                            <div className="flex flex-wrap items-center justify-between gap-2 border-b p-4">
                                 <div className="flex items-center gap-1">
                                     <Button
                                         type="button"
@@ -302,7 +329,7 @@ function DetailPasienPage() {
                                     Gunakan Procedure
                                 </Button>
                             </div>
-                            <CardContent className="p-2">
+                            <CardContent className="p-4">
                                 <Textarea
                                     readOnly
                                     rows={7}
@@ -313,11 +340,11 @@ function DetailPasienPage() {
                         </Card>
 
                         {/* Catatan Penting */}
-                        <Card className="gap-0 py-0 ring-destructive/40">
-                            <CardHeader className="border-b p-2">
+                        <Card className="gap-0 py-0 bg-primary/5 ring-destructive/40">
+                            <CardHeader className="border-b p-4">
                                 <CardTitle className="text-sm text-destructive">Catatan Penting</CardTitle>
                             </CardHeader>
-                            <CardContent className="p-2">
+                            <CardContent className="p-4">
                                 <Textarea
                                     readOnly
                                     rows={7}
@@ -328,8 +355,8 @@ function DetailPasienPage() {
                         </Card>
 
                         {/* Resep */}
-                        <Card className="gap-0 py-0">
-                            <CardHeader className="flex flex-row items-center justify-between border-b p-2">
+                        <Card className="gap-0 py-0 bg-primary/5">
+                            <CardHeader className="flex flex-row items-center justify-between border-b p-4">
                                 <CardTitle className="text-sm">RESEP</CardTitle>
                                 <Button type="button" size="xs" variant="outline">
                                     Gunakan Resep
@@ -348,16 +375,16 @@ function DetailPasienPage() {
                         </Card>
 
                         {/* Tindakan */}
-                        <Card className="gap-0 py-0">
-                            <CardHeader className="border-b p-2">
+                        <Card className="gap-0 py-0 bg-primary/5">
+                            <CardHeader className="border-b p-4">
                                 <CardTitle className="text-sm">TINDAKAN</CardTitle>
                             </CardHeader>
                             <CardContent className="p-3 text-sm text-muted-foreground">Tidak Ada Tindakan</CardContent>
                         </Card>
 
                         {/* Laboratorium */}
-                        <Card className="gap-0 py-0">
-                            <CardHeader className="flex flex-row items-center justify-between border-b p-2">
+                        <Card className="gap-0 py-0 bg-primary/5">
+                            <CardHeader className="flex flex-row items-center justify-between border-b p-4">
                                 <CardTitle className="text-sm">LABORATORIUM</CardTitle>
                                 <Button type="button" size="xs" variant="outline">
                                     Cetak
@@ -369,8 +396,8 @@ function DetailPasienPage() {
                         </Card>
 
                         {/* Radiologi */}
-                        <Card className="gap-0 py-0">
-                            <CardHeader className="flex flex-row items-center justify-between border-b p-2">
+                        <Card className="gap-0 py-0 bg-primary/5">
+                            <CardHeader className="flex flex-row items-center justify-between border-b p-4">
                                 <CardTitle className="text-sm">RADIOLOGI</CardTitle>
                                 <Button type="button" size="xs" variant="outline">
                                     Cetak
@@ -382,8 +409,8 @@ function DetailPasienPage() {
                         </Card>
 
                         {/* Penunjang Lain */}
-                        <Card className="gap-0 py-0">
-                            <CardHeader className="border-b p-2">
+                        <Card className="gap-0 py-0 bg-primary/5">
+                            <CardHeader className="border-b p-4">
                                 <CardTitle className="text-sm">PENUNJANG LAIN</CardTitle>
                             </CardHeader>
                             <CardContent className="p-3 text-sm text-muted-foreground">
@@ -393,44 +420,47 @@ function DetailPasienPage() {
                     </div>
 
                     {/* Aksi Bawah */}
-                    <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-card p-3">
-                        <Button type="button" size="sm">
-                            Edit Pemeriksaan
-                        </Button>
-                        <Button type="button" size="sm" variant="outline">
-                            Lihat File Scan
-                        </Button>
-                        <Button type="button" size="sm" variant="outline">
-                            Tarif RS: 0
-                        </Button>
-                        <Button type="button" size="sm" variant="outline">
-                            Tarif InaCBG's: 0
-                        </Button>
-                        <Button type="button" size="sm" variant="outline">
-                            Riwayat Penunjang
-                        </Button>
-                        <Button type="button" size="sm" variant="outline">
-                            ICare
-                        </Button>
-                        <Button type="button" size="sm" variant="outline">
-                            HASIL MCU
-                        </Button>
-                        <Button type="button" size="sm" variant="outline">
-                            CPPT
-                        </Button>
-                        <Button type="button" size="sm" variant="outline">
-                            Jadwal OP
-                        </Button>
-                        <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            className="ml-auto"
-                            onClick={() => navigate('/dashboard/pasien/list')}
-                        >
-                            Tutup
-                        </Button>
-                    </div>
+                    <Card className="gap-0 py-0 bg-primary/5">
+                        <CardContent className="flex flex-row flex-wrap items-center gap-2 p-3">
+                            <Button type="button" size="sm">
+                                Edit Pemeriksaan
+                            </Button>
+                            <Button type="button" size="sm" variant="outline">
+                                Lihat File Scan
+                            </Button>
+                            <Button type="button" size="sm" variant="outline">
+                                Tarif RS: 0
+                            </Button>
+                            <Button type="button" size="sm" variant="outline">
+                                Tarif InaCBG's: 0
+                            </Button>
+                            <Button type="button" size="sm" variant="outline">
+                                Riwayat Penunjang
+                            </Button>
+                            <Button type="button" size="sm" variant="outline">
+                                ICare
+                            </Button>
+                            <Button type="button" size="sm" variant="outline">
+                                HASIL MCU
+                            </Button>
+                            <Button type="button" size="sm" variant="outline">
+                                CPPT
+                            </Button>
+                            <Button type="button" size="sm" variant="outline">
+                                Jadwal OP
+                            </Button>
+                        </CardContent>
+                        <CardFooter className="justify-end border-t p-3">
+                            <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                onClick={() => navigate('/dashboard/pasien/list')}
+                            >
+                                Tutup
+                            </Button>
+                        </CardFooter>
+                    </Card>
                 </div>
             </div>
         </div>
