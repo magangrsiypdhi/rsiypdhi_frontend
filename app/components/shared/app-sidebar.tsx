@@ -3,24 +3,23 @@
 import * as React from 'react'
 
 import { NavMain } from '~/components/shared/nav-main'
-import { NavProjects } from '~/components/shared/nav-projects'
 import { NavUser } from '~/components/shared/nav-user'
 import { TeamSwitcher } from '~/components/shared/team-switcher'
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarRail } from '~/components/ui/sidebar'
 import {
-    GalleryVerticalEndIcon,
     AudioLinesIcon,
-    TerminalIcon,
-    TerminalSquareIcon,
-    BotIcon,
-    BookOpenIcon,
+    GalleryVerticalEndIcon,
+    HomeIcon,
+    KeyRoundIcon,
+    LayoutDashboardIcon,
+    LogInIcon,
     Settings2Icon,
-    FrameIcon,
-    PieChartIcon,
-    MapIcon,
+    ShieldCheckIcon,
+    StethoscopeIcon,
+    TerminalIcon,
+    UserPlusIcon,
 } from 'lucide-react'
 
-// This is sample data.
 const data = {
     user: {
         name: 'shadcn',
@@ -29,123 +28,56 @@ const data = {
     },
     teams: [
         {
-            name: 'Acme Inc',
+            name: 'SIMRS Rsiy Pdhi',
             logo: <GalleryVerticalEndIcon />,
             plan: 'Enterprise',
-        },
-        {
-            name: 'Acme Corp.',
-            logo: <AudioLinesIcon />,
-            plan: 'Startup',
-        },
-        {
-            name: 'Evil Corp.',
-            logo: <TerminalIcon />,
-            plan: 'Free',
         },
     ],
     navMain: [
         {
-            title: 'Playground',
-            url: '#',
-            icon: <TerminalSquareIcon />,
+            title: 'Beranda',
+            url: '/',
+            icon: <HomeIcon />,
+        },
+        {
+            title: 'Dashboard',
+            url: '/dashboard',
+            icon: <LayoutDashboardIcon />,
             isActive: true,
             items: [
                 {
-                    title: 'History',
-                    url: '#',
+                    title: 'Pemeriksaan',
+                    url: '/dashboard/pemeriksaan',
+                    icon: <StethoscopeIcon />,
                 },
                 {
-                    title: 'Starred',
-                    url: '#',
-                },
-                {
-                    title: 'Settings',
-                    url: '#',
+                    title: 'Pengaturan',
+                    url: '/dashboard/settings',
+                    icon: <Settings2Icon />,
                 },
             ],
         },
         {
-            title: 'Models',
+            title: 'Autentikasi',
             url: '#',
-            icon: <BotIcon />,
+            icon: <ShieldCheckIcon />,
             items: [
                 {
-                    title: 'Genesis',
-                    url: '#',
+                    title: 'Login',
+                    url: '/login',
+                    icon: <LogInIcon />,
                 },
                 {
-                    title: 'Explorer',
-                    url: '#',
+                    title: 'Registrasi',
+                    url: '/register',
+                    icon: <UserPlusIcon />,
                 },
                 {
-                    title: 'Quantum',
-                    url: '#',
+                    title: 'Lupa Password',
+                    url: '/lupa-password',
+                    icon: <KeyRoundIcon />,
                 },
             ],
-        },
-        {
-            title: 'Documentation',
-            url: '#',
-            icon: <BookOpenIcon />,
-            items: [
-                {
-                    title: 'Introduction',
-                    url: '#',
-                },
-                {
-                    title: 'Get Started',
-                    url: '#',
-                },
-                {
-                    title: 'Tutorials',
-                    url: '#',
-                },
-                {
-                    title: 'Changelog',
-                    url: '#',
-                },
-            ],
-        },
-        {
-            title: 'Settings',
-            url: '#',
-            icon: <Settings2Icon />,
-            items: [
-                {
-                    title: 'General',
-                    url: '#',
-                },
-                {
-                    title: 'Team',
-                    url: '#',
-                },
-                {
-                    title: 'Billing',
-                    url: '#',
-                },
-                {
-                    title: 'Limits',
-                    url: '#',
-                },
-            ],
-        },
-    ],
-    projects: [
-        {
-            name: 'Design Engineering',
-            url: '#',
-            icon: <FrameIcon />,
-        },
-        {
-            name: 'Sales & Marketing',
-            url: '#',
-            icon: <PieChartIcon />,
-        },
-        {
-            name: 'Travel',
-            url: '#',
-            icon: <MapIcon />,
         },
     ],
 }
@@ -158,7 +90,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             </SidebarHeader>
             <SidebarContent>
                 <NavMain items={data.navMain} />
-                <NavProjects projects={data.projects} />
             </SidebarContent>
             <SidebarFooter>
                 <NavUser user={data.user} />
