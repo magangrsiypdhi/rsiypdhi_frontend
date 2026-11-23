@@ -7,7 +7,8 @@ import {
     useTable,
 } from '@tanstack/react-table'
 import { MoreHorizontal, RefreshCw, Search } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { ButtonGroup } from '~/components/ui/button-group'
@@ -41,7 +42,7 @@ const dataPasien: Pasien[] = [
     {
         noAntri: '3B',
         noRm: '135157',
-        nama: 'Ahmad Subarjo',
+        nama: 'Caesari Hidayatun Nurrohmah, NN',
         alamat: 'Tegalsari 20, Pakembinangun, Pakem, Sleman',
         tipe: 'UMUM',
         antrian: 3,
@@ -136,12 +137,16 @@ const columns = columnHelper.columns([
     columnHelper.accessor('noRm', { header: 'No. RM' }),
     columnHelper.accessor('nama', {
         header: 'Nama Pasien',
-        cell: (info) => <span className="font-medium">{info.getValue()}</span>,
+        cell: (info) => (
+            <span className="block max-w-48 truncate font-medium" title={info.getValue()}>
+                {info.getValue()}
+            </span>
+        ),
     }),
     columnHelper.accessor('alamat', {
         header: 'Alamat',
         cell: (info) => (
-            <span className="block max-w-96 truncate" title={info.getValue()}>
+            <span className="block max-w-60 truncate" title={info.getValue()}>
                 {info.getValue()}
             </span>
         ),
@@ -154,7 +159,7 @@ const columns = columnHelper.columns([
     columnHelper.accessor('catatan', {
         header: 'Catatan',
         cell: (info) => (
-            <span className="block max-w-72 truncate text-muted-foreground" title={info.getValue()}>
+            <span className="block max-w-48 truncate text-muted-foreground" title={info.getValue()}>
                 {info.getValue()}
             </span>
         ),
@@ -179,11 +184,7 @@ const columns = columnHelper.columns([
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem>Lihat pasien</DropdownMenuItem>
-                            <DropdownMenuItem
-                                onClick={() => {
-                                    console.log(pasien.noAntri)
-                                }}
-                            >
+                            <DropdownMenuItem render={<Link to={`/dashboard/pasien/${pasien.noRm}`} />}>
                                 Lihat detail pasien
                             </DropdownMenuItem>
                         </DropdownMenuGroup>
@@ -197,6 +198,7 @@ const columns = columnHelper.columns([
 function ListPasienPage() {
     const [status, setStatus] = useState<StatusFilter>('semua')
     const [search, setSearch] = useState('')
+    const [_, setSearchParams] = useSearchParams()
 
     const filteredData = useMemo(
         () => (status === 'semua' ? dataPasien : dataPasien.filter((pasien) => pasien.status === status)),
@@ -217,6 +219,10 @@ function ListPasienPage() {
         setStatus('semua')
         setSearch('')
     }
+
+    useEffect(() => {
+        setSearchParams({ lyt: 'true' })
+    }, [])
 
     return (
         <div className="h-full w-full p-4">
@@ -281,7 +287,7 @@ function ListPasienPage() {
                         {table.getHeaderGroups().map((headerGroup) => (
                             <TableRow key={headerGroup.id}>
                                 {headerGroup.headers.map((header) => (
-                                    <TableHead key={header.id} className="px-4">
+                                    <TableHead key={header.id} className="px-3">
                                         {header.isPlaceholder ? null : <table.FlexRender header={header} />}
                                     </TableHead>
                                 ))}
@@ -293,7 +299,7 @@ function ListPasienPage() {
                             rows.map((row) => (
                                 <TableRow key={row.id}>
                                     {row.getAllCells().map((cell) => (
-                                        <TableCell key={cell.id} className="px-4">
+                                        <TableCell key={cell.id} className="px-3">
                                             <table.FlexRender cell={cell} />
                                         </TableCell>
                                     ))}

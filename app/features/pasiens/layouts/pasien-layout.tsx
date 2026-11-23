@@ -14,7 +14,7 @@ import {
     type LucideIcon,
 } from 'lucide-react'
 import { useState } from 'react'
-import { Outlet } from 'react-router'
+import { Outlet, useLocation, useSearchParams } from 'react-router'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { Calendar } from '~/components/ui/calendar'
@@ -92,84 +92,88 @@ const buttonLists: {
 
 function PasienLayout() {
     const [date, setDate] = useState<Date>()
+    const [searchParams, setSearchParams] = useSearchParams()
+    const get_lyt = searchParams.get('lyt')
 
     return (
         <div className="grid w-full h-full grid-rows-[auto_minmax(0,1fr)_auto]">
             {/* Header */}
-            <header className="w-full p-4 border-b">
-                <div className="flex justify-between items-end">
-                    <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-[repeat(3,minmax(0,16rem))_auto] items-end">
-                        {/* Nama Dokter */}
-                        <Field>
-                            <FieldLabel className="-mb-2">Nama Dokter</FieldLabel>
-                            <Combobox items={doctors}>
-                                <ComboboxInput placeholder="Pilih dokter..." />
-                                <ComboboxContent>
-                                    <ComboboxEmpty>Dokter tidak ditemukan.</ComboboxEmpty>
-                                    <ComboboxList>
-                                        {(item) => (
-                                            <ComboboxItem key={item.value} value={item.label}>
-                                                {item.label}
-                                            </ComboboxItem>
-                                        )}
-                                    </ComboboxList>
-                                </ComboboxContent>
-                            </Combobox>
-                        </Field>
+            {get_lyt === 'true' ? (
+                <header className="w-full p-4 border-b">
+                    <div className="flex justify-between items-end">
+                        <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-[repeat(3,minmax(0,16rem))_auto] items-end">
+                            {/* Nama Dokter */}
+                            <Field>
+                                <FieldLabel className="-mb-2">Nama Dokter</FieldLabel>
+                                <Combobox items={doctors}>
+                                    <ComboboxInput placeholder="Pilih dokter..." />
+                                    <ComboboxContent>
+                                        <ComboboxEmpty>Dokter tidak ditemukan.</ComboboxEmpty>
+                                        <ComboboxList>
+                                            {(item) => (
+                                                <ComboboxItem key={item.value} value={item.label}>
+                                                    {item.label}
+                                                </ComboboxItem>
+                                            )}
+                                        </ComboboxList>
+                                    </ComboboxContent>
+                                </Combobox>
+                            </Field>
 
-                        {/* Poliklinik */}
-                        <Field>
-                            <FieldLabel className="-mb-2">Poliklinik</FieldLabel>
-                            <Combobox items={policlinics}>
-                                <ComboboxInput placeholder="Pilih poliklinik..." />
-                                <ComboboxContent>
-                                    <ComboboxEmpty>Poliklinik tidak ditemukan.</ComboboxEmpty>
-                                    <ComboboxList>
-                                        {(item) => (
-                                            <ComboboxItem key={item.value} value={item.label}>
-                                                {item.label}
-                                            </ComboboxItem>
-                                        )}
-                                    </ComboboxList>
-                                </ComboboxContent>
-                            </Combobox>
-                        </Field>
+                            {/* Poliklinik */}
+                            <Field>
+                                <FieldLabel className="-mb-2">Poliklinik</FieldLabel>
+                                <Combobox items={policlinics}>
+                                    <ComboboxInput placeholder="Pilih poliklinik..." />
+                                    <ComboboxContent>
+                                        <ComboboxEmpty>Poliklinik tidak ditemukan.</ComboboxEmpty>
+                                        <ComboboxList>
+                                            {(item) => (
+                                                <ComboboxItem key={item.value} value={item.label}>
+                                                    {item.label}
+                                                </ComboboxItem>
+                                            )}
+                                        </ComboboxList>
+                                    </ComboboxContent>
+                                </Combobox>
+                            </Field>
 
-                        {/* Tanggal */}
-                        <Field>
-                            <FieldLabel className="-mb-2">Tanggal</FieldLabel>
-                            <Popover>
-                                <PopoverTrigger
-                                    render={
-                                        <Button
-                                            variant="outline"
-                                            data-empty={!date}
-                                            className="justify-start text-left font-normal data-[empty=true]:text-muted-foreground"
-                                        />
-                                    }
-                                >
-                                    <CalendarIcon />
-                                    {date ? format(date, 'PPP') : <span>Pick a date</span>}
-                                </PopoverTrigger>
-                                <PopoverContent className="w-auto p-0">
-                                    <Calendar mode="single" selected={date} onSelect={setDate} />
-                                </PopoverContent>
-                            </Popover>
-                        </Field>
+                            {/* Tanggal */}
+                            <Field>
+                                <FieldLabel className="-mb-2">Tanggal</FieldLabel>
+                                <Popover>
+                                    <PopoverTrigger
+                                        render={
+                                            <Button
+                                                variant="outline"
+                                                data-empty={!date}
+                                                className="justify-start text-left font-normal data-[empty=true]:text-muted-foreground"
+                                            />
+                                        }
+                                    >
+                                        <CalendarIcon />
+                                        {date ? format(date, 'PPP') : <span>Pick a date</span>}
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-auto p-0">
+                                        <Calendar mode="single" selected={date} onSelect={setDate} />
+                                    </PopoverContent>
+                                </Popover>
+                            </Field>
+                        </div>
+
+                        <div className="flex flex-col justify-center items-end gap-1 text-xs">
+                            <p className="flex items-center gap-2">
+                                <span>Tanggal berakhir STR:</span>
+                                <Badge variant="outline">23 Nov 2026</Badge>
+                            </p>
+                            <p className="flex items-center gap-2">
+                                <span>Tanggal berakhir SIP:</span>
+                                <Badge variant="outline">23 Nov 2026</Badge>
+                            </p>
+                        </div>
                     </div>
-
-                    <div className="flex flex-col justify-center items-end gap-1 text-xs">
-                        <p className="flex items-center gap-2">
-                            <span>Tanggal berakhir STR:</span>
-                            <Badge variant="outline">23 Nov 2026</Badge>
-                        </p>
-                        <p className="flex items-center gap-2">
-                            <span>Tanggal berakhir SIP:</span>
-                            <Badge variant="outline">23 Nov 2026</Badge>
-                        </p>
-                    </div>
-                </div>
-            </header>
+                </header>
+            ) : null}
 
             {/* Main */}
             <main className="overflow-y-auto">
@@ -177,23 +181,25 @@ function PasienLayout() {
             </main>
 
             {/* Footer */}
-            <footer className="border-t bg-primary/5">
-                <div className="grid grid-cols-12 gap-2 p-4">
-                    {buttonLists.flat().map(({ label, icon: Icon, iconClassName }) => (
-                        <Button
-                            key={label}
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            title={label}
-                            className="h-15 w-full flex-col gap-1 rounded-lg px-1 py-1 text-xs leading-tight whitespace-normal"
-                        >
-                            {Icon ? <Icon className={cn('size-5', iconClassName)} aria-hidden /> : null}
-                            <span>{label}</span>
-                        </Button>
-                    ))}
-                </div>
-            </footer>
+            {get_lyt === 'true' ? (
+                <footer className="border-t bg-primary/5">
+                    <div className="grid grid-cols-12 gap-2 p-4">
+                        {buttonLists.flat().map(({ label, icon: Icon, iconClassName }) => (
+                            <Button
+                                key={label}
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                title={label}
+                                className="h-15 w-full flex-col gap-1 rounded-lg px-1 py-1 text-xs leading-tight whitespace-normal"
+                            >
+                                {Icon ? <Icon className={cn('size-5', iconClassName)} aria-hidden /> : null}
+                                <span>{label}</span>
+                            </Button>
+                        ))}
+                    </div>
+                </footer>
+            ) : null}
         </div>
     )
 }
