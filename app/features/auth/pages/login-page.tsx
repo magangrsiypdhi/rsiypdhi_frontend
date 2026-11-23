@@ -21,10 +21,11 @@ export default function LoginPage() {
     const { executeV3, instance } = useGoogleReCaptcha()
     const [toManyReqAttempt, setToManyReqAttempt] = useState(false)
     const [reqAttemptRetry, setReqAttemptRetry] = useState(0)
+    const [isLocked, setIsLocked] = useState(false)
 
     const form = useForm({
         defaultValues: {
-            email: '',
+            username: '',
             password: '',
         },
         onSubmit: async ({ value }) => {
@@ -36,7 +37,7 @@ export default function LoginPage() {
 
                 await apiInternal.get('/sanctum/csrf-cookie')
                 await apiInternal.post('/api/auth/login', {
-                    email: value.email.trim(),
+                    username: value.username.trim(),
                     password: value.password,
                     ...(recaptchaToken ? { recaptcha_token: recaptchaToken } : {}),
                 })
@@ -46,7 +47,12 @@ export default function LoginPage() {
                 const getErrorData = getErrorOnCatch(error)
                 if (getErrorData.status_code === 429) {
                     setToManyReqAttempt(true)
-                    setReqAttemptRetry(Number(getErrorData?.errors?.email[0]) ?? 59)
+                    const retryAfter = Number(getErrorData.message.match(/\d+/)?.[0])
+                    setReqAttemptRetry(Number.isFinite(retryAfter) ? retryAfter : 59)
+                }
+
+                if (getErrorData.status_code === 423) {
+                    setIsLocked(true)
                 }
 
                 toast.add({
@@ -90,16 +96,16 @@ export default function LoginPage() {
                         <FieldLegend>RSIY PDHI</FieldLegend>
                         <FieldDescription>Login untuk akses resource RSIY PDHI</FieldDescription>
                         <FieldGroup>
-                            <form.Field name="email">
+                            <form.Field name="username">
                                 {(field) => (
                                     <Field>
-                                        <FieldLabel htmlFor={field.name}>Email</FieldLabel>
+                                        <FieldLabel htmlFor={field.name}>Username</FieldLabel>
                                         <Input
                                             id={field.name}
                                             name={field.name}
-                                            type="email"
-                                            placeholder="nama@example.com"
-                                            autoComplete="email"
+                                            type="text"
+                                            placeholder="username"
+                                            autoComplete="username"
                                             value={field.state.value}
                                             onBlur={field.handleBlur}
                                             onChange={(event) => field.handleChange(event.target.value)}
@@ -141,9 +147,18 @@ export default function LoginPage() {
                     {toManyReqAttempt && (
                         <FieldGroup>
                             <div className="flex items-center space-x-1 text-red-500">
-                                <p className="text-sm">To many request attempt</p>
+                                <p className="text-sm">Too many request attempts</p>
                                 <span className="text-sm">{reqAttemptRetry}</span>
                             </div>
+                        </FieldGroup>
+                    )}
+
+                    {isLocked && (
+                        <FieldGroup>
+                            <p className="text-sm text-red-500">
+                                Akun anda terkunci karena terlalu banyak percobaan login. Hubungi admin untuk membuka
+                                kunci.
+                            </p>
                         </FieldGroup>
                     )}
 
@@ -151,7 +166,11 @@ export default function LoginPage() {
                     <Field orientation="horizontal">
                         <form.Subscribe selector={(state) => state.isSubmitting}>
                             {(isSubmitting) => (
-                                <Button type="submit" className="w-full" disabled={isSubmitting || toManyReqAttempt}>
+                                <Button
+                                    type="submit"
+                                    className="w-full"
+                                    disabled={isSubmitting || toManyReqAttempt || isLocked}
+                                >
                                     {isSubmitting ? 'Memproses...' : 'Login'}
                                 </Button>
                             )}
