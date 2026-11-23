@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { AppSidebar } from '~/components/shared/app-sidebar'
 import {
@@ -29,14 +30,14 @@ export default function Page() {
 
                                 {locations.map((location, i) => {
                                     return (
-                                        <>
+                                        <Fragment key={i}>
                                             <BreadcrumbItem className="hidden md:block">
                                                 <BreadcrumbLink href="#">{location}</BreadcrumbLink>
                                             </BreadcrumbItem>
                                             {locations.length - 1 === i ? null : (
                                                 <BreadcrumbSeparator className="hidden md:block" />
                                             )}
-                                        </>
+                                        </Fragment>
                                     )
                                 })}
                             </BreadcrumbList>
