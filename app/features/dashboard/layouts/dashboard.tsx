@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router'
+import { Outlet, useLocation } from 'react-router'
 import { AppSidebar } from '~/components/shared/app-sidebar'
 import {
     Breadcrumb,
@@ -11,6 +11,9 @@ import {
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '~/components/ui/sidebar'
 
 export default function Page() {
+    const location = useLocation()
+    const l = location.pathname.split('/').filter((p) => p !== '/')
+
     return (
         <SidebarProvider>
             <AppSidebar />
@@ -21,11 +24,11 @@ export default function Page() {
                         <Breadcrumb>
                             <BreadcrumbList>
                                 <BreadcrumbItem className="hidden md:block">
-                                    <BreadcrumbLink href="#">Build Your Application</BreadcrumbLink>
+                                    <BreadcrumbLink href="#">Index</BreadcrumbLink>
                                 </BreadcrumbItem>
                                 <BreadcrumbSeparator className="hidden md:block" />
                                 <BreadcrumbItem>
-                                    <BreadcrumbPage>Data Fetching</BreadcrumbPage>
+                                    <BreadcrumbPage>{l}</BreadcrumbPage>
                                 </BreadcrumbItem>
                             </BreadcrumbList>
                         </Breadcrumb>

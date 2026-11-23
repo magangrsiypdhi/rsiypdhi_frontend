@@ -2,12 +2,7 @@
 
 import * as React from 'react'
 
-import { NavMain } from '~/components/shared/nav-main'
-import { NavUser } from '~/components/shared/nav-user'
-import { TeamSwitcher } from '~/components/shared/team-switcher'
-import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarRail } from '~/components/ui/sidebar'
 import {
-    AudioLinesIcon,
     GalleryVerticalEndIcon,
     HomeIcon,
     KeyRoundIcon,
@@ -16,9 +11,12 @@ import {
     Settings2Icon,
     ShieldCheckIcon,
     StethoscopeIcon,
-    TerminalIcon,
     UserPlusIcon,
 } from 'lucide-react'
+import { NavMain } from '~/components/shared/nav-main'
+import { NavUser } from '~/components/shared/nav-user'
+import { TeamSwitcher } from '~/components/shared/team-switcher'
+import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarRail } from '~/components/ui/sidebar'
 
 const data = {
     user: {
