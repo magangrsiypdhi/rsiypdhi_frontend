@@ -11,7 +11,6 @@ import {
     Settings2Icon,
     ShieldCheckIcon,
     StethoscopeIcon,
-    UserPlusIcon,
 } from 'lucide-react'
 import { NavMain } from '~/components/shared/nav-main'
 import { NavUser } from '~/components/shared/nav-user'
@@ -66,13 +65,8 @@ const data = {
                     icon: <LogInIcon />,
                 },
                 {
-                    title: 'Registrasi',
-                    url: '/register',
-                    icon: <UserPlusIcon />,
-                },
-                {
                     title: 'Lupa Password',
-                    url: '/lupa-password',
+                    url: '/ubah-password',
                     icon: <KeyRoundIcon />,
                 },
             ],

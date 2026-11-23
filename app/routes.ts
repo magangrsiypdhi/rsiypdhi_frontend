@@ -6,6 +6,7 @@ export default [
         route('login', 'features/auth/pages/login-page.tsx'),
         route('register', 'features/auth/pages/register-page.tsx'),
         route('lupa-password', 'features/auth/pages/lupa-password-page.tsx'),
+        route('ubah-password', 'features/auth/pages/ubah-password-page.tsx'),
     ]),
 
     route('dashboard', 'features/dashboard/layouts/dashboard.tsx', [
