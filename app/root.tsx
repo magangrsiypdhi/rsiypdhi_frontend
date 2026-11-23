@@ -7,6 +7,7 @@ import './app.css'
 export const links: Route.LinksFunction = () => []
 
 export function Layout({ children }: { children: React.ReactNode }) {
+    console.log('Layout rendered')
     return (
         <html lang="en">
             <head>
