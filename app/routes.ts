@@ -1,4 +1,4 @@
-import { type RouteConfig, index, layout, route } from '@react-router/dev/routes'
+import { type RouteConfig, index, layout, prefix, route } from '@react-router/dev/routes'
 
 export default [
     index('features/landing/pages/landing-page.tsx'),
@@ -11,6 +11,9 @@ export default [
 
     route('dashboard', 'features/dashboard/layouts/dashboard.tsx', [
         index('features/dashboard/pages/index.tsx'),
+        route('pasien', 'features/pasien/layouts/pasien-layout.tsx', [
+            route('list', 'features/pasien/pages/list-pasien-page.tsx'),
+        ]),
         route('settings', 'features/dashboard/pages/settings.tsx'),
     ]),
 ] satisfies RouteConfig

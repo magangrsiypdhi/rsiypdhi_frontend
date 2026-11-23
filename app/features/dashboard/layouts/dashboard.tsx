@@ -5,14 +5,13 @@ import {
     BreadcrumbItem,
     BreadcrumbLink,
     BreadcrumbList,
-    BreadcrumbPage,
     BreadcrumbSeparator,
 } from '~/components/ui/breadcrumb'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '~/components/ui/sidebar'
 
 export default function Page() {
     const location = useLocation()
-    const l = location.pathname.split('/').filter((p) => p !== '/')
+    const locations = location.pathname.split('/').filter((p) => p !== '/' && p !== '' && p !== 'dashboard')
 
     return (
         <SidebarProvider>
@@ -24,12 +23,22 @@ export default function Page() {
                         <Breadcrumb>
                             <BreadcrumbList>
                                 <BreadcrumbItem className="hidden md:block">
-                                    <BreadcrumbLink href="#">Index</BreadcrumbLink>
+                                    <BreadcrumbLink href="#">Dashboard</BreadcrumbLink>
                                 </BreadcrumbItem>
                                 <BreadcrumbSeparator className="hidden md:block" />
-                                <BreadcrumbItem>
-                                    <BreadcrumbPage>{l}</BreadcrumbPage>
-                                </BreadcrumbItem>
+
+                                {locations.map((location, i) => {
+                                    return (
+                                        <>
+                                            <BreadcrumbItem className="hidden md:block">
+                                                <BreadcrumbLink href="#">{location}</BreadcrumbLink>
+                                            </BreadcrumbItem>
+                                            {locations.length - 1 === i ? null : (
+                                                <BreadcrumbSeparator className="hidden md:block" />
+                                            )}
+                                        </>
+                                    )
+                                })}
                             </BreadcrumbList>
                         </Breadcrumb>
                     </div>
