@@ -79,9 +79,9 @@ function ToolbarButton({ label, icon: Icon, iconClassName }: ToolbarAction) {
             variant="outline"
             size="sm"
             title={label}
-            className="h-20 w-20 flex-col gap-1 rounded-md px-1 py-1 text-xs leading-tight whitespace-normal"
+            className="h-16 w-18 flex-col gap-0.5 rounded-md px-1 py-1 text-[10px] leading-tight whitespace-normal"
         >
-            {Icon ? <Icon className={cn('size-5', iconClassName)} aria-hidden /> : null}
+            {Icon ? <Icon className={cn('size-4', iconClassName)} aria-hidden /> : null}
             <span>{label}</span>
         </Button>
     )
@@ -90,9 +90,9 @@ function ToolbarButton({ label, icon: Icon, iconClassName }: ToolbarAction) {
 function Toolbar() {
     return (
         <footer className="border-t bg-primary/10">
-            <div className="flex flex-col gap-2 px-4 py-2">
+            <div className="flex flex-col gap-1.5 px-2 py-1.5">
                 {toolbarRows.map((row, rowIndex) => (
-                    <div key={rowIndex} className="flex flex-wrap gap-2">
+                    <div key={rowIndex} className="flex flex-wrap gap-1.5">
                         {row.map((action) => (
                             <ToolbarButton key={action.label} {...action} />
                         ))}
@@ -175,7 +175,7 @@ function PasienLayout() {
                 </div>
             </header>
 
-            <main className="overflow-y-auto p-4">
+            <main className="overflow-y-scroll p-4">
                 <Outlet />
             </main>
 
