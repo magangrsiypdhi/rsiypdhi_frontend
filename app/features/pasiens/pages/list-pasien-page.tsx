@@ -196,7 +196,7 @@ const columns = columnHelper.columns([
 ])
 
 function ListPasienPage() {
-    const [status, setStatus] = useState<StatusFilter>('semua')
+    const [status, setStatus] = useState<StatusFilter>('belum')
     const [search, setSearch] = useState('')
     const [_, setSearchParams] = useSearchParams()
 
