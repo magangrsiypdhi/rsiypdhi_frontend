@@ -3,6 +3,8 @@ import { Toaster } from '~/components/ui/toast'
 
 import type { Route } from './+types/root'
 import './app.css'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { queryClient } from './lib/queryclient'
 
 export const links: Route.LinksFunction = () => []
 
@@ -16,10 +18,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <Links />
             </head>
             <body>
-                {children}
-                <Toaster />
-                <ScrollRestoration />
-                <Scripts />
+                <QueryClientProvider client={queryClient}>
+                    {children}
+                    <Toaster />
+                    <ScrollRestoration />
+                    <Scripts />
+                </QueryClientProvider>
             </body>
         </html>
     )
