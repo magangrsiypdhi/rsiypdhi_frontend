@@ -489,6 +489,14 @@ function DetailPasienPage() {
                             <Button type="button" size="sm" variant="outline">
                                 CPPT
                             </Button>
+                            <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                onClick={() => navigate(`/dashboard/pasien/${rmId}/assesment-awal`)}
+                            >
+                                Asesmen Awal
+                            </Button>
                             <Button type="button" size="sm" variant="outline">
                                 Jadwal OP
                             </Button>
