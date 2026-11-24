@@ -1,0 +1,195 @@
+'use client'
+
+import {
+    ChartBarIcon,
+    ChevronRightIcon,
+    ClipboardListIcon,
+    FileTextIcon,
+    FlaskConicalIcon,
+    FolderIcon,
+    LayoutDashboardIcon,
+    PillIcon,
+    Settings2Icon,
+    StethoscopeIcon,
+    type LucideIcon,
+} from 'lucide-react'
+import { Link, useLocation } from 'react-router'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '~/components/ui/collapsible'
+import {
+    SidebarGroup,
+    SidebarGroupContent,
+    SidebarGroupLabel,
+    SidebarMenu,
+    SidebarMenuButton,
+    SidebarMenuItem,
+    SidebarMenuSkeleton,
+    SidebarMenuSub,
+    SidebarMenuSubButton,
+    SidebarMenuSubItem,
+} from '~/components/ui/sidebar'
+import type { DashboardRsMenu } from '~/lib/utils'
+
+const iconByMenuPrefix: Record<string, LucideIcon> = {
+    DASH: LayoutDashboardIcon,
+    REG: ClipboardListIcon,
+    APO: PillIcon,
+    MED: StethoscopeIcon,
+    PEN: FlaskConicalIcon,
+    SYS: Settings2Icon,
+}
+
+const iconByMenuImage: Record<string, LucideIcon> = {
+    dashboard: LayoutDashboardIcon,
+    registration: ClipboardListIcon,
+    medical: StethoscopeIcon,
+    laboratory: FlaskConicalIcon,
+    settings: Settings2Icon,
+    report: ChartBarIcon,
+}
+
+function getMenuIcon(menu: DashboardRsMenu): LucideIcon {
+    const prefix = Object.keys(iconByMenuPrefix).find((key) => menu.menu_id.startsWith(key))
+
+    if (prefix) {
+        return iconByMenuPrefix[prefix]
+    }
+
+    const image = String(menu.menu_image ?? '').toLowerCase()
+
+    if (iconByMenuImage[image]) {
+        return iconByMenuImage[image]
+    }
+
+    return menu.children.length > 0 ? FolderIcon : FileTextIcon
+}
+
+function normalizeUrl(url: string | null | undefined): string | null {
+    if (!url || url === '#') {
+        return null
+    }
+
+    return url
+}
+
+function isMenuActive(menu: DashboardRsMenu, pathname: string): boolean {
+    const url = normalizeUrl(menu.menu_url)
+
+    if (url && (url === '/' ? pathname === '/' : pathname === url || pathname.startsWith(`${url}/`))) {
+        return true
+    }
+
+    return menu.children.some((child) => isMenuActive(child, pathname))
+}
+
+function MenuLink({ menu, active, nested = false }: { menu: DashboardRsMenu; active: boolean; nested?: boolean }) {
+    const url = normalizeUrl(menu.menu_url)
+
+    if (nested) {
+        return (
+            <SidebarMenuSubItem>
+                <SidebarMenuSubButton isActive={active} render={url ? <Link to={url} /> : <button type="button" />}>
+                    <span>{menu.menu_name}</span>
+                </SidebarMenuSubButton>
+            </SidebarMenuSubItem>
+        )
+    }
+
+    const Icon = getMenuIcon(menu)
+
+    return (
+        <SidebarMenuItem>
+            <SidebarMenuButton isActive={active} tooltip={menu.menu_name} render={url ? <Link to={url} /> : <button type="button" />}>
+                <Icon className="size-3.5!" />
+                <span>{menu.menu_name}</span>
+            </SidebarMenuButton>
+        </SidebarMenuItem>
+    )
+}
+
+function SubMenuItems({ items, pathname }: { items: DashboardRsMenu[]; pathname: string }) {
+    return (
+        <SidebarMenuSub className="w-max min-w-full">
+            {items.map((item) => (
+                <SubMenuItem key={item.menu_id} menu={item} pathname={pathname} />
+            ))}
+        </SidebarMenuSub>
+    )
+}
+
+function SubMenuItem({ menu, pathname }: { menu: DashboardRsMenu; pathname: string }) {
+    const active = isMenuActive(menu, pathname)
+
+    if (menu.children.length === 0) {
+        return <MenuLink menu={menu} active={active} nested />
+    }
+
+    return (
+        <Collapsible defaultOpen={active} className="group/collapsible" render={<SidebarMenuSubItem />}>
+            <CollapsibleTrigger render={<SidebarMenuSubButton render={<button type="button" />} />}>
+                <ChevronRightIcon className="size-3.5! shrink-0 transition-transform duration-200 group-data-open/collapsible:rotate-90" />
+                <span>{menu.menu_name}</span>
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+                <SubMenuItems items={menu.children} pathname={pathname} />
+            </CollapsibleContent>
+        </Collapsible>
+    )
+}
+
+function MenuItem({ menu, pathname }: { menu: DashboardRsMenu; pathname: string }) {
+    const active = isMenuActive(menu, pathname)
+    const Icon = getMenuIcon(menu)
+
+    if (menu.children.length === 0) {
+        return <MenuLink menu={menu} active={active} />
+    }
+
+    return (
+        <Collapsible defaultOpen={active} className="group/collapsible" render={<SidebarMenuItem />}>
+            <CollapsibleTrigger render={<SidebarMenuButton tooltip={menu.menu_name} />}>
+                <ChevronRightIcon className="size-3.5! shrink-0 transition-transform duration-200 group-data-open/collapsible:rotate-90" />
+                <Icon className="size-3.5!" />
+                <span>{menu.menu_name}</span>
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+                <SubMenuItems items={menu.children} pathname={pathname} />
+            </CollapsibleContent>
+        </Collapsible>
+    )
+}
+
+export function NavMenu({ items }: { items: DashboardRsMenu[] }) {
+    const { pathname } = useLocation()
+
+    return (
+        <SidebarGroup>
+            <SidebarGroupLabel>Daftar Halaman</SidebarGroupLabel>
+            <SidebarGroupContent className="min-w-0 overflow-x-auto">
+                {items.length === 0 ? (
+                    <p className="px-2 py-1.5 text-xs text-muted-foreground">Menu belum tersedia.</p>
+                ) : (
+                    <SidebarMenu className="w-max min-w-full [&_[data-sidebar=menu-button]>span:last-child]:overflow-visible [&_[data-sidebar=menu-button]>span:last-child]:text-clip [&_[data-sidebar=menu-button]>span:last-child]:whitespace-nowrap [&_[data-sidebar=menu-sub-button]>span:last-child]:overflow-visible [&_[data-sidebar=menu-sub-button]>span:last-child]:text-clip [&_[data-sidebar=menu-sub-button]>span:last-child]:whitespace-nowrap">
+                        {items.map((item) => (
+                            <MenuItem key={item.menu_id} menu={item} pathname={pathname} />
+                        ))}
+                    </SidebarMenu>
+                )}
+            </SidebarGroupContent>
+        </SidebarGroup>
+    )
+}
+
+export function NavMenuSkeleton() {
+    return (
+        <SidebarGroup>
+            <SidebarGroupLabel>Daftar Halaman</SidebarGroupLabel>
+            <SidebarMenu>
+                {Array.from({ length: 6 }).map((_, index) => (
+                    <SidebarMenuItem key={index}>
+                        <SidebarMenuSkeleton showIcon />
+                    </SidebarMenuItem>
+                ))}
+            </SidebarMenu>
+        </SidebarGroup>
+    )
+}
