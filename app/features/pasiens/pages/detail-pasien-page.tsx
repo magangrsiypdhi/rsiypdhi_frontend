@@ -1,11 +1,19 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useParams, useSearchParams, useNavigate } from 'react-router'
 import axios from 'axios'
-import { ArrowLeft, Clock, HelpCircle, Plus, FileText, Printer, LogOut } from 'lucide-react'
+import { ArrowLeft, Clock, HelpCircle, Plus, FileText, Printer, LogOut, Hand, Pill, Info, Save } from 'lucide-react'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { ButtonGroup } from '~/components/ui/button-group'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '~/components/ui/select'
+
 import { Checkbox } from '~/components/ui/checkbox'
 import {
     Dialog,
@@ -157,11 +165,33 @@ export default function DetailPasienPage() {
         }
     }
 
+        const [formAlergi, setFormAlergi] = useState({
+        jenis: 'Obat',
+        agen: '',
+        reaksi: '',
+        keterangan: '',
+    })
+      
     const handleSimpanAlergi = async () => {
+        if (!formAlergi.agen.trim() || !formAlergi.reaksi.trim()) {
+            alert('Nama pemicu alergi dan reaksi klinis wajib diisi.')
+            return
+        }
+
+        const formattedAlergi = `[${formAlergi.jenis}] ${formAlergi.agen} (${formAlergi.reaksi})${
+            formAlergi.keterangan ? ` • Ket: ${formAlergi.keterangan}` : ''
+        }`
+        const alergiGabungan = identitas?.ALERGI
+            ? `${identitas.ALERGI}\n${formattedAlergi}`
+            : formattedAlergi
+
         await axios.patch(`/api/rme/pasien/${pasienId}/alergi`, {
-            alergi: inputAlergi,
+            alergi: alergiGabungan,
+            detail: formAlergi,
         })
-        setIdentitas((prev: any) => ({ ...prev, ALERGI: inputAlergi }))
+
+        setIdentitas((prev: any) => ({ ...prev, ALERGI: alergiGabungan }))
+        setFormAlergi({ jenis: 'Obat', agen: '', reaksi: '', keterangan: '' })
         setModalAlergi(false)
     }
 
@@ -434,7 +464,7 @@ export default function DetailPasienPage() {
                                         className="h-7 px-2"
                                         title="Ubah Catatan Alergi"
                                         onClick={() => {
-                                            setInputAlergi(identitas?.ALERGI || '')
+                                            setFormAlergi({ jenis: 'Obat', agen: '', reaksi: '', keterangan: '' })
                                             setModalAlergi(true)
                                         }}
                                     >
@@ -1127,22 +1157,130 @@ export default function DetailPasienPage() {
             </Dialog>
 
             {/* MODAL 2: CATATAN ALERGI */}
-            <Dialog open={modalAlergi} onOpenChange={setModalAlergi}>
-                <DialogContent className="max-w-md">
-                    <DialogHeader>
-                        <DialogTitle>Catatan Alergi</DialogTitle>
-                    </DialogHeader>
-                    <Input value={inputAlergi} onChange={(e) => setInputAlergi(e.target.value)} />
-                    <DialogFooter>
-                        <Button type="button" variant="outline" onClick={() => setModalAlergi(false)}>
-                            Cancel
-                        </Button>
-                        <Button type="button" onClick={handleSimpanAlergi}>
-                            Simpan
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
+            {/* MODAL 2: TAMBAH CATATAN ALERGI */}
+<Dialog open={modalAlergi} onOpenChange={setModalAlergi}>
+    <DialogContent className="max-w-lg p-0 overflow-hidden gap-0 bg-muted/30">
+        {/* HEADER GELAP */}
+        <DialogHeader className="bg-slate-900 text-white px-5 py-4 flex flex-row items-center gap-3.5 space-y-0">
+            <div className="h-10 w-10 rounded-full bg-white/10 flex items-center justify-center shrink-0">
+                <Hand className="h-5 w-5 text-amber-400" />
+            </div>
+            <div className="text-left">
+                <DialogTitle className="text-base font-semibold text-white">
+                    Tambah Alergi Pasien
+                </DialogTitle>
+                <DialogDescription className="text-xs text-slate-300 mt-0.5">
+                    Pencatatan riwayat pemicu &amp; alergi obat/non obat
+                </DialogDescription>
+            </div>
+        </DialogHeader>
+
+        {/* BODY KARTU BERTINGKAT */}
+        <div className="p-4 space-y-3 max-h-[75vh] overflow-y-auto">
+            {/* KARTU 1: JENIS & PEMICU ALERGI */}
+            <div className="rounded-lg border bg-background p-3.5 space-y-3 shadow-xs">
+                <div className="space-y-1.5">
+                    <label className="text-xs font-semibold">
+                        Jenis Alergi <span className="text-destructive">*</span>
+                    </label>
+                    <Select
+                          value={formAlergi.jenis}
+                          onValueChange={(val) =>
+                              setFormAlergi((prev) => ({ ...prev, jenis: val ?? 'Obat', agen: '' }))
+                          }
+                      >
+                        <SelectTrigger className="h-9 text-xs">
+                            <SelectValue placeholder="Pilih jenis alergi" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="Obat">Obat</SelectItem>
+                            <SelectItem value="Makanan">Makanan</SelectItem>
+                            <SelectItem value="Lingkungan">Lingkungan / Debu / Cuaca</SelectItem>
+                            <SelectItem value="Lainnya">Lainnya</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+
+                <div className="space-y-1.5">
+                    <label className="text-xs font-semibold flex items-center gap-1.5 text-primary">
+                        <Pill className="h-3.5 w-3.5" />
+                        {formAlergi.jenis === 'Obat'
+                            ? 'Pilih / Ketik Obat / Vaksin'
+                            : `Nama Pemicu (${formAlergi.jenis})`}
+                        <span className="text-destructive">*</span>
+                    </label>
+                    <Input
+                        value={formAlergi.agen}
+                        onChange={(e) =>
+                            setFormAlergi((prev) => ({ ...prev, agen: e.target.value }))
+                        }
+                        placeholder={
+                            formAlergi.jenis === 'Obat'
+                                ? 'Pilih Obat / Injeksi / Vaksin...'
+                                : 'Mis. Udang, Kacang, Debu...'
+                        }
+                        className="h-9 text-xs"
+                    />
+                    {formAlergi.jenis === 'Obat' && (
+                        <p className="text-[11px] text-muted-foreground flex items-center gap-1">
+                            <Info className="h-3 w-3 shrink-0" />
+                            Ketik nama obat atau zat aktif untuk mencari.
+                        </p>
+                    )}
+                </div>
+            </div>
+
+            {/* KARTU 2: REAKSI KLINIS */}
+            <div className="rounded-lg border bg-background p-3.5 space-y-1.5 shadow-xs">
+                <label className="text-xs font-semibold">
+                    Reaksi Alergi / Catatan Efek Klinis <span className="text-destructive">*</span>
+                </label>
+                <Textarea
+                    value={formAlergi.reaksi}
+                    onChange={(e) =>
+                        setFormAlergi((prev) => ({ ...prev, reaksi: e.target.value }))
+                    }
+                    placeholder="Mis. Timbul ruam kemerahan, gatal, atau sesak napas"
+                    className="field-sizing-fixed h-20 text-xs resize-none"
+                />
+            </div>
+
+            {/* KARTU 3: KETERANGAN TAMBAHAN */}
+            <div className="rounded-lg border bg-background p-3.5 space-y-1.5 shadow-xs">
+                <label className="text-xs font-semibold">Keterangan Tambahan</label>
+                <Textarea
+                    value={formAlergi.keterangan}
+                    onChange={(e) =>
+                        setFormAlergi((prev) => ({ ...prev, keterangan: e.target.value }))
+                    }
+                    placeholder="Keterangan tambahan (opsional)..."
+                    className="field-sizing-fixed h-16 text-xs resize-none"
+                />
+            </div>
+        </div>
+
+        {/* FOOTER AKSI */}
+        <DialogFooter className="px-4 py-3 border-t bg-background flex-row justify-end gap-2">
+            <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setModalAlergi(false)}
+            >
+                Batal
+            </Button>
+            <Button
+                type="button"
+                size="sm"
+                className="bg-blue-600 hover:bg-blue-700 text-white"
+                onClick={handleSimpanAlergi}
+            >
+                <Save className="h-3.5 w-3.5 mr-1.5" />
+                Simpan Alergi
+            </Button>
+        </DialogFooter>
+    </DialogContent>
+</Dialog>
 
             {/* MODAL 3: CATATAN DOKTER */}
             <Dialog open={modalCatatan} onOpenChange={setModalCatatan}>
