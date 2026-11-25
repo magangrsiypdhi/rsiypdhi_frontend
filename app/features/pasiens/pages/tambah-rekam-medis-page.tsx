@@ -4,25 +4,12 @@ import { useNavigate, useParams } from 'react-router'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { ButtonGroup } from '~/components/ui/button-group'
-import {
-    Card,
-    CardAction,
-    CardContent,
-    CardHeader,
-    CardTitle,
-} from '~/components/ui/card'
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
 import { Checkbox } from '~/components/ui/checkbox'
 import { Field, FieldContent, FieldGroup, FieldTitle } from '~/components/ui/field'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '~/components/ui/select'
-import { Separator } from '~/components/ui/separator'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '~/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~/components/ui/table'
 import { Textarea } from '~/components/ui/textarea'
 
@@ -119,8 +106,7 @@ type Diagnosis = { ps: 'P' | 'S' | 'DD'; diagnosis: string }
 type Obat = { nama: string; jumlah: string; aturan: string; catatan: string }
 
 // Kelas utilitas agar tinggi header Card super rapat dan konsisten
-const compactHeaderClass =
-    'flex flex-row items-center justify-between space-y-0 border-b px-2.5 py-1 [.border-b]:pb-1'
+const compactHeaderClass = 'flex flex-row items-center justify-between space-y-0 border-b px-2.5 py-1 [.border-b]:pb-1'
 const compactTitleClass = 'text-[11px] font-semibold leading-none tracking-tight'
 
 function TambahRekamMedisPage() {
@@ -138,9 +124,7 @@ function TambahRekamMedisPage() {
     const [daftarMasalah, setDaftarMasalah] = useState<Masalah[]>([
         { masalah: 'pusing', sasaran: 'Gejala dan keluhan pusing membaik, denging bagian telinga' },
     ])
-    const [sasaranUtama, setSasaranUtama] = useState(
-        'Gejala dan keluhan pusing membaik, denging bagian telinga',
-    )
+    const [sasaranUtama, setSasaranUtama] = useState('Gejala dan keluhan pusing membaik, denging bagian telinga')
 
     const [kasus, setKasus] = useState<'baru' | 'lama'>('baru')
     const [prioritas, setPrioritas] = useState<'primary' | 'secondary' | 'dd'>('primary')
@@ -168,9 +152,7 @@ function TambahRekamMedisPage() {
     const [penunjangText, setPenunjangText] = useState('Pemeriksaan Penunjang:')
 
     useEffect(() => {
-        const ringkasan = daftarObat
-            .map((o) => `R/ ${o.nama}, Jumlah: ${o.jumlah} (${o.aturan})`)
-            .join('\n')
+        const ringkasan = daftarObat.map((o) => `R/ ${o.nama}, Jumlah: ${o.jumlah} (${o.aturan})`).join('\n')
         setKuratifResep(ringkasan)
     }, [daftarObat])
 
@@ -263,9 +245,7 @@ function TambahRekamMedisPage() {
                         <ArrowLeft className="mr-1 h-3 w-3" />
                         Kembali
                     </Button>
-                    <h1 className="text-sm font-semibold leading-none tracking-tight">
-                        Tambah Rekam Medis Pasien
-                    </h1>
+                    <h1 className="text-sm font-semibold leading-none tracking-tight">Tambah Rekam Medis Pasien</h1>
                 </div>
                 <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
                     <span>dr. Airin Angelina, Sp. S</span>
@@ -304,9 +284,7 @@ function TambahRekamMedisPage() {
                                     orientation="horizontal"
                                     className="items-center justify-between *:data-[slot=field-label]:w-14"
                                 >
-                                    <FieldTitle className="text-[10.5px] text-muted-foreground">
-                                        No. RM
-                                    </FieldTitle>
+                                    <FieldTitle className="text-[10.5px] text-muted-foreground">No. RM</FieldTitle>
                                     <FieldContent className="items-end">
                                         <p className="font-mono text-[11px] font-bold">{rmId}</p>
                                     </FieldContent>
@@ -315,9 +293,7 @@ function TambahRekamMedisPage() {
                                     orientation="horizontal"
                                     className="items-center justify-between *:data-[slot=field-label]:w-14"
                                 >
-                                    <FieldTitle className="text-[10.5px] text-muted-foreground">
-                                        Nama
-                                    </FieldTitle>
+                                    <FieldTitle className="text-[10.5px] text-muted-foreground">Nama</FieldTitle>
                                     <FieldContent className="items-end">
                                         <p className="truncate text-right text-[11px] font-semibold uppercase">
                                             {nama}
@@ -356,9 +332,7 @@ function TambahRekamMedisPage() {
                     {/* Anamnesa: Subjektif & Objektif */}
                     <Card className="flex flex-col gap-0 bg-primary/5 py-0 xl:min-h-0 xl:flex-1">
                         <CardHeader className={`${compactHeaderClass} shrink-0`}>
-                            <CardTitle className={compactTitleClass}>
-                                Anamnesa
-                            </CardTitle>
+                            <CardTitle className={compactTitleClass}>Anamnesa</CardTitle>
                         </CardHeader>
                         <CardContent className="flex flex-col justify-between gap-1.5 p-1.5 xl:min-h-0 xl:flex-1">
                             {/* Subjektif */}
@@ -389,9 +363,7 @@ function TambahRekamMedisPage() {
                             <div className="flex flex-col justify-between rounded-md border border-border/60 bg-card/60 p-1.5 xl:min-h-0 xl:flex-[5.8]">
                                 <div className="mb-0.5 flex items-center gap-1.5 text-[9.5px] font-bold uppercase tracking-wider text-muted-foreground">
                                     <span>Obyektif :</span>
-                                    <span className="font-semibold text-foreground/80">
-                                        Pemeriksaan Fisik
-                                    </span>
+                                    <span className="font-semibold text-foreground/80">Pemeriksaan Fisik</span>
                                 </div>
                                 <div className="flex flex-col gap-1 xl:min-h-0 xl:flex-1 xl:justify-between">
                                     {objektifFields.map((field) => (
@@ -402,10 +374,7 @@ function TambahRekamMedisPage() {
                                             <Label className="truncate text-[10px] text-muted-foreground">
                                                 {field.label}
                                             </Label>
-                                            <Input
-                                                defaultValue={field.value}
-                                                className="h-5.5 px-1.5 text-[10.5px]"
-                                            />
+                                            <Input defaultValue={field.value} className="h-5.5 px-1.5 text-[10.5px]" />
                                         </div>
                                     ))}
 
@@ -540,7 +509,7 @@ function TambahRekamMedisPage() {
                                     onChange={(e) => setSasaran(e.target.value)}
                                     className="h-6 px-2 text-[11px]"
                                 />
-                               
+
                                 <Button
                                     type="button"
                                     variant="outline"
@@ -556,12 +525,8 @@ function TambahRekamMedisPage() {
                                 <Table>
                                     <TableHeader className="sticky top-0 bg-muted/80">
                                         <TableRow className="h-5">
-                                            <TableHead className="h-5 px-2 text-[10px]">
-                                                Nama Masalah
-                                            </TableHead>
-                                            <TableHead className="h-5 px-2 text-[10px]">
-                                                Sasaran
-                                            </TableHead>
+                                            <TableHead className="h-5 px-2 text-[10px]">Nama Masalah</TableHead>
+                                            <TableHead className="h-5 px-2 text-[10px]">Sasaran</TableHead>
                                             <TableHead className="h-5 w-7 px-1 text-center text-[10px]" />
                                         </TableRow>
                                     </TableHeader>
@@ -605,9 +570,7 @@ function TambahRekamMedisPage() {
 
                             <div className="shrink-0 space-y-0.5">
                                 <div className="flex items-center justify-between">
-                                    <span className="text-[10px] text-muted-foreground">
-                                        Sasaran Utama
-                                    </span>
+                                    <span className="text-[10px] text-muted-foreground">Sasaran Utama</span>
                                     <Button
                                         type="button"
                                         variant="outline"
@@ -728,12 +691,8 @@ function TambahRekamMedisPage() {
                                 <Table>
                                     <TableHeader className="sticky top-0 bg-muted/80">
                                         <TableRow className="h-5">
-                                            <TableHead className="h-5 w-12 px-2 text-[10px]">
-                                                PS
-                                            </TableHead>
-                                            <TableHead className="h-5 px-2 text-[10px]">
-                                                Diagnosis
-                                            </TableHead>
+                                            <TableHead className="h-5 w-12 px-2 text-[10px]">PS</TableHead>
+                                            <TableHead className="h-5 px-2 text-[10px]">Diagnosis</TableHead>
                                             <TableHead className="h-5 w-7 px-1 text-center text-[10px]" />
                                         </TableRow>
                                     </TableHeader>
@@ -742,10 +701,7 @@ function TambahRekamMedisPage() {
                                             daftarDiagnosa.map((item, index) => (
                                                 <TableRow key={`${item.diagnosis}-${index}`} className="h-6">
                                                     <TableCell className="px-2 py-0.5">
-                                                        <Badge
-                                                            variant="secondary"
-                                                            className="h-4 px-1.5 text-[9.5px]"
-                                                        >
+                                                        <Badge variant="secondary" className="h-4 px-1.5 text-[9.5px]">
                                                             {item.ps}
                                                         </Badge>
                                                     </TableCell>
@@ -785,9 +741,7 @@ function TambahRekamMedisPage() {
                     {/* Prosedur ICD 9 CM */}
                     <Card className="shrink-0 gap-0 bg-primary/5 py-0">
                         <CardHeader className={compactHeaderClass}>
-                            <CardTitle className={compactTitleClass}>
-                                Prosedur (ICD 9 CM)
-                            </CardTitle>
+                            <CardTitle className={compactTitleClass}>Prosedur (ICD 9 CM)</CardTitle>
                         </CardHeader>
                         <CardContent className="flex flex-col gap-1 p-2">
                             <div className="flex gap-1">
@@ -846,37 +800,20 @@ function TambahRekamMedisPage() {
                         <CardHeader className={`${compactHeaderClass} shrink-0`}>
                             <CardTitle className={compactTitleClass}>Tulis Resep</CardTitle>
                             <CardAction className="flex gap-1">
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="xs"
-                                    className="h-5 px-1.5 text-[9.5px]"
-                                >
+                                <Button type="button" variant="outline" size="xs" className="h-5 px-1.5 text-[9.5px]">
                                     Template
                                 </Button>
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="xs"
-                                    className="h-5 px-1.5 text-[9.5px]"
-                                >
+                                <Button type="button" variant="outline" size="xs" className="h-5 px-1.5 text-[9.5px]">
                                     Copy Resep
                                 </Button>
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="xs"
-                                    className="h-5 px-1.5 text-[9.5px]"
-                                >
+                                <Button type="button" variant="outline" size="xs" className="h-5 px-1.5 text-[9.5px]">
                                     Jadikan Template
                                 </Button>
                             </CardAction>
                         </CardHeader>
                         <CardContent className="flex flex-col gap-1.5 p-2 xl:min-h-0 xl:flex-1">
                             <div className="grid shrink-0 grid-cols-[82px_1fr] items-center gap-1.5">
-                                <Label className="text-[10px] text-muted-foreground">
-                                    Nama Obat & Dosis
-                                </Label>
+                                <Label className="text-[10px] text-muted-foreground">Nama Obat & Dosis</Label>
                                 <Input
                                     placeholder="Nama obat"
                                     value={namaObat}
@@ -886,28 +823,20 @@ function TambahRekamMedisPage() {
                             </div>
 
                             <div className="grid shrink-0 grid-cols-[82px_50px_36px_1fr] items-center gap-1.5">
-                                <Label className="text-[10px] text-muted-foreground">
-                                    Jumlah
-                                </Label>
+                                <Label className="text-[10px] text-muted-foreground">Jumlah</Label>
                                 <Input
                                     value={jumlahObat}
                                     onChange={(e) => setJumlahObat(e.target.value)}
                                     className="h-6 px-1.5 font-mono text-[11px]"
                                 />
-                                <Label className="text-right text-[10px] text-muted-foreground">
-                                    Aturan
-                                </Label>
-                                <Select value={aturanObat} onValueChange={setAturanObat}>
+                                <Label className="text-right text-[10px] text-muted-foreground">Aturan</Label>
+                                <Select value={aturanObat} onValueChange={(value) => setAturanObat(value ?? '')}>
                                     <SelectTrigger className="!h-6 w-full px-2 font-mono text-[11px]">
                                         <SelectValue placeholder="Pilih aturan" />
                                     </SelectTrigger>
                                     <SelectContent>
                                         {arutanObatOptions.map((opsi) => (
-                                            <SelectItem
-                                                key={opsi}
-                                                value={opsi}
-                                                className="font-mono text-[11px]"
-                                            >
+                                            <SelectItem key={opsi} value={opsi} className="font-mono text-[11px]">
                                                 {opsi}
                                             </SelectItem>
                                         ))}
@@ -916,9 +845,7 @@ function TambahRekamMedisPage() {
                             </div>
 
                             <div className="grid shrink-0 grid-cols-[82px_1fr_auto_auto] items-center gap-1">
-                                <Label className="text-[10px] text-muted-foreground">
-                                    Catatan *
-                                </Label>
+                                <Label className="text-[10px] text-muted-foreground">Catatan *</Label>
                                 <Input
                                     placeholder="Catatan resep"
                                     value={catatanObat}
@@ -951,18 +878,12 @@ function TambahRekamMedisPage() {
                                 <Table>
                                     <TableHeader className="sticky top-0 bg-muted/80">
                                         <TableRow className="h-5">
-                                            <TableHead className="h-5 px-2 text-[10px]">
-                                                Nama
-                                            </TableHead>
-                                            <TableHead className="h-5 w-11 px-1 text-center text-[10px]">
-                                                Jml
-                                            </TableHead>
+                                            <TableHead className="h-5 px-2 text-[10px]">Nama</TableHead>
+                                            <TableHead className="h-5 w-11 px-1 text-center text-[10px]">Jml</TableHead>
                                             <TableHead className="h-5 w-14 px-1 text-center text-[10px]">
                                                 Aturan
                                             </TableHead>
-                                            <TableHead className="h-5 px-2 text-[10px]">
-                                                Catatan
-                                            </TableHead>
+                                            <TableHead className="h-5 px-2 text-[10px]">Catatan</TableHead>
                                         </TableRow>
                                     </TableHeader>
                                     <TableBody>
@@ -995,9 +916,7 @@ function TambahRekamMedisPage() {
                         </CardHeader>
                         <CardContent className="flex flex-col justify-between gap-1 p-2 xl:min-h-0 xl:flex-1">
                             <div className="grid grid-cols-[70px_1fr] items-center gap-1.5">
-                                <Label className="text-[10px] text-muted-foreground">
-                                    Preventif
-                                </Label>
+                                <Label className="text-[10px] text-muted-foreground">Preventif</Label>
                                 <Input
                                     value={preventif}
                                     onChange={(e) => setPreventif(e.target.value)}
@@ -1005,9 +924,7 @@ function TambahRekamMedisPage() {
                                 />
                             </div>
                             <div className="grid grid-cols-[70px_1fr] items-center gap-1.5">
-                                <Label className="text-[10px] text-muted-foreground">
-                                    Promotif
-                                </Label>
+                                <Label className="text-[10px] text-muted-foreground">Promotif</Label>
                                 <Input
                                     value={promotif}
                                     onChange={(e) => setPromotif(e.target.value)}
@@ -1015,9 +932,7 @@ function TambahRekamMedisPage() {
                                 />
                             </div>
                             <div className="grid grid-cols-[70px_1fr] items-center gap-1.5">
-                                <Label className="text-[10px] text-muted-foreground">
-                                    Rehabilitatif
-                                </Label>
+                                <Label className="text-[10px] text-muted-foreground">Rehabilitatif</Label>
                                 <Input
                                     value={rehabilitatif}
                                     onChange={(e) => setRehabilitatif(e.target.value)}
@@ -1025,9 +940,7 @@ function TambahRekamMedisPage() {
                                 />
                             </div>
                             <div className="grid grid-cols-[70px_1fr] items-center gap-1.5">
-                                <Label className="text-[10px] text-muted-foreground">
-                                    Kuratif
-                                </Label>
+                                <Label className="text-[10px] text-muted-foreground">Kuratif</Label>
                                 <Input
                                     value={kuratifCatatan}
                                     onChange={(e) => setKuratifCatatan(e.target.value)}
@@ -1044,9 +957,7 @@ function TambahRekamMedisPage() {
                                 />
                             </div>
                             <div className="grid grid-cols-[70px_1fr] items-start gap-1.5">
-                                <Label className="pt-1 text-[10px] text-muted-foreground">
-                                    Penunjang
-                                </Label>
+                                <Label className="pt-1 text-[10px] text-muted-foreground">Penunjang</Label>
                                 <Textarea
                                     rows={1}
                                     value={penunjangText}
@@ -1060,9 +971,7 @@ function TambahRekamMedisPage() {
                     {/* Tindakan Dokter (Billing) */}
                     <Card className="shrink-0 gap-0 bg-primary/5 py-0">
                         <CardHeader className={compactHeaderClass}>
-                            <CardTitle className={compactTitleClass}>
-                                Tindakan Dokter (Billing)
-                            </CardTitle>
+                            <CardTitle className={compactTitleClass}>Tindakan Dokter (Billing)</CardTitle>
                             <CardAction>
                                 <ButtonGroup>
                                     <Button
@@ -1266,9 +1175,7 @@ function TambahRekamMedisPage() {
                                     </div>
 
                                     <div className="shrink-0 space-y-1">
-                                        <p className="text-[10px] font-medium text-muted-foreground">
-                                            Konsultasi
-                                        </p>
+                                        <p className="text-[10px] font-medium text-muted-foreground">Konsultasi</p>
                                         <div className="grid grid-cols-2 gap-1.5">
                                             <Button
                                                 type="button"
@@ -1311,9 +1218,7 @@ function TambahRekamMedisPage() {
                                                             key={item.tanggal}
                                                             onClick={() => setSelectedHistoriIdx(idx)}
                                                             className={`h-5 cursor-pointer ${
-                                                                selectedHistoriIdx === idx
-                                                                    ? 'bg-muted font-medium'
-                                                                    : ''
+                                                                selectedHistoriIdx === idx ? 'bg-muted font-medium' : ''
                                                             }`}
                                                         >
                                                             <TableCell className="px-1.5 py-0.5 text-[9.5px] whitespace-nowrap">
@@ -1353,9 +1258,7 @@ function TambahRekamMedisPage() {
                                 <Label className="flex items-center gap-1.5 text-[10.5px] font-normal leading-tight">
                                     <Checkbox
                                         checked={catatRiwayat}
-                                        onCheckedChange={(checked) =>
-                                            setCatatRiwayat(checked === true)
-                                        }
+                                        onCheckedChange={(checked) => setCatatRiwayat(checked === true)}
                                         className="h-3.5 w-3.5"
                                     />
                                     Catat di Riwayat Medis Penting (PRMRJ)

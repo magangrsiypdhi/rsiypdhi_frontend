@@ -1,3 +1,4 @@
+import { ChevronRightIcon } from 'lucide-react'
 import * as React from 'react'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '~/components/ui/collapsible'
 import {
@@ -10,7 +11,6 @@ import {
     SidebarMenuSubButton,
     SidebarMenuSubItem,
 } from '~/components/ui/sidebar'
-import { ChevronRightIcon } from 'lucide-react'
 
 export type NavItem = {
     title: string
@@ -37,11 +37,7 @@ function NavSubItem({ item }: { item: NavItem }) {
     }
 
     return (
-        <Collapsible
-            defaultOpen={item.isActive}
-            className="group/collapsible"
-            render={<SidebarMenuSubItem />}
-        >
+        <Collapsible defaultOpen={item.isActive} className="group/collapsible" render={<SidebarMenuSubItem />}>
             <CollapsibleTrigger render={<SidebarMenuSubButton render={<button type="button" />} />}>
                 {item.icon}
                 <span>{item.title}</span>
@@ -62,11 +58,7 @@ function NavMenuItem({ item }: { item: NavItem }) {
     if (!hasChildren(item)) {
         return (
             <SidebarMenuItem>
-                <SidebarMenuButton
-                    isActive={item.isActive}
-                    tooltip={item.title}
-                    render={<a href={item.url ?? '#'} />}
-                >
+                <SidebarMenuButton isActive={item.isActive} tooltip={item.title} render={<a href={item.url ?? '#'} />}>
                     {item.icon}
                     <span>{item.title}</span>
                 </SidebarMenuButton>
@@ -75,11 +67,7 @@ function NavMenuItem({ item }: { item: NavItem }) {
     }
 
     return (
-        <Collapsible
-            defaultOpen={item.isActive}
-            className="group/collapsible"
-            render={<SidebarMenuItem />}
-        >
+        <Collapsible defaultOpen={item.isActive} className="group/collapsible" render={<SidebarMenuItem />}>
             <CollapsibleTrigger render={<SidebarMenuButton tooltip={item.title} />}>
                 {item.icon}
                 <span>{item.title}</span>

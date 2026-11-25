@@ -26,12 +26,7 @@ export default function RegisterPage() {
                             </Field>
                             <Field>
                                 <FieldLabel htmlFor="checkout-7j9-card-number-uw1">Password</FieldLabel>
-                                <Input
-                                    id="checkout-7j9-card-number-uw1"
-                                    placeholder="••••••••"
-                                    type="password"
-                                    required
-                                />
+                                <Input id="checkout-7j9-card-number-uw1" placeholder="••••••••" type="text" required />
 
                                 <div className="flex items-center justify-between">
                                     <FieldDescription>Masukkan password anda</FieldDescription>
