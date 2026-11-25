@@ -21,6 +21,35 @@ import { Separator } from '~/components/ui/separator'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~/components/ui/table'
 import { Textarea } from '~/components/ui/textarea'
 
+type RawatType = 'RJ' | 'RI'
+type TabType = 'dokter' | 'coding'
+type PageState = {
+    trxId: string
+    rawat: RawatType
+    tanggal: string
+    doctorId: string
+    justMyDoctor: boolean
+    diagnosisTab: TabType
+    procedureTab: TabType
+    identitas: any
+    posisi: any
+    pemeriksaanTerakhir: any
+    catatanPasien: string
+    riwayatList: any[]
+    klinis: any
+    frame8Visible: boolean
+    frBesar: {
+        title: string
+        text: string
+        showRadGrid?: boolean
+    } | null
+    modalAlergi: boolean
+    inputAlergi: string
+    modalCatatan: boolean
+    inputCatatan: string
+    modalUnload: boolean
+}
+
 export default function DetailPasienPage() {
     const params = useParams()
     const pasienId = params.pasienId || params.rmId || ''
@@ -28,38 +57,58 @@ export default function DetailPasienPage() {
     const navigate = useNavigate()
 
     const TRX_ID = searchParams.get('trx_id') || ''
-    const Perawatan = (searchParams.get('perawatan') as 'RJ' | 'RI') || 'RJ'
+    const Perawatan = (searchParams.get('perawatan') as RawatType) || 'RJ'
     const DR_ID = searchParams.get('dr_id') || ''
     const NM_DOKTER = searchParams.get('nm_dokter') || ''
     const ONPROSES = searchParams.get('on_proses') === 'true'
 
-    const [TrxID, setTrxID] = useState<string>(TRX_ID)
-    const [Rawat, setRawat] = useState<'RJ' | 'RI'>(Perawatan)
-    const [TGLP, setTGLP] = useState<string>('')
-    const [sDrPemeriksa, setSDrPemeriksa] = useState<string>(DR_ID)
-    const [justMyDoctor, setJustMyDoctor] = useState<boolean>(true)
+    const [state, setState] = useState<PageState>({
+        trxId: TRX_ID,
+        rawat: Perawatan,
+        tanggal: '',
+        doctorId: DR_ID,
+        justMyDoctor: true,
+        diagnosisTab: 'dokter',
+        procedureTab: 'dokter',
+        identitas: null,
+        posisi: null,
+        pemeriksaanTerakhir: null,
+        catatanPasien: '',
+        riwayatList: [],
+        klinis: null,
+        frame8Visible: false,
+        frBesar: null,
+        modalAlergi: false,
+        inputAlergi: '',
+        modalCatatan: false,
+        inputCatatan: '',
+        modalUnload: false,
+    })
 
-    const [diagnosisTab, setDiagnosisTab] = useState<'dokter' | 'coding'>('dokter')
-    const [procedureTab, setProcedureTab] = useState<'dokter' | 'coding'>('dokter')
+    const {
+        trxId: TrxID,
+        rawat: Rawat,
+        tanggal: TGLP,
+        doctorId: sDrPemeriksa,
+        justMyDoctor,
+        diagnosisTab,
+        procedureTab,
+        identitas,
+        posisi,
+        pemeriksaanTerakhir,
+        catatanPasien,
+        riwayatList,
+        klinis,
+        frame8Visible,
+        frBesar,
+        modalAlergi,
+        inputAlergi,
+        modalCatatan,
+        inputCatatan,
+        modalUnload,
+    } = state
 
-    const [identitas, setIdentitas] = useState<any>(null)
-    const [posisi, setPosisi] = useState<any>(null)
-    const [pemeriksaanTerakhir, setPemeriksaanTerakhir] = useState<any>(null)
-    const [catatanPasien, setCatatanPasien] = useState<string>('')
-    const [riwayatList, setRiwayatList] = useState<any[]>([])
-    const [klinis, setKlinis] = useState<any>(null)
-
-    const [frame8Visible, setFrame8Visible] = useState<boolean>(false)
-    const [frBesar, setFrBesar] = useState<{
-        title: string
-        text: string
-        showRadGrid?: boolean
-    } | null>(null)
-    const [modalAlergi, setModalAlergi] = useState<boolean>(false)
-    const [inputAlergi, setInputAlergi] = useState<string>('')
-    const [modalCatatan, setModalCatatan] = useState<boolean>(false)
-    const [inputCatatan, setInputCatatan] = useState<string>('')
-    const [modalUnload, setModalUnload] = useState<boolean>(false)
+    const updateState = (patch: Partial<PageState>) => setState((prev) => ({ ...prev, ...patch }))
 
     const loadRiwayat = useCallback(
         async (filterDokter: boolean) => {
@@ -68,10 +117,13 @@ export default function DetailPasienPage() {
                 params: { dr_id: filterDokter ? DR_ID : '' },
             })
             const rows = res.data || []
-            setRiwayatList(rows)
+            updateState({ riwayatList: rows })
             if (rows.length > 0) {
-                setTrxID((prev) => prev || rows[0].TRX_ID)
-                setRawat((prev) => prev || rows[0].RAWAT)
+                setState((prev) => ({
+                    ...prev,
+                    trxId: prev.trxId || rows[0].TRX_ID,
+                    rawat: prev.rawat || rows[0].RAWAT,
+                }))
             }
         },
         [pasienId, DR_ID],
@@ -82,7 +134,7 @@ export default function DetailPasienPage() {
         const res = await axios.get(`/api/rme/kunjungan/${selectedId}`, {
             params: { rawat: selectedRawat },
         })
-        setKlinis(res.data)
+        updateState({ klinis: res.data })
     }, [])
 
     useEffect(() => {
@@ -98,16 +150,16 @@ export default function DetailPasienPage() {
                 },
             })
             .then((res) => {
-                setIdentitas(res.data.identitas)
-                setPosisi(res.data.posisi)
-                setCatatanPasien(res.data.catatanPasien || '')
+                updateState({ identitas: res.data.identitas })
+                updateState({ posisi: res.data.posisi })
+                updateState({ catatanPasien: res.data.catatanPasien || '' })
                 const last = res.data.pemeriksaanTerakhir
                 if (last) {
-                    setPemeriksaanTerakhir(last)
-                    setTrxID(last.TrxID)
-                    setRawat(last.Rawat)
-                    setTGLP(last.DateTime)
-                    if (last.Rawat === 'RI') setFrame8Visible(true)
+                    updateState({ pemeriksaanTerakhir: last })
+                    updateState({ trxId: last.TrxID })
+                    updateState({ rawat: last.Rawat })
+                    updateState({ tanggal: last.DateTime })
+                    if (last.Rawat === 'RI') updateState({ frame8Visible: true })
                 }
             })
     }, [pasienId, TRX_ID, Perawatan, DR_ID, ONPROSES])
@@ -123,11 +175,11 @@ export default function DetailPasienPage() {
     }, [TrxID, Rawat, loadDetailKunjungan])
 
     const handleRowClick = (row: any) => {
-        setTrxID(row.TRX_ID)
-        setTGLP(row.TANGGAL)
-        setRawat(row.RAWAT)
-        setSDrPemeriksa(row.DR_ID || '')
-        setFrame8Visible(row.RAWAT === 'RI')
+        updateState({ trxId: row.TRX_ID })
+        updateState({ tanggal: row.TANGGAL })
+        updateState({ rawat: row.RAWAT })
+        updateState({ doctorId: row.DR_ID || '' })
+        updateState({ frame8Visible: row.RAWAT === 'RI' })
     }
 
     const handleCommand1 = async (copyResep = false) => {
@@ -161,8 +213,8 @@ export default function DetailPasienPage() {
         await axios.patch(`/api/rme/pasien/${pasienId}/alergi`, {
             alergi: inputAlergi,
         })
-        setIdentitas((prev: any) => ({ ...prev, ALERGI: inputAlergi }))
-        setModalAlergi(false)
+        setState((prev) => ({ ...prev, identitas: { ...prev.identitas, ALERGI: inputAlergi } }))
+        updateState({ modalAlergi: false })
     }
 
     const handleSimpanCatatanDokter = async () => {
@@ -170,8 +222,8 @@ export default function DetailPasienPage() {
             catatan: inputCatatan,
             dr_id: DR_ID,
         })
-        setCatatanPasien(inputCatatan)
-        setModalCatatan(false)
+        updateState({ catatanPasien: inputCatatan })
+        updateState({ modalCatatan: false })
     }
 
     const handleCommand16Icare = async () => {
@@ -200,7 +252,7 @@ export default function DetailPasienPage() {
 
     const handleCmdClose = () => {
         if (ONPROSES) {
-            setModalUnload(true)
+            updateState({ modalUnload: true })
         } else {
             navigate(-1)
         }
@@ -213,12 +265,12 @@ export default function DetailPasienPage() {
                 perawatan: Perawatan,
                 action,
             })
-            setModalUnload(false)
+            updateState({ modalUnload: false })
             navigate(-1)
         } catch (err: any) {
             if (err.response?.data?.status === 'MISSING_DIAGNOSA') {
                 alert(err.response.data.message)
-                setModalUnload(false)
+                updateState({ modalUnload: false })
                 handleCommand1(false)
             }
         }
@@ -434,8 +486,8 @@ export default function DetailPasienPage() {
                                         className="h-7 px-2"
                                         title="Ubah Catatan Alergi"
                                         onClick={() => {
-                                            setInputAlergi(identitas?.ALERGI || '')
-                                            setModalAlergi(true)
+                                            updateState({ inputAlergi: identitas?.ALERGI || '' })
+                                            updateState({ modalAlergi: true })
                                         }}
                                     >
                                         <Plus className="h-3.5 w-3.5" />
@@ -447,8 +499,8 @@ export default function DetailPasienPage() {
                                         className="h-7 px-2 text-[10px] font-bold"
                                         title="Ubah Catatan Penting Dokter"
                                         onClick={() => {
-                                            setInputCatatan(catatanPasien)
-                                            setModalCatatan(true)
+                                            updateState({ inputCatatan: catatanPasien })
+                                            updateState({ modalCatatan: true })
                                         }}
                                     >
                                         CTT
@@ -462,8 +514,8 @@ export default function DetailPasienPage() {
                     <Card
                         onClick={() => {
                             if (pemeriksaanTerakhir) {
-                                setTrxID(pemeriksaanTerakhir.TrxID)
-                                setRawat(pemeriksaanTerakhir.Rawat)
+                                updateState({ trxId: pemeriksaanTerakhir.TrxID })
+                                updateState({ rawat: pemeriksaanTerakhir.Rawat })
                             }
                         }}
                         className="gap-0 bg-primary/5 py-0 shrink-0 cursor-pointer hover:bg-primary/10 transition-colors"
@@ -498,7 +550,7 @@ export default function DetailPasienPage() {
                                     size="xs"
                                     className="flex-1 min-w-0 text-xs truncate bg-orange-500 text-white hover:bg-orange-600 border-orange-500"
                                     onClick={() => {
-                                        setJustMyDoctor(false)
+                                        updateState({ justMyDoctor: false })
                                         loadRiwayat(false)
                                     }}
                                 >
@@ -512,7 +564,7 @@ export default function DetailPasienPage() {
                                         checked={justMyDoctor}
                                         onCheckedChange={(val) => {
                                             const checked = Boolean(val)
-                                            setJustMyDoctor(checked)
+                                            updateState({ justMyDoctor: checked })
                                             loadRiwayat(checked)
                                         }}
                                     />
@@ -596,9 +648,11 @@ export default function DetailPasienPage() {
                                     <Textarea
                                         readOnly
                                         onDoubleClick={() =>
-                                            setFrBesar({
-                                                title: 'PEMERIKSAAN',
-                                                text: formatPemeriksaanText(),
+                                            updateState({
+                                                frBesar: {
+                                                    title: 'PEMERIKSAAN',
+                                                    text: formatPemeriksaanText(),
+                                                },
                                             })
                                         }
                                         value={formatPemeriksaanText()}
@@ -635,9 +689,11 @@ export default function DetailPasienPage() {
                                     <Textarea
                                         readOnly
                                         onDoubleClick={() =>
-                                            setFrBesar({
-                                                title: 'TINDAKAN',
-                                                text: formatTindakanText(),
+                                            updateState({
+                                                frBesar: {
+                                                    title: 'TINDAKAN',
+                                                    text: formatTindakanText(),
+                                                },
                                             })
                                         }
                                         value={formatTindakanText()}
@@ -661,7 +717,7 @@ export default function DetailPasienPage() {
                                                     size="xs"
                                                     variant={diagnosisTab === 'dokter' ? 'secondary' : 'ghost'}
                                                     className="text-[11px] px-2"
-                                                    onClick={() => setDiagnosisTab('dokter')}
+                                                    onClick={() => updateState({ diagnosisTab: 'dokter' })}
                                                 >
                                                     Diagnosa Dokter
                                                 </Button>
@@ -670,7 +726,7 @@ export default function DetailPasienPage() {
                                                     size="xs"
                                                     variant={diagnosisTab === 'coding' ? 'secondary' : 'ghost'}
                                                     className="text-[11px] px-2"
-                                                    onClick={() => setDiagnosisTab('coding')}
+                                                    onClick={() => updateState({ diagnosisTab: 'coding' })}
                                                 >
                                                     Diagnosa Coding
                                                 </Button>
@@ -692,15 +748,17 @@ export default function DetailPasienPage() {
                                         <Textarea
                                             readOnly
                                             onDoubleClick={() =>
-                                                setFrBesar({
-                                                    title: 'DIAGNOSA',
-                                                    text: (
-                                                        (diagnosisTab === 'dokter'
-                                                            ? klinis?.diagnosa
-                                                            : klinis?.diagnosaCoding) || []
-                                                    )
-                                                        .map((d: string, i: number) => `${i + 1}. ${d}`)
-                                                        .join('\n'),
+                                                updateState({
+                                                    frBesar: {
+                                                        title: 'DIAGNOSA',
+                                                        text: (
+                                                            (diagnosisTab === 'dokter'
+                                                                ? klinis?.diagnosa
+                                                                : klinis?.diagnosaCoding) || []
+                                                        )
+                                                            .map((d: string, i: number) => `${i + 1}. ${d}`)
+                                                            .join('\n'),
+                                                    },
                                                 })
                                             }
                                             value={
@@ -732,7 +790,7 @@ export default function DetailPasienPage() {
                                                     size="xs"
                                                     variant={procedureTab === 'dokter' ? 'secondary' : 'ghost'}
                                                     className="text-[11px] px-2"
-                                                    onClick={() => setProcedureTab('dokter')}
+                                                    onClick={() => updateState({ procedureTab: 'dokter' })}
                                                 >
                                                     Procedure Dokter
                                                 </Button>
@@ -741,7 +799,7 @@ export default function DetailPasienPage() {
                                                     size="xs"
                                                     variant={procedureTab === 'coding' ? 'secondary' : 'ghost'}
                                                     className="text-[11px] px-2"
-                                                    onClick={() => setProcedureTab('coding')}
+                                                    onClick={() => updateState({ procedureTab: 'coding' })}
                                                 >
                                                     Procedure Coding
                                                 </Button>
@@ -764,18 +822,20 @@ export default function DetailPasienPage() {
                                         <Textarea
                                             readOnly
                                             onDoubleClick={() =>
-                                                setFrBesar({
-                                                    title: 'PROSEDUR',
-                                                    text: (
-                                                        (procedureTab === 'dokter'
-                                                            ? klinis?.prosedurDokter
-                                                            : klinis?.prosedurCoding) || []
-                                                    )
-                                                        .map(
-                                                            (p: any, i: number) =>
-                                                                `${i + 1}. ${p.NAMA} (${p.ICD9 || ''})`,
+                                                updateState({
+                                                    frBesar: {
+                                                        title: 'PROSEDUR',
+                                                        text: (
+                                                            (procedureTab === 'dokter'
+                                                                ? klinis?.prosedurDokter
+                                                                : klinis?.prosedurCoding) || []
                                                         )
-                                                        .join('\n'),
+                                                            .map(
+                                                                (p: any, i: number) =>
+                                                                    `${i + 1}. ${p.NAMA} (${p.ICD9 || ''})`,
+                                                            )
+                                                            .join('\n'),
+                                                    },
                                                 })
                                             }
                                             value={(
@@ -803,9 +863,11 @@ export default function DetailPasienPage() {
                                                 variant="outline"
                                                 onClick={async () => {
                                                     const res = await axios.get(`/api/rme/laporan/lab/${TrxID}`)
-                                                    setFrBesar({
-                                                        title: 'CETAK HASIL LAB',
-                                                        text: JSON.stringify(res.data, null, 2),
+                                                    updateState({
+                                                        frBesar: {
+                                                            title: 'CETAK HASIL LAB',
+                                                            text: JSON.stringify(res.data, null, 2),
+                                                        },
                                                     })
                                                 }}
                                             >
@@ -817,9 +879,11 @@ export default function DetailPasienPage() {
                                         <Textarea
                                             readOnly
                                             onDoubleClick={() =>
-                                                setFrBesar({
-                                                    title: 'HASIL LABORATORIUM',
-                                                    text: formatLabText(),
+                                                updateState({
+                                                    frBesar: {
+                                                        title: 'HASIL LABORATORIUM',
+                                                        text: formatLabText(),
+                                                    },
                                                 })
                                             }
                                             value={formatLabText()}
@@ -839,9 +903,11 @@ export default function DetailPasienPage() {
                                                 variant="outline"
                                                 onClick={async () => {
                                                     const res = await axios.get(`/api/rme/laporan/rad/${TrxID}`)
-                                                    setFrBesar({
-                                                        title: 'CETAK HASIL RADIOLOGI',
-                                                        text: JSON.stringify(res.data, null, 2),
+                                                    updateState({
+                                                        frBesar: {
+                                                            title: 'CETAK HASIL RADIOLOGI',
+                                                            text: JSON.stringify(res.data, null, 2),
+                                                        },
                                                     })
                                                 }}
                                             >
@@ -853,10 +919,12 @@ export default function DetailPasienPage() {
                                         <Textarea
                                             readOnly
                                             onDoubleClick={() =>
-                                                setFrBesar({
-                                                    title: 'HASIL RADIOLOGI',
-                                                    text: formatRadText(),
-                                                    showRadGrid: true,
+                                                updateState({
+                                                    frBesar: {
+                                                        title: 'HASIL RADIOLOGI',
+                                                        text: formatRadText(),
+                                                        showRadGrid: true,
+                                                    },
                                                 })
                                             }
                                             value={formatRadText()}
@@ -881,9 +949,11 @@ export default function DetailPasienPage() {
                                         <Textarea
                                             readOnly
                                             onDoubleClick={() =>
-                                                setFrBesar({
-                                                    title: 'CATATAN PENTING',
-                                                    text: catatanPasien,
+                                                updateState({
+                                                    frBesar: {
+                                                        title: 'CATATAN PENTING',
+                                                        text: catatanPasien,
+                                                    },
                                                 })
                                             }
                                             value={catatanPasien}
@@ -914,9 +984,11 @@ export default function DetailPasienPage() {
                                         <Textarea
                                             readOnly
                                             onDoubleClick={() =>
-                                                setFrBesar({
-                                                    title: 'RESEP YANG DIBERIKAN',
-                                                    text: klinis?.resep || '',
+                                                updateState({
+                                                    frBesar: {
+                                                        title: 'RESEP YANG DIBERIKAN',
+                                                        text: klinis?.resep || '',
+                                                    },
                                                 })
                                             }
                                             value={klinis?.resep || ''}
@@ -1020,9 +1092,11 @@ export default function DetailPasienPage() {
                                 className="h-full text-[10px] px-1 leading-tight whitespace-normal"
                                 onClick={async () => {
                                     const res = await axios.get(`/api/rme/laporan/mcu/${TrxID}`)
-                                    setFrBesar({
-                                        title: 'HASIL MCU',
-                                        text: JSON.stringify(res.data, null, 2),
+                                    updateState({
+                                        frBesar: {
+                                            title: 'HASIL MCU',
+                                            text: JSON.stringify(res.data, null, 2),
+                                        },
                                     })
                                 }}
                             >
@@ -1079,7 +1153,7 @@ export default function DetailPasienPage() {
                                     type="button"
                                     size="sm"
                                     variant="destructive"
-                                    onClick={() => setFrame8Visible(false)}
+                                    onClick={() => updateState({ frame8Visible: false })}
                                 >
                                     Tutup
                                 </Button>
@@ -1095,7 +1169,7 @@ export default function DetailPasienPage() {
             </div>
 
             {/* MODAL 1: ZOOM TEKS & LINK PACS RADIOLOGI */}
-            <Dialog open={Boolean(frBesar)} onOpenChange={() => setFrBesar(null)}>
+            <Dialog open={Boolean(frBesar)} onOpenChange={() => updateState({ frBesar: null })}>
                 <DialogContent className="max-w-2xl">
                     <DialogHeader>
                         <DialogTitle>{frBesar?.title}</DialogTitle>
@@ -1127,14 +1201,14 @@ export default function DetailPasienPage() {
             </Dialog>
 
             {/* MODAL 2: CATATAN ALERGI */}
-            <Dialog open={modalAlergi} onOpenChange={setModalAlergi}>
+            <Dialog open={modalAlergi} onOpenChange={(open) => updateState({ modalAlergi: open })}>
                 <DialogContent className="max-w-md">
                     <DialogHeader>
                         <DialogTitle>Catatan Alergi</DialogTitle>
                     </DialogHeader>
-                    <Input value={inputAlergi} onChange={(e) => setInputAlergi(e.target.value)} />
+                    <Input value={inputAlergi} onChange={(e) => updateState({ inputAlergi: e.target.value })} />
                     <DialogFooter>
-                        <Button type="button" variant="outline" onClick={() => setModalAlergi(false)}>
+                        <Button type="button" variant="outline" onClick={() => updateState({ modalAlergi: false })}>
                             Cancel
                         </Button>
                         <Button type="button" onClick={handleSimpanAlergi}>
@@ -1145,18 +1219,18 @@ export default function DetailPasienPage() {
             </Dialog>
 
             {/* MODAL 3: CATATAN DOKTER */}
-            <Dialog open={modalCatatan} onOpenChange={setModalCatatan}>
+            <Dialog open={modalCatatan} onOpenChange={(open) => updateState({ modalCatatan: open })}>
                 <DialogContent className="max-w-md">
                     <DialogHeader>
                         <DialogTitle>Catatan Dokter</DialogTitle>
                     </DialogHeader>
                     <Textarea
                         value={inputCatatan}
-                        onChange={(e) => setInputCatatan(e.target.value)}
+                        onChange={(e) => updateState({ inputCatatan: e.target.value })}
                         className="field-sizing-fixed h-32 resize-none overflow-y-auto break-words"
                     />
                     <DialogFooter>
-                        <Button type="button" variant="outline" onClick={() => setModalCatatan(false)}>
+                        <Button type="button" variant="outline" onClick={() => updateState({ modalCatatan: false })}>
                             Cancel
                         </Button>
                         <Button type="button" onClick={handleSimpanCatatanDokter}>
@@ -1167,7 +1241,7 @@ export default function DetailPasienPage() {
             </Dialog>
 
             {/* MODAL 4: VALIDASI FORM_UNLOAD */}
-            <Dialog open={modalUnload} onOpenChange={setModalUnload}>
+            <Dialog open={modalUnload} onOpenChange={(open) => updateState({ modalUnload: open })}>
                 <DialogContent className="max-w-md">
                     <DialogHeader>
                         <DialogTitle>Konfirmasi Keluar</DialogTitle>
@@ -1187,7 +1261,7 @@ export default function DetailPasienPage() {
                         <Button type="button" variant="secondary" onClick={() => handleConfirmUnload('no')}>
                             No (Belum Selesai Diperiksa)
                         </Button>
-                        <Button type="button" variant="outline" onClick={() => setModalUnload(false)}>
+                        <Button type="button" variant="outline" onClick={() => updateState({ modalUnload: false })}>
                             Cancel
                         </Button>
                     </div>
