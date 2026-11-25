@@ -42,8 +42,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         },
     })
 
-    console.log(menuListData)
-
     return (
         <Sidebar collapsible="offcanvas" {...props} variant="floating">
             <SidebarHeader>
