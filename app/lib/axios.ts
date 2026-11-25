@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { logFn } from './utils'
 
 export const apiInternal = axios.create({
     baseURL: import.meta.env.VITE_BACKEND_URL,
@@ -12,14 +13,14 @@ export const apiInternal = axios.create({
 apiInternal.interceptors.request.use(
     function (config) {
         // Do something before request is sent
-        console.group(`🚀 API REQUEST: ${config.method?.toUpperCase()}`)
-        console.log('Base URL:', config.baseURL)
-        console.log('Endpoint:', config.url)
-        console.log('Method:', config.method?.toUpperCase())
-        console.log('Headers:', config.headers)
-        console.log('Request Data:', config.data)
-
-        console.groupEnd()
+        logFn()({
+            ApiRequest: `${config.method?.toUpperCase()}`,
+            BaseURL: config.url,
+            Endpoint: config.url,
+            Method: config.method?.toUpperCase(),
+            Headers: config.headers,
+            RequestData: config.data,
+        })
         return config
     },
     function (error) {
@@ -33,11 +34,13 @@ apiInternal.interceptors.response.use(
     function (response) {
         // Any status code that lie within the range of 2xx cause this function to trigger
         // Do something with response data
+        logFn()({ ApiResponseIntercept: response.data })
         return response.data
     },
     function (error) {
         // Any status codes that falls outside the range of 2xx cause this function to trigger
         // Do something with response error
+        logFn()({ ApiErrorIntercept: error })
         return Promise.reject(error)
     },
 )

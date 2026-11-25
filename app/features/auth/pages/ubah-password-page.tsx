@@ -45,7 +45,7 @@ export default function UbahPasswordPage() {
                     description: 'Password berhasil diubah. Silakan login dengan password baru.',
                 })
 
-                navigate('/login')
+                navigate('/login', { replace: true })
             } catch (error) {
                 const getErrorData = getErrorOnCatch(error)
 
@@ -105,7 +105,7 @@ export default function UbahPasswordPage() {
                                                 id={field.name}
                                                 name={field.name}
                                                 placeholder="••••••••"
-                                                type="password"
+                                                type="text"
                                                 autoComplete="new-password"
                                                 value={field.state.value}
                                                 onBlur={field.handleBlur}
@@ -125,7 +125,7 @@ export default function UbahPasswordPage() {
                                                 id={field.name}
                                                 name={field.name}
                                                 placeholder="••••••••"
-                                                type="password"
+                                                type="text"
                                                 autoComplete="new-password"
                                                 value={field.state.value}
                                                 onBlur={field.handleBlur}

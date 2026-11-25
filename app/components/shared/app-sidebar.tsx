@@ -6,7 +6,7 @@ import { NavUser } from '~/components/shared/nav-user'
 import { TeamSwitcher } from '~/components/shared/team-switcher'
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarRail } from '~/components/ui/sidebar'
 import { apiInternal, getErrorOnCatch } from '~/lib/axios'
-import { parseDashboardMenu, type DashboardRsMenuList } from '~/lib/utils'
+import { type DashboardRsMenu } from '~/lib/utils'
 
 const data = {
     user: {
@@ -32,9 +32,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         queryKey: ['dashboard-layout-sidebar'],
         queryFn: async () => {
             try {
-                const data = await apiInternal.get('/api/dashboard/layout/menu-items')
-                const menuList = data.data as DashboardRsMenuList
-                return parseDashboardMenu(menuList)
+                const data = await apiInternal.get('/api/dashboard/layout/menu-items?formatter=tree')
+                return data.data as DashboardRsMenu[]
             } catch (err) {
                 const getErrObject = getErrorOnCatch(err)
                 return getErrObject

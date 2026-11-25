@@ -131,7 +131,7 @@ export default function LoginPage() {
                                                 id={field.name}
                                                 name={field.name}
                                                 placeholder="••••••••"
-                                                type="password"
+                                                type="text"
                                                 autoComplete="current-password"
                                                 value={field.state.value}
                                                 onBlur={field.handleBlur}

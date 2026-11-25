@@ -13,6 +13,7 @@ import {
     StethoscopeIcon,
     type LucideIcon,
 } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '~/components/ui/collapsible'
 import {
@@ -27,7 +28,7 @@ import {
     SidebarMenuSubButton,
     SidebarMenuSubItem,
 } from '~/components/ui/sidebar'
-import type { DashboardRsMenu } from '~/lib/utils'
+import { cn, type DashboardRsMenu } from '~/lib/utils'
 
 const iconByMenuPrefix: Record<string, LucideIcon> = {
     DASH: LayoutDashboardIcon,
@@ -98,7 +99,11 @@ function MenuLink({ menu, active, nested = false }: { menu: DashboardRsMenu; act
 
     return (
         <SidebarMenuItem>
-            <SidebarMenuButton isActive={active} tooltip={menu.menu_name} render={url ? <Link to={url} /> : <button type="button" />}>
+            <SidebarMenuButton
+                isActive={active}
+                tooltip={menu.menu_name}
+                render={url ? <Link to={url} /> : <button type="button" />}
+            >
                 <Icon className="size-3.5!" />
                 <span>{menu.menu_name}</span>
             </SidebarMenuButton>
@@ -118,15 +123,27 @@ function SubMenuItems({ items, pathname }: { items: DashboardRsMenu[]; pathname:
 
 function SubMenuItem({ menu, pathname }: { menu: DashboardRsMenu; pathname: string }) {
     const active = isMenuActive(menu, pathname)
+    const [open, setOpen] = useState(active)
+
+    useEffect(() => {
+        if (active) {
+            setOpen(true)
+        }
+    }, [active, pathname])
 
     if (menu.children.length === 0) {
         return <MenuLink menu={menu} active={active} nested />
     }
 
     return (
-        <Collapsible defaultOpen={active} className="group/collapsible" render={<SidebarMenuSubItem />}>
+        <Collapsible open={open} onOpenChange={setOpen} render={<SidebarMenuSubItem />}>
             <CollapsibleTrigger render={<SidebarMenuSubButton render={<button type="button" />} />}>
-                <ChevronRightIcon className="size-3.5! shrink-0 transition-transform duration-200 group-data-open/collapsible:rotate-90" />
+                <ChevronRightIcon
+                    className={cn(
+                        'size-3.5! shrink-0 transition-transform duration-200 group-data-[collapsible=icon]:hidden',
+                        open && 'rotate-90',
+                    )}
+                />
                 <span>{menu.menu_name}</span>
             </CollapsibleTrigger>
             <CollapsibleContent>
@@ -138,6 +155,14 @@ function SubMenuItem({ menu, pathname }: { menu: DashboardRsMenu; pathname: stri
 
 function MenuItem({ menu, pathname }: { menu: DashboardRsMenu; pathname: string }) {
     const active = isMenuActive(menu, pathname)
+    const [open, setOpen] = useState(active)
+
+    useEffect(() => {
+        if (active) {
+            setOpen(true)
+        }
+    }, [active, pathname])
+
     const Icon = getMenuIcon(menu)
 
     if (menu.children.length === 0) {
@@ -145,9 +170,14 @@ function MenuItem({ menu, pathname }: { menu: DashboardRsMenu; pathname: string 
     }
 
     return (
-        <Collapsible defaultOpen={active} className="group/collapsible" render={<SidebarMenuItem />}>
+        <Collapsible open={open} onOpenChange={setOpen} render={<SidebarMenuItem />}>
             <CollapsibleTrigger render={<SidebarMenuButton tooltip={menu.menu_name} />}>
-                <ChevronRightIcon className="size-3.5! shrink-0 transition-transform duration-200 group-data-open/collapsible:rotate-90" />
+                <ChevronRightIcon
+                    className={cn(
+                        'size-3.5! shrink-0 transition-transform duration-200 group-data-[collapsible=icon]:hidden',
+                        open && 'rotate-90',
+                    )}
+                />
                 <Icon className="size-3.5!" />
                 <span>{menu.menu_name}</span>
             </CollapsibleTrigger>
