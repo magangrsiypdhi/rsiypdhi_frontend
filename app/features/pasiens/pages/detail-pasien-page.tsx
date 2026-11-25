@@ -115,34 +115,7 @@ export default function DetailPasienPage() {
     []
   );
 
-  useEffect(() => {
-    if (!pasienId) return;
-    axios
-      .get('/api/rme/init', {
-        params: {
-          pasien_id: pasienId,
-          trx_id: TRX_ID,
-          perawatan: Perawatan,
-          dr_id: DR_ID,
-          on_proses: ONPROSES,
-        },
-      })
-      .then((res) => {
-        setIdentitas(res.data.identitas);
-        setPosisi(res.data.posisi);
-        setCatatanPasien(res.data.catatanPasien || '');
-        const last = res.data.pemeriksaanTerakhir;
-        if (last) {
-          setPemeriksaanTerakhir(last);
-          setTrxID(last.TrxID);
-          setRawat(last.Rawat);
-          setTGLP(last.DateTime);
-          if (last.Rawat === 'RI') setFrame8Visible(true);
-        }
-      });
 
-    loadRiwayat(true);
-  }, [pasienId, TRX_ID, Perawatan, DR_ID, ONPROSES, loadRiwayat]);
 
                       useEffect(() => {
                           if (!pasienId) return;
@@ -617,28 +590,7 @@ export default function DetailPasienPage() {
                 </label>
               </div>
 
-                                                <div className="flex items-center gap-1.5 shrink-0">
-                                                                <Button
-                                                                  type="button"
-                                                                  variant="outline"
-                                                                  size="xs"
-                                                                  className="flex-1 min-w-0 text-xs truncate bg-orange-500 text-white hover:bg-orange-600 border-orange-500"
-                                                                  onClick={() => setJustMyDoctor(false)}
-                                                                >
-                                                                  Tampilkan Riwayat Pemeriksaan Lain
-                                                                </Button>
-                                                                <label
-                                                                  className="flex items-center gap-1.5 text-xs text-muted-foreground bg-background px-2 py-1 rounded border cursor-pointer shrink-0"
-                                                                  title="Filter hanya dokter saya"
-                                                                >
-                                                                  <Checkbox
-                                                                    checked={justMyDoctor}
-                                                                    onCheckedChange={(val) => setJustMyDoctor(Boolean(val))}
-                                                                  />
-                                                                  <span>Dokter Saya</span>
-                                                                </label>
-                                                              </div>
-
+                                               
               <div className="flex-1 min-h-0 overflow-y-auto rounded-md border bg-background">
                 <Table>
                   <TableHeader className="bg-muted/50 sticky top-0 z-10">
