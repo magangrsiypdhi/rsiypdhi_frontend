@@ -23,12 +23,12 @@ import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
-    SidebarMenuSkeleton,
     SidebarMenuSub,
     SidebarMenuSubButton,
     SidebarMenuSubItem,
 } from '~/components/ui/sidebar'
 import { cn, type DashboardRsMenu } from '~/lib/utils'
+import { Skeleton } from '~/components/ui/skeleton'
 
 const iconByMenuPrefix: Record<string, LucideIcon> = {
     DASH: LayoutDashboardIcon,
@@ -216,7 +216,10 @@ export function NavMenuSkeleton() {
             <SidebarMenu>
                 {Array.from({ length: 6 }).map((_, index) => (
                     <SidebarMenuItem key={index}>
-                        <SidebarMenuSkeleton showIcon />
+                        <div className="flex h-8 items-center gap-2 rounded-md px-2">
+                            <Skeleton className="size-4 rounded-md" />
+                            <Skeleton className="h-4 flex-1" />
+                        </div>
                     </SidebarMenuItem>
                 ))}
             </SidebarMenu>
