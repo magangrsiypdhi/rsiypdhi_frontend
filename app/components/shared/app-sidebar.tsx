@@ -6,7 +6,7 @@ import { NavUser } from '~/components/shared/nav-user'
 import { TeamSwitcher } from '~/components/shared/team-switcher'
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarRail } from '~/components/ui/sidebar'
 import { apiInternal, getErrorOnCatch } from '~/lib/axios'
-import { type DashboardRsMenu } from '~/lib/utils'
+import type { DashboardRsMenu } from '~/lib/types'
 
 const data = {
     user: {
@@ -42,7 +42,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     })
 
     return (
-        <Sidebar collapsible="offcanvas" {...props} variant="floating">
+        <Sidebar collapsible="offcanvas" {...props}>
             <SidebarHeader>
                 <TeamSwitcher teams={data.teams} />
             </SidebarHeader>
