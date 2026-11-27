@@ -1,5 +1,6 @@
-import { useGoogleReCaptcha } from '@google-recaptcha/react'
+import HCaptcha from '@hcaptcha/react-hcaptcha'
 import { useForm } from '@tanstack/react-form'
+import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent } from '~/components/ui/card'
@@ -7,17 +8,15 @@ import { Field, FieldDescription, FieldGroup, FieldLabel, FieldSeparator } from 
 import { Input } from '~/components/ui/input'
 import { toast } from '~/components/ui/toast'
 import { apiInternal, getErrorOnCatch } from '~/lib/axios'
-
-function formatAppVersion(date: Date): string {
-    const pad = (value: number) => String(value).padStart(2, '0')
-
-    return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${date.getFullYear()}.${pad(date.getHours())}`
-}
+import { appVersion } from '~/lib/constants'
 
 export default function UbahPasswordPage() {
     const navigate = useNavigate()
-    const { executeV3, instance } = useGoogleReCaptcha()
-    const appVersion = formatAppVersion(new Date())
+    const hcaptchaRef = useRef<HCaptcha>(null)
+    const [hcaptcha, setHCaptcha] = useState<{ token: string | null; error: string }>({
+        token: null,
+        error: '',
+    })
 
     const form = useForm({
         defaultValues: {
@@ -26,18 +25,18 @@ export default function UbahPasswordPage() {
             password_confirmation: '',
         },
         onSubmit: async ({ value }) => {
-            try {
-                let recaptchaToken: string | undefined
-                if (instance && executeV3) {
-                    recaptchaToken = await executeV3('change_password')
-                }
+            if (!hcaptcha.token) {
+                setHCaptcha((prev) => ({ ...prev, error: 'Silakan selesaikan verifikasi hCaptcha terlebih dahulu.' }))
+                return
+            }
 
+            try {
                 await apiInternal.get('/sanctum/csrf-cookie')
                 await apiInternal.post('/api/auth/change-password', {
                     username: value.username.trim(),
                     password: value.password,
                     password_confirmation: value.password_confirmation,
-                    ...(recaptchaToken ? { recaptcha_token: recaptchaToken } : {}),
+                    hcaptcha_token: hcaptcha.token,
                 })
 
                 toast.add({
@@ -47,6 +46,9 @@ export default function UbahPasswordPage() {
 
                 navigate('/login', { replace: true })
             } catch (error) {
+                hcaptchaRef.current?.resetCaptcha()
+                setHCaptcha((prev) => ({ ...prev, token: null }))
+
                 const getErrorData = getErrorOnCatch(error)
 
                 toast.add({
@@ -138,6 +140,23 @@ export default function UbahPasswordPage() {
                                 </form.Field>
 
                                 <FieldSeparator />
+
+                                <Field>
+                                    <HCaptcha
+                                        ref={hcaptchaRef}
+                                        sitekey={import.meta.env.VITE_HCAPTCHA_SITE_KEY}
+                                        onVerify={(token) => {
+                                            setHCaptcha({ token, error: '' })
+                                        }}
+                                        onExpire={() => setHCaptcha((prev) => ({ ...prev, token: null }))}
+                                        onError={() => setHCaptcha((prev) => ({ ...prev, token: null }))}
+                                    />
+                                    {hcaptcha.error && (
+                                        <FieldDescription role="alert" className="text-destructive">
+                                            {hcaptcha.error}
+                                        </FieldDescription>
+                                    )}
+                                </Field>
 
                                 <Field>
                                     <form.Subscribe selector={(state) => state.isSubmitting}>

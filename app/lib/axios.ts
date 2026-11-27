@@ -45,7 +45,7 @@ apiInternal.interceptors.response.use(
     },
 )
 
-type ApiErrorResponse = {
+export type ApiErrorResponse = {
     ok: false
     status_code: number
     message: string

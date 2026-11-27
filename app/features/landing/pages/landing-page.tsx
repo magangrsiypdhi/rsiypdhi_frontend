@@ -1,6 +1,7 @@
 import { HeartPulseIcon, LogInIcon, ShieldCheckIcon, SparklesIcon, StethoscopeIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { Button } from '~/components/ui/button'
+import { appVersion } from '~/lib/constants'
 
 const values = [
     {
@@ -20,15 +21,7 @@ const values = [
     },
 ]
 
-function formatAppVersion(date: Date): string {
-    const pad = (value: number) => String(value).padStart(2, '0')
-
-    return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${date.getFullYear()}.${pad(date.getHours())}`
-}
-
 function LandingPage() {
-    const appVersion = formatAppVersion(new Date())
-
     return (
         <main className="relative flex h-svh flex-col overflow-hidden bg-background text-foreground">
             <div className="pointer-events-none absolute inset-0">

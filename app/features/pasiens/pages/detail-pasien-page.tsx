@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { useParams, useSearchParams, useNavigate } from 'react-router'
+import { useParams, useSearchParams, useNavigate, type LoaderFunctionArgs } from 'react-router'
 import axios from 'axios'
 import { ArrowLeft, Clock, HelpCircle, Plus, FileText, Printer, LogOut } from 'lucide-react'
 import { Badge } from '~/components/ui/badge'
@@ -20,6 +20,7 @@ import { Input } from '~/components/ui/input'
 import { Separator } from '~/components/ui/separator'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~/components/ui/table'
 import { Textarea } from '~/components/ui/textarea'
+import { ROLE, requireRoles } from '~/lib/guards'
 
 type RawatType = 'RJ' | 'RI'
 type TabType = 'dokter' | 'coding'
@@ -48,6 +49,10 @@ type PageState = {
     modalCatatan: boolean
     inputCatatan: string
     modalUnload: boolean
+}
+
+export async function loader({ request }: LoaderFunctionArgs) {
+    return requireRoles(request, [ROLE.Admin, ROLE.Dokter, ROLE.Perawat])
 }
 
 export default function DetailPasienPage() {

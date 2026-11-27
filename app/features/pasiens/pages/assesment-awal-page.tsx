@@ -1,6 +1,6 @@
 import { ArrowLeft, Save } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams, type LoaderFunctionArgs } from 'react-router'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { ButtonGroup } from '~/components/ui/button-group'
@@ -20,6 +20,7 @@ import { Label } from '~/components/ui/label'
 import { Separator } from '~/components/ui/separator'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~/components/ui/table'
 import { Textarea } from '~/components/ui/textarea'
+import { ROLE, requireRoles } from '~/lib/guards'
 
 const namaPasien: Record<string, string> = {
     '135157': 'Caesari Hidayatun Nurrohmah, NN',
@@ -77,6 +78,10 @@ const risikoJatuhQuestions = [
 ]
 
 type DiagnosisKeperawatan = { kode: string; diagnosis: string }
+
+export async function loader({ request }: LoaderFunctionArgs) {
+    return requireRoles(request, [ROLE.Admin, ROLE.Perawat])
+}
 
 function AssesmentAwalPage() {
     const { rmId } = useParams()

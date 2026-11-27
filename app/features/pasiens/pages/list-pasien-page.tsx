@@ -8,7 +8,7 @@ import {
 } from '@tanstack/react-table'
 import { MoreHorizontal, RefreshCw, Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useSearchParams, type LoaderFunctionArgs } from 'react-router'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { ButtonGroup } from '~/components/ui/button-group'
@@ -23,6 +23,7 @@ import {
 } from '~/components/ui/dropdown-menu'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '~/components/ui/input-group'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~/components/ui/table'
+import { ROLE, requireRoles } from '~/lib/guards'
 
 type StatusPasien = 'belum' | 'sudah' | 'mutasi'
 type StatusFilter = StatusPasien | 'semua'
@@ -183,9 +184,8 @@ const columns = columnHelper.columns([
                                 Copy No. RM
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
-                            <DropdownMenuItem>Lihat pasien</DropdownMenuItem>
                             <DropdownMenuItem render={<Link to={`/dashboard/pasien/${pasien.noRm}`} />}>
-                                Lihat detail pasien
+                                ERM
                             </DropdownMenuItem>
                         </DropdownMenuGroup>
                     </DropdownMenuContent>
@@ -194,6 +194,10 @@ const columns = columnHelper.columns([
         },
     }),
 ])
+
+export async function loader({ request }: LoaderFunctionArgs) {
+    return requireRoles(request, [ROLE.Admin, ROLE.Dokter])
+}
 
 function ListPasienPage() {
     const [status, setStatus] = useState<StatusFilter>('belum')

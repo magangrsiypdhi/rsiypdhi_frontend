@@ -27,7 +27,8 @@ import {
     SidebarMenuSubButton,
     SidebarMenuSubItem,
 } from '~/components/ui/sidebar'
-import { cn, type DashboardRsMenu } from '~/lib/utils'
+import { cn } from '~/lib/utils'
+import type { DashboardRsMenu } from '~/lib/types'
 import { Skeleton } from '~/components/ui/skeleton'
 
 const iconByMenuPrefix: Record<string, LucideIcon> = {

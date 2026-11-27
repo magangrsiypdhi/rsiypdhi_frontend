@@ -1,29 +1,26 @@
 export { cn } from 'cn'
 
-export type DashboardRsMenu = {
-    menu_id: string
-    menu_name: string
-    parent_menu: string | null
-    menu_form: string | null
-    menu_url: string | null
-    menu_no: string | null
-    menu_image: string | null
-    menu_level: string | number
-    active_status: string
-    dir: string | null
-    setting_user: string | null
-    children: DashboardRsMenu[]
-}
+type LogLevel = 'log' | 'info' | 'warn' | 'error' | 'debug'
 
-function logFn() {
-    const loggerActive = import.meta.env.VITE_LOGGER_ACTIVE
-    if (loggerActive === 'true') {
-        return (obj: any) => console.log(obj)
-    } else {
-        return () => undefined
-    }
-}
-
+/**
+ * Utility helpers shared across the app.
+ */
 export const utils = {
-    logFn,
+    /**
+     * Create a logger function.
+     *
+     * Usage:
+     *   utils.logFn()({ some: "data" })
+     *   utils.logFn("error")({ some: "data" })
+     *
+     * Logs are only emitted in development to avoid leaking sensitive
+     * request/response data (headers, tokens, etc.) in production.
+     */
+    logFn(level: LogLevel = 'log') {
+        return (data: unknown, ...args: unknown[]) => {
+            if (!import.meta.env.DEV) return
+
+            console[level](`[${new Date().toISOString()}]`, data, ...args)
+        }
+    },
 }
