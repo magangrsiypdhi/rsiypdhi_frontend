@@ -1,6 +1,6 @@
 import { ArrowLeft, Plus, Save, X } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
-import { useNavigate, useParams, type LoaderFunctionArgs } from 'react-router'
+import { useNavigate, useParams, type ClientLoaderFunctionArgs } from 'react-router'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { ButtonGroup } from '~/components/ui/button-group'
@@ -110,7 +110,7 @@ type Obat = { nama: string; jumlah: string; aturan: string; catatan: string }
 const compactHeaderClass = 'flex flex-row items-center justify-between space-y-0 border-b px-2.5 py-1 [.border-b]:pb-1'
 const compactTitleClass = 'text-[11px] font-semibold leading-none tracking-tight'
 
-export async function loader({ request }: LoaderFunctionArgs) {
+export async function clientLoader({ request }: ClientLoaderFunctionArgs) {
     return requireRoles(request, [ROLE.Admin, ROLE.Dokter])
 }
 

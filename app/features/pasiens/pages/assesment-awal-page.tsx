@@ -1,6 +1,6 @@
 import { ArrowLeft, Save } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { useNavigate, useParams, type LoaderFunctionArgs } from 'react-router'
+import { useNavigate, useParams, type ClientLoaderFunctionArgs } from 'react-router'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { ButtonGroup } from '~/components/ui/button-group'
@@ -79,7 +79,7 @@ const risikoJatuhQuestions = [
 
 type DiagnosisKeperawatan = { kode: string; diagnosis: string }
 
-export async function loader({ request }: LoaderFunctionArgs) {
+export async function clientLoader({ request }: ClientLoaderFunctionArgs) {
     return requireRoles(request, [ROLE.Admin, ROLE.Perawat])
 }
 

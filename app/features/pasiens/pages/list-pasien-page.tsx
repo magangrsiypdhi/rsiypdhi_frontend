@@ -8,7 +8,7 @@ import {
 } from '@tanstack/react-table'
 import { MoreHorizontal, RefreshCw, Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useSearchParams, type LoaderFunctionArgs } from 'react-router'
+import { data, Link, redirect, useSearchParams, type ClientLoaderFunctionArgs } from 'react-router'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { ButtonGroup } from '~/components/ui/button-group'
@@ -23,7 +23,9 @@ import {
 } from '~/components/ui/dropdown-menu'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '~/components/ui/input-group'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~/components/ui/table'
-import { ROLE, requireRoles } from '~/lib/guards'
+import { apiInternal, getErrorOnCatch } from '~/lib/axios'
+import type { Route } from './+types/list-pasien-page'
+import { utils } from '~/lib/utils'
 
 type StatusPasien = 'belum' | 'sudah' | 'mutasi'
 type StatusFilter = StatusPasien | 'semua'
@@ -195,11 +197,20 @@ const columns = columnHelper.columns([
     }),
 ])
 
-export async function loader({ request }: LoaderFunctionArgs) {
-    return requireRoles(request, [ROLE.Admin, ROLE.Dokter])
+export async function clientLoader({ request }: ClientLoaderFunctionArgs) {
+    try {
+        await apiInternal.get('/sanctum/csrf-cookie')
+        const response = await apiInternal.get('/api/auth/current-user')
+
+        utils.logFn('log')({ currentUser: response.data })
+        return { currentUser: response.data }
+    } catch (err) {
+        const errObject = getErrorOnCatch(err)
+        throw data(errObject.message ?? 'Terjadi kesalahan', { status: errObject.status_code ?? 500 })
+    }
 }
 
-function ListPasienPage() {
+function ListPasienPage({ loaderData }: Route.ComponentProps) {
     const [status, setStatus] = useState<StatusFilter>('belum')
     const [search, setSearch] = useState('')
     const [_, setSearchParams] = useSearchParams()

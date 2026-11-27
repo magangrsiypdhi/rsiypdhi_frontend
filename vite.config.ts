@@ -10,7 +10,6 @@ const constantsPath = resolve(fileURLToPath(new URL('.', import.meta.url)), 'app
 
 function formatAppVersion(date: Date): string {
     const pad = (value: number) => String(value).padStart(2, '0')
-
     return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${date.getFullYear()}.${pad(date.getHours())}${pad(date.getMinutes())}`
 }
 
@@ -50,8 +49,42 @@ function appVersionPlugin(): Plugin {
     }
 }
 
+const DEV_HOSTNAME = 'test.mydomain.com'
+
+/**
+ * hCaptcha rejects localhost, and cookie/CORS setup expects the dev hostname.
+ * Redirect document requests from localhost/127.0.0.1 to DEV_HOSTNAME in dev.
+ */
+function devHostRedirectPlugin(): Plugin {
+    return {
+        name: 'dev-host-redirect',
+        apply: 'serve',
+        configureServer(server) {
+            server.middlewares.use((request, response, next) => {
+                const host = (request.headers.host ?? '').replace(/:\d+$/, '')
+                const acceptsHtml = request.headers.accept?.includes('text/html')
+                const isLocalHost = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(host)
+
+                if (!isLocalHost || !acceptsHtml) {
+                    next()
+
+                    return
+                }
+
+                const address = server.httpServer?.address()
+                const port = typeof address === 'object' && address ? address.port : (server.config.server.port ?? 5173)
+                const url = new URL(request.url ?? '/', `http://${DEV_HOSTNAME}:${port}`)
+
+                response.statusCode = 302
+                response.setHeader('Location', url.toString())
+                response.end()
+            })
+        },
+    }
+}
+
 export default defineConfig({
-    plugins: [appVersionPlugin(), tailwindcss(), reactRouter()],
+    plugins: [appVersionPlugin(), devHostRedirectPlugin(), tailwindcss(), reactRouter()],
     server: {
         host: '0.0.0.0',
         allowedHosts: ['test.mydomain.com'],

@@ -5,7 +5,7 @@ Dokumentasi singkat frontend SIMRS RSIY PDHI.
 ## Teknologi
 
 - React 19 + TypeScript
-- React Router v8 (SSR)
+- React Router v8 (SPA, client-side loaders)
 - Vite 8
 - Tailwind CSS v4
 - shadcn/ui (`base-vega` style) + Base UI
@@ -21,27 +21,32 @@ Dokumentasi singkat frontend SIMRS RSIY PDHI.
 
 - Node.js 22+
 - pnpm
-- Backend Laravel berjalan (default `http://localhost:8000`)
+- Backend Laravel berjalan (lihat `APP_URL` di backend, default dev: `http://test.mydomain.com:8000`)
 
 ## Setup
 
 ```bash
 pnpm install
-cp .env.example .env   # jika tersedia, lalu sesuaikan isinya
 pnpm dev
 ```
 
-Aplikasi berjalan di `http://localhost:5173`.
+Aplikasi berjalan di `http://test.mydomain.com:5173`. hCaptcha menolak `localhost`/`127.0.0.1`, jadi tambahkan hosts entry berikut bila belum ada:
+
+```text
+127.0.0.1 test.mydomain.com
+```
+
+Saat `pnpm dev`, permintaan halaman dari `localhost:5173` otomatis diarahkan (302) ke `http://test.mydomain.com:5173` agar origin, cookie, dan CORS konsisten.
 
 ### Environment Variables
 
-| Variable                  | Keterangan                                      |
-| ------------------------- | ----------------------------------------------- |
-| `PORT`                    | Port dev server (opsional)                      |
-| `VITE_BACKEND_URL`        | Base URL backend, mis. `http://localhost:8000`  |
-| `VITE_FRONTEND_URL`       | Base URL frontend, mis. `http://localhost:5173` |
-| `VITE_HCAPTCHA_SITE_KEY`  | Site key hCaptcha                               |
-| `VITE_LOGGER_ACTIVE`      | `true` untuk menampilkan log request/response   |
+| Variable                  | Keterangan                                              |
+| ------------------------- | ------------------------------------------------------- |
+| `PORT`                    | Port dev server (opsional)                              |
+| `VITE_BACKEND_URL`        | Base URL backend, mis. `http://test.mydomain.com:8000`  |
+| `VITE_FRONTEND_URL`       | Base URL frontend, mis. `http://test.mydomain.com:5173` |
+| `VITE_HCAPTCHA_SITE_KEY`  | Site key hCaptcha                                       |
+| `VITE_LOGGER_ACTIVE`      | `true` untuk menampilkan log request/response           |
 
 ## Perintah
 
@@ -89,6 +94,7 @@ Route didefinisikan di `app/routes.ts`.
 ## API & Data Fetching
 
 - Semua request backend memakai `apiInternal` dari `app/lib/axios.ts`.
+- Route guard (`requireRoles`) dijalankan lewat `clientLoader`, sehingga berjalan di browser (SPA).
 - `baseURL` diambil dari `VITE_BACKEND_URL`.
 - Axios memakai `withCredentials` (Sanctum cookie session).
 - Response interceptor mengembalikan body response, sehingga pemanggilan biasanya:
@@ -186,12 +192,14 @@ pnpm build
 pnpm start
 ```
 
+Aplikasi berjalan dalam mode SPA (`ssr: false` di `react-router.config.ts`). Semua route menggunakan `clientLoader`, sehingga autentikasi dan pengambilan data dijalankan di browser.
+
 Hasil build:
 
 ```
 build/
-├── client/   # asset static
-└── server/   # server SSR
+├── client/   # index.html + asset static
+└── server/   # entry server SPA (menyajikan build/client/index.html)
 ```
 
 ### `Catatan`

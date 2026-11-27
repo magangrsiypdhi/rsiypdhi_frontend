@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { useParams, useSearchParams, useNavigate, type LoaderFunctionArgs } from 'react-router'
+import { useParams, useSearchParams, useNavigate, type ClientLoaderFunctionArgs } from 'react-router'
 import axios from 'axios'
 import { ArrowLeft, Clock, HelpCircle, Plus, FileText, Printer, LogOut } from 'lucide-react'
 import { Badge } from '~/components/ui/badge'
@@ -51,7 +51,7 @@ type PageState = {
     modalUnload: boolean
 }
 
-export async function loader({ request }: LoaderFunctionArgs) {
+export async function clientLoader({ request }: ClientLoaderFunctionArgs) {
     return requireRoles(request, [ROLE.Admin, ROLE.Dokter, ROLE.Perawat])
 }
 
