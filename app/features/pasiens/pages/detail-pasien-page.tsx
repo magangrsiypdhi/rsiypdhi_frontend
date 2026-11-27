@@ -692,6 +692,7 @@ export default function DetailPasienPage() {
     const handleCmdClose = () => {
         if (ONPROSES) {
             updateState({ modalUnload: true })
+            updateState({ modalUnload: true })
         } else {
             navigate(-1)
         }
