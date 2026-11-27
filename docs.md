@@ -77,9 +77,7 @@ app/
 | -------------------------------------------- | ------------------------- |
 | `/`                                          | Landing page              |
 | `/login`                                     | Login                     |
-| `/register`                                  | Registrasi                |
-| `/lupa-password`                             | Lupa password             |
-| `/ubah-password`                             | Ubah password             |
+| `/ganti-password`                            | Ganti password            |
 | `/dashboard`                                 | Dashboard                 |
 | `/dashboard/pasien/list`                     | Daftar pasien             |
 | `/dashboard/pasien/:rmId`                    | Detail rekam medis pasien |
