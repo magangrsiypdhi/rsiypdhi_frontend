@@ -1,205 +1,112 @@
 import { format } from 'date-fns'
-import {
-    Activity,
-    BellRing,
-    BookOpen,
-    BriefcaseMedical,
-    CalendarIcon,
-    CirclePlus,
-    ClipboardCheck,
-    ClipboardList,
-    Pill,
-    Volume2,
-    Wrench,
-    type LucideIcon,
-} from 'lucide-react'
+import { id as idLocale } from 'date-fns/locale'
+import { CalendarIcon } from 'lucide-react'
 import { useState } from 'react'
-import { Outlet, useLocation, useSearchParams } from 'react-router'
+import { Outlet, useSearchParams } from 'react-router'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { Calendar } from '~/components/ui/calendar'
-import {
-    Combobox,
-    ComboboxContent,
-    ComboboxEmpty,
-    ComboboxInput,
-    ComboboxItem,
-    ComboboxList,
-} from '~/components/ui/combobox'
-import { Field, FieldLabel } from '~/components/ui/field'
 import { Popover, PopoverContent, PopoverTrigger } from '~/components/ui/popover'
-import { cn } from '~/lib/utils'
 
-const doctors = [
-    { label: 'dr. Ahmad Fauzi, Sp.PD', value: 'DOK001' },
-    { label: 'dr. Budi Santoso, Sp.A', value: 'DOK002' },
-    { label: 'dr. Citra Maharani, Sp.OG', value: 'DOK003' },
-    { label: 'dr. Dimas Pratama, Sp.B', value: 'DOK004' },
-    { label: 'dr. Eka Wulandari, Sp.M', value: 'DOK005' },
-    { label: 'dr. Fajar Nugroho, Sp.JP', value: 'DOK006' },
-    { label: 'dr. Hendra Wijaya, Sp.S', value: 'DOK007' },
-    { label: 'dr. Intan Permata, Sp.THT-KL', value: 'DOK008' },
-    { label: 'dr. Kartika Sari, Sp.DV', value: 'DOK009' },
-    { label: 'dr. Lukman Hakim, Sp.Rad', value: 'DOK010' },
-]
+// Ganti dengan data user dari auth/session login
+const loggedInUser = {
+    dokter: 'dr. Ahmad Fauzi, Sp.PD',
+    poliklinik: 'Poliklinik Penyakit Dalam',
+    strExpired: '23 Nov 2026',
+    sipExpired: '23 Nov 2026',
+}
 
-const policlinics = [
-    { label: 'Poliklinik Umum', value: 'POL001' },
-    { label: 'Poliklinik Penyakit Dalam', value: 'POL002' },
-    { label: 'Poliklinik Anak', value: 'POL003' },
-    { label: 'Poliklinik Kebidanan dan Kandungan', value: 'POL004' },
-    { label: 'Poliklinik Bedah', value: 'POL005' },
-    { label: 'Poliklinik Mata', value: 'POL006' },
-    { label: 'Poliklinik Jantung', value: 'POL007' },
-    { label: 'Poliklinik Saraf', value: 'POL008' },
-    { label: 'Poliklinik THT-KL', value: 'POL009' },
-    { label: 'Poliklinik Kulit dan Kelamin', value: 'POL010' },
-    { label: 'Poliklinik Gigi dan Mulut', value: 'POL011' },
-    { label: 'Poliklinik Orthopedi', value: 'POL012' },
-    { label: 'Poliklinik Paru', value: 'POL013' },
-    { label: 'Poliklinik Urologi', value: 'POL014' },
-    { label: 'Poliklinik Rehabilitasi Medik', value: 'POL015' },
-]
-
-const buttonLists: {
-    label: string
-    icon?: LucideIcon
-    iconClassName?: string
-}[][] = [
-    [
-        { label: 'ERM', icon: BookOpen },
-        { label: 'Tindakan', icon: BriefcaseMedical },
-        { label: 'Vital Sign', icon: Activity },
-        { label: 'BHP', icon: Pill },
-        { label: 'Triage', icon: BellRing, iconClassName: 'text-destructive' },
-        { label: 'Rujuk BPJS' },
-        { label: 'SK/SKDP Sebelumnya' },
-        { label: 'Info Data Peserta BPJS' },
-        { label: 'CPPT', icon: CirclePlus, iconClassName: 'text-blue-500' },
-        { label: 'Panggil Antrian', icon: Volume2 },
-        { label: 'PONEK', icon: Wrench },
-        { label: 'ODC', icon: BookOpen },
-        { label: 'Inden OP' },
-    ],
-    [
-        { label: 'Ass Awal', icon: ClipboardList },
-        { label: 'Cetak Assemen' },
-        { label: 'Lihat PRMRJ' },
-        { label: 'Jadwal OP' },
-        { label: 'Konsultasi', icon: ClipboardCheck },
-    ],
-]
-
-function PasienLayout() {
-    const [date, setDate] = useState<Date>()
-    const [searchParams, _] = useSearchParams()
+export function PasienLayout() {
+    const [date, setDate] = useState<Date | undefined>(() => new Date())
+    const [searchParams] = useSearchParams()
     const get_lyt = searchParams.get('lyt')
 
     return (
-        <div className="grid w-full h-full grid-rows-[auto_minmax(0,1fr)_auto]">
-            {/* Header */}
+        <div className="grid h-full w-full grid-rows-[auto_minmax(0,1fr)] bg-[#F8FAFC] select-none">
+            {/* Header Info Praktik & Tanggal Kunjungan */}
             {get_lyt === 'true' ? (
-                <header className="w-full p-4 border-b">
-                    <div className="flex justify-between items-end">
-                        <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-[repeat(3,minmax(0,16rem))_auto] items-end">
-                            {/* Nama Dokter */}
-                            <Field>
-                                <FieldLabel className="-mb-2">Nama Dokter</FieldLabel>
-                                <Combobox items={doctors}>
-                                    <ComboboxInput placeholder="Pilih dokter..." />
-                                    <ComboboxContent>
-                                        <ComboboxEmpty>Dokter tidak ditemukan.</ComboboxEmpty>
-                                        <ComboboxList>
-                                            {(item) => (
-                                                <ComboboxItem key={item.value} value={item.label}>
-                                                    {item.label}
-                                                </ComboboxItem>
-                                            )}
-                                        </ComboboxList>
-                                    </ComboboxContent>
-                                </Combobox>
-                            </Field>
+                <header className="w-full border-b border-[#DCE6E3] bg-white px-4 py-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex flex-wrap items-center gap-3">
+                            {/* Info Dokter & Poliklinik dari Sesi Login */}
+                            <div className="flex items-center gap-3 rounded-md border border-[#DCE6E3] bg-[#F0F5F4]/80 px-3 py-1.5">
+                                <div className="flex flex-col">
+                                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[#475569]">
+                                        Dokter Pemeriksa
+                                    </span>
+                                    <span className="text-[11px] font-bold text-[#0F172A]">{loggedInUser.dokter}</span>
+                                </div>
 
-                            {/* Poliklinik */}
-                            <Field>
-                                <FieldLabel className="-mb-2">Poliklinik</FieldLabel>
-                                <Combobox items={policlinics}>
-                                    <ComboboxInput placeholder="Pilih poliklinik..." />
-                                    <ComboboxContent>
-                                        <ComboboxEmpty>Poliklinik tidak ditemukan.</ComboboxEmpty>
-                                        <ComboboxList>
-                                            {(item) => (
-                                                <ComboboxItem key={item.value} value={item.label}>
-                                                    {item.label}
-                                                </ComboboxItem>
-                                            )}
-                                        </ComboboxList>
-                                    </ComboboxContent>
-                                </Combobox>
-                            </Field>
+                                <div className="h-6 w-px bg-[#DCE6E3]" />
 
-                            {/* Tanggal */}
-                            <Field>
-                                <FieldLabel className="-mb-2">Tanggal</FieldLabel>
+                                <div className="flex flex-col">
+                                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[#475569]">
+                                        Poliklinik
+                                    </span>
+                                    <span className="text-[11px] font-semibold text-[#0F766E]">
+                                        {loggedInUser.poliklinik}
+                                    </span>
+                                </div>
+                            </div>
+
+                            {/* Tanggal Kunjungan (Default Hari Ini) */}
+                            <div className="flex flex-col gap-1">
+                                <span className="text-[10px] font-semibold uppercase tracking-wider text-[#475569]">
+                                    Tanggal Kunjungan
+                                </span>
                                 <Popover>
                                     <PopoverTrigger
                                         render={
                                             <Button
                                                 variant="outline"
-                                                data-empty={!date}
-                                                className="justify-start text-left font-normal data-[empty=true]:text-muted-foreground"
+                                                className="h-8 w-44 justify-start border-[#DCE6E3] bg-[#F0F5F4] px-2.5 text-left text-[11px] font-medium text-[#0F172A] hover:bg-[#CCFBF1]/40"
                                             />
                                         }
                                     >
-                                        <CalendarIcon />
-                                        {date ? format(date, 'PPP') : <span>Pilih tanggal</span>}
+                                        <CalendarIcon className="mr-1.5 h-3.5 w-3.5 text-[#0F766E]" />
+                                        {date ? format(date, 'dd MMM yyyy', { locale: idLocale }) : 'Hari ini'}
                                     </PopoverTrigger>
-                                    <PopoverContent className="w-auto p-0">
-                                        <Calendar mode="single" selected={date} onSelect={setDate} />
+                                    <PopoverContent className="w-auto p-0" align="start">
+                                        <Calendar
+                                            mode="single"
+                                            selected={date}
+                                            onSelect={(selected) => setDate(selected ?? new Date())}
+                                        />
                                     </PopoverContent>
                                 </Popover>
-                            </Field>
+                            </div>
                         </div>
 
-                        <div className="flex flex-col justify-center items-end gap-1 text-xs">
-                            <p className="flex items-center gap-2">
-                                <span>Tanggal berakhir STR:</span>
-                                <Badge variant="outline">23 Nov 2026</Badge>
-                            </p>
-                            <p className="flex items-center gap-2">
-                                <span>Tanggal berakhir SIP:</span>
-                                <Badge variant="outline">23 Nov 2026</Badge>
-                            </p>
+                        {/* Status STR & SIP */}
+                        <div className="flex items-center gap-2 rounded-md border border-[#DCE6E3] bg-[#F0F5F4]/70 px-3 py-1.5">
+                            <div className="flex items-center gap-1.5 text-[11px]">
+                                <span className="text-[#475569]">STR:</span>
+                                <Badge
+                                    variant="outline"
+                                    className="h-5 border-[#0F766E]/30 bg-[#CCFBF1]/60 px-1.5 text-[10px] font-semibold text-[#0F766E]"
+                                >
+                                    {loggedInUser.strExpired}
+                                </Badge>
+                            </div>
+                            <div className="h-3.5 w-px bg-[#DCE6E3]" />
+                            <div className="flex items-center gap-1.5 text-[11px]">
+                                <span className="text-[#475569]">SIP:</span>
+                                <Badge
+                                    variant="outline"
+                                    className="h-5 border-[#0F766E]/30 bg-[#CCFBF1]/60 px-1.5 text-[10px] font-semibold text-[#0F766E]"
+                                >
+                                    {loggedInUser.sipExpired}
+                                </Badge>
+                            </div>
                         </div>
                     </div>
                 </header>
             ) : null}
 
-            {/* Main */}
-            <main className="overflow-y-auto">
+            {/* Main Content */}
+            <main className="min-h-0 overflow-y-auto">
                 <Outlet />
             </main>
-
-            {/* Footer */}
-            {get_lyt === 'true' ? (
-                <footer className="border-t bg-primary/5">
-                    <div className="grid grid-cols-12 gap-2 p-4">
-                        {buttonLists.flat().map(({ label, icon: Icon, iconClassName }) => (
-                            <Button
-                                key={label}
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                title={label}
-                                className="h-15 w-full flex-col gap-1 rounded-lg px-1 py-1 text-xs leading-tight whitespace-normal"
-                            >
-                                {Icon ? <Icon className={cn('size-5', iconClassName)} aria-hidden /> : null}
-                                <span>{label}</span>
-                            </Button>
-                        ))}
-                    </div>
-                </footer>
-            ) : null}
         </div>
     )
 }
