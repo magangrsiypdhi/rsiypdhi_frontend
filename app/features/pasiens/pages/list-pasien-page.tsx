@@ -8,7 +8,7 @@ import {
 } from '@tanstack/react-table'
 import { MoreHorizontal, RefreshCw, Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { data, Link, redirect, useSearchParams, type ClientLoaderFunctionArgs } from 'react-router'
+import { data, Link, useSearchParams, type ClientLoaderFunctionArgs } from 'react-router'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { ButtonGroup } from '~/components/ui/button-group'
@@ -25,7 +25,6 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from '~/components/ui/in
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~/components/ui/table'
 import { apiInternal, getErrorOnCatch } from '~/lib/axios'
 import type { Route } from './+types/list-pasien-page'
-import { utils } from '~/lib/utils'
 
 type StatusPasien = 'belum' | 'sudah' | 'mutasi'
 type StatusFilter = StatusPasien | 'semua'
@@ -201,8 +200,6 @@ export async function clientLoader({ request }: ClientLoaderFunctionArgs) {
     try {
         await apiInternal.get('/sanctum/csrf-cookie')
         const response = await apiInternal.get('/api/auth/current-user')
-
-        utils.logFn('log')({ currentUser: response.data })
         return { currentUser: response.data }
     } catch (err) {
         const errObject = getErrorOnCatch(err)

@@ -9,11 +9,6 @@ import { Input } from '~/components/ui/input'
 import { toast } from '~/components/ui/toast'
 import { apiInternal, getErrorOnCatch } from '~/lib/axios'
 import { appVersion } from '~/lib/constants'
-import { ROLE, requireRoles, type User } from '~/lib/guards'
-
-export async function clientLoader({ request }: ClientLoaderFunctionArgs) {
-    return requireRoles(request, [ROLE.Admin, ROLE.Dokter, ROLE.Perawat])
-}
 
 export default function GantiPasswordPage() {
     const user = useLoaderData() as User
@@ -111,14 +106,14 @@ export default function GantiPasswordPage() {
                                     </div>
 
                                     <Field>
-                                        <FieldLabel htmlFor="username">Username</FieldLabel>
+                                        <FieldLabel htmlFor="user_id">User ID</FieldLabel>
                                         <Input
-                                            id="username"
-                                            name="username"
+                                            id="user_id"
+                                            name="user_id"
                                             type="text"
-                                            placeholder="username"
+                                            placeholder="user_id"
                                             autoComplete="username"
-                                            value={user.user_name}
+                                            value={user.user_id}
                                             readOnly
                                         />
                                     </Field>

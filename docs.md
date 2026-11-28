@@ -112,7 +112,7 @@ Route didefinisikan di `app/routes.ts`.
 
 ## Login & Redirect
 
-- Login mengirim `username`, `password`, dan `hcaptcha_token` (hCaptcha).
+- Login mengirim `user_id`, `password`, dan `hcaptcha_token` (hCaptcha).
 - Pesan error kredensial dibuat generik oleh backend, jadi frontend cukup menampilkan `message` dari response.
 - Setelah login sukses, redirect ditentukan dari `data.roles`:
     - role `dokter` → `/dashboard/pasien/list?lyt=true`

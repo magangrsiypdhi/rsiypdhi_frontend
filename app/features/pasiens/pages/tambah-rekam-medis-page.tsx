@@ -1,6 +1,6 @@
 import { ArrowLeft, Plus, Save, X } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
-import { useNavigate, useParams, type ClientLoaderFunctionArgs } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { ButtonGroup } from '~/components/ui/button-group'
@@ -12,7 +12,6 @@ import { Label } from '~/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '~/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~/components/ui/table'
 import { Textarea } from '~/components/ui/textarea'
-import { ROLE, requireRoles } from '~/lib/guards'
 
 const namaPasien: Record<string, string> = {
     '135157': 'Caesari Hidayatun Nurrohmah, NN',
@@ -109,10 +108,6 @@ type Obat = { nama: string; jumlah: string; aturan: string; catatan: string }
 // Kelas utilitas agar tinggi header Card super rapat dan konsisten
 const compactHeaderClass = 'flex flex-row items-center justify-between space-y-0 border-b px-2.5 py-1 [.border-b]:pb-1'
 const compactTitleClass = 'text-[11px] font-semibold leading-none tracking-tight'
-
-export async function clientLoader({ request }: ClientLoaderFunctionArgs) {
-    return requireRoles(request, [ROLE.Admin, ROLE.Dokter])
-}
 
 function TambahRekamMedisPage() {
     const { rmId = '135157' } = useParams()

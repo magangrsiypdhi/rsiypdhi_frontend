@@ -25,7 +25,7 @@ export default function LoginPage() {
 
     const form = useForm({
         defaultValues: {
-            username: '',
+            user_id: '',
             password: '',
         },
         onSubmit: async ({ value }) => {
@@ -37,7 +37,7 @@ export default function LoginPage() {
             try {
                 await apiInternal.get('/sanctum/csrf-cookie')
                 await apiInternal.post('/api/auth/login', {
-                    username: value.username.trim(),
+                    user_id: value.user_id.trim(),
                     password: value.password,
                     hcaptcha_token: hcaptcha.token,
                 })
@@ -116,15 +116,15 @@ export default function LoginPage() {
                                         </p>
                                     </div>
 
-                                    <form.Field name="username">
+                                    <form.Field name="user_id">
                                         {(field) => (
                                             <Field>
-                                                <FieldLabel htmlFor={field.name}>Username</FieldLabel>
+                                                <FieldLabel htmlFor={field.name}>User ID</FieldLabel>
                                                 <Input
                                                     id={field.name}
                                                     name={field.name}
                                                     type="text"
-                                                    placeholder="username"
+                                                    placeholder="user_id"
                                                     autoComplete="username"
                                                     value={field.state.value}
                                                     onBlur={field.handleBlur}

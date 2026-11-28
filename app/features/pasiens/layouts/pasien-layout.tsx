@@ -92,7 +92,7 @@ const buttonLists: {
 
 function PasienLayout() {
     const [date, setDate] = useState<Date>()
-    const [searchParams, setSearchParams] = useSearchParams()
+    const [searchParams, _] = useSearchParams()
     const get_lyt = searchParams.get('lyt')
 
     return (
