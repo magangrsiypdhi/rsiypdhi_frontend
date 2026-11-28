@@ -1,12 +1,7 @@
-import { GoogleReCaptchaProvider } from '@google-recaptcha/react'
 import { Outlet } from 'react-router'
 
 function AuthLayout() {
-    return (
-        <GoogleReCaptchaProvider type="v3" siteKey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}>
-            <Outlet />
-        </GoogleReCaptchaProvider>
-    )
+    return <Outlet />
 }
 
 export default AuthLayout

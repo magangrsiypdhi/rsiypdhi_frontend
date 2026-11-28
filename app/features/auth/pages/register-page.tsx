@@ -11,6 +11,11 @@ import {
 } from '~/components/ui/field'
 import { Input } from '~/components/ui/input'
 
+/**
+ *
+ * @returns
+ * Non-Active Component
+ */
 export default function RegisterPage() {
     return (
         <div className="flex min-h-screen w-full items-center justify-center">

@@ -1,29 +1,10 @@
 export { cn } from 'cn'
 
-export type DashboardRsMenu = {
-    menu_id: string
-    menu_name: string
-    parent_menu: string | null
-    menu_form: string | null
-    menu_url: string | null
-    menu_no: string | null
-    menu_image: string | null
-    menu_level: string | number
-    active_status: string
-    dir: string | null
-    setting_user: string | null
-    children: DashboardRsMenu[]
-}
+type LogLevel = 'log' | 'info' | 'warn' | 'error' | 'debug'
 
-function logFn() {
-    const loggerActive = import.meta.env.VITE_LOGGER_ACTIVE
-    if (loggerActive === 'true') {
-        return (obj: any) => console.log(obj)
-    } else {
-        return () => undefined
+export function logFn(level: LogLevel = 'log') {
+    return (data: unknown, ...args: unknown[]) => {
+        if (import.meta.env.VITE_LOGGER_ACTIVE === 'false') return
+        console[level](`[${new Date().toISOString()}]`, data, ...args)
     }
-}
-
-export const utils = {
-    logFn,
 }

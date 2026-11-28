@@ -429,9 +429,7 @@ export default function DetailPasienPage() {
     const initialTabParam = searchParams.get('tab')
 
     const defaultMainTab: MainTabType =
-        initialTabParam === 'erm' || initialTabParam === 'entry' || (TRX_ID !== '' && ONPROSES)
-            ? 'entry'
-            : 'ringkasan'
+        initialTabParam === 'erm' || initialTabParam === 'entry' || (TRX_ID !== '' && ONPROSES) ? 'entry' : 'ringkasan'
 
     const [state, setState] = useState<PageState>({
         activeTrxId: TRX_ID,
@@ -773,8 +771,7 @@ export default function DetailPasienPage() {
             .map(([key, val]) => `${key}: ${val}`)
             .join(', ')
 
-        const asesmenRingkas =
-            daftarDiagnosa.map((d) => `[${d.ps}] ${d.diagnosis}`).join('; ') || 'Belum ada diagnosis'
+        const asesmenRingkas = daftarDiagnosa.map((d) => `[${d.ps}] ${d.diagnosis}`).join('; ') || 'Belum ada diagnosis'
 
         const gabunganSoap =
             `S: ${keluhanUtama} (${rpsText})\n` +
@@ -1129,7 +1126,8 @@ export default function DetailPasienPage() {
                                 <div className="flex items-center justify-between gap-4">
                                     <span className="text-[#CCFBF1]/80">{perawatan === 'RI' ? 'DPJP' : 'Dokter'}</span>
                                     <span className="font-semibold text-[#FEF3C7] truncate max-w-[165px]">
-                                        : {perawatan === 'RI' ? posisi?.DPJP || '-' : posisi?.DOKTER || NM_DOKTER || '-'}
+                                        :{' '}
+                                        {perawatan === 'RI' ? posisi?.DPJP || '-' : posisi?.DOKTER || NM_DOKTER || '-'}
                                     </span>
                                 </div>
                             </div>
@@ -1262,7 +1260,8 @@ export default function DetailPasienPage() {
                         >
                             <span>Kunjungan Terakhir:</span>
                             <span className="font-semibold text-[#0F172A]">
-                                {pemeriksaanTerakhir.Rawat}: {pemeriksaanTerakhir.TEMPAT} ({pemeriksaanTerakhir.DateTime})
+                                {pemeriksaanTerakhir.Rawat}: {pemeriksaanTerakhir.TEMPAT} (
+                                {pemeriksaanTerakhir.DateTime})
                             </span>
                         </button>
                     ) : null}
@@ -2361,33 +2360,33 @@ export default function DetailPasienPage() {
                 {activeMainTab === 'ringkasan' && (
                     <div className="flex-1 min-h-0 flex flex-col gap-3 overflow-hidden">
                         {/* OVERLAY RESUME MEDIS RAWAT INAP */}
-            {frame8Visible && (
-                <div className="fixed inset-4 bg-[#F9FBFA] rounded-xl border border-[#9FB3AE] z-30 flex flex-col p-4 shadow-2xl">
-                    <div className="flex items-center justify-between border-b border-[#DCE6E3] pb-3 mb-3">
-                        <span className="font-bold text-sm text-[#0F766E]">
-                            RESUME MEDIS RAWAT INAP ({selectedTrxId})
-                        </span>
-                        <Button
-                            type="button"
-                            size="sm"
-                            className="bg-[#DC2626] hover:bg-[#B91C1C] text-white"
-                            onClick={() => updateState({ frame8Visible: false })}
-                        >
-                            Tutup
-                        </Button>
-                    </div>
-                    <div className="flex-1 w-full border border-[#DCE6E3] rounded-lg p-5 bg-[#F0F5F4] overflow-y-auto font-sans text-[13px] leading-relaxed text-[#0F172A] space-y-2">
-                        <p className="font-bold text-sm">RINGKASAN PULANG RAWAT INAP</p>
-                        <p>No. Transaksi : {selectedTrxId}</p>
-                        <p>
-                            Nama Pasien : {identitas?.NAME} ({identitas?.NO_RM})
-                        </p>
-                        <p>Tanggal Masuk : 19 Mei 2026 | Tanggal Keluar : 22 Mei 2026</p>
-                        <p>Diagnosa Akhir: Demam Berdarah Dengue (A91)</p>
-                        <p>Kondisi Pulang: Membaik, trombosit 168.000 /uL, bebas demam 48 jam.</p>
-                    </div>
-                </div>
-            )}
+                        {frame8Visible && (
+                            <div className="fixed inset-4 bg-[#F9FBFA] rounded-xl border border-[#9FB3AE] z-30 flex flex-col p-4 shadow-2xl">
+                                <div className="flex items-center justify-between border-b border-[#DCE6E3] pb-3 mb-3">
+                                    <span className="font-bold text-sm text-[#0F766E]">
+                                        RESUME MEDIS RAWAT INAP ({selectedTrxId})
+                                    </span>
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        className="bg-[#DC2626] hover:bg-[#B91C1C] text-white"
+                                        onClick={() => updateState({ frame8Visible: false })}
+                                    >
+                                        Tutup
+                                    </Button>
+                                </div>
+                                <div className="flex-1 w-full border border-[#DCE6E3] rounded-lg p-5 bg-[#F0F5F4] overflow-y-auto font-sans text-[13px] leading-relaxed text-[#0F172A] space-y-2">
+                                    <p className="font-bold text-sm">RINGKASAN PULANG RAWAT INAP</p>
+                                    <p>No. Transaksi : {selectedTrxId}</p>
+                                    <p>
+                                        Nama Pasien : {identitas?.NAME} ({identitas?.NO_RM})
+                                    </p>
+                                    <p>Tanggal Masuk : 19 Mei 2026 | Tanggal Keluar : 22 Mei 2026</p>
+                                    <p>Diagnosa Akhir: Demam Berdarah Dengue (A91)</p>
+                                    <p>Kondisi Pulang: Membaik, trombosit 168.000 /uL, bebas demam 48 jam.</p>
+                                </div>
+                            </div>
+                        )}
                         <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3 overflow-y-auto lg:overflow-hidden pr-0.5 lg:pr-0">
                             <div className="lg:col-span-7 flex flex-col gap-3 lg:min-h-0">
                                 <Card className="lg:flex-[1.3] lg:min-h-0 border-[#9FB3AE] shadow-sm bg-[#F9FBFA] py-0 gap-0 flex flex-col overflow-hidden">
@@ -2430,7 +2429,10 @@ export default function DetailPasienPage() {
                                                 className="h-7 w-7 p-0 text-[#475569] hover:text-[#0F766E]"
                                                 onClick={() =>
                                                     updateState({
-                                                        frBesar: { title: 'PEMERIKSAAN', text: formatPemeriksaanText() },
+                                                        frBesar: {
+                                                            title: 'PEMERIKSAAN',
+                                                            text: formatPemeriksaanText(),
+                                                        },
                                                     })
                                                 }
                                             >
@@ -3040,11 +3042,7 @@ export default function DetailPasienPage() {
                         className="h-32 bg-white border-[#DCE6E3] text-xs leading-relaxed text-[#0F172A] resize-none"
                     />
                     <DialogFooter>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() => updateState({ modalCatatan: false })}
-                        >
+                        <Button type="button" variant="outline" onClick={() => updateState({ modalCatatan: false })}>
                             Batal
                         </Button>
                         <Button

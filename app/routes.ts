@@ -5,10 +5,9 @@ export default [
 
     // auth & page
     layout('features/auth/layouts/auth-layout.tsx', [
+        // route('register', 'features/auth/pages/register-page.tsx'),
         route('login', 'features/auth/pages/login-page.tsx'),
-        route('register', 'features/auth/pages/register-page.tsx'),
-        route('lupa-password', 'features/auth/pages/lupa-password-page.tsx'),
-        route('ubah-password', 'features/auth/pages/ubah-password-page.tsx'),
+        route('ganti-password', 'features/auth/pages/ganti-password-page.tsx'),
     ]),
 
     // dashboard & page

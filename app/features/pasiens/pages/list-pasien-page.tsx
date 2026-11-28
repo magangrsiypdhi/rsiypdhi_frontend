@@ -6,6 +6,7 @@ import {
     tableFeatures,
     useTable,
 } from '@tanstack/react-table'
+import axios from 'axios'
 import {
     Activity,
     AlertCircle,
@@ -31,8 +32,7 @@ import {
     type LucideIcon,
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
-import type { Route } from './+types/list-pasien-page'
+import { data, Link, useNavigate, useSearchParams } from 'react-router'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import {
@@ -46,6 +46,11 @@ import {
 } from '~/components/ui/dropdown-menu'
 import { Input } from '~/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~/components/ui/table'
+import { apiInternal, type ApiErrorResponse } from '~/lib/axios'
+import { ForbiddenException, HttpException } from '~/lib/exceptions'
+import type { User } from '~/lib/types'
+import type { Route } from './+types/list-pasien-page'
+import { requireUserGroupIds } from '~/lib/guards'
 
 type StatusPasien = 'belum' | 'sudah' | 'mutasi'
 type StatusFilter = StatusPasien | 'semua'
@@ -133,326 +138,326 @@ const dummyPoli: Record<string, PoliOption[]> = {
 }
 
 const dataPasien: Pasien[] = [
-  {
-    medisId: 'MED20261128001',
-    pasienId: 'PAS001',
-    noAntri: '3B',
-    noRm: '135157',
-    nama: 'Caesari Hidayatun Nurrohmah, NN',
-    umur: 28,
-    alamat: 'Tegalsari 20, Pakembinangun, Pakem, Sleman',
-    tipe: 'UMUM',
-    antrian: 3,
-    groupAntrian: 'B',
-    catatan: 'Catatan Dokter: Alergi : PRO OC',
-    status: 'belum',
-    isPrioritas: true,
-    isTriaseEmpty: true,
-  },
-  {
-    medisId: 'MED20261128002',
-    pasienId: 'PAS002',
-    noAntri: '1A',
-    noRm: '135158',
-    nama: 'Ahmad Fauzan Pratama',
-    umur: 35,
-    alamat: 'Condongcatur, Depok, Sleman',
-    tipe: 'BPJS',
-    antrian: 1,
-    groupAntrian: 'A',
-    catatan: 'Catatan Dokter: Riwayat hipertensi',
-    status: 'belum',
-    isPrioritas: false,
-    isTriaseEmpty: false,
-  },
-  {
-    medisId: 'MED20261128003',
-    pasienId: 'PAS003',
-    noAntri: '2A',
-    noRm: '135159',
-    nama: 'Siti Nurhaliza',
-    umur: 24,
-    alamat: 'Maguwoharjo, Depok, Sleman',
-    tipe: 'UMUM',
-    antrian: 2,
-    groupAntrian: 'A',
-    catatan: '',
-    status: 'sudah',
-    isPrioritas: false,
-    isTriaseEmpty: false,
-  },
-  {
-    medisId: 'MED20261128004',
-    pasienId: 'PAS004',
-    noAntri: '4B',
-    noRm: '135160',
-    nama: 'Muhammad Rizky Ramadhan',
-    umur: 42,
-    alamat: 'Kaliurang KM 12, Pakem, Sleman',
-    tipe: 'BPJS',
-    antrian: 4,
-    groupAntrian: 'B',
-    catatan: 'Catatan Dokter: Diabetes melitus tipe 2',
-    status: 'belum',
-    isPrioritas: true,
-    isTriaseEmpty: false,
-  },
-  {
-    medisId: 'MED20261128005',
-    pasienId: 'PAS005',
-    noAntri: '5A',
-    noRm: '135161',
-    nama: 'Dewi Anggraini',
-    umur: 31,
-    alamat: 'Seturan, Caturtunggal, Depok, Sleman',
-    tipe: 'UMUM',
-    antrian: 5,
-    groupAntrian: 'A',
-    catatan: '',
-    status: 'belum',
-    isPrioritas: false,
-    isTriaseEmpty: true,
-  },
-  {
-    medisId: 'MED20261128006',
-    pasienId: 'PAS006',
-    noAntri: '6B',
-    noRm: '135162',
-    nama: 'Budi Santoso',
-    umur: 56,
-    alamat: 'Ngaglik, Sleman',
-    tipe: 'BPJS',
-    antrian: 6,
-    groupAntrian: 'B',
-    catatan: 'Catatan Dokter: Keluhan nyeri sendi',
-    status: 'belum',
-    isPrioritas: true,
-    isTriaseEmpty: false,
-  },
-  {
-    medisId: 'MED20261128007',
-    pasienId: 'PAS007',
-    noAntri: '7A',
-    noRm: '135163',
-    nama: 'Nur Aisyah Putri',
-    umur: 19,
-    alamat: 'Mlati, Sleman',
-    tipe: 'UMUM',
-    antrian: 7,
-    groupAntrian: 'A',
-    catatan: '',
-    status: 'sudah',
-    isPrioritas: false,
-    isTriaseEmpty: true,
-  },
-  {
-    medisId: 'MED20261128008',
-    pasienId: 'PAS008',
-    noAntri: '8B',
-    noRm: '135164',
-    nama: 'Agus Setiawan',
-    umur: 47,
-    alamat: 'Gamping, Sleman',
-    tipe: 'BPJS',
-    antrian: 8,
-    groupAntrian: 'B',
-    catatan: 'Catatan Dokter: Batuk dan demam sejak 3 hari',
-    status: 'belum',
-    isPrioritas: false,
-    isTriaseEmpty: false,
-  },
-  {
-    medisId: 'MED20261128009',
-    pasienId: 'PAS009',
-    noAntri: '9A',
-    noRm: '135165',
-    nama: 'Rina Marlina',
-    umur: 26,
-    alamat: 'Sinduadi, Mlati, Sleman',
-    tipe: 'UMUM',
-    antrian: 9,
-    groupAntrian: 'A',
-    catatan: '',
-    status: 'belum',
-    isPrioritas: false,
-    isTriaseEmpty: true,
-  },
-  {
-    medisId: 'MED20261128010',
-    pasienId: 'PAS010',
-    noAntri: '10B',
-    noRm: '135166',
-    nama: 'Hendra Wijaya',
-    umur: 39,
-    alamat: 'Berbah, Sleman',
-    tipe: 'BPJS',
-    antrian: 10,
-    groupAntrian: 'B',
-    catatan: 'Catatan Dokter: Alergi obat golongan penisilin',
-    status: 'belum',
-    isPrioritas: true,
-    isTriaseEmpty: false,
-  },
-  {
-    medisId: 'MED20261128011',
-    pasienId: 'PAS011',
-    noAntri: '11A',
-    noRm: '135167',
-    nama: 'Fitri Handayani',
-    umur: 33,
-    alamat: 'Prambanan, Sleman',
-    tipe: 'UMUM',
-    antrian: 11,
-    groupAntrian: 'A',
-    catatan: '',
-    status: 'sudah',
-    isPrioritas: false,
-    isTriaseEmpty: false,
-  },
-  {
-    medisId: 'MED20261128012',
-    pasienId: 'PAS012',
-    noAntri: '12B',
-    noRm: '135168',
-    nama: 'Eko Saputra',
-    umur: 51,
-    alamat: 'Kalasan, Sleman',
-    tipe: 'BPJS',
-    antrian: 12,
-    groupAntrian: 'B',
-    catatan: 'Catatan Dokter: Riwayat asma',
-    status: 'belum',
-    isPrioritas: false,
-    isTriaseEmpty: true,
-  },
-  {
-    medisId: 'MED20261128013',
-    pasienId: 'PAS013',
-    noAntri: '13A',
-    noRm: '135169',
-    nama: 'Anisa Rahmawati',
-    umur: 22,
-    alamat: 'Depok, Sleman',
-    tipe: 'UMUM',
-    antrian: 13,
-    groupAntrian: 'A',
-    catatan: '',
-    status: 'belum',
-    isPrioritas: false,
-    isTriaseEmpty: false,
-  },
-  {
-    medisId: 'MED20261128014',
-    pasienId: 'PAS014',
-    noAntri: '14B',
-    noRm: '135170',
-    nama: 'Dimas Aditya Nugraha',
-    umur: 29,
-    alamat: 'Seyegan, Sleman',
-    tipe: 'BPJS',
-    antrian: 14,
-    groupAntrian: 'B',
-    catatan: 'Catatan Dokter: Keluhan sakit kepala',
-    status: 'belum',
-    isPrioritas: true,
-    isTriaseEmpty: false,
-  },
-  {
-    medisId: 'MED20261128015',
-    pasienId: 'PAS015',
-    noAntri: '15A',
-    noRm: '135171',
-    nama: 'Lestari Wulandari',
-    umur: 44,
-    alamat: 'Minggir, Sleman',
-    tipe: 'UMUM',
-    antrian: 15,
-    groupAntrian: 'A',
-    catatan: '',
-    status: 'belum',
-    isPrioritas: false,
-    isTriaseEmpty: true,
-  },
-  {
-    medisId: 'MED20261128016',
-    pasienId: 'PAS016',
-    noAntri: '16B',
-    noRm: '135172',
-    nama: 'Joko Susilo',
-    umur: 63,
-    alamat: 'Tempel, Sleman',
-    tipe: 'BPJS',
-    antrian: 16,
-    groupAntrian: 'B',
-    catatan: 'Catatan Dokter: Hipertensi dan kolesterol',
-    status: 'sudah',
-    isPrioritas: true,
-    isTriaseEmpty: false,
-  },
-  {
-    medisId: 'MED20261128017',
-    pasienId: 'PAS017',
-    noAntri: '17A',
-    noRm: '135173',
-    nama: 'Maya Puspitasari',
-    umur: 27,
-    alamat: 'Turi, Sleman',
-    tipe: 'UMUM',
-    antrian: 17,
-    groupAntrian: 'A',
-    catatan: '',
-    status: 'belum',
-    isPrioritas: false,
-    isTriaseEmpty: false,
-  },
-  {
-    medisId: 'MED20261128018',
-    pasienId: 'PAS018',
-    noAntri: '18B',
-    noRm: '135174',
-    nama: 'Wahyu Kurniawan',
-    umur: 36,
-    alamat: 'Moyudan, Sleman',
-    tipe: 'BPJS',
-    antrian: 18,
-    groupAntrian: 'B',
-    catatan: 'Catatan Dokter: Nyeri punggung bawah',
-    status: 'belum',
-    isPrioritas: false,
-    isTriaseEmpty: true,
-  },
-  {
-    medisId: 'MED20261128019',
-    pasienId: 'PAS019',
-    noAntri: '19A',
-    noRm: '135175',
-    nama: 'Indah Permatasari',
-    umur: 30,
-    alamat: 'Wedomartani, Ngemplak, Sleman',
-    tipe: 'UMUM',
-    antrian: 19,
-    groupAntrian: 'A',
-    catatan: '',
-    status: 'belum',
-    isPrioritas: true,
-    isTriaseEmpty: false,
-  },
-  {
-    medisId: 'MED20261128020',
-    pasienId: 'PAS020',
-    noAntri: '20B',
-    noRm: '135176',
-    nama: 'Rudi Hermawan',
-    umur: 48,
-    alamat: 'Cangkringan, Sleman',
-    tipe: 'BPJS',
-    antrian: 20,
-    groupAntrian: 'B',
-    catatan: 'Catatan Dokter: Pemeriksaan rutin',
-    status: 'belum',
-    isPrioritas: false,
-    isTriaseEmpty: true,
-  },
+    {
+        medisId: 'MED20261128001',
+        pasienId: 'PAS001',
+        noAntri: '3B',
+        noRm: '135157',
+        nama: 'Caesari Hidayatun Nurrohmah, NN',
+        umur: 28,
+        alamat: 'Tegalsari 20, Pakembinangun, Pakem, Sleman',
+        tipe: 'UMUM',
+        antrian: 3,
+        groupAntrian: 'B',
+        catatan: 'Catatan Dokter: Alergi : PRO OC',
+        status: 'belum',
+        isPrioritas: true,
+        isTriaseEmpty: true,
+    },
+    {
+        medisId: 'MED20261128002',
+        pasienId: 'PAS002',
+        noAntri: '1A',
+        noRm: '135158',
+        nama: 'Ahmad Fauzan Pratama',
+        umur: 35,
+        alamat: 'Condongcatur, Depok, Sleman',
+        tipe: 'BPJS',
+        antrian: 1,
+        groupAntrian: 'A',
+        catatan: 'Catatan Dokter: Riwayat hipertensi',
+        status: 'belum',
+        isPrioritas: false,
+        isTriaseEmpty: false,
+    },
+    {
+        medisId: 'MED20261128003',
+        pasienId: 'PAS003',
+        noAntri: '2A',
+        noRm: '135159',
+        nama: 'Siti Nurhaliza',
+        umur: 24,
+        alamat: 'Maguwoharjo, Depok, Sleman',
+        tipe: 'UMUM',
+        antrian: 2,
+        groupAntrian: 'A',
+        catatan: '',
+        status: 'sudah',
+        isPrioritas: false,
+        isTriaseEmpty: false,
+    },
+    {
+        medisId: 'MED20261128004',
+        pasienId: 'PAS004',
+        noAntri: '4B',
+        noRm: '135160',
+        nama: 'Muhammad Rizky Ramadhan',
+        umur: 42,
+        alamat: 'Kaliurang KM 12, Pakem, Sleman',
+        tipe: 'BPJS',
+        antrian: 4,
+        groupAntrian: 'B',
+        catatan: 'Catatan Dokter: Diabetes melitus tipe 2',
+        status: 'belum',
+        isPrioritas: true,
+        isTriaseEmpty: false,
+    },
+    {
+        medisId: 'MED20261128005',
+        pasienId: 'PAS005',
+        noAntri: '5A',
+        noRm: '135161',
+        nama: 'Dewi Anggraini',
+        umur: 31,
+        alamat: 'Seturan, Caturtunggal, Depok, Sleman',
+        tipe: 'UMUM',
+        antrian: 5,
+        groupAntrian: 'A',
+        catatan: '',
+        status: 'belum',
+        isPrioritas: false,
+        isTriaseEmpty: true,
+    },
+    {
+        medisId: 'MED20261128006',
+        pasienId: 'PAS006',
+        noAntri: '6B',
+        noRm: '135162',
+        nama: 'Budi Santoso',
+        umur: 56,
+        alamat: 'Ngaglik, Sleman',
+        tipe: 'BPJS',
+        antrian: 6,
+        groupAntrian: 'B',
+        catatan: 'Catatan Dokter: Keluhan nyeri sendi',
+        status: 'belum',
+        isPrioritas: true,
+        isTriaseEmpty: false,
+    },
+    {
+        medisId: 'MED20261128007',
+        pasienId: 'PAS007',
+        noAntri: '7A',
+        noRm: '135163',
+        nama: 'Nur Aisyah Putri',
+        umur: 19,
+        alamat: 'Mlati, Sleman',
+        tipe: 'UMUM',
+        antrian: 7,
+        groupAntrian: 'A',
+        catatan: '',
+        status: 'sudah',
+        isPrioritas: false,
+        isTriaseEmpty: true,
+    },
+    {
+        medisId: 'MED20261128008',
+        pasienId: 'PAS008',
+        noAntri: '8B',
+        noRm: '135164',
+        nama: 'Agus Setiawan',
+        umur: 47,
+        alamat: 'Gamping, Sleman',
+        tipe: 'BPJS',
+        antrian: 8,
+        groupAntrian: 'B',
+        catatan: 'Catatan Dokter: Batuk dan demam sejak 3 hari',
+        status: 'belum',
+        isPrioritas: false,
+        isTriaseEmpty: false,
+    },
+    {
+        medisId: 'MED20261128009',
+        pasienId: 'PAS009',
+        noAntri: '9A',
+        noRm: '135165',
+        nama: 'Rina Marlina',
+        umur: 26,
+        alamat: 'Sinduadi, Mlati, Sleman',
+        tipe: 'UMUM',
+        antrian: 9,
+        groupAntrian: 'A',
+        catatan: '',
+        status: 'belum',
+        isPrioritas: false,
+        isTriaseEmpty: true,
+    },
+    {
+        medisId: 'MED20261128010',
+        pasienId: 'PAS010',
+        noAntri: '10B',
+        noRm: '135166',
+        nama: 'Hendra Wijaya',
+        umur: 39,
+        alamat: 'Berbah, Sleman',
+        tipe: 'BPJS',
+        antrian: 10,
+        groupAntrian: 'B',
+        catatan: 'Catatan Dokter: Alergi obat golongan penisilin',
+        status: 'belum',
+        isPrioritas: true,
+        isTriaseEmpty: false,
+    },
+    {
+        medisId: 'MED20261128011',
+        pasienId: 'PAS011',
+        noAntri: '11A',
+        noRm: '135167',
+        nama: 'Fitri Handayani',
+        umur: 33,
+        alamat: 'Prambanan, Sleman',
+        tipe: 'UMUM',
+        antrian: 11,
+        groupAntrian: 'A',
+        catatan: '',
+        status: 'sudah',
+        isPrioritas: false,
+        isTriaseEmpty: false,
+    },
+    {
+        medisId: 'MED20261128012',
+        pasienId: 'PAS012',
+        noAntri: '12B',
+        noRm: '135168',
+        nama: 'Eko Saputra',
+        umur: 51,
+        alamat: 'Kalasan, Sleman',
+        tipe: 'BPJS',
+        antrian: 12,
+        groupAntrian: 'B',
+        catatan: 'Catatan Dokter: Riwayat asma',
+        status: 'belum',
+        isPrioritas: false,
+        isTriaseEmpty: true,
+    },
+    {
+        medisId: 'MED20261128013',
+        pasienId: 'PAS013',
+        noAntri: '13A',
+        noRm: '135169',
+        nama: 'Anisa Rahmawati',
+        umur: 22,
+        alamat: 'Depok, Sleman',
+        tipe: 'UMUM',
+        antrian: 13,
+        groupAntrian: 'A',
+        catatan: '',
+        status: 'belum',
+        isPrioritas: false,
+        isTriaseEmpty: false,
+    },
+    {
+        medisId: 'MED20261128014',
+        pasienId: 'PAS014',
+        noAntri: '14B',
+        noRm: '135170',
+        nama: 'Dimas Aditya Nugraha',
+        umur: 29,
+        alamat: 'Seyegan, Sleman',
+        tipe: 'BPJS',
+        antrian: 14,
+        groupAntrian: 'B',
+        catatan: 'Catatan Dokter: Keluhan sakit kepala',
+        status: 'belum',
+        isPrioritas: true,
+        isTriaseEmpty: false,
+    },
+    {
+        medisId: 'MED20261128015',
+        pasienId: 'PAS015',
+        noAntri: '15A',
+        noRm: '135171',
+        nama: 'Lestari Wulandari',
+        umur: 44,
+        alamat: 'Minggir, Sleman',
+        tipe: 'UMUM',
+        antrian: 15,
+        groupAntrian: 'A',
+        catatan: '',
+        status: 'belum',
+        isPrioritas: false,
+        isTriaseEmpty: true,
+    },
+    {
+        medisId: 'MED20261128016',
+        pasienId: 'PAS016',
+        noAntri: '16B',
+        noRm: '135172',
+        nama: 'Joko Susilo',
+        umur: 63,
+        alamat: 'Tempel, Sleman',
+        tipe: 'BPJS',
+        antrian: 16,
+        groupAntrian: 'B',
+        catatan: 'Catatan Dokter: Hipertensi dan kolesterol',
+        status: 'sudah',
+        isPrioritas: true,
+        isTriaseEmpty: false,
+    },
+    {
+        medisId: 'MED20261128017',
+        pasienId: 'PAS017',
+        noAntri: '17A',
+        noRm: '135173',
+        nama: 'Maya Puspitasari',
+        umur: 27,
+        alamat: 'Turi, Sleman',
+        tipe: 'UMUM',
+        antrian: 17,
+        groupAntrian: 'A',
+        catatan: '',
+        status: 'belum',
+        isPrioritas: false,
+        isTriaseEmpty: false,
+    },
+    {
+        medisId: 'MED20261128018',
+        pasienId: 'PAS018',
+        noAntri: '18B',
+        noRm: '135174',
+        nama: 'Wahyu Kurniawan',
+        umur: 36,
+        alamat: 'Moyudan, Sleman',
+        tipe: 'BPJS',
+        antrian: 18,
+        groupAntrian: 'B',
+        catatan: 'Catatan Dokter: Nyeri punggung bawah',
+        status: 'belum',
+        isPrioritas: false,
+        isTriaseEmpty: true,
+    },
+    {
+        medisId: 'MED20261128019',
+        pasienId: 'PAS019',
+        noAntri: '19A',
+        noRm: '135175',
+        nama: 'Indah Permatasari',
+        umur: 30,
+        alamat: 'Wedomartani, Ngemplak, Sleman',
+        tipe: 'UMUM',
+        antrian: 19,
+        groupAntrian: 'A',
+        catatan: '',
+        status: 'belum',
+        isPrioritas: true,
+        isTriaseEmpty: false,
+    },
+    {
+        medisId: 'MED20261128020',
+        pasienId: 'PAS020',
+        noAntri: '20B',
+        noRm: '135176',
+        nama: 'Rudi Hermawan',
+        umur: 48,
+        alamat: 'Cangkringan, Sleman',
+        tipe: 'BPJS',
+        antrian: 20,
+        groupAntrian: 'B',
+        catatan: 'Catatan Dokter: Pemeriksaan rutin',
+        status: 'belum',
+        isPrioritas: false,
+        isTriaseEmpty: true,
+    },
 ]
 
 const statusConfig: Record<StatusPasien, { label: string; className: string }> = {
@@ -478,17 +483,37 @@ const features = tableFeatures({
 
 const columnHelper = createColumnHelper<typeof features, Pasien>()
 
-export async function loader({ request }: Route.LoaderArgs) {
-    const url = new URL(request.url)
-    return {
-        tanggal: url.searchParams.get('tanggal') ?? new Date().toISOString().split('T')[0],
-        dokterList: dummyDokter,
-        poliMap: dummyPoli,
-        pasienList: dataPasien,
+export async function clientLoader() {
+    try {
+        await apiInternal.get('/sanctum/csrf-cookie')
+        const response = await apiInternal.get('/api/auth/current-user')
+        const user: User = response.data
+
+        if (!requireUserGroupIds(user, ['admin', 'dokter', 'rinap', 'rjalan'])) {
+            throw new ForbiddenException("Unauthorized, you don't have access to this resources")
+        }
+
+        return { currentUser: user }
+    } catch (error) {
+        if (axios.isAxiosError<ApiErrorResponse>(error)) {
+            if (error.response) {
+                throw data(error.response.data.message ? error.response.data.message : 'Something went wrong', {
+                    status: error.response.data.status_code ? error.response.data.status_code : 500,
+                })
+            }
+        }
+
+        if (error instanceof HttpException) {
+            throw data(error.message ? error.message : 'Something went wrong', {
+                status: error.status_code ? error.status_code : 500,
+            })
+        }
     }
 }
 
 export function ListPasienPage({ loaderData }: Route.ComponentProps) {
+    console.log({ currentUser: loaderData?.currentUser })
+
     const dokterList = loaderData?.dokterList ?? dummyDokter
     const poliMap = loaderData?.poliMap ?? dummyPoli
     const pasienList = loaderData?.pasienList ?? dataPasien
@@ -497,9 +522,7 @@ export function ListPasienPage({ loaderData }: Route.ComponentProps) {
     const [activeTab, setActiveTab] = useState<string>('list')
     const [selectedPasien, setSelectedPasien] = useState<Pasien | null>(null)
     const [selectedDokter, setSelectedDokter] = useState<string>(dokterList[0]?.drId ?? '')
-    const [selectedPoli, setSelectedPoli] = useState<string>(
-        poliMap[dokterList[0]?.drId ?? '']?.[0]?.poliId ?? '',
-    )
+    const [selectedPoli, setSelectedPoli] = useState<string>(poliMap[dokterList[0]?.drId ?? '']?.[0]?.poliId ?? '')
     const [tanggalPeriksa, setTanggalPeriksa] = useState<string>(initialTanggal)
     const [status, setStatus] = useState<StatusFilter>('belum')
     const [search, setSearch] = useState('')
@@ -586,8 +609,7 @@ export function ListPasienPage({ loaderData }: Route.ComponentProps) {
                                     className="block max-w-68 truncate text-sm font-semibold text-[#0F172A]"
                                     title={`${info.getValue()} (${p.umur} Tahun)`}
                                 >
-                                    {info.getValue()}{' '}
-                                    <span className="font-normal text-[#475569]">({p.umur} Th)</span>
+                                    {info.getValue()} <span className="font-normal text-[#475569]">({p.umur} Th)</span>
                                 </span>
                                 {(p.isPrioritas ||
                                     p.fixPrb ||
@@ -635,10 +657,7 @@ export function ListPasienPage({ loaderData }: Route.ComponentProps) {
                 columnHelper.accessor('alamat', {
                     header: 'Alamat',
                     cell: (info) => (
-                        <span
-                            className="block max-w-64 truncate text-sm text-[#475569]"
-                            title={info.getValue()}
-                        >
+                        <span className="block max-w-64 truncate text-sm text-[#475569]" title={info.getValue()}>
                             {info.getValue()}
                         </span>
                     ),
@@ -670,10 +689,7 @@ export function ListPasienPage({ loaderData }: Route.ComponentProps) {
                         const cfg = statusConfig[info.getValue()]
                         return (
                             <div className="flex items-center gap-1.5">
-                                <Badge
-                                    variant="outline"
-                                    className={`h-6 px-2 text-xs font-semibold ${cfg.className}`}
-                                >
+                                <Badge variant="outline" className={`h-6 px-2 text-xs font-semibold ${cfg.className}`}>
                                     {cfg.label}
                                 </Badge>
                                 {p.isResepProses && (
@@ -695,9 +711,7 @@ export function ListPasienPage({ loaderData }: Route.ComponentProps) {
                         const isWarning = val.toLowerCase().includes('alergi')
                         return (
                             <div className="flex max-w-60 items-center gap-1.5">
-                                {isWarning ? (
-                                    <AlertCircle className="h-4 w-4 shrink-0 text-red-600" />
-                                ) : null}
+                                {isWarning ? <AlertCircle className="h-4 w-4 shrink-0 text-red-600" /> : null}
                                 <span
                                     className={`truncate text-sm ${
                                         isWarning ? 'font-medium text-red-700' : 'text-[#475569]'
@@ -717,10 +731,7 @@ export function ListPasienPage({ loaderData }: Route.ComponentProps) {
                         const pasien = row.original
 
                         return (
-                            <div
-                                onClick={(e) => e.stopPropagation()}
-                                className="flex items-center justify-end gap-1.5"
-                            >
+                            <div onClick={(e) => e.stopPropagation()} className="flex items-center justify-end gap-1.5">
                                 <Button
                                     type="button"
                                     size="sm"
@@ -873,11 +884,7 @@ export function ListPasienPage({ loaderData }: Route.ComponentProps) {
                                 <button
                                     type="button"
                                     disabled={!selectedPasien}
-                                    title={
-                                        !selectedPasien
-                                            ? 'Pilih pasien pada daftar terlebih dahulu'
-                                            : undefined
-                                    }
+                                    title={!selectedPasien ? 'Pilih pasien pada daftar terlebih dahulu' : undefined}
                                     className={`flex shrink-0 items-center gap-1.5 border-b-2 px-3.5 py-3 text-xs font-medium transition-colors ${
                                         !selectedPasien
                                             ? 'cursor-not-allowed border-transparent text-[#94A3B8] opacity-50'
@@ -906,9 +913,7 @@ export function ListPasienPage({ loaderData }: Route.ComponentProps) {
                                             className="gap-2 text-xs"
                                         >
                                             {Icon ? (
-                                                <Icon
-                                                    className={`h-4 w-4 ${mod.iconClassName || 'text-[#475569]'}`}
-                                                />
+                                                <Icon className={`h-4 w-4 ${mod.iconClassName || 'text-[#475569]'}`} />
                                             ) : (
                                                 <span className="w-4" />
                                             )}
@@ -925,9 +930,7 @@ export function ListPasienPage({ loaderData }: Route.ComponentProps) {
                 <div className="ml-3 flex shrink-0 items-center gap-2.5">
                     {selectedPasien ? (
                         <div className="hidden items-center gap-2 rounded-md border border-[#0F766E]/25 bg-[#CCFBF1]/50 px-3 py-1.5 xl:flex">
-                            <span className="font-mono text-xs font-bold text-[#0F766E]">
-                                {selectedPasien.noRm}
-                            </span>
+                            <span className="font-mono text-xs font-bold text-[#0F766E]">{selectedPasien.noRm}</span>
                             <span className="max-w-40 truncate text-xs font-semibold text-[#0F172A]">
                                 {selectedPasien.nama}
                             </span>
@@ -974,9 +977,7 @@ export function ListPasienPage({ loaderData }: Route.ComponentProps) {
                                         <span>{tab.label}</span>
                                         <span
                                             className={`rounded-full px-1.5 py-0.5 text-[11px] font-semibold ${
-                                                isActive
-                                                    ? 'bg-white/20 text-white'
-                                                    : 'bg-[#DCE6E3]/80 text-[#0F172A]'
+                                                isActive ? 'bg-white/20 text-white' : 'bg-[#DCE6E3]/80 text-[#0F172A]'
                                             }`}
                                         >
                                             {tab.count}
@@ -1084,7 +1085,10 @@ export function ListPasienPage({ loaderData }: Route.ComponentProps) {
                         <Table>
                             <TableHeader className="sticky top-0 z-10 bg-[#EEF4F2]">
                                 {table.getHeaderGroups().map((headerGroup) => (
-                                    <TableRow key={headerGroup.id} className="h-10 border-[#DCE6E3] hover:bg-transparent">
+                                    <TableRow
+                                        key={headerGroup.id}
+                                        className="h-10 border-[#DCE6E3] hover:bg-transparent"
+                                    >
                                         {headerGroup.headers.map((header) => (
                                             <TableHead
                                                 key={header.id}
@@ -1106,9 +1110,7 @@ export function ListPasienPage({ loaderData }: Route.ComponentProps) {
                                                 onClick={() => setSelectedPasien(row.original)}
                                                 onDoubleClick={() => handleOpenDetailPasien(row.original, 'erm')}
                                                 className={`h-12 cursor-pointer border-[#DCE6E3] transition-colors ${
-                                                    isSelected
-                                                        ? 'bg-[#CCFBF1]/60 font-medium'
-                                                        : 'hover:bg-[#CCFBF1]/30'
+                                                    isSelected ? 'bg-[#CCFBF1]/60 font-medium' : 'hover:bg-[#CCFBF1]/30'
                                                 }`}
                                             >
                                                 {row.getAllCells().map((cell) => (
@@ -1144,14 +1146,12 @@ export function ListPasienPage({ loaderData }: Route.ComponentProps) {
                             )}
                         </div>
                         <div className="space-y-1.5">
-                            <h3 className="text-base font-bold text-[#0F172A]">
-                                Modul {currentTabObj?.label}
-                            </h3>
+                            <h3 className="text-base font-bold text-[#0F172A]">Modul {currentTabObj?.label}</h3>
                             {selectedPasien ? (
                                 <p className="text-sm text-[#475569]">
                                     Menampilkan form{' '}
-                                    <span className="font-semibold text-[#0F172A]">{currentTabObj?.label}</span>{' '}
-                                    untuk pasien{' '}
+                                    <span className="font-semibold text-[#0F172A]">{currentTabObj?.label}</span> untuk
+                                    pasien{' '}
                                     <span className="font-semibold text-[#0F766E]">
                                         {selectedPasien.nama} ({selectedPasien.noRm})
                                     </span>
@@ -1160,8 +1160,7 @@ export function ListPasienPage({ loaderData }: Route.ComponentProps) {
                             ) : (
                                 <p className="text-sm text-[#475569]">
                                     Silakan pilih pasien pada tab{' '}
-                                    <span className="font-semibold text-[#0F766E]">Daftar Pasien</span> terlebih
-                                    dahulu.
+                                    <span className="font-semibold text-[#0F766E]">Daftar Pasien</span> terlebih dahulu.
                                 </p>
                             )}
                         </div>

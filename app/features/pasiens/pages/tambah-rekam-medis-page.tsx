@@ -99,7 +99,8 @@ type Diagnosis = { ps: 'P' | 'S' | 'DD'; diagnosis: string }
 type Obat = { nama: string; jumlah: string; aturan: string; catatan: string }
 
 const cardBaseClass = 'gap-0 border-border/70 bg-card py-0 shadow-none'
-const cardHeaderClass = 'flex flex-row items-center justify-between space-y-0 border-b border-border/60 px-3 py-1.5 [.border-b]:pb-1.5'
+const cardHeaderClass =
+    'flex flex-row items-center justify-between space-y-0 border-b border-border/60 px-3 py-1.5 [.border-b]:pb-1.5'
 const cardTitleClass = 'text-[11px] font-semibold tracking-tight text-foreground'
 const microLabelClass = 'text-[10px] font-medium text-muted-foreground'
 const cleanInputClass = 'h-6 border-border/70 bg-background px-2 text-[11px] shadow-none focus-visible:ring-1'
@@ -353,10 +354,7 @@ function TambahRekamMedisPage() {
                                 </div>
                                 <div className="flex flex-col gap-1 xl:min-h-0 xl:flex-1 xl:justify-between">
                                     {objektifFields.map((field) => (
-                                        <div
-                                            key={field.label}
-                                            className="grid grid-cols-[92px_1fr] items-center gap-2"
-                                        >
+                                        <div key={field.label} className="grid grid-cols-[92px_1fr] items-center gap-2">
                                             <Label className="truncate text-[10px] text-muted-foreground">
                                                 {field.label}
                                             </Label>
@@ -429,9 +427,7 @@ function TambahRekamMedisPage() {
                     {/* Permasalahan Medis & Sasaran */}
                     <Card className={`${cardBaseClass} flex flex-col xl:min-h-0 xl:flex-1`}>
                         <CardHeader className={`${cardHeaderClass} shrink-0`}>
-                            <CardTitle className={cardTitleClass}>
-                                Permasalahan Medis & Indikasi Rawat Inap
-                            </CardTitle>
+                            <CardTitle className={cardTitleClass}>Permasalahan Medis & Indikasi Rawat Inap</CardTitle>
                         </CardHeader>
                         <CardContent className="flex flex-col gap-1.5 px-3 py-2 xl:min-h-0 xl:flex-1">
                             <div className="flex shrink-0 gap-1.5">
