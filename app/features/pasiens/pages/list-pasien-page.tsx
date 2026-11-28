@@ -6,6 +6,7 @@ import {
     tableFeatures,
     useTable,
 } from '@tanstack/react-table'
+import axios from 'axios'
 import {
     Activity,
     AlertCircle,
@@ -31,8 +32,7 @@ import {
     type LucideIcon,
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
-import type { Route } from './+types/list-pasien-page'
+import { data, Link, useNavigate, useSearchParams } from 'react-router'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import {
@@ -46,8 +46,11 @@ import {
 } from '~/components/ui/dropdown-menu'
 import { Input } from '~/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~/components/ui/table'
-import { apiInternal, getErrorOnCatch } from '~/lib/axios'
+import { apiInternal, type ApiErrorResponse } from '~/lib/axios'
+import { ForbiddenException, HttpException } from '~/lib/exceptions'
+import type { User } from '~/lib/types'
 import type { Route } from './+types/list-pasien-page'
+import { requireUserGroupIds } from '~/lib/guards'
 
 type StatusPasien = 'belum' | 'sudah' | 'mutasi'
 type StatusFilter = StatusPasien | 'semua'
@@ -480,17 +483,37 @@ const features = tableFeatures({
 
 const columnHelper = createColumnHelper<typeof features, Pasien>()
 
-export async function loader({ request }: Route.LoaderArgs) {
-    const url = new URL(request.url)
-    return {
-        tanggal: url.searchParams.get('tanggal') ?? new Date().toISOString().split('T')[0],
-        dokterList: dummyDokter,
-        poliMap: dummyPoli,
-        pasienList: dataPasien,
+export async function clientLoader() {
+    try {
+        await apiInternal.get('/sanctum/csrf-cookie')
+        const response = await apiInternal.get('/api/auth/current-user')
+        const user: User = response.data
+
+        if (!requireUserGroupIds(user, ['admin', 'dokter', 'rinap', 'rjalan'])) {
+            throw new ForbiddenException("Unauthorized, you don't have access to this resources")
+        }
+
+        return { currentUser: user }
+    } catch (error) {
+        if (axios.isAxiosError<ApiErrorResponse>(error)) {
+            if (error.response) {
+                throw data(error.response.data.message ? error.response.data.message : 'Something went wrong', {
+                    status: error.response.data.status_code ? error.response.data.status_code : 500,
+                })
+            }
+        }
+
+        if (error instanceof HttpException) {
+            throw data(error.message ? error.message : 'Something went wrong', {
+                status: error.status_code ? error.status_code : 500,
+            })
+        }
     }
 }
 
 export function ListPasienPage({ loaderData }: Route.ComponentProps) {
+    console.log({ currentUser: loaderData?.currentUser })
+
     const dokterList = loaderData?.dokterList ?? dummyDokter
     const poliMap = loaderData?.poliMap ?? dummyPoli
     const pasienList = loaderData?.pasienList ?? dataPasien

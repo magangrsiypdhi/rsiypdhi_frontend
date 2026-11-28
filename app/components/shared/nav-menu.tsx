@@ -89,8 +89,12 @@ function MenuLink({ menu, active, nested = false }: { menu: DashboardRsMenu; act
     if (nested) {
         return (
             <SidebarMenuSubItem>
-                <SidebarMenuSubButton isActive={active} render={url ? <Link to={url} /> : <button type="button" />}>
-                    <span>{menu.menu_name}</span>
+                <SidebarMenuSubButton
+                    isActive={active}
+                    className="gap-1.5"
+                    render={url ? <Link to={url} /> : <button type="button" />}
+                >
+                    <span className="text-sm">{menu.menu_name}</span>
                 </SidebarMenuSubButton>
             </SidebarMenuSubItem>
         )
@@ -103,10 +107,11 @@ function MenuLink({ menu, active, nested = false }: { menu: DashboardRsMenu; act
             <SidebarMenuButton
                 isActive={active}
                 tooltip={menu.menu_name}
+                className="gap-1.5"
                 render={url ? <Link to={url} /> : <button type="button" />}
             >
-                <Icon className="size-3.5!" />
-                <span>{menu.menu_name}</span>
+                <Icon className="size-3!" />
+                <span className="text-sm">{menu.menu_name}</span>
             </SidebarMenuButton>
         </SidebarMenuItem>
     )
@@ -114,7 +119,7 @@ function MenuLink({ menu, active, nested = false }: { menu: DashboardRsMenu; act
 
 function SubMenuItems({ items, pathname }: { items: DashboardRsMenu[]; pathname: string }) {
     return (
-        <SidebarMenuSub className="w-max min-w-full">
+        <SidebarMenuSub className="w-max min-w-full gap-0.5">
             {items.map((item) => (
                 <SubMenuItem key={item.menu_id} menu={item} pathname={pathname} />
             ))}
@@ -138,14 +143,14 @@ function SubMenuItem({ menu, pathname }: { menu: DashboardRsMenu; pathname: stri
 
     return (
         <Collapsible open={open} onOpenChange={setOpen} render={<SidebarMenuSubItem />}>
-            <CollapsibleTrigger render={<SidebarMenuSubButton render={<button type="button" />} />}>
+            <CollapsibleTrigger render={<SidebarMenuSubButton className="gap-1.5" render={<button type="button" />} />}>
                 <ChevronRightIcon
                     className={cn(
-                        'size-3.5! shrink-0 transition-transform duration-200 group-data-[collapsible=icon]:hidden',
+                        'size-3! shrink-0 transition-transform duration-200 group-data-[collapsible=icon]:hidden',
                         open && 'rotate-90',
                     )}
                 />
-                <span>{menu.menu_name}</span>
+                <span className="text-sm">{menu.menu_name}</span>
             </CollapsibleTrigger>
             <CollapsibleContent>
                 <SubMenuItems items={menu.children} pathname={pathname} />
@@ -172,15 +177,15 @@ function MenuItem({ menu, pathname }: { menu: DashboardRsMenu; pathname: string 
 
     return (
         <Collapsible open={open} onOpenChange={setOpen} render={<SidebarMenuItem />}>
-            <CollapsibleTrigger render={<SidebarMenuButton tooltip={menu.menu_name} />}>
+            <CollapsibleTrigger render={<SidebarMenuButton tooltip={menu.menu_name} className="gap-1.5" />}>
                 <ChevronRightIcon
                     className={cn(
-                        'size-3.5! shrink-0 transition-transform duration-200 group-data-[collapsible=icon]:hidden',
+                        'size-3! shrink-0 transition-transform duration-200 group-data-[collapsible=icon]:hidden',
                         open && 'rotate-90',
                     )}
                 />
-                <Icon className="size-3.5!" />
-                <span>{menu.menu_name}</span>
+                <Icon className="size-3!" />
+                <span className="text-sm">{menu.menu_name}</span>
             </CollapsibleTrigger>
             <CollapsibleContent>
                 <SubMenuItems items={menu.children} pathname={pathname} />
@@ -217,9 +222,9 @@ export function NavMenuSkeleton() {
             <SidebarMenu>
                 {Array.from({ length: 6 }).map((_, index) => (
                     <SidebarMenuItem key={index}>
-                        <div className="flex h-8 items-center gap-2 rounded-md px-2">
-                            <Skeleton className="size-4 rounded-md" />
-                            <Skeleton className="h-4 flex-1" />
+                        <div className="flex h-7 items-center gap-1.5 rounded-md px-2">
+                            <Skeleton className="size-3 rounded-md" />
+                            <Skeleton className="h-3 flex-1" />
                         </div>
                     </SidebarMenuItem>
                 ))}

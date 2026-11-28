@@ -1,17 +1,50 @@
 import HCaptcha from '@hcaptcha/react-hcaptcha'
 import { useForm } from '@tanstack/react-form'
+import axios from 'axios'
 import { useRef, useState } from 'react'
-import { useLoaderData, useNavigate, type ClientLoaderFunctionArgs } from 'react-router'
+import { data, useLoaderData, useNavigate, type ClientLoaderFunctionArgs } from 'react-router'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent } from '~/components/ui/card'
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '~/components/ui/field'
 import { Input } from '~/components/ui/input'
 import { toast } from '~/components/ui/toast'
-import { apiInternal, getErrorOnCatch } from '~/lib/axios'
+import { apiInternal, getErrorOnCatch, type ApiErrorResponse } from '~/lib/axios'
 import { appVersion } from '~/lib/constants'
+import { ForbiddenException, HttpException } from '~/lib/exceptions'
+import { requireUserGroupIds } from '~/lib/guards'
+import type { User } from '~/lib/types'
+import type { Route } from './+types/ganti-password-page'
 
-export default function GantiPasswordPage() {
-    const user = useLoaderData() as User
+export async function clientLoader() {
+    try {
+        await apiInternal.get('/sanctum/csrf-cookie')
+        const response = await apiInternal.get('/api/auth/current-user')
+        const user: User = response.data
+
+        if (!requireUserGroupIds(user, ['admin', 'dokter', 'rinap', 'rjalan'])) {
+            throw new ForbiddenException("Unauthorized, you don't have access to this resources")
+        }
+
+        return { currentUser: user }
+    } catch (error) {
+        if (axios.isAxiosError<ApiErrorResponse>(error)) {
+            if (error.response) {
+                throw data(error.response.data.message ? error.response.data.message : 'Something went wrong', {
+                    status: error.response.data.status_code ? error.response.data.status_code : 500,
+                })
+            }
+        }
+
+        if (error instanceof HttpException) {
+            throw data(error.message ? error.message : 'Something went wrong', {
+                status: error.status_code ? error.status_code : 500,
+            })
+        }
+    }
+}
+
+export default function GantiPasswordPage({ loaderData }: Route.ComponentProps) {
+    const user = loaderData?.currentUser as User
     const navigate = useNavigate()
     const hcaptchaRef = useRef<HCaptcha>(null)
     const [hcaptcha, setHCaptcha] = useState<{ token: string | null; error: string }>({

@@ -1,14 +1,26 @@
 import { isRouteErrorResponse, Link, useNavigate } from 'react-router'
-import { Button } from '~/components/ui/button'
+import { HttpException } from '~/lib/exceptions'
+import { Button } from '../ui/button'
 
 function getErrorInfo(error: unknown) {
-    const status = isRouteErrorResponse(error) ? error.status : null
+    let status: number | null = null
+    let message: string | null = null
+
+    if (isRouteErrorResponse(error)) {
+        status = error.status
+        message = typeof error.data === 'string' ? error.data : (error.data?.message ?? null)
+    } else if (error instanceof HttpException) {
+        status = error.status_code
+        message = error.message
+    } else if (error instanceof Error) {
+        message = error.message
+    }
 
     if (status === 404) {
         return {
             code: '404',
             title: 'Halaman tidak ditemukan',
-            description: 'Halaman yang Anda cari mungkin sudah dipindahkan, dihapus, atau alamatnya salah.',
+            description: message || 'Halaman yang Anda cari mungkin sudah dipindahkan, dihapus, atau alamatnya salah.',
         }
     }
 
@@ -16,7 +28,7 @@ function getErrorInfo(error: unknown) {
         return {
             code: '401',
             title: 'Sesi Anda telah berakhir',
-            description: 'Silakan masuk kembali untuk melanjutkan.',
+            description: message || 'Silakan masuk kembali untuk melanjutkan.',
         }
     }
 
@@ -24,7 +36,8 @@ function getErrorInfo(error: unknown) {
         return {
             code: '403',
             title: 'Akses ditolak',
-            description: 'Anda tidak memiliki izin untuk membuka halaman ini. Hubungi administrator jika ini keliru.',
+            description:
+                message || 'Anda tidak memiliki izin untuk membuka halaman ini. Hubungi administrator jika ini keliru.',
         }
     }
 
@@ -32,35 +45,21 @@ function getErrorInfo(error: unknown) {
         return {
             code: String(status),
             title: 'Terjadi kesalahan pada server',
-            description: 'Kami tidak dapat memproses permintaan Anda saat ini. Silakan coba beberapa saat lagi.',
+            description:
+                message || 'Kami tidak dapat memproses permintaan Anda saat ini. Silakan coba beberapa saat lagi.',
         }
     }
 
     return {
         code: status ? String(status) : 'Error',
         title: 'Terjadi kesalahan',
-        description: 'Sesuatu yang tidak terduga terjadi. Silakan muat ulang halaman.',
+        description: message || 'Sesuatu yang tidak terduga terjadi. Silakan muat ulang halaman.',
     }
-}
-
-function getDetails(error: unknown): string | null {
-    if (isRouteErrorResponse(error)) {
-        const data = typeof error.data === 'string' ? error.data : JSON.stringify(error.data, null, 2)
-
-        return `${error.status} ${error.statusText}\n\n${data ?? ''}`.trim()
-    }
-
-    if (error instanceof Error) {
-        return error.stack ?? error.message
-    }
-
-    return error ? String(error) : null
 }
 
 export function ErrorPage({ error }: { error: unknown }) {
     const navigate = useNavigate()
     const { code, title, description } = getErrorInfo(error)
-    const details = import.meta.env.DEV ? getDetails(error) : null
     const isUnauthorized = code === '401'
 
     return (
@@ -81,12 +80,6 @@ export function ErrorPage({ error }: { error: unknown }) {
                     Kembali
                 </Button>
             </div>
-
-            {/* {details && (
-                <pre className="max-h-56 w-full max-w-xl overflow-auto rounded-md border bg-muted p-3 text-left text-xs whitespace-pre-wrap">
-                    {details}
-                </pre>
-            )} */}
         </main>
     )
 }
