@@ -7,7 +7,6 @@ import {
     Printer,
     Hand,
     Pill,
-    Info,
     Save,
     User,
     Calendar,
@@ -24,6 +23,9 @@ import {
     Building2,
     Trash2,
     X,
+    CheckCircle2,
+    Scissors,
+    Image as ImageIcon,
 } from 'lucide-react'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
@@ -44,19 +46,27 @@ import { Label } from '~/components/ui/label'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~/components/ui/table'
 import { Textarea } from '~/components/ui/textarea'
 
-type RawatType = 'RJ' | 'RI'
+type RawatType = 'RJ' | 'RI' | 'RM'
 type TabType = 'dokter' | 'coding'
 type MainTabType = 'ringkasan' | 'penunjang' | 'riwayat' | 'filescan' | 'cppt' | 'icare' | 'entry'
 
-type Masalah = { masalah: string; sasaran: string }
-type DiagnosisEntry = { ps: 'P' | 'S' | 'DD'; diagnosis: string }
+type DiagnosisEntry = { ps: 'P' | 'S' | 'DD'; diagnosis: string; penyakitId?: string }
 type ObatEntry = { nama: string; jumlah: string; aturan: string; catatan: string }
+type MasalahEntry = { masalah: string; sasaran: string }
 
 type PageState = {
-    trxId: string
-    rawat: RawatType
+    activeTrxId: string
+    selectedTrxId: string
+    perawatan: RawatType
+    selectedRawat: RawatType
     tanggal: string
     doctorId: string
+    selectedDrPemeriksa: string
+    poliId: string
+    nmPoli: string
+    sKonsulID: string
+    statusAntri: 0 | 1 | 2 | 3
+    taskBpjsLog: string[]
     justMyDoctor: boolean
     diagnosisTab: TabType
     procedureTab: TabType
@@ -76,7 +86,6 @@ type PageState = {
     modalAlergi: boolean
     modalCatatan: boolean
     inputCatatan: string
-    modalUnload: boolean
 }
 
 const DUMMY_IDENTITAS = {
@@ -84,6 +93,8 @@ const DUMMY_IDENTITAS = {
     NAME: 'Andi Kurniawan Pratama',
     TGL_LAHIR: '14 Mei 1988',
     UMUR: '38 Thn 6 Bln',
+    ADDRESS: 'Jl. Kaliurang Km 8, Sleman, Yogyakarta',
+    GENDER: 'L',
     asuransi: 'BPJS Kesehatan',
     ASURANSI_POLIS: '0001482910492',
     ALERGI: '[Obat] Amoxicillin 500mg (Ruam kemerahan dan gatal pada kulit)\n[Makanan] Udang Laut (Sesak ringan)',
@@ -95,12 +106,14 @@ const DUMMY_POSISI = {
     DPJP: 'dr. Sari Putri, Sp.PD',
     DOKTER: 'dr. Sari Putri, Sp.PD',
     POLI: 'Poli Penyakit Dalam',
+    POLI_ID: 'PO01',
+    ID_BPJS_DR: '123456',
 }
 
 const DUMMY_RIWAYAT = [
     {
-        TRX_ID: 'RJ-20261126-0014',
-        TANGGAL: '26 Nov 2026 09:45',
+        TRX_ID: 'RJ-20261128-0014',
+        TANGGAL: '28 Nov 2026 09:45',
         RAWAT: 'RJ',
         TEMPAT: 'Poli Penyakit Dalam',
         DOKTER: 'dr. Sari Putri, Sp.PD',
@@ -137,7 +150,7 @@ const DUMMY_RIWAYAT = [
 ]
 
 const DUMMY_KLINIS_MAP: Record<string, any> = {
-    'RJ-20261126-0014': {
+    'RJ-20261128-0014': {
         pemeriksaan: {
             NAME: 'dr. Sari Putri, Sp.PD',
             PEMERIKSAAN:
@@ -157,14 +170,14 @@ const DUMMY_KLINIS_MAP: Record<string, any> = {
                 TINDAKAN: 'TND-001',
                 PETUGAS_NAME: 'dr. Sari Putri, Sp.PD',
                 NOTE: 'Konsultasi dan pemeriksaan fisik lengkap',
-                DATE_TIME: '26 Nov 2026 09:50',
+                DATE_TIME: '28 Nov 2026 09:50',
             },
             {
                 TINDAKAN_NAME: 'Rekam Jantung (EKG 12 Lead)',
                 TINDAKAN: 'TND-042',
                 PETUGAS_NAME: 'Ns. Rina Marlina, S.Kep',
                 NOTE: 'Irama sinus normal, HR 82 bpm',
-                DATE_TIME: '26 Nov 2026 10:02',
+                DATE_TIME: '28 Nov 2026 10:02',
             },
         ],
         diagnosa: ['K30 - Functional dyspepsia', 'I10 - Essential (primary) hypertension'],
@@ -178,16 +191,18 @@ const DUMMY_KLINIS_MAP: Record<string, any> = {
             {
                 NAME: 'Darah Lengkap Otomatis',
                 LAB_CODE: 'LAB-DL01',
+                SEQ_NO: '1',
                 NOTE: 'Hemoglobin: 14.2 g/dL, Leukosit: 7.800 /uL, Trombosit: 265.000 /uL, Hematokrit: 42%',
                 DOKTER_NAME: 'dr. Bambang Sutrisno, Sp.PK',
-                MODIDATE: '26 Nov 2026 10:25',
+                MODIDATE: '28 Nov 2026 10:25',
             },
             {
                 NAME: 'Gula Darah Sewaktu (GDS)',
                 LAB_CODE: 'LAB-GD02',
+                SEQ_NO: '2',
                 NOTE: 'Glukosa Sewaktu: 108 mg/dL (Normal < 140)',
                 DOKTER_NAME: 'dr. Bambang Sutrisno, Sp.PK',
-                MODIDATE: '26 Nov 2026 10:25',
+                MODIDATE: '28 Nov 2026 10:25',
             },
         ],
         rad: [
@@ -198,7 +213,7 @@ const DUMMY_KLINIS_MAP: Record<string, any> = {
                 NOTE: 'Cor: Bentuk dan ukuran normal. Pulmo: Tidak tampak infiltrat maupun efusi pleura. Kesan: Thorax dalam batas normal.',
                 DOKTER_NAME: 'dr. Ratna Dewi, Sp.Rad',
                 PERAWAT_NAME: 'Ahmad Fauzi, Amd.Rad',
-                MODIDATE: '26 Nov 2026 10:40',
+                MODIDATE: '28 Nov 2026 10:40',
             },
         ],
         penunjangLain: [
@@ -207,7 +222,7 @@ const DUMMY_KLINIS_MAP: Record<string, any> = {
                 KESIMPULAN: 'Hepar, kandung empedu, pankreas, dan lien dalam batas normal. Tidak tampak batu empedu.',
                 DR_PENGIRIM: 'dr. Sari Putri, Sp.PD',
                 DR_PERIKSA: 'dr. Ratna Dewi, Sp.Rad',
-                TGL_PERIKSA: '26 Nov 2026 11:00',
+                TGL_PERIKSA: '28 Nov 2026 11:00',
             },
         ],
         resep:
@@ -215,8 +230,9 @@ const DUMMY_KLINIS_MAP: Record<string, any> = {
             'R/ Sucralfate Suspensi 500mg/5ml Fls No. I\n   S 3 dd 1 Cth a.c.\n\n' +
             'R/ Amlodipine 5 mg Tab No. XXX\n   S 1 dd 1 tab (pagi hari)',
         hasResep: true,
-        hasOperasi: true,
+        hasOperasi: false,
         teleRadBaseUrl: 'https://pacs.rs-simulasi.local/',
+        nomorSep: '0123R0011126V004821',
         tarif: {
             tarifRs: 485000,
             tarifCbg: 560000,
@@ -256,97 +272,185 @@ const DUMMY_KLINIS_MAP: Record<string, any> = {
         hasResep: true,
         hasOperasi: false,
         teleRadBaseUrl: 'https://pacs.rs-simulasi.local/',
+        nomorSep: '0123R0011026V003112',
         tarif: {
             tarifRs: 210000,
             tarifCbg: 195000,
         },
     },
+    'UGD-20260804-0007': {
+        pemeriksaan: {
+            NAME: 'dr. Hendra Wijaya',
+            PEMERIKSAAN:
+                'S: Nyeri ulu hati mendadak disertai mual muntah 2x.\n' +
+                'O: TD: 130/85 mmHg | Nadi: 92 x/mnt | Suhu: 36,8 °C | Nyeri tekan epigastrium (+).\n' +
+                'A: Kolik Abdomen / Gastritis Akut.\n' +
+                'P: Injeksi Omeprazole 40 mg IV, Ondansetron 4 mg IV, observasi 2 jam membaik, rawat jalan.',
+            REHAB_ANJURAN: '-',
+            REHAB_EVALUASI: '-',
+            REHAB_SUSPEK_PENYAKIT_KERJA: '-',
+            REHAB_FREKUENSI_TINDAKAN_SIKLUS: '-',
+            REHAB_TINDAKAN: '-',
+        },
+        tindakan: [
+            {
+                TINDAKAN_NAME: 'Pemeriksaan Dokter Jaga UGD',
+                TINDAKAN: 'TND-UGD01',
+                PETUGAS_NAME: 'dr. Hendra Wijaya',
+                NOTE: 'Penanganan gawat darurat non-bedah',
+                DATE_TIME: '04 Agu 2026 22:15',
+            },
+        ],
+        diagnosa: ['K29.7 - Gastritis, unspecified'],
+        diagnosaCoding: ['K29.7 - Gastritis Akut'],
+        prosedurDokter: [],
+        prosedurCoding: [],
+        lab: [],
+        rad: [],
+        penunjangLain: [],
+        resep: 'R/ Lansoprazole 30 mg Caps No. X\n   S 2 dd 1 caps a.c.',
+        hasResep: true,
+        hasOperasi: false,
+        teleRadBaseUrl: 'https://pacs.rs-simulasi.local/',
+        nomorSep: '0123R0010826V002210',
+        tarif: {
+            tarifRs: 340000,
+            tarifCbg: 365000,
+        },
+    },
+    'RI-20260519-0031': {
+        pemeriksaan: {
+            NAME: 'dr. Sari Putri, Sp.PD',
+            PEMERIKSAAN:
+                'Resume Medis Rawat Inap:\n' +
+                'Keluhan Masuk: Demam tinggi 4 hari disertai nyeri epigastrium dan trombositopenia.\n' +
+                'Diagnosa Pulang: A91 - Dengue haemorrhagic fever.\n' +
+                'Keadaan Pulang: Membaik, bebas demam > 48 jam, trombosit 148.000 /uL.',
+            REHAB_ANJURAN: '-',
+            REHAB_EVALUASI: 'Membaik',
+            REHAB_SUSPEK_PENYAKIT_KERJA: 'Tidak',
+            REHAB_FREKUENSI_TINDAKAN_SIKLUS: '-',
+            REHAB_TINDAKAN: '-',
+        },
+        tindakan: [
+            {
+                TINDAKAN_NAME: 'Visite Dokter Spesialis Rawat Inap',
+                TINDAKAN: 'TND-RI01',
+                PETUGAS_NAME: 'dr. Sari Putri, Sp.PD',
+                NOTE: 'Visite harian bangsal Melati',
+                DATE_TIME: '19 Mei 2026 08:30',
+            },
+        ],
+        diagnosa: ['A91 - Dengue haemorrhagic fever'],
+        diagnosaCoding: ['A91 - Demam Berdarah Dengue'],
+        prosedurDokter: [],
+        prosedurCoding: [],
+        lab: [],
+        rad: [],
+        penunjangLain: [],
+        resep: 'R/ Paracetamol 500 mg Tab No. X\n   S 3 dd 1 tab p.r.n.',
+        hasResep: true,
+        hasOperasi: true,
+        teleRadBaseUrl: 'https://pacs.rs-simulasi.local/',
+        nomorSep: '0123R0010526V001109',
+        tarif: {
+            tarifRs: 2850000,
+            tarifCbg: 3120000,
+        },
+    },
 }
 
 const initialVitalSignFields = [
-    { label: 'Tensi', value: '149/50', unit: 'mmHg' },
-    { label: 'Suhu', value: '38', unit: '°C' },
-    { label: 'Nadi', value: '', unit: 'x/m' },
-    { label: 'Resp', value: '18', unit: 'x/m' },
-    { label: 'KU', value: '', unit: '' },
-    { label: 'BB', value: '89', unit: 'kg' },
-    { label: 'TB', value: '117', unit: 'cm' },
-    { label: 'Nyeri', value: '', unit: '1-10' },
-    { label: 'LK', value: '', unit: 'cm' },
-    { label: 'Kesadaran', value: '', unit: '' },
-    { label: 'Saturasi', value: '', unit: '%' },
+    { label: 'Tensi', value: '125/80', unit: 'mmHg' },
+    { label: 'Nadi', value: '84', unit: 'x/mnt' },
+    { label: 'Suhu', value: '36.7', unit: '°C' },
+    { label: 'Resp', value: '18', unit: 'x/mnt' },
+    { label: 'SpO2', value: '99', unit: '%' },
+    { label: 'BB', value: '68', unit: 'kg' },
+    { label: 'TB', value: '170', unit: 'cm' },
+    { label: 'Nyeri', value: '2', unit: '1-10' },
 ]
 
 const initialSubjektifFields = [
-    { label: 'Riwayat Penyakit Sekarang', value: 'Nyeri kepala berdenyut, memberat saat aktivitas' },
-    { label: 'Keluhan Utama', value: 'Nyeri kepala berulang sejak 1 minggu' },
-    { label: 'Riwayat Penyakit Dahulu', value: 'Hipertensi (+) sejak 3 tahun, DM (-)' },
+    { label: 'Keluhan Utama', value: 'Nyeri ulu hati sejak 3 hari lalu disertai mual setelah makan pedas' },
+    { label: 'Riwayat Penyakit Sekarang', value: 'Mual (+), muntah (-), demam (-), BAB dan BAK normal' },
+    { label: 'Riwayat Penyakit Dahulu', value: 'Hipertensi (+) terkontrol, riwayat maag berulang' },
     { label: 'Riwayat Penyakit Keluarga', value: 'Hipertensi (+)' },
-    { label: 'Alergi & Info Lain', value: 'Riwayat alergi obat disangkal' },
 ]
 
 const initialObjektifFields = [
-    { label: 'Kepala', value: 'CA(-/-) SI(-/-)' },
-    { label: 'Leher', value: 'Lnn ttb. JVP tidak meningkat' },
-    { label: 'Thorax', value: 'Simetris (+), Jejas (-)' },
-    { label: 'Cor', value: 's1s2 Reg, Bising (-)' },
-    { label: 'Pulmo', value: 'SDV (+/+) Rh(-/-) Whz(-/-)' },
-    { label: 'Abdomen', value: 'supel (+) BU (+) N, NT (-), Hepar & splin ttb' },
-    { label: 'Ekstremitas', value: 'akral hangat (+) nadi kuat (+) CRT<2' },
+    { label: 'Keadaan Umum', value: 'Sedang, Compos Mentis (GCS E4V5M6)' },
+    { label: 'Kepala & Leher', value: 'CA (-/-), SI (-/-), JVP tidak meningkat' },
+    { label: 'Thorax (Cor & Pulmo)', value: 'S1S2 reguler, bising (-), SDV (+/+), Rh (-/-), Wh (-/-)' },
+    { label: 'Abdomen', value: 'Supel, BU (+) normal, nyeri tekan epigastrium (+)' },
+    { label: 'Ekstremitas', value: 'Akral hangat, edema (-/-), CRT < 2 detik' },
     { label: 'Status Lokalis', value: '-' },
 ]
 
 const riwayatResepEntry = [
     {
-        tanggal: '23 Nov 2026',
-        keterangan: 'dr. Sari Putri, Sp.PD - POLI PENYAKIT DALAM',
-        detail: 'R/ OMEPRAZOLE 20 MG (14) 2x1\nR/ SUCRALFATE SYR (1) 3x1',
+        tanggal: '28/11/2026',
+        keterangan: 'Poli Penyakit Dalam - dr. Sari Putri, Sp.PD',
+        detail:
+            'R/ Omeprazole 20 mg Caps No. XIV (2x1 a.c.)\n' +
+            'R/ Sucralfate Susp 500mg/5ml Fls No. I (3x1 Cth a.c.)\n' +
+            'R/ Amlodipine 5 mg Tab No. XXX (1x1 pagi)',
     },
     {
-        tanggal: '12 Okt 2026',
-        keterangan: 'dr. Sari Putri, Sp.PD - KONTROL RUTIN',
-        detail: 'R/ AMLODIPINE 5 MG (30) 1x1',
+        tanggal: '12/10/2026',
+        keterangan: 'Poli Penyakit Dalam - dr. Sari Putri, Sp.PD',
+        detail: 'R/ Amlodipine 5 mg Tab No. XXX (1x1 pagi)',
     },
     {
-        tanggal: '05 Mar 2026',
-        keterangan: 'dr. Sari Putri, Sp.PD - POLI PENYAKIT DALAM',
-        detail: 'R/ PARACETAMOL 500 MG (10) 3x1',
+        tanggal: '04/08/2026',
+        keterangan: 'UGD - dr. Hendra Wijaya',
+        detail: 'R/ Lansoprazole 30 mg Caps No. X (2x1 a.c.)',
     },
 ]
 
-const aturanObatOptions = ['1x1', '1x2', '1x3', '2x1', '2x2', '2x3', '3x1', '3x2', '3x3']
+const aturanObatOptions = ['1x1', '1x2', '1x3', '2x1', '2x2', '2x3', '3x1', '3x2', '3x3', 'PRN']
 
 const entryCardBaseClass = 'gap-0 border-[#9FB3AE] bg-[#F9FBFA] py-0 shadow-xs'
 const entryCardHeaderClass =
-    'flex flex-row items-center justify-between space-y-0 border-b border-[#DCE6E3] bg-[#EEF4F2] px-3 py-1.5 [.border-b]:pb-1.5'
-const entryCardTitleClass = 'text-[11px] font-bold tracking-tight text-[#0F172A]'
-const entryMicroLabelClass = 'text-[10px] font-medium text-[#475569]'
-const entryCleanInputClass =
-    'h-6 border-[#DCE6E3] bg-[#F0F5F4] px-2 text-[11px] text-[#0F172A] shadow-none focus-visible:bg-white focus-visible:ring-1'
+    'flex flex-row items-center justify-between space-y-0 border-b border-[#DCE6E3] bg-[#EEF4F2] px-3.5 py-2 [.border-b]:pb-2'
 
 export default function DetailPasienPage() {
     const params = useParams()
     const pasienId = params.pasienId || params.rmId || '00-48-29-15'
     const [searchParams] = useSearchParams()
     const navigate = useNavigate()
-    const [activeSection, setActiveSection] = useState<string>('anamnesa')
 
-    const TRX_ID = searchParams.get('trx_id') || 'RJ-20261126-0014'
-    const Perawatan = (searchParams.get('perawatan') as RawatType) || 'RJ'
+    const TRX_ID = searchParams.get('trx_id') || 'RJ-20261128-0014'
+    const Rawat = (searchParams.get('perawatan') as RawatType) || 'RJ'
     const DR_ID = searchParams.get('dr_id') || 'DR001'
     const NM_DOKTER = searchParams.get('nm_dokter') || 'dr. Sari Putri, Sp.PD'
     const ONPROSES = searchParams.get('on_proses') !== 'false'
+    const sKonsulID = searchParams.get('konsul_id') || ''
+    const initialTabParam = searchParams.get('tab')
+
+    const defaultMainTab: MainTabType =
+        initialTabParam === 'erm' || initialTabParam === 'entry' || (TRX_ID !== '' && ONPROSES)
+            ? 'entry'
+            : 'ringkasan'
 
     const [state, setState] = useState<PageState>({
-        trxId: TRX_ID,
-        rawat: Perawatan,
-        tanggal: '26 Nov 2026 09:45',
+        activeTrxId: TRX_ID,
+        selectedTrxId: TRX_ID,
+        perawatan: Rawat,
+        selectedRawat: Rawat,
+        tanggal: '28 Nov 2026 09:45',
         doctorId: DR_ID,
+        selectedDrPemeriksa: DR_ID,
+        poliId: searchParams.get('poli_id') || DUMMY_POSISI.POLI_ID,
+        nmPoli: DUMMY_POSISI.POLI,
+        sKonsulID,
+        statusAntri: ONPROSES && Rawat === 'RJ' ? 1 : 0,
+        taskBpjsLog: [],
         justMyDoctor: false,
         diagnosisTab: 'dokter',
         procedureTab: 'dokter',
-        activeMainTab: 'ringkasan',
-        identitas: DUMMY_IDENTITAS,
+        activeMainTab: defaultMainTab,
+        identitas: { ...DUMMY_IDENTITAS, NO_RM: pasienId },
         posisi: DUMMY_POSISI,
         pemeriksaanTerakhir: {
             TrxID: 'RJ-20261012-0089',
@@ -358,13 +462,12 @@ export default function DetailPasienPage() {
         catatanPasien:
             'Pasien memiliki riwayat alergi berat terhadap golongan Penisilin (Amoxicillin). Hindari peresepan NSAID dosis tinggi karena keluhan dispepsia berulang.',
         riwayatList: DUMMY_RIWAYAT,
-        klinis: DUMMY_KLINIS_MAP['RJ-20261126-0014'],
-        frame8Visible: false,
+        klinis: DUMMY_KLINIS_MAP[TRX_ID] || DUMMY_KLINIS_MAP['RJ-20261128-0014'],
+        frame8Visible: Rawat === 'RI',
         frBesar: null,
         modalAlergi: false,
         modalCatatan: false,
         inputCatatan: '',
-        modalUnload: false,
     })
 
     const [formAlergi, setFormAlergi] = useState({
@@ -374,9 +477,11 @@ export default function DetailPasienPage() {
         keterangan: '',
     })
 
-    // STATE FORM ENTRY PEMERIKSAAN (GABUNGAN TAMBAH REKAM MEDIS)
-    const [entryTanggal, setEntryTanggal] = useState('2026-11-26')
+    // STATE ENTRY PEMERIKSAAN (TABLE LIST NAVIGATION)
+    const [activeSection, setActiveSection] = useState<string>('anamnesa')
+    const [entryTanggal, setEntryTanggal] = useState('2026-11-28')
     const [entryJam, setEntryJam] = useState('09:45')
+
     const [subjektifValues, setSubjektifValues] = useState<Record<string, string>>(() =>
         Object.fromEntries(initialSubjektifFields.map((f) => [f.label, f.value])),
     )
@@ -387,24 +492,29 @@ export default function DetailPasienPage() {
         Object.fromEntries(initialVitalSignFields.map((f) => [f.label, f.value])),
     )
 
+    // Permasalahan Medis
     const [masalah, setMasalah] = useState('')
     const [sasaran, setSasaran] = useState('')
-    const [daftarMasalah, setDaftarMasalah] = useState<Masalah[]>([
-        { masalah: 'pusing', sasaran: 'Gejala dan keluhan pusing membaik, denging bagian telinga' },
+    const [daftarMasalah, setDaftarMasalah] = useState<MasalahEntry[]>([
+        { masalah: 'Nyeri epigastrium akut berulang', sasaran: 'Nyeri berkurang skala < 2 dalam 3 hari' },
     ])
-    const [sasaranUtama, setSasaranUtama] = useState('Gejala dan keluhan pusing membaik, denging bagian telinga')
+    const [sasaranUtama, setSasaranUtama] = useState('Keluhan nyeri epigastrium terkontrol, hemodinamik stabil.')
 
+    // Diagnosis & Prosedur
     const [kasus, setKasus] = useState<'baru' | 'lama'>('baru')
     const [prioritas, setPrioritas] = useState<'primary' | 'secondary' | 'dd'>('primary')
     const [diagnosa, setDiagnosa] = useState('')
     const [daftarDiagnosa, setDaftarDiagnosa] = useState<DiagnosisEntry[]>([
-        { ps: 'P', diagnosis: 'K30 - Functional dyspepsia' },
-        { ps: 'S', diagnosis: 'I10 - Essential (primary) hypertension' },
+        { ps: 'P', penyakitId: 'K30', diagnosis: 'K30 - Functional dyspepsia' },
+        { ps: 'S', penyakitId: 'I10', diagnosis: 'I10 - Essential (primary) hypertension' },
     ])
+    const [prosedur, setProsedur] = useState('')
+    const [daftarProsedur, setDaftarProsedur] = useState<string[]>(['89.52 - Electrocardiogram'])
 
+    // Resep Obat
     const [namaObat, setNamaObat] = useState('')
-    const [jumlahObat, setJumlahObat] = useState('1')
-    const [aturanObat, setAturanObat] = useState('1x1')
+    const [jumlahObat, setJumlahObat] = useState('10')
+    const [aturanObat, setAturanObat] = useState('3x1')
     const [catatanObat, setCatatanObat] = useState('')
     const [daftarObat, setDaftarObat] = useState<ObatEntry[]>([
         { nama: 'OMEPRAZOLE 20 MG CAPS', jumlah: '14', aturan: '2x1', catatan: '30 menit sebelum makan' },
@@ -412,39 +522,41 @@ export default function DetailPasienPage() {
         { nama: 'AMLODIPINE 5 MG TAB', jumlah: '30', aturan: '1x1', catatan: 'Pagi hari' },
     ])
 
-    const [preventif, setPreventif] = useState('Edukasi pola makan teratur, hindari pedas & asam')
-    const [promotif, setPromotif] = useState('Kontrol tekanan darah rutin setiap bulan')
-    const [rehabilitatif, setRehabilitatif] = useState('Tidak diperlukan')
-    const [kuratifCatatan, setKuratifCatatan] = useState('Terapi medikamentosa oral dispepsia & hipertensi')
-    const [kuratifResep, setKuratifResep] = useState('')
-    const [penunjangText, setPenunjangText] = useState('Pemeriksaan Penunjang:')
+    // Tata Laksana
+    const [preventif, setPreventif] = useState('Hindari makanan pedas, asam, dan kafein')
+    const [promotif, setPromotif] = useState('Edukasi pola makan teratur porsi kecil sering')
+    const [rehabilitatif, setRehabilitatif] = useState('-')
+    const [kuratifCatatan, setKuratifCatatan] = useState('Terapi medikamentosa oral')
+    const [kuratifResep, setKuratifResep] = useState('Omeprazole 2x20mg a.c., Sucralfate 3x1 Cth a.c.')
+    const [penunjangText, setPenunjangText] = useState('')
 
-    useEffect(() => {
-        const ringkasan = daftarObat
-            .map((o) => `R/ ${o.nama}, Jumlah: ${o.jumlah} (${o.aturan})${o.catatan ? ` - ${o.catatan}` : ''}`)
-            .join('\n')
-        setKuratifResep(ringkasan)
-    }, [daftarObat])
-
-    const [prosedur, setProsedur] = useState('')
-    const [daftarProsedur, setDaftarProsedur] = useState<string[]>(['89.52 - Electrocardiogram'])
-
+    // Tindakan Billing
+    const [peran, setPeran] = useState<'dokter' | 'perawat'>('dokter')
     const [tindakan, setTindakan] = useState('')
     const [daftarTindakan, setDaftarTindakan] = useState<string[]>([])
-    const [peran, setPeran] = useState<'dokter' | 'perawat'>('dokter')
 
-    const [catatanPentingEntry, setCatatanPentingEntry] = useState('')
+    // Catatan Penting & Status
+    const [catatanPentingEntry, setCatatanPentingEntry] = useState(
+        'Alergi Amoxicillin (Ruam kulit). Hindari NSAID dosis tinggi.',
+    )
     const [statusPasien, setStatusPasien] = useState<'akut' | 'kronis'>('akut')
-    const [menuTab, setMenuTab] = useState<'penunjang' | 'menu-lain'>('menu-lain')
+
+    // Penunjang & Histori
+    const [menuTab, setMenuTab] = useState<'penunjang' | 'menu-lain'>('penunjang')
     const [selectedHistoriIdx, setSelectedHistoriIdx] = useState(0)
-    const [sendToCppt, setSendToCppt] = useState(false)
+
+    // Footer Checkboxes & Toast
+    const [sendToCppt, setSendToCppt] = useState(true)
     const [catatRiwayat, setCatatRiwayat] = useState(false)
+    const [saveToast, setSaveToast] = useState<{ text: string; variant?: 'success' | 'error' } | null>(null)
 
     const {
-        trxId: TrxID,
-        rawat: Rawat,
+        activeTrxId,
+        selectedTrxId,
+        perawatan,
+        selectedRawat,
         tanggal: TGLP,
-        doctorId: sDrPemeriksa,
+        selectedDrPemeriksa,
         justMyDoctor,
         diagnosisTab,
         procedureTab,
@@ -460,10 +572,31 @@ export default function DetailPasienPage() {
         modalAlergi,
         modalCatatan,
         inputCatatan,
-        modalUnload,
     } = state
 
     const updateState = (patch: Partial<PageState>) => setState((prev) => ({ ...prev, ...patch }))
+
+    const showNotice = (text: string, variant: 'success' | 'error' = 'success') => {
+        setSaveToast({ text, variant })
+        setTimeout(() => setSaveToast(null), 3000)
+    }
+
+    useEffect(() => {
+        if (ONPROSES && Rawat === 'RJ' && TRX_ID) {
+            const nowStr = new Date().toISOString().slice(0, 19).replace('T', ' ')
+            setState((prev) => ({
+                ...prev,
+                statusAntri: 1,
+                taskBpjsLog: [...prev.taskBpjsLog, `Task 4 (Mulai Layanan Poli) @ ${nowStr}`],
+            }))
+        }
+    }, [ONPROSES, Rawat, TRX_ID])
+
+    useEffect(() => {
+        if (initialTabParam === 'erm' || initialTabParam === 'entry') {
+            updateState({ activeMainTab: 'entry' })
+        }
+    }, [initialTabParam])
 
     const loadRiwayat = useCallback(
         (filterDokter: boolean) => {
@@ -473,43 +606,37 @@ export default function DetailPasienPage() {
         [DR_ID],
     )
 
-    const loadDetailKunjungan = useCallback((selectedId: string) => {
-        const detail = DUMMY_KLINIS_MAP[selectedId] || DUMMY_KLINIS_MAP['RJ-20261126-0014']
+    const loadDetailKunjungan = useCallback((targetTrxId: string) => {
+        const detail = DUMMY_KLINIS_MAP[targetTrxId] || DUMMY_KLINIS_MAP['RJ-20261128-0014']
         updateState({ klinis: detail })
     }, [])
 
     useEffect(() => {
-        if (TrxID) {
-            loadDetailKunjungan(TrxID)
+        if (selectedTrxId) {
+            loadDetailKunjungan(selectedTrxId)
         }
-    }, [TrxID, loadDetailKunjungan])
+    }, [selectedTrxId, loadDetailKunjungan])
 
     const handleRowClick = (row: any) => {
+        const isRanap = row.RAWAT === 'RI'
         updateState({
-            trxId: row.TRX_ID,
+            selectedTrxId: row.TRX_ID,
             tanggal: row.TANGGAL,
-            rawat: row.RAWAT,
-            doctorId: row.DR_ID || '',
-            frame8Visible: row.RAWAT === 'RI',
+            selectedRawat: row.RAWAT,
+            selectedDrPemeriksa: row.DR_ID || '',
+            frame8Visible: isRanap,
             activeMainTab: 'ringkasan',
         })
     }
 
-    const handleOpenEntryTab = (copyResep = false) => {
-        if (copyResep && klinis?.resep) {
-            setKuratifResep(klinis.resep)
-        }
-        setCatatanPentingEntry(catatanPasien)
-        updateState({ activeMainTab: 'entry' })
-    }
-
-    const handleCopyMode = (mode: 'subjektif' | 'fisik' | 'diagnosa' | 'procedure') => {
+    const handleCopyMode = (mode: 'subjektif' | 'fisik' | 'diagnosa' | 'procedure' | 'resep') => {
         if (mode === 'subjektif') {
             setSubjektifValues((prev) => ({
                 ...prev,
                 'Keluhan Utama':
                     'Pasien mengeluh nyeri ulu hati sejak 3 hari lalu disertai mual terutama setelah makan pedas, demam disangkal.',
             }))
+            setActiveSection('anamnesa')
         } else if (mode === 'fisik') {
             setVitalValues((prev) => ({
                 ...prev,
@@ -517,37 +644,58 @@ export default function DetailPasienPage() {
                 Nadi: '84',
                 Suhu: '36.7',
                 Resp: '18',
-                KU: 'Sedang, Compos Mentis',
             }))
-        } else if (mode === 'diagnosa' && klinis?.diagnosa?.length) {
+            setActiveSection('vital')
+        } else if (mode === 'diagnosa') {
+            if (!klinis?.diagnosa?.length) {
+                showNotice('Belum ada data diagnosa sebelumnya', 'error')
+                return
+            }
             setDaftarDiagnosa(
                 klinis.diagnosa.map((d: string, i: number) => ({
                     ps: i === 0 ? 'P' : 'S',
                     diagnosis: d,
                 })),
             )
-        } else if (mode === 'procedure' && klinis?.prosedurDokter?.length) {
+            setActiveSection('diagnosa')
+        } else if (mode === 'procedure') {
+            if (!klinis?.prosedurDokter?.length) {
+                showNotice('Belum ada data prosedur sebelumnya', 'error')
+                return
+            }
             setDaftarProsedur(klinis.prosedurDokter.map((p: any) => (p.ICD9 ? `${p.ICD9} - ${p.NAMA}` : p.NAMA)))
+            setActiveSection('diagnosa')
+        } else if (mode === 'resep') {
+            setDaftarObat([
+                { nama: 'OMEPRAZOLE 20 MG CAPS', jumlah: '14', aturan: '2x1', catatan: '30 menit sebelum makan' },
+                { nama: 'SUCRALFATE SYR 500MG/5ML', jumlah: '1', aturan: '3x1', catatan: '1 sendok takar a.c.' },
+                { nama: 'AMLODIPINE 5 MG TAB', jumlah: '30', aturan: '1x1', catatan: 'Pagi hari' },
+            ])
+            setActiveSection('resep')
         }
         updateState({ activeMainTab: 'entry' })
+        showNotice('Data berhasil disalin ke form pemeriksaan.')
     }
 
     const tambahMasalah = () => {
         if (!masalah.trim()) return
-        setDaftarMasalah([...daftarMasalah, { masalah, sasaran }])
-        if (sasaran.trim()) setSasaranUtama(sasaran)
+        setDaftarMasalah([...daftarMasalah, { masalah: masalah.trim(), sasaran: sasaran.trim() }])
         setMasalah('')
         setSasaran('')
     }
 
     const hapusMasalah = (indexToRemove: number) => {
-        setDaftarMasalah(daftarMasalah.filter((_, index) => index !== indexToRemove))
+        setDaftarMasalah(daftarMasalah.filter((_, idx) => idx !== indexToRemove))
     }
 
     const tambahDiagnosa = () => {
         if (!diagnosa.trim()) return
         const ps = prioritas === 'primary' ? 'P' : prioritas === 'secondary' ? 'S' : 'DD'
-        setDaftarDiagnosa([...daftarDiagnosa, { ps, diagnosis: diagnosa }])
+        if (ps === 'P' && daftarDiagnosa.some((d) => d.ps === 'P')) {
+            showNotice('Diagnosa Primary sudah ada. Gunakan Secondary atau hapus Primary lama.', 'error')
+            return
+        }
+        setDaftarDiagnosa([...daftarDiagnosa, { ps, diagnosis: diagnosa.trim() }])
         setDiagnosa('')
     }
 
@@ -555,15 +703,25 @@ export default function DetailPasienPage() {
         setDaftarDiagnosa(daftarDiagnosa.filter((_, index) => index !== indexToRemove))
     }
 
-    const tambahObat = (isRacikan = false) => {
+    const tambahProsedur = () => {
+        if (!prosedur.trim()) return
+        setDaftarProsedur([...daftarProsedur, prosedur.trim()])
+        setProsedur('')
+    }
+
+    const hapusProsedur = (indexToRemove: number) => {
+        setDaftarProsedur(daftarProsedur.filter((_, index) => index !== indexToRemove))
+    }
+
+    const tambahObat = (isRacikan: boolean) => {
         if (!namaObat.trim()) return
         setDaftarObat([
             ...daftarObat,
             {
-                nama: isRacikan ? `[RACIKAN] ${namaObat}` : namaObat,
+                nama: isRacikan ? `[RACIKAN] ${namaObat.trim()}` : namaObat.trim(),
                 jumlah: jumlahObat || '1',
                 aturan: aturanObat || '1x1',
-                catatan: catatanObat,
+                catatan: catatanObat.trim(),
             },
         ])
         setNamaObat('')
@@ -574,19 +732,9 @@ export default function DetailPasienPage() {
         setDaftarObat(daftarObat.filter((_, index) => index !== indexToRemove))
     }
 
-    const tambahProsedur = () => {
-        if (!prosedur.trim()) return
-        setDaftarProsedur([...daftarProsedur, prosedur])
-        setProsedur('')
-    }
-
-    const hapusProsedur = (indexToRemove: number) => {
-        setDaftarProsedur(daftarProsedur.filter((_, index) => index !== indexToRemove))
-    }
-
     const tambahTindakan = () => {
         if (!tindakan.trim()) return
-        setDaftarTindakan([...daftarTindakan, `[${peran.toUpperCase()}] ${tindakan}`])
+        setDaftarTindakan([...daftarTindakan, `[${peran.toUpperCase()}] ${tindakan.trim()}`])
         setTindakan('')
     }
 
@@ -597,14 +745,25 @@ export default function DetailPasienPage() {
     const handleSimpanEntryForm = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault()
 
+        const rpsText = (subjektifValues['Riwayat Penyakit Sekarang'] || '').trim()
+        if (rpsText.length < 10) {
+            showNotice('Riwayat Penyakit Sekarang wajib diisi minimal 10 karakter!', 'error')
+            setActiveSection('anamnesa')
+            return
+        }
+        if (ONPROSES && perawatan === 'RJ' && daftarDiagnosa.length === 0) {
+            showNotice('Diagnosa Pasien wajib diisi sebelum menyelesaikan pemeriksaan!', 'error')
+            setActiveSection('diagnosa')
+            return
+        }
+
         const keluhanUtama = subjektifValues['Keluhan Utama'] || '-'
-        const rps = subjektifValues['Riwayat Penyakit Sekarang'] || '-'
         const vitalRingkas = [
-            vitalValues['KU'] ? `KU: ${vitalValues['KU']}` : '',
             vitalValues['Tensi'] ? `TD: ${vitalValues['Tensi']} mmHg` : '',
             vitalValues['Nadi'] ? `Nadi: ${vitalValues['Nadi']} x/mnt` : '',
             vitalValues['Suhu'] ? `Suhu: ${vitalValues['Suhu']} °C` : '',
             vitalValues['Resp'] ? `RR: ${vitalValues['Resp']} x/mnt` : '',
+            vitalValues['SpO2'] ? `SpO2: ${vitalValues['SpO2']}%` : '',
         ]
             .filter(Boolean)
             .join(' | ')
@@ -614,14 +773,18 @@ export default function DetailPasienPage() {
             .map(([key, val]) => `${key}: ${val}`)
             .join(', ')
 
-        const asesmenRingkas = daftarDiagnosa.map((d) => `[${d.ps}] ${d.diagnosis}`).join('; ') || 'Belum ada diagnosis'
-        const planningRingkas = `${kuratifCatatan} | Preventif: ${preventif} | Promotif: ${promotif}`
+        const asesmenRingkas =
+            daftarDiagnosa.map((d) => `[${d.ps}] ${d.diagnosis}`).join('; ') || 'Belum ada diagnosis'
 
         const gabunganSoap =
-            `S: ${keluhanUtama} (${rps})\n` +
+            `S: ${keluhanUtama} (${rpsText})\n` +
             `O: ${vitalRingkas}${fisikRingkas ? ` | ${fisikRingkas}` : ''}\n` +
             `A: ${asesmenRingkas} (Status: ${statusPasien.toUpperCase()})\n` +
-            `P: ${planningRingkas}`
+            `P: ${kuratifCatatan}${kuratifResep ? ` | ${kuratifResep}` : ''}`
+
+        const ringkasanResep = daftarObat
+            .map((o) => `R/ ${o.nama} No. ${o.jumlah}\n   S ${o.aturan}${o.catatan ? ` (${o.catatan})` : ''}`)
+            .join('\n\n')
 
         const updatedTindakan = [
             ...(klinis?.tindakan || []),
@@ -639,33 +802,37 @@ export default function DetailPasienPage() {
             return parts.length > 1 ? { ICD9: parts[0], NAMA: parts.slice(1).join(' - ') } : { ICD9: '', NAMA: p }
         })
 
+        const nowStr = new Date().toISOString().slice(0, 19).replace('T', ' ')
+
         updateState({
-            catatanPasien: catatanPentingEntry.trim() ? catatanPentingEntry : catatanPasien,
+            statusAntri: 2,
+            taskBpjsLog: [...state.taskBpjsLog, `Task 5 (Selesai Layanan Poli) @ ${nowStr}`],
             klinis: {
                 ...klinis,
                 pemeriksaan: {
                     ...klinis?.pemeriksaan,
                     NAME: posisi?.DOKTER || NM_DOKTER,
                     PEMERIKSAAN: gabunganSoap,
-                    REHAB_ANJURAN: rehabilitatif || '-',
                 },
                 diagnosa: daftarDiagnosa.map((d) => `${d.diagnosis} (${d.ps})`),
                 prosedurDokter: updatedProsedur,
                 tindakan: updatedTindakan,
-                resep: kuratifResep.trim() ? kuratifResep : klinis?.resep,
-                hasResep: Boolean(kuratifResep.trim()) || klinis?.hasResep,
+                resep: ringkasanResep || klinis?.resep,
+                hasResep: Boolean(ringkasanResep) || klinis?.hasResep,
             },
             activeMainTab: 'ringkasan',
         })
+
+        showNotice('Data pemeriksaan berhasil disimpan.')
     }
 
     const handleSimpanAlergi = () => {
         if (!formAlergi.agen.trim() || !formAlergi.reaksi.trim()) {
-            alert('Nama pemicu alergi dan reaksi klinis wajib diisi.')
+            showNotice('Nama pemicu alergi dan reaksi klinis wajib diisi.', 'error')
             return
         }
 
-        const formattedAlergi = `[${formAlergi.jenis}] ${formAlergi.agen} (${formAlergi.reaksi})${
+        const formattedAlergi = `[${formAlergi.jenis}] ${formAlergi.agen.toUpperCase()} (${formAlergi.reaksi.toUpperCase()})${
             formAlergi.keterangan ? ` • Ket: ${formAlergi.keterangan}` : ''
         }`
         const alergiGabungan = identitas?.ALERGI ? `${identitas.ALERGI}\n${formattedAlergi}` : formattedAlergi
@@ -676,35 +843,15 @@ export default function DetailPasienPage() {
             modalAlergi: false,
         }))
         setFormAlergi({ jenis: 'Obat', agen: '', reaksi: '', keterangan: '' })
+        showNotice('Data alergi pasien berhasil diperbarui.')
     }
 
     const handleSimpanCatatanDokter = () => {
         updateState({
-            catatanPasien: inputCatatan,
+            catatanPasien: inputCatatan.toUpperCase(),
             modalCatatan: false,
         })
-    }
-
-    const handleCommand19JadwalOp = () => {
-        alert(`Simulasi membuka jadwal operasi untuk pasien ${identitas?.NAME || '-'}`)
-    }
-
-    const handleCmdClose = () => {
-        if (ONPROSES) {
-            updateState({ modalUnload: true })
-            updateState({ modalUnload: true })
-        } else {
-            navigate(-1)
-        }
-    }
-
-    const handleConfirmUnload = (action: 'yes' | 'no') => {
-        updateState({ modalUnload: false })
-        alert(
-            action === 'yes'
-                ? 'Status pasien ditandai: SUDAH SELESAI DIPERIKSA.'
-                : 'Status pasien ditandai: BELUM SELESAI DIPERIKSA.',
-        )
+        showNotice('Catatan dokter berhasil disimpan.')
     }
 
     const formatPemeriksaanText = () => {
@@ -713,11 +860,11 @@ export default function DetailPasienPage() {
             const p = klinis.pemeriksaan
             return (
                 `DOKTER: ${p.NAME || ''}\n\n${p.PEMERIKSAAN || ''}\n\n` +
-                `Anjuran Rehabilitasi: ${p.REHAB_ANJURAN || ''}\n` +
-                `Evaluasi: ${p.REHAB_EVALUASI || ''}\n` +
-                `Suspek Penyakit Akibat Kerja: ${p.REHAB_SUSPEK_PENYAKIT_KERJA || ''}\n` +
-                `Frekuensi per Siklus: ${p.REHAB_FREKUENSI_TINDAKAN_SIKLUS || ''}\n` +
-                `Tindakan Rehabilitasi: ${p.REHAB_TINDAKAN || ''}`
+                `- Anjuran Rehabilitasi: ${p.REHAB_ANJURAN || '-'}\n` +
+                `- Evaluasi: ${p.REHAB_EVALUASI || '-'}\n` +
+                `- Suspek Penyakit Akibat Kerja: ${p.REHAB_SUSPEK_PENYAKIT_KERJA || '-'}\n` +
+                `- Frekuensi per Siklus: ${p.REHAB_FREKUENSI_TINDAKAN_SIKLUS || '-'}\n` +
+                `- Tindakan Rehabilitasi: ${p.REHAB_TINDAKAN || '-'}`
             )
         }
         return 'Tidak ada pemeriksaan atau dokter tidak mengentry'
@@ -728,7 +875,7 @@ export default function DetailPasienPage() {
         return klinis.tindakan
             .map(
                 (t: any, i: number) =>
-                    `${i + 1}. ${t.TINDAKAN_NAME} (${t.TINDAKAN})\nPetugas : ${t.PETUGAS_NAME}\nKet : ${t.NOTE || '-'}\nWaktu : ${t.DATE_TIME}`,
+                    `${i + 1}. ${t.TINDAKAN_NAME} (${t.TINDAKAN})\n- Petugas : ${t.PETUGAS_NAME}\n- Ket : ${t.NOTE || '-'}\n- Waktu : ${t.DATE_TIME}`,
             )
             .join('\n\n')
     }
@@ -738,7 +885,7 @@ export default function DetailPasienPage() {
         return klinis.lab
             .map(
                 (l: any, i: number) =>
-                    `${i + 1}. ${l.NAME} (${l.LAB_CODE})\nHASIL :\n${(l.NOTE || '').split(',').join('\n')}\nDokter : ${l.DOKTER_NAME || '-'}\nWaktu : ${l.MODIDATE}`,
+                    `${i + 1}. ${l.NAME} (${l.LAB_CODE})\n- HASIL :\n${(l.NOTE || '').split(',').join('\n')}\n- Dokter : ${l.DOKTER_NAME || '-'}\n- Waktu : ${l.MODIDATE}`,
             )
             .join('\n\n')
     }
@@ -748,7 +895,7 @@ export default function DetailPasienPage() {
         return klinis.rad
             .map(
                 (r: any, i: number) =>
-                    `${i + 1}. ${r.NAME} (${r.RADIO_ID})\nHASIL :\n${r.NOTE || '-'}\nDokter : ${r.DOKTER_NAME || '-'}\nRadiografer : ${r.PERAWAT_NAME || '-'}\nWaktu : ${r.MODIDATE}`,
+                    `${i + 1}. ${r.NAME} (${r.RADIO_ID})\n- HASIL :\n${r.NOTE || '-'}\n- Dokter : ${r.DOKTER_NAME || '-'}\n- Radiografer : ${r.PERAWAT_NAME || '-'}\n- Waktu : ${r.MODIDATE}`,
             )
             .join('\n\n')
     }
@@ -758,7 +905,7 @@ export default function DetailPasienPage() {
         return klinis.penunjangLain
             .map(
                 (p: any, i: number) =>
-                    `${i + 1}. ${p.TINDAKAN}\nKESIMPULAN :\n${p.KESIMPULAN || '-'}\nDokter Pengirim : ${p.DR_PENGIRIM || '-'}\nDokter Periksa : ${p.DR_PERIKSA || '-'}\nWaktu : ${p.TGL_PERIKSA}`,
+                    `${i + 1}. ${p.TINDAKAN}\n- KESIMPULAN :\n${p.KESIMPULAN || '-'}\n- Dokter Pengirim : ${p.DR_PENGIRIM || '-'}\n- Dokter Periksa : ${p.DR_PERIKSA || '-'}\n- Waktu : ${p.TGL_PERIKSA}`,
             )
             .join('\n\n')
     }
@@ -774,6 +921,7 @@ export default function DetailPasienPage() {
 
     const activeDiagnosaList = (diagnosisTab === 'dokter' ? klinis?.diagnosa : klinis?.diagnosaCoding) || []
     const activeProsedurList = (procedureTab === 'dokter' ? klinis?.prosedurDokter : klinis?.prosedurCoding) || []
+    const isSameDoctor = selectedDrPemeriksa === DR_ID
 
     const initials = (identitas?.NAME || 'PS')
         .split(' ')
@@ -785,10 +933,10 @@ export default function DetailPasienPage() {
     return (
         <div className="h-dvh max-h-full w-full overflow-hidden bg-[#E5EDEB] text-[#0F172A] flex flex-col">
             {/* FIXED TOP HEADER: BANNER PASIEN + NAVIGATION TABS */}
-            <div className="shrink-0 z-20 bg-[#E5EDEB] px-4 lg:px-5 pt-3 flex flex-col gap-2.5">
+            <div className="shrink-0 z-20 bg-[#E5EDEB] px-4 lg:px-5 pt-3 flex flex-col gap-2">
                 {/* PATIENT BANNER CARD */}
                 <Card className="border-[#C59B27] shadow-sm bg-gradient-to-r from-[#0F766E] via-[#115E59] to-[#134E4A] text-white py-0 gap-0 overflow-hidden">
-                    <CardContent className="p-3.5 lg:px-4 lg:py-3">
+                    <CardContent className="p-3 lg:px-4 lg:py-2.5">
                         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
                             {/* KIRI: TOMBOL KEMBALI + AVATAR + IDENTITAS PASIEN */}
                             <div className="flex items-start sm:items-center gap-3 min-w-0">
@@ -797,13 +945,13 @@ export default function DetailPasienPage() {
                                     variant="outline"
                                     size="icon"
                                     className="h-9 w-9 rounded-lg border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white shrink-0"
-                                    onClick={handleCmdClose}
-                                    title="Kembali"
+                                    onClick={() => navigate(-1)}
+                                    title="Kembali ke Daftar Pasien"
                                 >
                                     <ArrowLeft className="h-4 w-4" />
                                 </Button>
 
-                                <div className="h-14 w-14 rounded-xl bg-white/15 backdrop-blur-xs text-white flex items-center justify-center text-lg font-bold shrink-0 shadow-xs ring-2 ring-[#C59B27]">
+                                <div className="h-12 w-12 rounded-xl bg-white/15 backdrop-blur-xs text-white flex items-center justify-center text-base font-bold shrink-0 shadow-xs ring-2 ring-[#C59B27]">
                                     {initials}
                                 </div>
 
@@ -821,12 +969,28 @@ export default function DetailPasienPage() {
                                                 updateState({
                                                     frBesar: {
                                                         title: 'DETAIL SURAT ELIGIBILITAS PESERTA (SEP)',
-                                                        text: `No. SEP      : 0123R0011126V004821\nTgl. SEP     : 26 November 2026\nNo. Kartu    : ${identitas?.ASURANSI_POLIS}\nNama Peserta : ${identitas?.NAME}\nPoli Tujuan  : ${posisi?.POLI}\nDPJP         : ${posisi?.DOKTER}\nDiagnosa Awal: K30 - Functional dyspepsia`,
+                                                        text: `No. SEP      : ${klinis?.nomorSep || '0123R0011126V004821'}\nTgl. SEP     : ${TGLP}\nNo. Kartu    : ${identitas?.ASURANSI_POLIS}\nNama Peserta : ${identitas?.NAME}\nPoli Tujuan  : ${posisi?.POLI}\nDPJP         : ${posisi?.DOKTER}\nDiagnosa Awal: ${(klinis?.diagnosa || [])[0] || '-'}`,
                                                     },
                                                 })
                                             }
                                         >
                                             Detail SEP
+                                        </Button>
+                                        <Button
+                                            type="button"
+                                            size="xs"
+                                            variant="outline"
+                                            className="h-5 text-[11px] px-2 border-white/30 bg-white/10 text-white hover:bg-white/20"
+                                            onClick={() =>
+                                                updateState({
+                                                    frBesar: {
+                                                        title: `CETAK RESUME MEDIS (${selectedTrxId})`,
+                                                        text: `${formatPemeriksaanText()}\n\nDIAGNOSIS:\n${activeDiagnosaList.join('\n')}\n\nTERAPI / E-RESEP:\n${klinis?.resep || '-'}`,
+                                                    },
+                                                })
+                                            }
+                                        >
+                                            <Printer className="h-3 w-3 mr-1" /> Cetak RM
                                         </Button>
                                     </div>
 
@@ -896,11 +1060,15 @@ export default function DetailPasienPage() {
                                 </div>
                             </div>
 
-                            {/* TENGAH: STATUS PILLS */}
+                            {/* TENGAH: STATUS PILLS + AKSI OPERASI */}
                             <div className="flex flex-wrap items-center gap-2">
                                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-white/15 text-white border border-white/30">
                                     <Activity className="h-3.5 w-3.5 text-[#CCFBF1]" />
-                                    {Rawat === 'RI' ? 'Rawat Inap' : 'Rawat Jalan'}
+                                    {perawatan === 'RI'
+                                        ? 'RAWAT INAP'
+                                        : perawatan === 'RJ'
+                                          ? 'RAWAT JALAN'
+                                          : 'REKAM MEDIS'}
                                 </span>
                                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-[#CCFBF1] text-[#0F766E] border border-[#CCFBF1]">
                                     <ShieldCheck className="h-3.5 w-3.5" />
@@ -908,42 +1076,61 @@ export default function DetailPasienPage() {
                                 </span>
                                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-[#C59B27] text-white border border-[#FDE68A]/60 shadow-xs">
                                     <Building2 className="h-3.5 w-3.5 text-[#FEF3C7]" />
-                                    {Rawat === 'RI' ? `Kamar ${posisi?.KAMAR_ID || '-'}` : posisi?.POLI || 'Poliklinik'}
+                                    {perawatan === 'RI'
+                                        ? `Kamar ${posisi?.KAMAR_ID || '-'}`
+                                        : `${posisi?.POLI || 'Poliklinik'} (${posisi?.ANTRIAN || '-'})`}
                                 </span>
+
+                                <Button
+                                    type="button"
+                                    size="xs"
+                                    variant="outline"
+                                    className="h-7 px-2.5 text-xs bg-white/10 border-white/25 text-white hover:bg-white/20"
+                                    onClick={() => showNotice(`Token Jadwal Operasi dibuat untuk ${activeTrxId}.`)}
+                                >
+                                    <Scissors className="h-3.5 w-3.5 mr-1 text-[#FDE68A]" />
+                                    Jadwal OP
+                                </Button>
+
+                                {klinis?.hasOperasi && (
+                                    <Button
+                                        type="button"
+                                        size="xs"
+                                        variant="outline"
+                                        className="h-7 px-2.5 text-xs bg-white/15 border-[#FDE68A]/60 text-[#FEF3C7] hover:bg-white/25"
+                                        onClick={() =>
+                                            updateState({
+                                                frBesar: {
+                                                    title: `GAMBAR HASIL OPERASI (${selectedTrxId})`,
+                                                    text: `Pasien: ${identitas?.NAME} (${identitas?.NO_RM})\nNo. Transaksi: ${selectedTrxId}\n\nLampiran dokumentasi tindakan operasi tersedia pada arsip digital PACS / Rekam Medis Ranap.`,
+                                                },
+                                            })
+                                        }
+                                    >
+                                        <ImageIcon className="h-3.5 w-3.5 mr-1" />
+                                        Hasil OP
+                                    </Button>
+                                )}
                             </div>
 
                             {/* KANAN: METADATA KUNJUNGAN */}
-                            <div className="bg-black/25 backdrop-blur-xs border border-white/20 rounded-xl px-3.5 py-2 text-xs space-y-0.5 shrink-0 min-w-[260px]">
+                            <div className="bg-black/25 backdrop-blur-xs border border-white/20 rounded-xl px-3.5 py-2 text-xs space-y-0.5 shrink-0 min-w-[250px]">
                                 <div className="flex items-center justify-between gap-4">
-                                    <span className="text-[#CCFBF1]/80">No. Kunjungan</span>
-                                    <span className="font-semibold text-white">: {TrxID || '-'}</span>
+                                    <span className="text-[#CCFBF1]/80">Trx Aktif / Lihat</span>
+                                    <span className="font-semibold text-white">
+                                        : {activeTrxId}
+                                        {selectedTrxId !== activeTrxId ? ` (${selectedTrxId})` : ''}
+                                    </span>
                                 </div>
                                 <div className="flex items-center justify-between gap-4">
                                     <span className="text-[#CCFBF1]/80">Tanggal</span>
                                     <span className="font-medium text-white">: {TGLP || '-'}</span>
                                 </div>
                                 <div className="flex items-center justify-between gap-4">
-                                    <span className="text-[#CCFBF1]/80">{Rawat === 'RI' ? 'DPJP' : 'Dokter'}</span>
+                                    <span className="text-[#CCFBF1]/80">{perawatan === 'RI' ? 'DPJP' : 'Dokter'}</span>
                                     <span className="font-semibold text-[#FEF3C7] truncate max-w-[165px]">
-                                        : {Rawat === 'RI' ? posisi?.DPJP || '-' : posisi?.DOKTER || NM_DOKTER || '-'}
+                                        : {perawatan === 'RI' ? posisi?.DPJP || '-' : posisi?.DOKTER || NM_DOKTER || '-'}
                                     </span>
-                                </div>
-                                <div className="flex items-center justify-between gap-4 pt-0.5">
-                                    <span className="text-[#CCFBF1]/80">Status</span>
-                                    <Badge
-                                        variant="secondary"
-                                        className={`text-[10px] font-semibold px-2 py-0 ${
-                                            ONPROSES
-                                                ? 'bg-[#16A34A] text-white hover:bg-[#16A34A]'
-                                                : 'bg-[#CCFBF1] text-[#0F766E] hover:bg-[#CCFBF1]'
-                                        }`}
-                                    >
-                                        {ONPROSES
-                                            ? 'Dalam Pelayanan'
-                                            : Rawat === 'RI'
-                                              ? `Kamar ${posisi?.KAMAR_ID || '-'}`
-                                              : `Antrian ${posisi?.ANTRIAN || '-'}`}
-                                    </Badge>
                                 </div>
                             </div>
                         </div>
@@ -953,6 +1140,20 @@ export default function DetailPasienPage() {
                 {/* NAVIGATION TABS */}
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#9FB3AE]">
                     <div className="flex items-center gap-1 overflow-x-auto">
+                        {activeTrxId !== '' && (
+                            <button
+                                type="button"
+                                onClick={() => updateState({ activeMainTab: 'entry' })}
+                                className={`flex items-center gap-2 px-3.5 py-2 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap rounded-t-md ${
+                                    activeMainTab === 'entry'
+                                        ? 'border-[#0F766E] text-[#0F766E] bg-[#F9FBFA]'
+                                        : 'border-transparent text-[#0F766E] hover:bg-[#CCFBF1]/40'
+                                }`}
+                            >
+                                <Stethoscope className="h-4 w-4" />
+                                {ONPROSES ? 'Entry Pemeriksaan (SOAP)' : 'Edit Pemeriksaan'}
+                            </button>
+                        )}
                         <button
                             type="button"
                             onClick={() => updateState({ activeMainTab: 'ringkasan' })}
@@ -975,7 +1176,7 @@ export default function DetailPasienPage() {
                             }`}
                         >
                             <FileSpreadsheet className="h-4 w-4" />
-                            Laboratorium &amp; Radiologi
+                            Lab &amp; Radiologi
                             {(klinis?.lab?.length || 0) + (klinis?.rad?.length || 0) > 0 && (
                                 <Badge className="h-4 px-1.5 text-[10px] bg-[#CCFBF1] text-[#0F766E] hover:bg-[#CCFBF1]">
                                     {(klinis?.lab?.length || 0) + (klinis?.rad?.length || 0)}
@@ -997,21 +1198,6 @@ export default function DetailPasienPage() {
                                 {riwayatList.length}
                             </Badge>
                         </button>
-
-                        <span className="h-4 w-px bg-[#9FB3AE]/70 mx-1 shrink-0" />
-
-                        <button
-                            type="button"
-                            onClick={() => updateState({ activeMainTab: 'filescan' })}
-                            className={`flex items-center gap-2 px-3.5 py-2 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap rounded-t-md ${
-                                activeMainTab === 'filescan'
-                                    ? 'border-[#0F766E] text-[#0F766E] bg-[#F9FBFA]'
-                                    : 'border-transparent text-[#475569] hover:text-[#0F172A] hover:bg-[#F9FBFA]/50'
-                            }`}
-                        >
-                            <FileText className="h-4 w-4" />
-                            File Scan
-                        </button>
                         <button
                             type="button"
                             onClick={() => updateState({ activeMainTab: 'cppt' })}
@@ -1026,6 +1212,18 @@ export default function DetailPasienPage() {
                         </button>
                         <button
                             type="button"
+                            onClick={() => updateState({ activeMainTab: 'filescan' })}
+                            className={`flex items-center gap-2 px-3.5 py-2 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap rounded-t-md ${
+                                activeMainTab === 'filescan'
+                                    ? 'border-[#0F766E] text-[#0F766E] bg-[#F9FBFA]'
+                                    : 'border-transparent text-[#475569] hover:text-[#0F172A] hover:bg-[#F9FBFA]/50'
+                            }`}
+                        >
+                            <FileText className="h-4 w-4" />
+                            File Scan
+                        </button>
+                        <button
+                            type="button"
                             onClick={() => updateState({ activeMainTab: 'icare' })}
                             className={`flex items-center gap-2 px-3.5 py-2 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap rounded-t-md ${
                                 activeMainTab === 'icare'
@@ -1036,828 +1234,46 @@ export default function DetailPasienPage() {
                             <ExternalLink className="h-4 w-4" />
                             i-Care BPJS
                         </button>
-                        <button
-                            type="button"
-                            disabled={!TrxID}
-                            onClick={() => handleOpenEntryTab(false)}
-                            className={`flex items-center gap-2 px-3.5 py-2 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap rounded-t-md ${
-                                activeMainTab === 'entry'
-                                    ? 'border-[#0F766E] text-[#0F766E] bg-[#F9FBFA]'
-                                    : 'border-transparent text-[#0F766E] hover:bg-[#CCFBF1]/40'
-                            }`}
-                        >
-                            <Plus className="h-4 w-4" />
-                            {ONPROSES ? 'Entry Pemeriksaan' : 'Edit Pemeriksaan'}
-                        </button>
                     </div>
 
-                    {pemeriksaanTerakhir && (
+                    {saveToast ? (
+                        <div
+                            className={`flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold text-white shadow-xs ${
+                                saveToast.variant === 'error' ? 'bg-[#DC2626]' : 'bg-[#16A34A]'
+                            }`}
+                        >
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            <span>{saveToast.text}</span>
+                        </div>
+                    ) : pemeriksaanTerakhir ? (
                         <button
                             type="button"
                             onClick={() => {
+                                const isRanap = pemeriksaanTerakhir.Rawat === 'RI'
                                 updateState({
-                                    trxId: pemeriksaanTerakhir.TrxID,
-                                    rawat: pemeriksaanTerakhir.Rawat,
+                                    selectedTrxId: pemeriksaanTerakhir.TrxID,
+                                    selectedRawat: pemeriksaanTerakhir.Rawat,
                                     tanggal: pemeriksaanTerakhir.DateTime,
+                                    frame8Visible: isRanap,
                                     activeMainTab: 'ringkasan',
                                 })
                             }}
-                            className="text-[11px] text-[#475569] hover:text-[#0F766E] flex items-center gap-1.5 py-1 px-2.5 rounded-md bg-[#F9FBFA] hover:bg-[#CCFBF1]/50 border border-[#9FB3AE] transition-colors"
+                            className="text-xs text-[#475569] hover:text-[#0F766E] flex items-center gap-1.5 py-1 px-2.5 rounded-md bg-[#F9FBFA] hover:bg-[#CCFBF1]/50 border border-[#9FB3AE] transition-colors"
                         >
                             <span>Kunjungan Terakhir:</span>
                             <span className="font-semibold text-[#0F172A]">
-                                {pemeriksaanTerakhir.TEMPAT} ({pemeriksaanTerakhir.DateTime})
+                                {pemeriksaanTerakhir.Rawat}: {pemeriksaanTerakhir.TEMPAT} ({pemeriksaanTerakhir.DateTime})
                             </span>
                         </button>
-                    )}
+                    ) : null}
                 </div>
             </div>
 
             {/* SCROLLABLE / FLEX TAB CONTENT AREA */}
             <div className="flex-1 min-h-0 w-full px-4 lg:px-5 pt-2.5 pb-3 flex flex-col overflow-hidden">
-                {/* TAB 1: RINGKASAN KLINIS */}
-                {activeMainTab === 'ringkasan' && (
-                    <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3 overflow-y-auto lg:overflow-hidden pr-0.5 lg:pr-0">
-                        {/* KOLOM KIRI */}
-                        <div className="lg:col-span-7 flex flex-col gap-3 lg:min-h-0">
-                            <Card className="lg:flex-[1.3] lg:min-h-0 border-[#9FB3AE] shadow-sm bg-[#F9FBFA] py-0 gap-0 flex flex-col overflow-hidden">
-                                <CardHeader className="shrink-0 px-4 py-2 border-b border-[#DCE6E3] bg-[#EEF4F2] flex flex-row items-center justify-between gap-2">
-                                    <div className="flex items-center gap-2">
-                                        <div className="h-7 w-7 rounded-lg bg-[#CCFBF1] text-[#0F766E] flex items-center justify-center">
-                                            <Stethoscope className="h-4 w-4" />
-                                        </div>
-                                        <CardTitle className="text-sm font-bold text-[#0F172A]">
-                                            Pemeriksaan &amp; SOAP
-                                        </CardTitle>
-                                    </div>
-                                    <div className="flex flex-wrap items-center gap-1.5">
-                                        <Button
-                                            type="button"
-                                            size="xs"
-                                            variant="outline"
-                                            className="h-7 text-[11px] bg-[#CCFBF1]/60 border-[#0F766E]/25 text-[#0F766E] hover:bg-[#CCFBF1]"
-                                            onClick={() => handleCopyMode('subjektif')}
-                                        >
-                                            <Copy className="h-3 w-3 mr-1" /> Subjektif
-                                        </Button>
-                                        <Button
-                                            type="button"
-                                            size="xs"
-                                            variant="outline"
-                                            className="h-7 text-[11px] bg-[#CCFBF1]/60 border-[#0F766E]/25 text-[#0F766E] hover:bg-[#CCFBF1]"
-                                            onClick={() => handleCopyMode('fisik')}
-                                        >
-                                            <Copy className="h-3 w-3 mr-1" /> Objektif
-                                        </Button>
-                                        <Button
-                                            type="button"
-                                            size="xs"
-                                            variant="ghost"
-                                            className="h-7 w-7 p-0 text-[#475569] hover:text-[#0F766E] hover:bg-[#CCFBF1]/50"
-                                            title="Perbesar Teks"
-                                            onClick={() =>
-                                                updateState({
-                                                    frBesar: {
-                                                        title: 'PEMERIKSAAN',
-                                                        text: formatPemeriksaanText(),
-                                                    },
-                                                })
-                                            }
-                                        >
-                                            <Maximize2 className="h-3.5 w-3.5" />
-                                        </Button>
-                                    </div>
-                                </CardHeader>
-                                <CardContent className="flex-1 min-h-0 p-3 flex flex-col">
-                                    <div className="flex-1 min-h-0 text-[13px] font-sans text-[#0F172A] leading-relaxed whitespace-pre-wrap bg-[#F0F5F4] rounded-lg p-3 border border-[#DCE6E3] overflow-y-auto">
-                                        {formatPemeriksaanText()}
-                                    </div>
-                                </CardContent>
-                            </Card>
-
-                            <Card className="lg:flex-1 lg:min-h-0 border-[#9FB3AE] shadow-sm bg-[#F9FBFA] py-0 gap-0 flex flex-col overflow-hidden">
-                                <CardHeader className="shrink-0 px-4 py-2 border-b border-[#DCE6E3] bg-[#EEF4F2] flex flex-row items-center justify-between gap-2">
-                                    <div className="flex items-center gap-2">
-                                        <div className="h-7 w-7 rounded-lg bg-[#CCFBF1] text-[#0F766E] flex items-center justify-center">
-                                            <Activity className="h-4 w-4" />
-                                        </div>
-                                        <CardTitle className="text-sm font-bold text-[#0F172A]">
-                                            Tindakan Medis
-                                        </CardTitle>
-                                    </div>
-                                    <Button
-                                        type="button"
-                                        size="xs"
-                                        variant="ghost"
-                                        className="h-7 w-7 p-0 text-[#475569] hover:text-[#0F766E] hover:bg-[#CCFBF1]/50"
-                                        onClick={() =>
-                                            updateState({
-                                                frBesar: {
-                                                    title: 'TINDAKAN',
-                                                    text: formatTindakanText(),
-                                                },
-                                            })
-                                        }
-                                    >
-                                        <Maximize2 className="h-3.5 w-3.5" />
-                                    </Button>
-                                </CardHeader>
-                                <CardContent className="flex-1 min-h-0 p-3 flex flex-col">
-                                    <div className="flex-1 min-h-0 text-[13px] font-sans text-[#0F172A] leading-relaxed whitespace-pre-wrap bg-[#F0F5F4] rounded-lg p-3 border border-[#DCE6E3] overflow-y-auto">
-                                        {formatTindakanText()}
-                                    </div>
-                                </CardContent>
-                            </Card>
-
-                            <Card className="lg:flex-1 lg:min-h-0 border-[#9FB3AE] shadow-sm bg-[#F9FBFA] py-0 gap-0 flex flex-col overflow-hidden">
-                                <CardHeader className="shrink-0 px-4 py-2 border-b border-[#DCE6E3] bg-[#EEF4F2] flex flex-row items-center justify-between gap-2">
-                                    <div className="flex items-center gap-2">
-                                        <div className="h-7 w-7 rounded-lg bg-[#CCFBF1] text-[#0F766E] flex items-center justify-center">
-                                            <Pill className="h-4 w-4" />
-                                        </div>
-                                        <CardTitle className="text-sm font-bold text-[#0F172A]">e-Resep</CardTitle>
-                                    </div>
-                                    <div className="flex items-center gap-1.5">
-                                        {TRX_ID !== '' && (
-                                            <Button
-                                                type="button"
-                                                size="xs"
-                                                variant="outline"
-                                                disabled={!klinis?.hasResep}
-                                                className="h-7 text-[11px] bg-[#CCFBF1]/60 border-[#0F766E]/25 text-[#0F766E] hover:bg-[#CCFBF1]"
-                                                onClick={() => handleOpenEntryTab(true)}
-                                            >
-                                                <Copy className="h-3 w-3 mr-1" /> Gunakan Resep
-                                            </Button>
-                                        )}
-                                        <Button
-                                            type="button"
-                                            size="xs"
-                                            variant="ghost"
-                                            className="h-7 w-7 p-0 text-[#475569] hover:text-[#0F766E] hover:bg-[#CCFBF1]/50"
-                                            onClick={() =>
-                                                updateState({
-                                                    frBesar: {
-                                                        title: 'RESEP YANG DIBERIKAN',
-                                                        text: klinis?.resep || '',
-                                                    },
-                                                })
-                                            }
-                                        >
-                                            <Maximize2 className="h-3.5 w-3.5" />
-                                        </Button>
-                                    </div>
-                                </CardHeader>
-                                <CardContent className="flex-1 min-h-0 p-3 flex flex-col">
-                                    <div className="flex-1 min-h-0 text-[13px] font-sans text-[#0F172A] leading-relaxed whitespace-pre-wrap bg-[#F0F5F4] rounded-lg p-3 border border-[#DCE6E3] overflow-y-auto">
-                                        {klinis?.resep || 'Tidak ada resep obat pada kunjungan ini.'}
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        </div>
-
-                        {/* KOLOM KANAN */}
-                        <div className="lg:col-span-5 flex flex-col gap-3 lg:min-h-0">
-                            <Card className="lg:flex-1 lg:min-h-0 border-[#9FB3AE] shadow-sm bg-[#F9FBFA] py-0 gap-0 flex flex-col overflow-hidden">
-                                <CardHeader className="shrink-0 px-4 py-2 border-b border-[#DCE6E3] bg-[#EEF4F2] flex flex-wrap items-center justify-between gap-2">
-                                    <div className="flex items-center gap-2">
-                                        <div className="h-7 w-7 rounded-lg bg-[#CCFBF1] text-[#0F766E] flex items-center justify-center">
-                                            <FileSpreadsheet className="h-4 w-4" />
-                                        </div>
-                                        <CardTitle className="text-sm font-bold text-[#0F172A]">Diagnosis</CardTitle>
-                                    </div>
-                                    <div className="flex items-center gap-1.5">
-                                        <ButtonGroup>
-                                            <Button
-                                                type="button"
-                                                size="xs"
-                                                variant={diagnosisTab === 'dokter' ? 'secondary' : 'ghost'}
-                                                className={`h-7 text-[11px] px-2 ${
-                                                    diagnosisTab === 'dokter'
-                                                        ? 'bg-[#CCFBF1] text-[#0F766E] hover:bg-[#CCFBF1]'
-                                                        : 'text-[#475569]'
-                                                }`}
-                                                onClick={() => updateState({ diagnosisTab: 'dokter' })}
-                                            >
-                                                Dokter
-                                            </Button>
-                                            <Button
-                                                type="button"
-                                                size="xs"
-                                                variant={diagnosisTab === 'coding' ? 'secondary' : 'ghost'}
-                                                className={`h-7 text-[11px] px-2 ${
-                                                    diagnosisTab === 'coding'
-                                                        ? 'bg-[#CCFBF1] text-[#0F766E] hover:bg-[#CCFBF1]'
-                                                        : 'text-[#475569]'
-                                                }`}
-                                                onClick={() => updateState({ diagnosisTab: 'coding' })}
-                                            >
-                                                Coding
-                                            </Button>
-                                        </ButtonGroup>
-                                        {TRX_ID !== '' && sDrPemeriksa === DR_ID && (
-                                            <Button
-                                                type="button"
-                                                size="xs"
-                                                variant="outline"
-                                                className="h-7 text-[11px] px-2 bg-[#CCFBF1]/60 border-[#0F766E]/25 text-[#0F766E] hover:bg-[#CCFBF1]"
-                                                onClick={() => handleCopyMode('diagnosa')}
-                                            >
-                                                Salin
-                                            </Button>
-                                        )}
-                                    </div>
-                                </CardHeader>
-                                <CardContent className="flex-1 min-h-0 p-3 overflow-y-auto">
-                                    {activeDiagnosaList.length > 0 ? (
-                                        <div className="space-y-1.5">
-                                            {activeDiagnosaList.map((d: string, i: number) => (
-                                                <div
-                                                    key={i}
-                                                    className="flex items-start gap-2.5 p-2 rounded-lg bg-[#F0F5F4] border border-[#DCE6E3] text-[13px]"
-                                                >
-                                                    <span className="px-2 py-0.5 rounded bg-[#CCFBF1] text-[#0F766E] font-semibold text-xs shrink-0">
-                                                        #{i + 1}
-                                                    </span>
-                                                    <span className="text-[#0F172A] font-medium leading-snug">{d}</span>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    ) : (
-                                        <p className="text-[13px] text-[#475569] italic">
-                                            Tidak ada diagnosa atau dokter belum mengisi.
-                                        </p>
-                                    )}
-                                </CardContent>
-                            </Card>
-
-                            <Card className="lg:flex-1 lg:min-h-0 border-[#9FB3AE] shadow-sm bg-[#F9FBFA] py-0 gap-0 flex flex-col overflow-hidden">
-                                <CardHeader className="shrink-0 px-4 py-2 border-b border-[#DCE6E3] bg-[#EEF4F2] flex flex-wrap items-center justify-between gap-2">
-                                    <div className="flex items-center gap-2">
-                                        <div className="h-7 w-7 rounded-lg bg-[#CCFBF1] text-[#0F766E] flex items-center justify-center">
-                                            <ClipboardList className="h-4 w-4" />
-                                        </div>
-                                        <CardTitle className="text-sm font-bold text-[#0F172A]">
-                                            Prosedur (ICD 9)
-                                        </CardTitle>
-                                    </div>
-                                    <div className="flex items-center gap-1.5">
-                                        <ButtonGroup>
-                                            <Button
-                                                type="button"
-                                                size="xs"
-                                                variant={procedureTab === 'dokter' ? 'secondary' : 'ghost'}
-                                                className={`h-7 text-[11px] px-2 ${
-                                                    procedureTab === 'dokter'
-                                                        ? 'bg-[#CCFBF1] text-[#0F766E] hover:bg-[#CCFBF1]'
-                                                        : 'text-[#475569]'
-                                                }`}
-                                                onClick={() => updateState({ procedureTab: 'dokter' })}
-                                            >
-                                                Dokter
-                                            </Button>
-                                            <Button
-                                                type="button"
-                                                size="xs"
-                                                variant={procedureTab === 'coding' ? 'secondary' : 'ghost'}
-                                                className={`h-7 text-[11px] px-2 ${
-                                                    procedureTab === 'coding'
-                                                        ? 'bg-[#CCFBF1] text-[#0F766E] hover:bg-[#CCFBF1]'
-                                                        : 'text-[#475569]'
-                                                }`}
-                                                onClick={() => updateState({ procedureTab: 'coding' })}
-                                            >
-                                                Coding
-                                            </Button>
-                                        </ButtonGroup>
-                                        {TRX_ID !== '' && sDrPemeriksa === DR_ID && (
-                                            <Button
-                                                type="button"
-                                                size="xs"
-                                                variant="outline"
-                                                disabled={!klinis?.prosedurDokter?.length}
-                                                className="h-7 text-[11px] px-2 bg-[#CCFBF1]/60 border-[#0F766E]/25 text-[#0F766E] hover:bg-[#CCFBF1]"
-                                                onClick={() => handleCopyMode('procedure')}
-                                            >
-                                                Salin
-                                            </Button>
-                                        )}
-                                    </div>
-                                </CardHeader>
-                                <CardContent className="flex-1 min-h-0 p-3 overflow-y-auto">
-                                    {activeProsedurList.length > 0 ? (
-                                        <div className="space-y-1.5">
-                                            {activeProsedurList.map((p: any, i: number) => (
-                                                <div
-                                                    key={i}
-                                                    className="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#F0F5F4] border border-[#DCE6E3] text-[13px]"
-                                                >
-                                                    <span className="text-[#0F172A] font-medium">{p.NAMA}</span>
-                                                    {p.ICD9 && (
-                                                        <Badge
-                                                            variant="outline"
-                                                            className="text-xs font-semibold bg-[#F9FBFA] border-[#0F766E]/30 text-[#0F766E]"
-                                                        >
-                                                            {p.ICD9}
-                                                        </Badge>
-                                                    )}
-                                                </div>
-                                            ))}
-                                        </div>
-                                    ) : (
-                                        <p className="text-[13px] text-[#475569] italic">Tidak ada data prosedur.</p>
-                                    )}
-                                </CardContent>
-                            </Card>
-
-                            <Card className="lg:flex-1 lg:min-h-0 border-[#9FB3AE] shadow-sm bg-[#F9FBFA] py-0 gap-0 flex flex-col overflow-hidden">
-                                <CardHeader className="shrink-0 px-4 py-2 border-b border-[#DCE6E3] bg-[#EEF4F2] flex flex-row items-center justify-between gap-2">
-                                    <div className="flex items-center gap-2">
-                                        <div className="h-7 w-7 rounded-lg bg-[#D97706]/15 text-[#B45309] flex items-center justify-center">
-                                            <AlertCircle className="h-4 w-4" />
-                                        </div>
-                                        <CardTitle className="text-sm font-bold text-[#0F172A]">
-                                            Catatan Penting &amp; Alergi
-                                        </CardTitle>
-                                    </div>
-                                    <Button
-                                        type="button"
-                                        size="xs"
-                                        variant="outline"
-                                        className="h-7 text-[11px] bg-[#CCFBF1]/60 border-[#0F766E]/25 text-[#0F766E] hover:bg-[#CCFBF1]"
-                                        onClick={() => {
-                                            updateState({
-                                                inputCatatan: catatanPasien,
-                                                modalCatatan: true,
-                                            })
-                                        }}
-                                    >
-                                        Edit Catatan
-                                    </Button>
-                                </CardHeader>
-                                <CardContent className="flex-1 min-h-0 p-3 space-y-2 text-[13px] leading-relaxed overflow-y-auto">
-                                    {identitas?.ALERGI && (
-                                        <div className="p-2.5 rounded-lg bg-[#DC2626]/10 border border-[#DC2626]/25 text-[#991B1B] whitespace-pre-line">
-                                            <p className="font-semibold text-[11px] uppercase tracking-wider text-[#B91C1C] mb-0.5">
-                                                Riwayat Alergi Pasien
-                                            </p>
-                                            {identitas.ALERGI}
-                                        </div>
-                                    )}
-                                    <div className="p-2.5 rounded-lg bg-[#D97706]/10 border border-[#D97706]/25 text-[#0F172A] whitespace-pre-wrap">
-                                        {catatanPasien || 'Tidak ada catatan khusus dari dokter.'}
-                                    </div>
-                                </CardContent>
-                            </Card>
-
-                            <Card className="shrink-0 border-[#9FB3AE] shadow-sm bg-[#F9FBFA] py-0 gap-0 overflow-hidden">
-                                <CardHeader className="px-4 py-2 border-b border-[#DCE6E3] bg-[#EEF4F2] flex flex-row items-center justify-between gap-2">
-                                    <CardTitle className="text-sm font-bold text-[#0F172A]">
-                                        Informasi Tarif &amp; Berkas
-                                    </CardTitle>
-                                    <Button
-                                        type="button"
-                                        size="xs"
-                                        variant="outline"
-                                        className="h-7 text-[11px] border-[#DCE6E3] bg-[#F0F5F4] text-[#1E293B] hover:bg-[#CCFBF1]/60 hover:text-[#0F766E]"
-                                        onClick={() =>
-                                            updateState({
-                                                frBesar: {
-                                                    title: `RINCIAN BILLING / TARIF (${TrxID})`,
-                                                    text: `1. Jasa Konsultasi Spesialis : Rp 150.000\n2. Pemeriksaan EKG 12 Lead   : Rp 110.000\n3. Laboratorium Darah & GDS : Rp 125.000\n4. Farmasi & Obat Oral      : Rp 100.000\n----------------------------------------\nTotal Tarif RS              : Rp ${Number(tRS).toLocaleString('id-ID')}\nPaket Klaim InaCBG          : Rp ${Number(tCB).toLocaleString('id-ID')}`,
-                                                },
-                                            })
-                                        }
-                                    >
-                                        Rincian Tarif
-                                    </Button>
-                                </CardHeader>
-                                <CardContent className="p-3 space-y-2.5">
-                                    <div className="grid grid-cols-2 gap-2">
-                                        <div className="p-2 rounded-lg bg-[#F0F5F4] border border-[#DCE6E3]">
-                                            <p className="text-[11px] text-[#475569]">Tarif Rumah Sakit</p>
-                                            <p className="text-sm font-bold text-[#0F172A]">
-                                                Rp {Number(tRS).toLocaleString('id-ID')}
-                                            </p>
-                                        </div>
-                                        <div className={`p-2 rounded-lg border ${cbgBadgeClass}`}>
-                                            <p className="text-[11px] opacity-85">Tarif InaCBG&apos;s</p>
-                                            <p className="text-sm font-bold">
-                                                Rp {Number(tCB).toLocaleString('id-ID')}
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    <div className="grid grid-cols-2 gap-1.5">
-                                        <Button
-                                            type="button"
-                                            size="xs"
-                                            variant="outline"
-                                            className="h-7 text-xs justify-start border-[#DCE6E3] bg-[#F0F5F4] text-[#1E293B] hover:bg-[#CCFBF1]/60 hover:text-[#0F766E]"
-                                            onClick={() => updateState({ activeMainTab: 'penunjang' })}
-                                        >
-                                            Riwayat Penunjang
-                                        </Button>
-                                        <Button
-                                            type="button"
-                                            size="xs"
-                                            variant="outline"
-                                            className="h-7 text-xs justify-start border-[#DCE6E3] bg-[#F0F5F4] text-[#1E293B] hover:bg-[#CCFBF1]/60 hover:text-[#0F766E]"
-                                            onClick={() =>
-                                                updateState({
-                                                    frBesar: {
-                                                        title: 'HASIL MEDICAL CHECK UP (MCU)',
-                                                        text: 'Paket MCU Eksekutif - 10 Jan 2026\nStatus Fisik: Fit to Work\nBMI: 23.4 kg/m2 (Normal)\nKolesterol Total: 188 mg/dL\nAsam Urat: 5.9 mg/dL',
-                                                    },
-                                                })
-                                            }
-                                        >
-                                            Hasil MCU
-                                        </Button>
-                                        <Button
-                                            type="button"
-                                            size="xs"
-                                            variant="outline"
-                                            disabled={!klinis?.hasOperasi}
-                                            className="h-7 text-xs justify-start border-[#DCE6E3] bg-[#F0F5F4] text-[#1E293B] hover:bg-[#CCFBF1]/60 hover:text-[#0F766E]"
-                                            onClick={() =>
-                                                updateState({
-                                                    frBesar: {
-                                                        title: 'LAPORAN TINDAKAN OPERASI',
-                                                        text: 'Tindakan: Appendectomy Laparoscopic (Riwayat 2024)\nOperator: dr. Budi Santoso, Sp.B\nAnestesi: General Anesthesia\nKondisi Pasca OP: Baik, tanpa komplikasi.',
-                                                    },
-                                                })
-                                            }
-                                        >
-                                            Laporan Operasi
-                                        </Button>
-                                        <Button
-                                            type="button"
-                                            size="xs"
-                                            variant="outline"
-                                            className="h-7 text-xs justify-start border-[#DCE6E3] bg-[#F0F5F4] text-[#1E293B] hover:bg-[#CCFBF1]/60 hover:text-[#0F766E]"
-                                            onClick={handleCommand19JadwalOp}
-                                        >
-                                            Jadwal Operasi
-                                        </Button>
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        </div>
-                    </div>
-                )}
-
-                {/* TAB 2: LABORATORIUM, RADIOLOGI & PENUNJANG LAIN */}
-                {activeMainTab === 'penunjang' && (
-                    <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-3 gap-3 overflow-y-auto lg:overflow-hidden pr-0.5 lg:pr-0">
-                        <Card className="lg:h-full lg:min-h-0 border-[#9FB3AE] shadow-sm bg-[#F9FBFA] py-0 gap-0 flex flex-col overflow-hidden">
-                            <CardHeader className="shrink-0 px-4 py-2 border-b border-[#DCE6E3] bg-[#EEF4F2] flex flex-row items-center justify-between gap-2">
-                                <CardTitle className="text-sm font-bold text-[#0F172A]">Laboratorium</CardTitle>
-                                <Button
-                                    type="button"
-                                    size="xs"
-                                    variant="outline"
-                                    className="h-7 text-xs border-[#DCE6E3] bg-[#F0F5F4] text-[#1E293B] hover:bg-[#CCFBF1]/60 hover:text-[#0F766E]"
-                                    onClick={() =>
-                                        updateState({
-                                            frBesar: {
-                                                title: 'CETAK HASIL LABORATORIUM',
-                                                text: formatLabText(),
-                                            },
-                                        })
-                                    }
-                                >
-                                    <Printer className="h-3.5 w-3.5 mr-1 text-[#0F766E]" /> Cetak
-                                </Button>
-                            </CardHeader>
-                            <CardContent className="flex-1 min-h-0 p-3 flex flex-col">
-                                <div className="flex-1 min-h-0 text-[13px] font-sans text-[#0F172A] leading-relaxed whitespace-pre-wrap bg-[#F0F5F4] rounded-lg p-3 border border-[#DCE6E3] overflow-y-auto">
-                                    {formatLabText()}
-                                </div>
-                            </CardContent>
-                        </Card>
-
-                        <Card className="lg:h-full lg:min-h-0 border-[#9FB3AE] shadow-sm bg-[#F9FBFA] py-0 gap-0 flex flex-col overflow-hidden">
-                            <CardHeader className="shrink-0 px-4 py-2 border-b border-[#DCE6E3] bg-[#EEF4F2] flex flex-row items-center justify-between gap-2">
-                                <CardTitle className="text-sm font-bold text-[#0F172A]">Radiologi</CardTitle>
-                                <div className="flex items-center gap-1.5">
-                                    <Button
-                                        type="button"
-                                        size="xs"
-                                        variant="outline"
-                                        className="h-7 text-xs bg-[#CCFBF1]/60 border-[#0F766E]/25 text-[#0F766E] hover:bg-[#CCFBF1]"
-                                        onClick={() =>
-                                            updateState({
-                                                frBesar: {
-                                                    title: 'HASIL RADIOLOGI & CITRA PACS',
-                                                    text: formatRadText(),
-                                                    showRadGrid: true,
-                                                },
-                                            })
-                                        }
-                                    >
-                                        Lihat PACS
-                                    </Button>
-                                    <Button
-                                        type="button"
-                                        size="xs"
-                                        variant="outline"
-                                        className="h-7 text-xs border-[#DCE6E3] bg-[#F0F5F4] text-[#1E293B] hover:bg-[#CCFBF1]/60 hover:text-[#0F766E]"
-                                        onClick={() =>
-                                            updateState({
-                                                frBesar: {
-                                                    title: 'CETAK HASIL RADIOLOGI',
-                                                    text: formatRadText(),
-                                                },
-                                            })
-                                        }
-                                    >
-                                        <Printer className="h-3.5 w-3.5 mr-1 text-[#0F766E]" /> Cetak
-                                    </Button>
-                                </div>
-                            </CardHeader>
-                            <CardContent className="flex-1 min-h-0 p-3 flex flex-col">
-                                <div className="flex-1 min-h-0 text-[13px] font-sans text-[#0F172A] leading-relaxed whitespace-pre-wrap bg-[#F0F5F4] rounded-lg p-3 border border-[#DCE6E3] overflow-y-auto">
-                                    {formatRadText()}
-                                </div>
-                            </CardContent>
-                        </Card>
-
-                        <Card className="lg:h-full lg:min-h-0 border-[#9FB3AE] shadow-sm bg-[#F9FBFA] py-0 gap-0 flex flex-col overflow-hidden">
-                            <CardHeader className="shrink-0 px-4 py-2 border-b border-[#DCE6E3] bg-[#EEF4F2]">
-                                <CardTitle className="text-sm font-bold text-[#0F172A]">Penunjang Lain</CardTitle>
-                            </CardHeader>
-                            <CardContent className="flex-1 min-h-0 p-3 flex flex-col">
-                                <div className="flex-1 min-h-0 text-[13px] font-sans text-[#0F172A] leading-relaxed whitespace-pre-wrap bg-[#F0F5F4] rounded-lg p-3 border border-[#DCE6E3] overflow-y-auto">
-                                    {formatPenunjangText()}
-                                </div>
-                            </CardContent>
-                        </Card>
-                    </div>
-                )}
-
-                {/* TAB 3: RIWAYAT KUNJUNGAN */}
-                {activeMainTab === 'riwayat' && (
-                    <Card className="flex-1 min-h-0 border-[#9FB3AE] shadow-sm bg-[#F9FBFA] py-0 gap-0 flex flex-col overflow-hidden">
-                        <CardHeader className="shrink-0 px-4 py-2.5 border-b border-[#DCE6E3] bg-[#EEF4F2] flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                                <CardTitle className="text-sm font-bold text-[#0F172A]">
-                                    Riwayat Kunjungan &amp; Pemeriksaan Pasien
-                                </CardTitle>
-                                <p className="text-xs text-[#475569] mt-0.5">
-                                    Klik salah satu baris kunjungan untuk memuat detail rekam medisnya.
-                                </p>
-                            </div>
-                            <div className="flex items-center gap-3">
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="xs"
-                                    className="h-8 text-xs border-[#DCE6E3] bg-[#F0F5F4] text-[#1E293B] hover:bg-[#CCFBF1]/60 hover:text-[#0F766E]"
-                                    onClick={() => {
-                                        updateState({ justMyDoctor: false })
-                                        loadRiwayat(false)
-                                    }}
-                                >
-                                    Tampilkan Semua Dokter
-                                </Button>
-                                <label className="flex items-center gap-2 text-xs text-[#475569] bg-[#F0F5F4] px-3 py-1.5 rounded-lg border border-[#DCE6E3] cursor-pointer">
-                                    <Checkbox
-                                        checked={justMyDoctor}
-                                        onCheckedChange={(val) => {
-                                            const checked = Boolean(val)
-                                            updateState({ justMyDoctor: checked })
-                                            loadRiwayat(checked)
-                                        }}
-                                    />
-                                    <span>Hanya Dokter Saya</span>
-                                </label>
-                            </div>
-                        </CardHeader>
-                        <CardContent className="flex-1 min-h-0 p-0 overflow-auto">
-                            <Table>
-                                <TableHeader className="bg-[#F0F5F4] sticky top-0 z-10">
-                                    <TableRow className="border-[#DCE6E3]">
-                                        <TableHead className="text-xs font-semibold text-[#0F172A]">
-                                            No. Transaksi
-                                        </TableHead>
-                                        <TableHead className="text-xs font-semibold text-[#0F172A]">Tanggal</TableHead>
-                                        <TableHead className="text-xs font-semibold text-[#0F172A] text-center">
-                                            Jenis
-                                        </TableHead>
-                                        <TableHead className="text-xs font-semibold text-[#0F172A]">
-                                            Unit / Poli
-                                        </TableHead>
-                                        <TableHead className="text-xs font-semibold text-[#0F172A]">
-                                            Dokter Pemeriksa
-                                        </TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {riwayatList.map((row) => {
-                                        const isSelected = row.TRX_ID === TrxID
-                                        const isUGD = row.TEMPAT === 'UGD'
-                                        const isSameDr = row.DOKTER === NM_DOKTER || row.DR_ID === DR_ID
-
-                                        return (
-                                            <TableRow
-                                                key={row.TRX_ID}
-                                                onClick={() => handleRowClick(row)}
-                                                className={`cursor-pointer transition-colors border-[#DCE6E3] ${
-                                                    isSelected ? 'bg-[#CCFBF1]/55 font-semibold' : 'hover:bg-[#F0F5F4]'
-                                                }`}
-                                            >
-                                                <TableCell className="text-xs font-medium text-[#0F172A]">
-                                                    {row.TRX_ID}
-                                                </TableCell>
-                                                <TableCell className="text-xs whitespace-nowrap text-[#0F172A]">
-                                                    {row.TANGGAL}
-                                                </TableCell>
-                                                <TableCell className="text-center">
-                                                    <Badge
-                                                        variant={isUGD ? 'destructive' : 'secondary'}
-                                                        className={`text-[10px] ${
-                                                            isUGD
-                                                                ? 'bg-[#DC2626] text-white'
-                                                                : 'bg-[#CCFBF1] text-[#0F766E]'
-                                                        }`}
-                                                    >
-                                                        {row.RAWAT}
-                                                    </Badge>
-                                                </TableCell>
-                                                <TableCell className="text-xs text-[#0F172A]">
-                                                    {row.TEMPAT}
-                                                    {row.KONSUL ? ' (KONSUL)' : ''}
-                                                </TableCell>
-                                                <TableCell
-                                                    className={`text-xs ${
-                                                        isSameDr ? 'text-[#0F766E] font-medium' : 'text-[#475569]'
-                                                    }`}
-                                                >
-                                                    {row.DOKTER}
-                                                </TableCell>
-                                            </TableRow>
-                                        )
-                                    })}
-                                </TableBody>
-                            </Table>
-                        </CardContent>
-                    </Card>
-                )}
-
-                {/* TAB 4: FILE SCAN REKAM MEDIS */}
-                {activeMainTab === 'filescan' && (
-                    <Card className="flex-1 min-h-0 border-[#9FB3AE] shadow-sm bg-[#F9FBFA] py-0 gap-0 flex flex-col overflow-hidden">
-                        <CardHeader className="shrink-0 px-4 py-2.5 border-b border-[#DCE6E3] bg-[#EEF4F2] flex flex-row items-center justify-between gap-2">
-                            <div>
-                                <CardTitle className="text-sm font-bold text-[#0F172A]">
-                                    Berkas Scan Rekam Medis ({identitas?.NO_RM})
-                                </CardTitle>
-                                <p className="text-xs text-[#475569] mt-0.5">
-                                    Arsip dokumen fisik digitalisasi pasien.
-                                </p>
-                            </div>
-                        </CardHeader>
-                        <CardContent className="flex-1 min-h-0 p-4 overflow-y-auto grid grid-cols-1 md:grid-cols-3 gap-3">
-                            {[
-                                {
-                                    judul: 'Lembar Persetujuan Umum (General Consent)',
-                                    tgl: '26 Nov 2026',
-                                    unit: 'Pendaftaran Rawat Jalan',
-                                    ket: 'Ditandatangani pasien saat registrasi kunjungan pertama.',
-                                },
-                                {
-                                    judul: 'Surat Rujukan FKTP / Puskesmas',
-                                    tgl: '26 Nov 2026',
-                                    unit: 'Poli Penyakit Dalam',
-                                    ket: 'Rujukan aktif BPJS Kesehatan berlaku hingga 24 Feb 2027.',
-                                },
-                                {
-                                    judul: 'Hasil Pemeriksaan Laboratorium Luar',
-                                    tgl: '18 Nov 2026',
-                                    unit: 'Lab Klinik Mitra',
-                                    ket: 'Lampiran hasil profil lipid dan fungsi hati.',
-                                },
-                            ].map((doc, idx) => (
-                                <div
-                                    key={idx}
-                                    className="p-3.5 rounded-lg bg-[#F0F5F4] border border-[#DCE6E3] flex flex-col justify-between gap-3"
-                                >
-                                    <div className="space-y-1">
-                                        <p className="text-xs font-semibold text-[#0F766E]">{doc.tgl}</p>
-                                        <h3 className="text-sm font-bold text-[#0F172A]">{doc.judul}</h3>
-                                        <p className="text-xs text-[#475569]">{doc.unit}</p>
-                                        <p className="text-[13px] text-[#1E293B] pt-1 leading-relaxed">{doc.ket}</p>
-                                    </div>
-                                    <Button
-                                        type="button"
-                                        size="xs"
-                                        variant="outline"
-                                        className="w-fit h-7 text-xs border-[#DCE6E3] bg-[#F9FBFA] text-[#0F766E] hover:bg-[#CCFBF1]/60"
-                                        onClick={() =>
-                                            updateState({
-                                                frBesar: {
-                                                    title: doc.judul,
-                                                    text: `Dokumen: ${doc.judul}\nTanggal Upload: ${doc.tgl}\nUnit: ${doc.unit}\n\nKeterangan:\n${doc.ket}`,
-                                                },
-                                            })
-                                        }
-                                    >
-                                        Pratinjau Dokumen
-                                    </Button>
-                                </div>
-                            ))}
-                        </CardContent>
-                    </Card>
-                )}
-
-                {/* TAB 5: CPPT */}
-                {activeMainTab === 'cppt' && (
-                    <Card className="flex-1 min-h-0 border-[#9FB3AE] shadow-sm bg-[#F9FBFA] py-0 gap-0 flex flex-col overflow-hidden">
-                        <CardHeader className="shrink-0 px-4 py-2.5 border-b border-[#DCE6E3] bg-[#EEF4F2] flex flex-row items-center justify-between gap-2">
-                            <div>
-                                <CardTitle className="text-sm font-bold text-[#0F172A]">
-                                    Catatan Perkembangan Pasien Terintegrasi (CPPT)
-                                </CardTitle>
-                                <p className="text-xs text-[#475569] mt-0.5">
-                                    Catatan kolaborasi dokter, perawat, dan tenaga kesehatan lainnya ({TrxID}).
-                                </p>
-                            </div>
-                        </CardHeader>
-                        <CardContent className="flex-1 min-h-0 p-4 overflow-y-auto space-y-3">
-                            {[
-                                {
-                                    waktu: '26 Nov 2026 09:55',
-                                    profesi: 'Dokter Spesialis Penyakit Dalam',
-                                    petugas: 'dr. Sari Putri, Sp.PD',
-                                    isi: 'S: Mual dan perih epigastrium setelah makan pedas.\nO: Nyeri tekan epigastrium (+), bising usus normal.\nA: Dispepsia Fungsional.\nP: Omeprazole 2x20mg a.c., Sucralfate 3x1 Cth a.c., edukasi diet lambung.',
-                                },
-                                {
-                                    waktu: '26 Nov 2026 09:45',
-                                    profesi: 'Perawat Poliklinik',
-                                    petugas: 'Ns. Rina Marlina, S.Kep',
-                                    isi: 'S: Nyeri ulu hati skala 4, pasien tampak meringis ringan.\nO: TD 125/80 mmHg, Nadi 84 x/mnt, Suhu 36,7 °C, RR 18 x/mnt.\nA: Nyeri akut berhubungan dengan iritasi mukosa lambung.\nP: Observasi tanda vital, fasilitasi konsultasi DPJP.',
-                                },
-                            ].map((item, idx) => (
-                                <div
-                                    key={idx}
-                                    className="p-3.5 rounded-lg bg-[#F0F5F4] border border-[#DCE6E3] space-y-1.5"
-                                >
-                                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DCE6E3] pb-1.5">
-                                        <div className="flex items-center gap-2">
-                                            <Badge className="bg-[#CCFBF1] text-[#0F766E] hover:bg-[#CCFBF1] text-[11px]">
-                                                {item.profesi}
-                                            </Badge>
-                                            <span className="text-xs font-bold text-[#0F172A]">{item.petugas}</span>
-                                        </div>
-                                        <span className="text-xs text-[#475569]">{item.waktu}</span>
-                                    </div>
-                                    <p className="text-[13px] text-[#0F172A] leading-relaxed whitespace-pre-wrap">
-                                        {item.isi}
-                                    </p>
-                                </div>
-                            ))}
-                        </CardContent>
-                    </Card>
-                )}
-
-                {/* TAB 6: i-CARE BPJS */}
-                {activeMainTab === 'icare' && (
-                    <Card className="flex-1 min-h-0 border-[#9FB3AE] shadow-sm bg-[#F9FBFA] py-0 gap-0 flex flex-col overflow-hidden">
-                        <CardHeader className="shrink-0 px-4 py-2.5 border-b border-[#DCE6E3] bg-[#EEF4F2] flex flex-row items-center justify-between gap-2">
-                            <div>
-                                <CardTitle className="text-sm font-bold text-[#0F172A]">
-                                    Riwayat Pelayanan BPJS Kesehatan (i-Care JKN)
-                                </CardTitle>
-                                <p className="text-xs text-[#475569] mt-0.5">
-                                    No. Kartu Peserta: {identitas?.ASURANSI_POLIS || '-'}
-                                </p>
-                            </div>
-                        </CardHeader>
-                        <CardContent className="flex-1 min-h-0 p-4 overflow-y-auto space-y-3">
-                            <div className="p-3.5 rounded-lg bg-[#F0F5F4] border border-[#DCE6E3] text-[13px] leading-relaxed space-y-1">
-                                <p className="font-bold text-[#0F766E]">Status Kepesertaan JKN: AKTIF (Kelas 1)</p>
-                                <p className="text-[#0F172A]">Faskes Tingkat Pertama: Puskesmas Mlati II</p>
-                                <p className="text-[#0F172A]">
-                                    Riwayat Rujukan Aktif: 0123R0011126V004821 (Poli Penyakit Dalam)
-                                </p>
-                            </div>
-                            <div className="p-3.5 rounded-lg bg-[#F0F5F4] border border-[#DCE6E3] text-[13px] leading-relaxed space-y-1">
-                                <p className="font-bold text-[#0F172A]">
-                                    Riwayat Kunjungan Lintas Faskes (3 Bulan Terakhir)
-                                </p>
-                                <p className="text-[#475569]">
-                                    • 12 Okt 2026 — RSUD Sleman (Poli Penyakit Dalam) — Diagnosa: I10
-                                </p>
-                                <p className="text-[#475569]">
-                                    • 28 Sep 2026 — Puskesmas Mlati II (Poli Umum) — Diagnosa: K30
-                                </p>
-                            </div>
-                        </CardContent>
-                    </Card>
-                )}
-
-                {/* TAB 7: ENTRY / EDIT PEMERIKSAAN (FORM TAMBAH REKAM MEDIS 4 KOLOM) */}
+                {/* ========================================================================= */}
+                {/* TAB 1: ENTRY PEMERIKSAAN (TABLE LIST NAVIGASI KIRI + PANEL KANAN DINAMIS) */}
+                {/* ========================================================================= */}
                 {activeMainTab === 'entry' && (
                     <form
                         onSubmit={handleSimpanEntryForm}
@@ -1869,8 +1285,8 @@ export default function DetailPasienPage() {
                         <div className="flex flex-col gap-2 min-h-0">
                             <Card className={`${entryCardBaseClass} shrink-0`}>
                                 <CardHeader className={entryCardHeaderClass}>
-                                    <div className="flex items-center gap-2">
-                                        <span className="rounded bg-[#CCFBF1] px-1.5 py-0.5 text-[10px] font-bold text-[#0F766E]">
+                                    <div className="flex items-center gap-2 min-w-0">
+                                        <span className="rounded bg-[#CCFBF1] px-1.5 py-0.5 text-[10px] font-bold text-[#0F766E] shrink-0">
                                             {identitas?.NO_RM || pasienId}
                                         </span>
                                         <CardTitle className="text-xs font-bold text-[#0F172A] truncate uppercase">
@@ -1879,7 +1295,7 @@ export default function DetailPasienPage() {
                                     </div>
                                     <Badge
                                         variant="outline"
-                                        className="h-5 px-1.5 text-[10px] font-semibold border-[#0F766E]/30 bg-[#CCFBF1]/60 text-[#0F766E]"
+                                        className="h-5 px-1.5 text-[10px] font-semibold border-[#0F766E]/30 bg-[#CCFBF1]/60 text-[#0F766E] shrink-0"
                                     >
                                         {Rawat === 'RI' ? 'RAWAT INAP' : 'RAWAT JALAN'}
                                     </Badge>
@@ -2490,6 +1906,7 @@ export default function DetailPasienPage() {
                                                 variant="ghost"
                                                 size="xs"
                                                 className="h-6 px-2 text-[10px] text-[#475569]"
+                                                onClick={() => handleCopyMode('resep')}
                                             >
                                                 Copy
                                             </Button>
@@ -2833,6 +2250,8 @@ export default function DetailPasienPage() {
                                     <CardContent className="flex flex-col gap-3 p-3 flex-1">
                                         {menuTab === 'penunjang' ? (
                                             <Textarea
+                                                value={penunjangText}
+                                                onChange={(e) => setPenunjangText(e.target.value)}
                                                 placeholder="Tulis hasil atau permintaan pemeriksaan penunjang..."
                                                 className="min-h-[180px] resize-none border-[#DCE6E3] bg-[#F0F5F4] p-2.5 text-[11px] text-[#0F172A] shadow-none flex-1"
                                             />
@@ -2937,13 +2356,17 @@ export default function DetailPasienPage() {
                         </div>
                     </form>
                 )}
-            </div>
 
-            {/* OVERLAY RESUME RAWAT INAP */}
+                {/* TAB 2: RINGKASAN KLINIS */}
+                {activeMainTab === 'ringkasan' && (
+                    <div className="flex-1 min-h-0 flex flex-col gap-3 overflow-hidden">
+                        {/* OVERLAY RESUME MEDIS RAWAT INAP */}
             {frame8Visible && (
                 <div className="fixed inset-4 bg-[#F9FBFA] rounded-xl border border-[#9FB3AE] z-30 flex flex-col p-4 shadow-2xl">
                     <div className="flex items-center justify-between border-b border-[#DCE6E3] pb-3 mb-3">
-                        <span className="font-bold text-sm text-[#0F766E]">RESUME MEDIS RAWAT INAP ({TrxID})</span>
+                        <span className="font-bold text-sm text-[#0F766E]">
+                            RESUME MEDIS RAWAT INAP ({selectedTrxId})
+                        </span>
                         <Button
                             type="button"
                             size="sm"
@@ -2955,7 +2378,7 @@ export default function DetailPasienPage() {
                     </div>
                     <div className="flex-1 w-full border border-[#DCE6E3] rounded-lg p-5 bg-[#F0F5F4] overflow-y-auto font-sans text-[13px] leading-relaxed text-[#0F172A] space-y-2">
                         <p className="font-bold text-sm">RINGKASAN PULANG RAWAT INAP</p>
-                        <p>No. Transaksi : {TrxID}</p>
+                        <p>No. Transaksi : {selectedTrxId}</p>
                         <p>
                             Nama Pasien : {identitas?.NAME} ({identitas?.NO_RM})
                         </p>
@@ -2965,8 +2388,511 @@ export default function DetailPasienPage() {
                     </div>
                 </div>
             )}
+                        <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3 overflow-y-auto lg:overflow-hidden pr-0.5 lg:pr-0">
+                            <div className="lg:col-span-7 flex flex-col gap-3 lg:min-h-0">
+                                <Card className="lg:flex-[1.3] lg:min-h-0 border-[#9FB3AE] shadow-sm bg-[#F9FBFA] py-0 gap-0 flex flex-col overflow-hidden">
+                                    <CardHeader className="shrink-0 px-4 py-2 border-b border-[#DCE6E3] bg-[#EEF4F2] flex flex-row items-center justify-between gap-2">
+                                        <div className="flex items-center gap-2">
+                                            <div className="h-7 w-7 rounded-lg bg-[#CCFBF1] text-[#0F766E] flex items-center justify-center">
+                                                <Stethoscope className="h-4 w-4" />
+                                            </div>
+                                            <CardTitle className="text-sm font-bold text-[#0F172A]">
+                                                Pemeriksaan &amp; SOAP ({selectedTrxId})
+                                            </CardTitle>
+                                        </div>
+                                        <div className="flex items-center gap-1">
+                                            {activeTrxId !== '' && (
+                                                <>
+                                                    <Button
+                                                        type="button"
+                                                        size="xs"
+                                                        variant="outline"
+                                                        className="h-7 text-xs bg-white"
+                                                        onClick={() => handleCopyMode('subjektif')}
+                                                    >
+                                                        <Copy className="h-3 w-3 mr-1" /> Subjektif
+                                                    </Button>
+                                                    <Button
+                                                        type="button"
+                                                        size="xs"
+                                                        variant="outline"
+                                                        className="h-7 text-xs bg-white"
+                                                        onClick={() => handleCopyMode('fisik')}
+                                                    >
+                                                        <Copy className="h-3 w-3 mr-1" /> Fisik
+                                                    </Button>
+                                                </>
+                                            )}
+                                            <Button
+                                                type="button"
+                                                size="xs"
+                                                variant="ghost"
+                                                className="h-7 w-7 p-0 text-[#475569] hover:text-[#0F766E]"
+                                                onClick={() =>
+                                                    updateState({
+                                                        frBesar: { title: 'PEMERIKSAAN', text: formatPemeriksaanText() },
+                                                    })
+                                                }
+                                            >
+                                                <Maximize2 className="h-3.5 w-3.5" />
+                                            </Button>
+                                        </div>
+                                    </CardHeader>
+                                    <CardContent className="flex-1 min-h-0 p-3 flex flex-col">
+                                        <div className="flex-1 min-h-0 text-[13px] font-sans text-[#0F172A] leading-relaxed whitespace-pre-wrap bg-[#F0F5F4] rounded-lg p-3 border border-[#DCE6E3] overflow-y-auto">
+                                            {formatPemeriksaanText()}
+                                        </div>
+                                    </CardContent>
+                                </Card>
 
-            {/* MODAL 1: ZOOM TEKS & LINK PACS RADIOLOGI */}
+                                <Card className="lg:flex-1 lg:min-h-0 border-[#9FB3AE] shadow-sm bg-[#F9FBFA] py-0 gap-0 flex flex-col overflow-hidden">
+                                    <CardHeader className="shrink-0 px-4 py-2 border-b border-[#DCE6E3] bg-[#EEF4F2] flex flex-row items-center justify-between gap-2">
+                                        <div className="flex items-center gap-2">
+                                            <div className="h-7 w-7 rounded-lg bg-[#CCFBF1] text-[#0F766E] flex items-center justify-center">
+                                                <Activity className="h-4 w-4" />
+                                            </div>
+                                            <CardTitle className="text-sm font-bold text-[#0F172A]">
+                                                Tindakan Medis
+                                            </CardTitle>
+                                        </div>
+                                    </CardHeader>
+                                    <CardContent className="flex-1 min-h-0 p-3 flex flex-col">
+                                        <div className="flex-1 min-h-0 text-[13px] font-sans text-[#0F172A] leading-relaxed whitespace-pre-wrap bg-[#F0F5F4] rounded-lg p-3 border border-[#DCE6E3] overflow-y-auto">
+                                            {formatTindakanText()}
+                                        </div>
+                                    </CardContent>
+                                </Card>
+
+                                <Card className="lg:flex-1 lg:min-h-0 border-[#9FB3AE] shadow-sm bg-[#F9FBFA] py-0 gap-0 flex flex-col overflow-hidden">
+                                    <CardHeader className="shrink-0 px-4 py-2 border-b border-[#DCE6E3] bg-[#EEF4F2] flex flex-row items-center justify-between gap-2">
+                                        <div className="flex items-center gap-2">
+                                            <div className="h-7 w-7 rounded-lg bg-[#CCFBF1] text-[#0F766E] flex items-center justify-center">
+                                                <Pill className="h-4 w-4" />
+                                            </div>
+                                            <CardTitle className="text-sm font-bold text-[#0F172A]">e-Resep</CardTitle>
+                                        </div>
+                                        {activeTrxId !== '' && klinis?.hasResep && (
+                                            <Button
+                                                type="button"
+                                                size="xs"
+                                                variant="outline"
+                                                className="h-7 text-xs bg-[#CCFBF1]/70 border-[#0F766E]/30 text-[#0F766E]"
+                                                onClick={() => handleCopyMode('resep')}
+                                            >
+                                                <Copy className="h-3 w-3 mr-1" /> Gunakan Resep
+                                            </Button>
+                                        )}
+                                    </CardHeader>
+                                    <CardContent className="flex-1 min-h-0 p-3 flex flex-col">
+                                        <div className="flex-1 min-h-0 text-[13px] font-sans text-[#0F172A] leading-relaxed whitespace-pre-wrap bg-[#F0F5F4] rounded-lg p-3 border border-[#DCE6E3] overflow-y-auto">
+                                            {klinis?.resep || 'Tidak Ada Resep'}
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            </div>
+
+                            <div className="lg:col-span-5 flex flex-col gap-3 lg:min-h-0">
+                                <Card className="lg:flex-1 lg:min-h-0 border-[#9FB3AE] shadow-sm bg-[#F9FBFA] py-0 gap-0 flex flex-col overflow-hidden">
+                                    <CardHeader className="shrink-0 px-4 py-2 border-b border-[#DCE6E3] bg-[#EEF4F2] flex flex-wrap items-center justify-between gap-2">
+                                        <CardTitle className="text-sm font-bold text-[#0F172A]">Diagnosis</CardTitle>
+                                        <div className="flex items-center gap-1.5">
+                                            {activeTrxId !== '' && isSameDoctor && (
+                                                <Button
+                                                    type="button"
+                                                    size="xs"
+                                                    variant="outline"
+                                                    className="h-7 text-xs bg-white"
+                                                    onClick={() => handleCopyMode('diagnosa')}
+                                                >
+                                                    <Copy className="h-3 w-3 mr-1" /> Salin
+                                                </Button>
+                                            )}
+                                            <ButtonGroup>
+                                                <Button
+                                                    type="button"
+                                                    size="xs"
+                                                    variant={diagnosisTab === 'dokter' ? 'secondary' : 'ghost'}
+                                                    className="h-7 text-xs px-2"
+                                                    onClick={() => updateState({ diagnosisTab: 'dokter' })}
+                                                >
+                                                    Dokter
+                                                </Button>
+                                                <Button
+                                                    type="button"
+                                                    size="xs"
+                                                    variant={diagnosisTab === 'coding' ? 'secondary' : 'ghost'}
+                                                    className="h-7 text-xs px-2"
+                                                    onClick={() => updateState({ diagnosisTab: 'coding' })}
+                                                >
+                                                    Coding
+                                                </Button>
+                                            </ButtonGroup>
+                                        </div>
+                                    </CardHeader>
+                                    <CardContent className="flex-1 min-h-0 p-3 overflow-y-auto space-y-1.5">
+                                        {activeDiagnosaList.length ? (
+                                            activeDiagnosaList.map((d: string, i: number) => (
+                                                <div
+                                                    key={i}
+                                                    className="flex items-start gap-2.5 p-2 rounded-lg bg-[#F0F5F4] border border-[#DCE6E3] text-[13px]"
+                                                >
+                                                    <span className="px-2 py-0.5 rounded bg-[#CCFBF1] text-[#0F766E] font-semibold text-xs shrink-0">
+                                                        #{i + 1}
+                                                    </span>
+                                                    <span className="text-[#0F172A] font-medium leading-snug">{d}</span>
+                                                </div>
+                                            ))
+                                        ) : (
+                                            <p className="text-xs text-[#475569]">
+                                                Tidak ada diagnosa atau dokter tidak mengentry
+                                            </p>
+                                        )}
+                                    </CardContent>
+                                </Card>
+
+                                <Card className="lg:flex-1 lg:min-h-0 border-[#9FB3AE] shadow-sm bg-[#F9FBFA] py-0 gap-0 flex flex-col overflow-hidden">
+                                    <CardHeader className="shrink-0 px-4 py-2 border-b border-[#DCE6E3] bg-[#EEF4F2] flex flex-wrap items-center justify-between gap-2">
+                                        <CardTitle className="text-sm font-bold text-[#0F172A]">
+                                            Prosedur (ICD 9)
+                                        </CardTitle>
+                                        <div className="flex items-center gap-1.5">
+                                            {activeTrxId !== '' && isSameDoctor && (
+                                                <Button
+                                                    type="button"
+                                                    size="xs"
+                                                    variant="outline"
+                                                    className="h-7 text-xs bg-white"
+                                                    onClick={() => handleCopyMode('procedure')}
+                                                >
+                                                    <Copy className="h-3 w-3 mr-1" /> Salin
+                                                </Button>
+                                            )}
+                                            <ButtonGroup>
+                                                <Button
+                                                    type="button"
+                                                    size="xs"
+                                                    variant={procedureTab === 'dokter' ? 'secondary' : 'ghost'}
+                                                    className="h-7 text-xs px-2"
+                                                    onClick={() => updateState({ procedureTab: 'dokter' })}
+                                                >
+                                                    Dokter
+                                                </Button>
+                                                <Button
+                                                    type="button"
+                                                    size="xs"
+                                                    variant={procedureTab === 'coding' ? 'secondary' : 'ghost'}
+                                                    className="h-7 text-xs px-2"
+                                                    onClick={() => updateState({ procedureTab: 'coding' })}
+                                                >
+                                                    Coding
+                                                </Button>
+                                            </ButtonGroup>
+                                        </div>
+                                    </CardHeader>
+                                    <CardContent className="flex-1 min-h-0 p-3 overflow-y-auto space-y-1.5">
+                                        {activeProsedurList.length ? (
+                                            activeProsedurList.map((p: any, i: number) => (
+                                                <div
+                                                    key={i}
+                                                    className="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#F0F5F4] border border-[#DCE6E3] text-[13px]"
+                                                >
+                                                    <span className="text-[#0F172A] font-medium">{p.NAMA}</span>
+                                                    {p.ICD9 && (
+                                                        <Badge variant="outline" className="text-xs font-semibold">
+                                                            {p.ICD9}
+                                                        </Badge>
+                                                    )}
+                                                </div>
+                                            ))
+                                        ) : (
+                                            <p className="text-xs text-[#475569]">Tidak ada data prosedur</p>
+                                        )}
+                                    </CardContent>
+                                </Card>
+
+                                <Card className="shrink-0 border-[#9FB3AE] shadow-sm bg-[#F9FBFA] py-0 gap-0 overflow-hidden">
+                                    <CardHeader className="px-4 py-2 border-b border-[#DCE6E3] bg-[#EEF4F2] flex flex-row items-center justify-between gap-2">
+                                        <CardTitle className="text-sm font-bold text-[#0F172A]">
+                                            SEP: {klinis?.nomorSep || '-'}
+                                        </CardTitle>
+                                    </CardHeader>
+                                    <CardContent className="p-3 grid grid-cols-2 gap-2">
+                                        <div className="p-2 rounded-lg bg-[#F0F5F4] border border-[#DCE6E3]">
+                                            <p className="text-xs text-[#475569]">Tarif Rumah Sakit</p>
+                                            <p className="text-sm font-bold text-[#0F172A]">
+                                                Rp {Number(tRS).toLocaleString('id-ID')}
+                                            </p>
+                                        </div>
+                                        <div className={`p-2 rounded-lg border ${cbgBadgeClass}`}>
+                                            <p className="text-xs opacity-85">Tarif InaCBG&apos;s</p>
+                                            <p className="text-sm font-bold">
+                                                Rp {Number(tCB).toLocaleString('id-ID')}
+                                            </p>
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* TAB 3: LABORATORIUM & RADIOLOGI */}
+                {activeMainTab === 'penunjang' && (
+                    <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-3 gap-3 overflow-y-auto lg:overflow-hidden pr-0.5 lg:pr-0">
+                        <Card className="lg:h-full lg:min-h-0 border-[#9FB3AE] shadow-sm bg-[#F9FBFA] py-0 gap-0 flex flex-col overflow-hidden">
+                            <CardHeader className="shrink-0 px-4 py-2 border-b border-[#DCE6E3] bg-[#EEF4F2] flex flex-row items-center justify-between">
+                                <CardTitle className="text-sm font-bold text-[#0F172A]">Laboratorium</CardTitle>
+                                <Button
+                                    type="button"
+                                    size="xs"
+                                    variant="outline"
+                                    className="h-7 text-xs bg-[#CCFBF1]/60 border-[#0F766E]/25 text-[#0F766E]"
+                                    onClick={() =>
+                                        updateState({
+                                            frBesar: {
+                                                title: `HASIL LABORATORIUM (${selectedTrxId})`,
+                                                text: formatLabText(),
+                                            },
+                                        })
+                                    }
+                                >
+                                    Cetak Hasil Lab
+                                </Button>
+                            </CardHeader>
+                            <CardContent className="flex-1 min-h-0 p-3 flex flex-col">
+                                <div className="flex-1 min-h-0 text-[13px] font-sans text-[#0F172A] leading-relaxed whitespace-pre-wrap bg-[#F0F5F4] rounded-lg p-3 border border-[#DCE6E3] overflow-y-auto">
+                                    {formatLabText()}
+                                </div>
+                            </CardContent>
+                        </Card>
+
+                        <Card className="lg:h-full lg:min-h-0 border-[#9FB3AE] shadow-sm bg-[#F9FBFA] py-0 gap-0 flex flex-col overflow-hidden">
+                            <CardHeader className="shrink-0 px-4 py-2 border-b border-[#DCE6E3] bg-[#EEF4F2] flex flex-row items-center justify-between">
+                                <CardTitle className="text-sm font-bold text-[#0F172A]">Radiologi</CardTitle>
+                                <Button
+                                    type="button"
+                                    size="xs"
+                                    variant="outline"
+                                    className="h-7 text-xs bg-[#CCFBF1]/60 border-[#0F766E]/25 text-[#0F766E]"
+                                    onClick={() =>
+                                        updateState({
+                                            frBesar: {
+                                                title: 'HASIL RADIOLOGI & CITRA PACS',
+                                                text: formatRadText(),
+                                                showRadGrid: true,
+                                            },
+                                        })
+                                    }
+                                >
+                                    Lihat PACS
+                                </Button>
+                            </CardHeader>
+                            <CardContent className="flex-1 min-h-0 p-3 flex flex-col">
+                                <div className="flex-1 min-h-0 text-[13px] font-sans text-[#0F172A] leading-relaxed whitespace-pre-wrap bg-[#F0F5F4] rounded-lg p-3 border border-[#DCE6E3] overflow-y-auto">
+                                    {formatRadText()}
+                                </div>
+                            </CardContent>
+                        </Card>
+
+                        <Card className="lg:h-full lg:min-h-0 border-[#9FB3AE] shadow-sm bg-[#F9FBFA] py-0 gap-0 flex flex-col overflow-hidden">
+                            <CardHeader className="shrink-0 px-4 py-2 border-b border-[#DCE6E3] bg-[#EEF4F2] flex flex-row items-center justify-between">
+                                <CardTitle className="text-sm font-bold text-[#0F172A]">Penunjang Lain</CardTitle>
+                                <Button
+                                    type="button"
+                                    size="xs"
+                                    variant="outline"
+                                    className="h-7 text-xs bg-white"
+                                    onClick={() =>
+                                        updateState({
+                                            frBesar: {
+                                                title: `RIWAYAT PENUNJANG PASIEN (${identitas?.NO_RM})`,
+                                                text: formatPenunjangText(),
+                                            },
+                                        })
+                                    }
+                                >
+                                    Riwayat Penunjang
+                                </Button>
+                            </CardHeader>
+                            <CardContent className="flex-1 min-h-0 p-3 flex flex-col">
+                                <div className="flex-1 min-h-0 text-[13px] font-sans text-[#0F172A] leading-relaxed whitespace-pre-wrap bg-[#F0F5F4] rounded-lg p-3 border border-[#DCE6E3] overflow-y-auto">
+                                    {formatPenunjangText()}
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </div>
+                )}
+
+                {/* TAB 4: RIWAYAT KUNJUNGAN */}
+                {activeMainTab === 'riwayat' && (
+                    <Card className="flex-1 min-h-0 border-[#9FB3AE] shadow-sm bg-[#F9FBFA] py-0 gap-0 flex flex-col overflow-hidden">
+                        <CardHeader className="shrink-0 px-4 py-2.5 border-b border-[#DCE6E3] bg-[#EEF4F2] flex flex-wrap items-center justify-between gap-2">
+                            <CardTitle className="text-sm font-bold text-[#0F172A]">
+                                Riwayat Kunjungan &amp; Pemeriksaan Pasien
+                            </CardTitle>
+                            <label className="flex items-center gap-2 text-xs text-[#475569] bg-[#F0F5F4] px-3 py-1.5 rounded-lg border border-[#DCE6E3] cursor-pointer">
+                                <Checkbox
+                                    checked={justMyDoctor}
+                                    onCheckedChange={(val) => {
+                                        const checked = Boolean(val)
+                                        updateState({ justMyDoctor: checked })
+                                        loadRiwayat(checked)
+                                    }}
+                                />
+                                <span>Hanya Dokter Saya</span>
+                            </label>
+                        </CardHeader>
+                        <CardContent className="flex-1 min-h-0 p-0 overflow-auto">
+                            <Table>
+                                <TableHeader className="bg-[#F0F5F4] sticky top-0 z-10">
+                                    <TableRow className="border-[#DCE6E3]">
+                                        <TableHead className="text-xs font-semibold text-[#0F172A]">
+                                            No. Transaksi
+                                        </TableHead>
+                                        <TableHead className="text-xs font-semibold text-[#0F172A]">Tanggal</TableHead>
+                                        <TableHead className="text-xs font-semibold text-[#0F172A] text-center">
+                                            Jenis
+                                        </TableHead>
+                                        <TableHead className="text-xs font-semibold text-[#0F172A]">
+                                            Unit / Poli
+                                        </TableHead>
+                                        <TableHead className="text-xs font-semibold text-[#0F172A]">
+                                            Dokter Pemeriksa
+                                        </TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {riwayatList.map((row) => (
+                                        <TableRow
+                                            key={row.TRX_ID}
+                                            onClick={() => handleRowClick(row)}
+                                            className={`cursor-pointer border-[#DCE6E3] ${
+                                                row.RAWAT === 'RI'
+                                                    ? 'bg-[#DCFCE7]/50 hover:bg-[#DCFCE7]'
+                                                    : row.TEMPAT === 'UGD'
+                                                      ? 'bg-[#FEE2E2]/40 hover:bg-[#FEE2E2]/70'
+                                                      : 'hover:bg-[#CCFBF1]/40'
+                                            }`}
+                                        >
+                                            <TableCell className="text-xs font-medium">{row.TRX_ID}</TableCell>
+                                            <TableCell className="text-xs">{row.TANGGAL}</TableCell>
+                                            <TableCell className="text-center">
+                                                <Badge className="bg-[#CCFBF1] text-[#0F766E] text-xs">
+                                                    {row.RAWAT}
+                                                </Badge>
+                                            </TableCell>
+                                            <TableCell className="text-xs">
+                                                {row.TEMPAT}
+                                                {row.KONSUL ? ' - KONSUL' : ''}
+                                            </TableCell>
+                                            <TableCell className="text-xs">{row.DOKTER}</TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        </CardContent>
+                    </Card>
+                )}
+
+                {/* TAB 5: CPPT */}
+                {activeMainTab === 'cppt' && (
+                    <Card className="flex-1 min-h-0 border-[#9FB3AE] shadow-sm bg-[#F9FBFA] py-0 gap-0 flex flex-col overflow-hidden">
+                        <CardHeader className="shrink-0 px-4 py-2.5 border-b border-[#DCE6E3] bg-[#EEF4F2]">
+                            <CardTitle className="text-sm font-bold text-[#0F172A]">
+                                Catatan Perkembangan Pasien Terintegrasi (CPPT)
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent className="flex-1 min-h-0 p-4 overflow-y-auto space-y-3">
+                            {[
+                                {
+                                    waktu: '28 Nov 2026 09:55',
+                                    profesi: 'Dokter Spesialis Penyakit Dalam',
+                                    petugas: 'dr. Sari Putri, Sp.PD',
+                                    isi: 'S: Mual dan perih epigastrium setelah makan pedas.\nO: Nyeri tekan epigastrium (+), bising usus normal.\nA: Dispepsia Fungsional.\nP: Omeprazole 2x20mg a.c., Sucralfate 3x1 Cth a.c.',
+                                },
+                                {
+                                    waktu: '28 Nov 2026 09:45',
+                                    profesi: 'Perawat Poliklinik',
+                                    petugas: 'Ns. Rina Marlina, S.Kep',
+                                    isi: 'S: Nyeri ulu hati skala 4.\nO: TD 125/80 mmHg, Nadi 84 x/mnt, Suhu 36,7 °C.\nA: Nyeri akut.\nP: Observasi tanda vital.',
+                                },
+                            ].map((item, idx) => (
+                                <div
+                                    key={idx}
+                                    className="p-3.5 rounded-lg bg-[#F0F5F4] border border-[#DCE6E3] space-y-1.5"
+                                >
+                                    <div className="flex items-center justify-between border-b border-[#DCE6E3] pb-1.5">
+                                        <div className="flex items-center gap-2">
+                                            <Badge className="bg-[#CCFBF1] text-[#0F766E] text-xs">
+                                                {item.profesi}
+                                            </Badge>
+                                            <span className="text-xs font-bold">{item.petugas}</span>
+                                        </div>
+                                        <span className="text-xs text-[#475569]">{item.waktu}</span>
+                                    </div>
+                                    <p className="text-[13px] leading-relaxed whitespace-pre-wrap">{item.isi}</p>
+                                </div>
+                            ))}
+                        </CardContent>
+                    </Card>
+                )}
+
+                {/* TAB 6: FILE SCAN */}
+                {activeMainTab === 'filescan' && (
+                    <Card className="flex-1 min-h-0 border-[#9FB3AE] shadow-sm bg-[#F9FBFA] py-0 gap-0 flex flex-col overflow-hidden">
+                        <CardHeader className="shrink-0 px-4 py-2.5 border-b border-[#DCE6E3] bg-[#EEF4F2]">
+                            <CardTitle className="text-sm font-bold text-[#0F172A]">
+                                Berkas Scan Rekam Medis ({identitas?.NO_RM})
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent className="flex-1 min-h-0 p-4 overflow-y-auto grid grid-cols-1 md:grid-cols-3 gap-3">
+                            {[
+                                {
+                                    judul: 'General Consent',
+                                    tgl: '28 Nov 2026',
+                                    unit: 'Pendaftaran RJ',
+                                    ket: 'Ditandatangani pasien saat registrasi.',
+                                },
+                                {
+                                    judul: 'Surat Rujukan FKTP',
+                                    tgl: '28 Nov 2026',
+                                    unit: 'Poli Penyakit Dalam',
+                                    ket: 'Rujukan aktif BPJS Kesehatan.',
+                                },
+                            ].map((doc, idx) => (
+                                <div
+                                    key={idx}
+                                    className="p-3.5 rounded-lg bg-[#F0F5F4] border border-[#DCE6E3] space-y-1"
+                                >
+                                    <p className="text-xs font-semibold text-[#0F766E]">{doc.tgl}</p>
+                                    <h3 className="text-sm font-bold">{doc.judul}</h3>
+                                    <p className="text-xs text-[#475569]">{doc.ket}</p>
+                                </div>
+                            ))}
+                        </CardContent>
+                    </Card>
+                )}
+
+                {/* TAB 7: i-CARE BPJS */}
+                {activeMainTab === 'icare' && (
+                    <Card className="flex-1 min-h-0 border-[#9FB3AE] shadow-sm bg-[#F9FBFA] py-0 gap-0 flex flex-col overflow-hidden">
+                        <CardHeader className="shrink-0 px-4 py-2.5 border-b border-[#DCE6E3] bg-[#EEF4F2]">
+                            <CardTitle className="text-sm font-bold text-[#0F172A]">
+                                Riwayat Pelayanan BPJS Kesehatan (i-Care JKN)
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent className="flex-1 min-h-0 p-4 overflow-y-auto space-y-3 text-sm">
+                            <div className="p-3.5 rounded-lg bg-[#F0F5F4] border border-[#DCE6E3] space-y-1">
+                                <p className="font-bold text-[#0F766E]">Status Kepesertaan JKN: AKTIF (Kelas 1)</p>
+                                <p>No. Kartu JKN: {identitas?.ASURANSI_POLIS}</p>
+                                <p>Kode BPJS DPJP: {posisi?.ID_BPJS_DR}</p>
+                            </div>
+                        </CardContent>
+                    </Card>
+                )}
+            </div>
+
+            {/* MODAL 1: ZOOM TEKS & PACS RADIOLOGI */}
             <Dialog open={Boolean(frBesar)} onOpenChange={() => updateState({ frBesar: null })}>
                 <DialogContent className="max-w-2xl bg-[#F9FBFA] border-[#9FB3AE]">
                     <DialogHeader>
@@ -2975,27 +2901,53 @@ export default function DetailPasienPage() {
                     <Textarea
                         readOnly
                         value={frBesar?.text || ''}
-                        className="field-sizing-fixed h-[45vh] font-sans text-[13px] leading-relaxed text-[#0F172A] bg-[#F0F5F4] border-[#DCE6E3] resize-none overflow-y-auto break-words whitespace-pre-wrap"
+                        className="field-sizing-fixed h-[40vh] font-sans text-sm leading-relaxed text-[#0F172A] bg-[#F0F5F4] border-[#DCE6E3] resize-none overflow-y-auto whitespace-pre-wrap"
                     />
                     {frBesar?.showRadGrid && klinis?.rad?.length > 0 && (
-                        <div className="border border-[#DCE6E3] bg-[#F0F5F4] rounded-md divide-y divide-[#DCE6E3] text-[13px] max-h-36 overflow-y-auto">
-                            {klinis.rad.map((r: any) => (
-                                <div
-                                    key={`${r.RADIO_ID}_${r.SEQ_NO}`}
-                                    onDoubleClick={() => alert(`Membuka viewer PACS untuk ${r.NAME} (${r.RADIO_ID})`)}
-                                    className="p-2 hover:bg-[#CCFBF1]/50 cursor-pointer flex justify-between text-[#0F172A]"
-                                    title="Klik ganda untuk membuka citra radiologi"
-                                >
-                                    <span className="font-semibold text-[#0F766E]">{r.RADIO_ID}</span>
-                                    <span>{r.NAME}</span>
-                                </div>
-                            ))}
+                        <div className="space-y-1.5">
+                            <p className="text-xs font-bold text-[#0F766E]">
+                                Klik pemeriksaan radiologi untuk membuka PACS Viewer:
+                            </p>
+                            <div className="rounded-md border border-[#DCE6E3] bg-white overflow-hidden">
+                                <Table>
+                                    <TableHeader className="bg-[#EEF4F2]">
+                                        <TableRow>
+                                            <TableHead className="text-xs">ID Rad</TableHead>
+                                            <TableHead className="text-xs">Tindakan</TableHead>
+                                            <TableHead className="text-xs text-right">Aksi</TableHead>
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {klinis.rad.map((r: any) => (
+                                            <TableRow key={r.RADIO_ID}>
+                                                <TableCell className="text-xs font-semibold">{r.RADIO_ID}</TableCell>
+                                                <TableCell className="text-xs">{r.NAME}</TableCell>
+                                                <TableCell className="text-right">
+                                                    <Button
+                                                        type="button"
+                                                        size="xs"
+                                                        className="bg-[#0F766E] text-white"
+                                                        onClick={() =>
+                                                            window.open(
+                                                                `${klinis.teleRadBaseUrl}index.php/Pemeriksaan/tampilPemeriksaan/${pasienId}/${selectedTrxId}/${r.SEQ_NO}/${identitas?.NO_RM}`,
+                                                                '_blank',
+                                                            )
+                                                        }
+                                                    >
+                                                        Buka PACS
+                                                    </Button>
+                                                </TableCell>
+                                            </TableRow>
+                                        ))}
+                                    </TableBody>
+                                </Table>
+                            </div>
                         </div>
                     )}
                 </DialogContent>
             </Dialog>
 
-            {/* MODAL 2: TAMBAH CATATAN ALERGI */}
+            {/* MODAL 2: TAMBAH ALERGI */}
             <Dialog open={modalAlergi} onOpenChange={(open) => updateState({ modalAlergi: open })}>
                 <DialogContent className="max-w-lg p-0 overflow-hidden gap-0 bg-[#E5EDEB] border-[#9FB3AE]">
                     <DialogHeader className="bg-[#0F766E] text-white px-5 py-4 flex flex-row items-center gap-3.5 space-y-0">
@@ -3012,76 +2964,44 @@ export default function DetailPasienPage() {
                         </div>
                     </DialogHeader>
 
-                    <div className="p-4 space-y-3 max-h-[75vh] overflow-y-auto">
-                        <div className="rounded-lg border border-[#9FB3AE] bg-[#F9FBFA] p-3.5 space-y-3 shadow-xs">
-                            <div className="space-y-1.5">
-                                <label className="text-xs font-semibold text-[#0F172A]">
-                                    Jenis Alergi <span className="text-[#DC2626]">*</span>
-                                </label>
-                                <Select
-                                    value={formAlergi.jenis}
-                                    onValueChange={(val) =>
-                                        setFormAlergi((prev) => ({ ...prev, jenis: val ?? 'Obat', agen: '' }))
-                                    }
-                                >
-                                    <SelectTrigger className="h-9 text-xs bg-[#F0F5F4] border-[#DCE6E3]">
-                                        <SelectValue placeholder="Pilih jenis alergi" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="Obat">Obat</SelectItem>
-                                        <SelectItem value="Makanan">Makanan</SelectItem>
-                                        <SelectItem value="Lingkungan">Lingkungan / Debu / Cuaca</SelectItem>
-                                        <SelectItem value="Lainnya">Lainnya</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-
-                            <div className="space-y-1.5">
-                                <label className="text-xs font-semibold flex items-center gap-1.5 text-[#0F766E]">
-                                    <Pill className="h-3.5 w-3.5" />
-                                    {formAlergi.jenis === 'Obat'
-                                        ? 'Pilih / Ketik Obat / Vaksin'
-                                        : `Nama Pemicu (${formAlergi.jenis})`}
-                                    <span className="text-[#DC2626]">*</span>
-                                </label>
-                                <Input
-                                    value={formAlergi.agen}
-                                    onChange={(e) => setFormAlergi((prev) => ({ ...prev, agen: e.target.value }))}
-                                    placeholder={
-                                        formAlergi.jenis === 'Obat'
-                                            ? 'Pilih Obat / Injeksi / Vaksin...'
-                                            : 'Mis. Udang, Kacang, Debu...'
-                                    }
-                                    className="h-9 text-xs bg-[#F0F5F4] border-[#DCE6E3]"
-                                />
-                                {formAlergi.jenis === 'Obat' && (
-                                    <p className="text-[11px] text-[#475569] flex items-center gap-1">
-                                        <Info className="h-3 w-3 shrink-0 text-[#0F766E]" />
-                                        Ketik nama obat atau zat aktif untuk mencari.
-                                    </p>
-                                )}
-                            </div>
+                    <div className="p-4 space-y-3">
+                        <div className="space-y-1.5">
+                            <label className="text-xs font-semibold text-[#0F172A]">Jenis Alergi *</label>
+                            <Select
+                                value={formAlergi.jenis}
+                                onValueChange={(val) =>
+                                    setFormAlergi((prev) => ({ ...prev, jenis: val ?? 'Obat', agen: '' }))
+                                }
+                            >
+                                <SelectTrigger className="h-9 text-xs bg-white border-[#DCE6E3]">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="Obat">Obat</SelectItem>
+                                    <SelectItem value="Makanan">Makanan</SelectItem>
+                                    <SelectItem value="Lingkungan">Lingkungan / Debu</SelectItem>
+                                    <SelectItem value="Lainnya">Lainnya</SelectItem>
+                                </SelectContent>
+                            </Select>
                         </div>
 
-                        <div className="rounded-lg border border-[#9FB3AE] bg-[#F9FBFA] p-3.5 space-y-1.5 shadow-xs">
-                            <label className="text-xs font-semibold text-[#0F172A]">
-                                Reaksi Alergi / Catatan Efek Klinis <span className="text-[#DC2626]">*</span>
-                            </label>
-                            <Textarea
-                                value={formAlergi.reaksi}
-                                onChange={(e) => setFormAlergi((prev) => ({ ...prev, reaksi: e.target.value }))}
-                                placeholder="Mis. Timbul ruam kemerahan, gatal, atau sesak napas"
-                                className="field-sizing-fixed h-20 text-[13px] bg-[#F0F5F4] border-[#DCE6E3] resize-none"
+                        <div className="space-y-1.5">
+                            <label className="text-xs font-semibold text-[#0F766E]">Nama Pemicu *</label>
+                            <Input
+                                value={formAlergi.agen}
+                                onChange={(e) => setFormAlergi((prev) => ({ ...prev, agen: e.target.value }))}
+                                placeholder="Mis. Amoxicillin, Udang..."
+                                className="h-9 text-xs bg-white border-[#DCE6E3]"
                             />
                         </div>
 
-                        <div className="rounded-lg border border-[#9FB3AE] bg-[#F9FBFA] p-3.5 space-y-1.5 shadow-xs">
-                            <label className="text-xs font-semibold text-[#0F172A]">Keterangan Tambahan</label>
+                        <div className="space-y-1.5">
+                            <label className="text-xs font-semibold text-[#0F172A]">Reaksi Alergi *</label>
                             <Textarea
-                                value={formAlergi.keterangan}
-                                onChange={(e) => setFormAlergi((prev) => ({ ...prev, keterangan: e.target.value }))}
-                                placeholder="Keterangan tambahan (opsional)..."
-                                className="field-sizing-fixed h-16 text-[13px] bg-[#F0F5F4] border-[#DCE6E3] resize-none"
+                                value={formAlergi.reaksi}
+                                onChange={(e) => setFormAlergi((prev) => ({ ...prev, reaksi: e.target.value }))}
+                                placeholder="Mis. Ruam kemerahan, gatal, sesak..."
+                                className="h-20 text-xs bg-white border-[#DCE6E3] resize-none"
                             />
                         </div>
                     </div>
@@ -3091,7 +3011,6 @@ export default function DetailPasienPage() {
                             type="button"
                             variant="outline"
                             size="sm"
-                            className="border-[#DCE6E3] bg-[#F0F5F4] text-[#475569]"
                             onClick={() => updateState({ modalAlergi: false })}
                         >
                             Batal
@@ -3113,21 +3032,20 @@ export default function DetailPasienPage() {
             <Dialog open={modalCatatan} onOpenChange={(open) => updateState({ modalCatatan: open })}>
                 <DialogContent className="max-w-md bg-[#F9FBFA] border-[#9FB3AE]">
                     <DialogHeader>
-                        <DialogTitle className="text-[#0F172A]">Catatan Dokter</DialogTitle>
+                        <DialogTitle className="text-[#0F172A]">Edit Catatan Penting Dokter</DialogTitle>
                     </DialogHeader>
                     <Textarea
                         value={inputCatatan}
                         onChange={(e) => updateState({ inputCatatan: e.target.value })}
-                        className="field-sizing-fixed h-32 bg-[#F0F5F4] border-[#DCE6E3] text-[13px] leading-relaxed text-[#0F172A] resize-none overflow-y-auto break-words"
+                        className="h-32 bg-white border-[#DCE6E3] text-xs leading-relaxed text-[#0F172A] resize-none"
                     />
                     <DialogFooter>
                         <Button
                             type="button"
                             variant="outline"
-                            className="border-[#DCE6E3] bg-[#F0F5F4] text-[#475569]"
                             onClick={() => updateState({ modalCatatan: false })}
                         >
-                            Cancel
+                            Batal
                         </Button>
                         <Button
                             type="button"
@@ -3137,43 +3055,6 @@ export default function DetailPasienPage() {
                             Simpan
                         </Button>
                     </DialogFooter>
-                </DialogContent>
-            </Dialog>
-
-            {/* MODAL 4: VALIDASI FORM_UNLOAD */}
-            <Dialog open={modalUnload} onOpenChange={(open) => updateState({ modalUnload: open })}>
-                <DialogContent className="max-w-md bg-[#F9FBFA] border-[#9FB3AE]">
-                    <DialogHeader>
-                        <DialogTitle className="text-[#0F172A]">Konfirmasi Keluar</DialogTitle>
-                        <DialogDescription className="text-[#475569]">
-                            Tekan YES untuk menandai Sebagai Pasien yang Sudah Selesai Diperiksa, atau No untuk Menandai
-                            Pasien yang BELUM SELESAI DIPERIKSA.
-                        </DialogDescription>
-                    </DialogHeader>
-                    <div className="flex flex-col gap-2 pt-2">
-                        <Button
-                            type="button"
-                            className="bg-[#16A34A] hover:bg-[#15803D] text-white"
-                            onClick={() => handleConfirmUnload('yes')}
-                        >
-                            Yes (Sudah Selesai Diperiksa)
-                        </Button>
-                        <Button
-                            type="button"
-                            className="bg-[#D97706] hover:bg-[#B45309] text-white"
-                            onClick={() => handleConfirmUnload('no')}
-                        >
-                            No (Belum Selesai Diperiksa)
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            className="border-[#DCE6E3] bg-[#F0F5F4] text-[#475569]"
-                            onClick={() => updateState({ modalUnload: false })}
-                        >
-                            Cancel
-                        </Button>
-                    </div>
                 </DialogContent>
             </Dialog>
         </div>
