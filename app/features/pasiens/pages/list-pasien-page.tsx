@@ -710,70 +710,30 @@ export function ListPasienPage({ loaderData }: Route.ComponentProps) {
                         )
                     },
                 }),
-                columnHelper.display({
-                    id: 'actions',
-                    header: () => <span className="sr-only">Aksi</span>,
-                    cell: ({ row }) => {
-                        const pasien = row.original
+                // columnHelper.display({
+                //     id: 'actions',
+                //     header: () => <span className="sr-only">Aksi</span>,
+                //     cell: ({ row }) => {
+                //         const pasien = row.original
 
-                        return (
-                            <div
-                                onClick={(e) => e.stopPropagation()}
-                                className="flex items-center justify-end gap-1.5"
-                            >
-                                <Button
-                                    type="button"
-                                    size="sm"
-                                    onClick={() => handleOpenDetailPasien(pasien, 'erm')}
-                                    className="h-8 gap-1.5 bg-[#0F766E] px-3 text-xs font-semibold text-white hover:bg-[#115E59]"
-                                >
-                                    <Stethoscope className="h-3.5 w-3.5" />
-                                    Periksa
-                                </Button>
-
-                                <DropdownMenu>
-                                    <DropdownMenuTrigger
-                                        render={
-                                            <Button
-                                                variant="ghost"
-                                                className="h-8 w-8 p-0 text-[#475569] hover:bg-[#CCFBF1]/60 hover:text-[#0F766E]"
-                                            />
-                                        }
-                                    >
-                                        <span className="sr-only">Buka menu</span>
-                                        <MoreHorizontal className="h-4 w-4" />
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent align="end" className="w-48">
-                                        <DropdownMenuGroup>
-                                            <DropdownMenuLabel className="text-xs text-[#475569]">
-                                                RM: {pasien.noRm}
-                                            </DropdownMenuLabel>
-                                            <DropdownMenuItem
-                                                onClick={() => navigator.clipboard.writeText(pasien.noRm)}
-                                                className="gap-2 text-xs"
-                                            >
-                                                <Copy className="h-4 w-4" />
-                                                Copy No. RM
-                                            </DropdownMenuItem>
-                                            <DropdownMenuSeparator />
-                                            <DropdownMenuItem className="gap-2 text-xs">
-                                                <UserCheck className="h-4 w-4" />
-                                                Panggil Pasien
-                                            </DropdownMenuItem>
-                                            <DropdownMenuItem
-                                                render={<Link to={`/dashboard/pasien/${pasien.noRm}?tab=erm`} />}
-                                                className="gap-2 text-xs font-medium text-[#0F766E]"
-                                            >
-                                                <FileText className="h-4 w-4" />
-                                                Buka Detail Pasien
-                                            </DropdownMenuItem>
-                                        </DropdownMenuGroup>
-                                    </DropdownMenuContent>
-                                </DropdownMenu>
-                            </div>
-                        )
-                    },
-                }),
+                //         // return (
+                //         //     // <div
+                //         //     //     onClick={(e) => e.stopPropagation()}
+                //         //     //     className="flex items-center justify-end gap-1.5"
+                //         //     // >
+                //         //     //     <Button
+                //         //     //         type="button"
+                //         //     //         size="sm"
+                //         //     //         onClick={() => handleOpenDetailPasien(pasien, 'erm')}
+                //         //     //         className="h-8 gap-1.5 bg-[#0F766E] px-3 text-xs font-semibold text-white hover:bg-[#115E59]"
+                //         //     //     >
+                //         //     //         <Stethoscope className="h-3.5 w-3.5" />
+                //         //     //         Periksa
+                //         //     //     </Button>
+                //         //     // </div>
+                //         // )
+                //     },
+                // }),
             ]),
         [handleOpenDetailPasien],
     )
@@ -814,9 +774,9 @@ export function ListPasienPage({ loaderData }: Route.ComponentProps) {
     }, [setSearchParams])
 
     const filterTabs: { id: StatusFilter; label: string; count: number }[] = [
-        { id: 'belum', label: 'Belum', count: counts.belum },
-        { id: 'sudah', label: 'Sudah', count: counts.sudah },
-        { id: 'mutasi', label: 'Ranap', count: counts.mutasi },
+        { id: 'belum', label: 'Belum Diperiksa', count: counts.belum },
+        { id: 'sudah', label: 'Sudah Diperiksa', count: counts.sudah },
+        { id: 'mutasi', label: 'Pasien Mutasi Ranap', count: counts.mutasi },
         { id: 'semua', label: 'Semua', count: counts.semua },
     ]
 
