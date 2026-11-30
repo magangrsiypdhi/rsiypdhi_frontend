@@ -4,17 +4,9 @@ import { useNavigate, useParams } from 'react-router'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { ButtonGroup } from '~/components/ui/button-group'
-import {
-    Card,
-    CardAction,
-    CardContent,
-    CardDescription,
-    CardFooter,
-    CardHeader,
-    CardTitle,
-} from '~/components/ui/card'
+import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '~/components/ui/card'
 import { Checkbox } from '~/components/ui/checkbox'
-import { Field, FieldContent, FieldTitle } from '~/components/ui/field'
+import { Field, FieldTitle } from '~/components/ui/field'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import { Separator } from '~/components/ui/separator'
@@ -141,12 +133,7 @@ function AssesmentAwalPage() {
                         No. RM {rmId} · {nama}
                     </p>
                 </div>
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => navigate(`/dashboard/pasien/${rmId}`)}
-                >
+                <Button type="button" variant="outline" size="sm" onClick={() => navigate(`/dashboard/pasien/${rmId}`)}>
                     <ArrowLeft data-icon="inline-start" />
                     Kembali
                 </Button>
@@ -221,11 +208,7 @@ function AssesmentAwalPage() {
                                         <FieldTitle className="text-xs font-normal text-muted-foreground">
                                             {field.label}
                                         </FieldTitle>
-                                        <Textarea
-                                            rows={2}
-                                            defaultValue={field.value}
-                                            className="resize-none text-sm"
-                                        />
+                                        <Textarea rows={2} defaultValue={field.value} className="resize-none text-sm" />
                                     </Field>
                                 ))}
 
@@ -379,9 +362,7 @@ function AssesmentAwalPage() {
                             </CardHeader>
                             <CardContent className="flex flex-col gap-4 p-4">
                                 <Field className="gap-2">
-                                    <FieldTitle className="text-xs font-normal text-muted-foreground">
-                                        Nyeri
-                                    </FieldTitle>
+                                    <FieldTitle className="text-xs font-normal text-muted-foreground">Nyeri</FieldTitle>
                                     <div className="flex flex-wrap items-center gap-2">
                                         <ButtonGroup>
                                             <Button
@@ -561,9 +542,7 @@ function AssesmentAwalPage() {
                                             size="xs"
                                             variant={psikologis === option.value ? 'secondary' : 'ghost'}
                                             className="flex-1"
-                                            onClick={() =>
-                                                setPsikologis(option.value as typeof psikologis)
-                                            }
+                                            onClick={() => setPsikologis(option.value as typeof psikologis)}
                                         >
                                             {option.label}
                                         </Button>
@@ -803,7 +782,11 @@ function AssesmentAwalPage() {
                                 <p className="text-xs font-normal text-muted-foreground">
                                     Langkah Pencegahan Risiko Jatuh
                                 </p>
-                                <Textarea rows={5} placeholder="Tulis langkah pencegahan..." className="resize-none text-sm" />
+                                <Textarea
+                                    rows={5}
+                                    placeholder="Tulis langkah pencegahan..."
+                                    className="resize-none text-sm"
+                                />
                             </CardContent>
                         </Card>
 
@@ -878,11 +861,7 @@ function AssesmentAwalPage() {
                 {/* Aksi */}
                 <Card className="gap-0 bg-primary/5 py-0">
                     <CardFooter className="flex flex-wrap items-center justify-end gap-2 p-4">
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() => navigate(`/dashboard/pasien/${rmId}`)}
-                        >
+                        <Button type="button" variant="outline" onClick={() => navigate(`/dashboard/pasien/${rmId}`)}>
                             Tutup
                         </Button>
                         <Button type="button" variant="outline">

@@ -34,9 +34,7 @@ export function PasienLayout() {
                                     <span className="text-[10px] font-semibold uppercase tracking-wider text-[#475569]">
                                         Dokter Pemeriksa
                                     </span>
-                                    <span className="text-[11px] font-bold text-[#0F172A]">
-                                        {loggedInUser.dokter}
-                                    </span>
+                                    <span className="text-[11px] font-bold text-[#0F172A]">{loggedInUser.dokter}</span>
                                 </div>
 
                                 <div className="h-6 w-px bg-[#DCE6E3]" />

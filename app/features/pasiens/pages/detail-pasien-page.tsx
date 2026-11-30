@@ -778,7 +778,8 @@ export default function DetailPasienPage() {
                         >
                             <span>Kunjungan Terakhir:</span>
                             <span className="font-semibold text-[#0F172A]">
-                                {pemeriksaanTerakhir.Rawat}: {pemeriksaanTerakhir.TEMPAT} ({pemeriksaanTerakhir.DateTime})
+                                {pemeriksaanTerakhir.Rawat}: {pemeriksaanTerakhir.TEMPAT} (
+                                {pemeriksaanTerakhir.DateTime})
                             </span>
                         </button>
                     ) : null}
@@ -1094,11 +1095,7 @@ export default function DetailPasienPage() {
                         className="h-32 bg-white border-[#DCE6E3] text-xs leading-relaxed text-[#0F172A] resize-none"
                     />
                     <DialogFooter>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() => updateState({ modalCatatan: false })}
-                        >
+                        <Button type="button" variant="outline" onClick={() => updateState({ modalCatatan: false })}>
                             Batal
                         </Button>
                         <Button

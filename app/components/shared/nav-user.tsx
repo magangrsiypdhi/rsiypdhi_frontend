@@ -9,7 +9,16 @@ import {
     DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu'
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '~/components/ui/sidebar'
-import { ChevronsUpDownIcon, SparklesIcon, BadgeCheckIcon, CreditCardIcon, BellIcon, LogOutIcon } from 'lucide-react'
+import {
+    BadgeCheckIcon,
+    BellIcon,
+    ChevronsUpDownIcon,
+    CreditCardIcon,
+    KeyRoundIcon,
+    LogOutIcon,
+    SparklesIcon,
+} from 'lucide-react'
+import { Link } from 'react-router'
 
 export function NavUser({
     user,
@@ -65,6 +74,10 @@ export function NavUser({
                         </DropdownMenuGroup>
                         <DropdownMenuSeparator />
                         <DropdownMenuGroup>
+                            <DropdownMenuItem render={<Link to="/ganti-password" />}>
+                                <KeyRoundIcon />
+                                Ganti Password
+                            </DropdownMenuItem>
                             <DropdownMenuItem>
                                 <BadgeCheckIcon />
                                 Account
