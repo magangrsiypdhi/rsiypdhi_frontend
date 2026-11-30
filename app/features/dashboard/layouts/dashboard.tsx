@@ -26,7 +26,7 @@ export default function DashboardLayout() {
     return (
         <SidebarProvider>
             <AppSidebar />
-            <SidebarInset className="h-svh overflow-hidden shadow-none! border! border-border">
+            <SidebarInset className="max-h-[calc(100vh-14px)] overflow-y-scroll shadow-none! border! border-border">
                 <header className="flex h-11 shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
                     <div className="flex items-center gap-2 px-4">
                         <SidebarTrigger className="-ml-1" />
@@ -34,7 +34,12 @@ export default function DashboardLayout() {
                         <Breadcrumb>
                             <BreadcrumbList>
                                 <BreadcrumbItem className="hidden md:block">
-                                    <BreadcrumbLink render={<Link to="/dashboard" />}>Dashboard</BreadcrumbLink>
+                                    <BreadcrumbLink
+                                        className="text-[13.5px] tracking-tighter"
+                                        render={<Link to="/dashboard" />}
+                                    >
+                                        Dashboard
+                                    </BreadcrumbLink>
                                 </BreadcrumbItem>
 
                                 {locations.map((location, index) => {
@@ -45,9 +50,12 @@ export default function DashboardLayout() {
                                             <BreadcrumbSeparator className="hidden md:block" />
                                             <BreadcrumbItem className={isLast ? undefined : 'hidden md:block'}>
                                                 {isLast ? (
-                                                    <BreadcrumbPage>{formatSegment(location)}</BreadcrumbPage>
+                                                    <BreadcrumbPage className="text-[13.5px] tracking-tighter">
+                                                        {formatSegment(location)}
+                                                    </BreadcrumbPage>
                                                 ) : (
                                                     <BreadcrumbLink
+                                                        className="text-[13.5px] tracking-tighter"
                                                         render={
                                                             <Link
                                                                 to={`/dashboard/${locations
@@ -68,9 +76,10 @@ export default function DashboardLayout() {
                     </div>
                 </header>
 
-                <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+                {/* Scrollable Content */}
+                <main className="min-h-0 flex-1 overflow-y-auto">
                     <Outlet />
-                </div>
+                </main>
             </SidebarInset>
         </SidebarProvider>
     )

@@ -139,7 +139,7 @@ export default function GantiPasswordPage({ loaderData }: Route.ComponentProps) 
                                     </div>
 
                                     <Field>
-                                        <FieldLabel htmlFor="user_id">User ID</FieldLabel>
+                                        <FieldLabel htmlFor="user_id">Username</FieldLabel>
                                         <Input
                                             id="user_id"
                                             name="user_id"

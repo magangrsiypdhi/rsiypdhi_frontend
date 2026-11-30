@@ -68,7 +68,7 @@ function NavTreeItem({ item, depth }: NavTreeItemProps) {
                 <SidebarMenuItem>
                     <SidebarMenuButton isActive={isActive} tooltip={item.title} render={renderMenuLink(item.url)}>
                         {item.icon}
-                        <span className="text-[13px] tracking-tighter text-black">{item.title}</span>
+                        <span className="text-[13.5px] tracking-tighter text-black">{item.title}</span>
                     </SidebarMenuButton>
                 </SidebarMenuItem>
             )
@@ -77,7 +77,7 @@ function NavTreeItem({ item, depth }: NavTreeItemProps) {
         return (
             <SidebarMenuSubItem>
                 <SidebarMenuSubButton isActive={isActive} render={renderMenuLink(item.url)}>
-                    <span className="text-[13px] tracking-tighter text-black">{item.title}</span>
+                    <span className="text-[13.5px] tracking-tighter text-black">{item.title}</span>
                 </SidebarMenuSubButton>
             </SidebarMenuSubItem>
         )
@@ -86,7 +86,7 @@ function NavTreeItem({ item, depth }: NavTreeItemProps) {
     const triggerContent = (
         <>
             {depth === 0 ? item.icon : null}
-            <span className="text-[13px] tracking-tighter text-black">{item.title}</span>
+            <span className="text-[13.5px] tracking-tighter text-black">{item.title}</span>
             <ChevronRightIcon
                 className={cn(
                     'ml-auto size-4 shrink-0 text-black transition-transform duration-200',
@@ -126,7 +126,7 @@ function NavTreeItem({ item, depth }: NavTreeItemProps) {
 export function NavMain({ items }: { items: NavItem[] }) {
     return (
         <SidebarGroup>
-            <SidebarGroupLabel className="text-[13px] tracking-tighter text-black/50">Menu Utama</SidebarGroupLabel>
+            <SidebarGroupLabel className="text-[13.5px] tracking-tighter text-black/50">Menu Utama</SidebarGroupLabel>
             <SidebarMenu>
                 {items.map((item) => (
                     <NavTreeItem key={getItemKey(item)} item={item} depth={0} />

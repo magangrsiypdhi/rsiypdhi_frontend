@@ -119,7 +119,7 @@ export default function LoginPage() {
                                     <form.Field name="user_id">
                                         {(field) => (
                                             <Field>
-                                                <FieldLabel htmlFor={field.name}>User ID</FieldLabel>
+                                                <FieldLabel htmlFor={field.name}>Username</FieldLabel>
                                                 <Input
                                                     id={field.name}
                                                     name={field.name}
