@@ -16,14 +16,12 @@ import {
     Scissors,
     Image as ImageIcon,
     Users,
-    Search,
     FolderHeart,
     MailCheck,
     Briefcase,
 } from 'lucide-react'
-import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
+import { Card, CardContent } from '~/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '~/components/ui/select'
 import {
     Dialog,
@@ -38,15 +36,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~
 import { Textarea } from '~/components/ui/textarea'
 import {
     EMPTY_KLINIS,
-    entryCardBaseClass,
-    entryCardHeaderClass,
     type CpptItem,
     type FileScanItem,
     type FrBesarModalData,
     type IdentitasPasien,
     type KlinisData,
     type MainTabType,
-    type PasienAntrianItem,
     type PosisiPasien,
     type RawatType,
     type RekamMedisSectionType,
@@ -58,13 +53,6 @@ import RekamMedisTab from './tabs/rekam-medis-tab'
 import SuratMedisTab from './tabs/surat-medis'
 
 type ExtendedIdentitasPasien = IdentitasPasien & {
-    PEKERJAAN?: string
-    AGAMA?: string
-    BB?: string | number
-    TB?: string | number
-}
-
-type ExtendedPasienAntrianItem = PasienAntrianItem & {
     PEKERJAAN?: string
     AGAMA?: string
     BB?: string | number
@@ -88,12 +76,8 @@ function AvatarSiluetPasien({ gender }: { gender?: string }) {
 
     if (isFemale) {
         return (
-            <svg
-                viewBox="0 0 64 64"
-                className="h-full w-full"
-                aria-label="Siluet Perempuan Berhijab"
-            >
-                <circle cx="32" cy="32" r="32" fill="#B5757C" />
+            <svg viewBox="0 0 64 64" className="h-full w-full" aria-label="Siluet Perempuan Berhijab">
+                <circle cx="32" cy="32" r="32" fill="#e79da8" />
                 <path
                     d="M19 25C19 15.5 24.8 11 32 11C39.2 11 45 15.5 45 25L49 54C44.2 58.2 38.3 61 32 61C25.7 61 19.8 58.2 15 54L19 25Z"
                     fill="#09090B"
@@ -108,17 +92,10 @@ function AvatarSiluetPasien({ gender }: { gender?: string }) {
 
     if (isMale) {
         return (
-            <svg
-                viewBox="0 0 64 64"
-                className="h-full w-full"
-                aria-label="Siluet Pria Berpeci"
-            >
+            <svg viewBox="0 0 64 64" className="h-full w-full" aria-label="Siluet Pria Berpeci">
                 <circle cx="32" cy="32" r="32" fill="#5E9490" />
-                {/* Peci */}
                 <path d="M21 19.5c0-3.6 5-6 11-6s11 2.4 11 6v4H21v-4z" fill="#09090B" />
-                {/* Wajah */}
                 <circle cx="32" cy="30" r="8.8" fill="#D6C7B2" />
-                {/* Bahu */}
                 <path d="M13 55c1.5-8.5 9-14 19-14s17.5 5.5 19 14c-5 4-11.7 6.5-19 6.5S18 59 13 55z" fill="#09090B" />
             </svg>
         )
@@ -180,8 +157,6 @@ export default function DetailPasienPage() {
             ? 'entry'
             : 'rekam_medis'
 
-    const [listPasien, setListPasien] = useState<ExtendedPasienAntrianItem[]>([])
-    const [searchPasien, setSearchPasien] = useState('')
     const [cpptList, setCpptList] = useState<CpptItem[]>([])
     const [fileScanList, setFileScanList] = useState<FileScanItem[]>([])
     const [riwayatResep, setRiwayatResep] = useState<{ tanggal: string; keterangan: string; detail: string }[]>([])
@@ -277,8 +252,7 @@ export default function DetailPasienPage() {
     }, [])
 
     useEffect(() => {
-        // TODO: Fetch daftar antrean pasien, riwayat kunjungan, CPPT, dan file scan dari API
-        setListPasien([])
+        // TODO: Fetch riwayat kunjungan, CPPT, dan file scan dari API
         setCpptList([])
         setFileScanList([])
         setRiwayatResep([])
@@ -300,45 +274,6 @@ export default function DetailPasienPage() {
             updateState({ activeMainTab: 'entry' })
         }
     }, [initialTabParam, updateState])
-
-    const handleSelectPasien = (pasien: ExtendedPasienAntrianItem) => {
-        setState((prev) => ({
-            ...prev,
-            activeTrxId: pasien.TRX_ID,
-            selectedTrxId: pasien.TRX_ID,
-            perawatan: pasien.RAWAT,
-            selectedRawat: pasien.RAWAT,
-            tanggal: pasien.TANGGAL,
-            poliId: pasien.POLI_ID,
-            nmPoli: pasien.POLI,
-            frame8Visible: pasien.RAWAT === 'RI',
-            identitas: {
-                NO_RM: pasien.NO_RM,
-                NAME: pasien.NAME,
-                TGL_LAHIR: pasien.TGL_LAHIR,
-                UMUR: pasien.UMUR,
-                ADDRESS: pasien.ADDRESS,
-                GENDER: pasien.GENDER,
-                PEKERJAAN: pasien.PEKERJAAN || '',
-                AGAMA: pasien.AGAMA || '',
-                BB: pasien.BB ?? '',
-                TB: pasien.TB ?? '',
-                asuransi: pasien.asuransi,
-                ASURANSI_POLIS: pasien.ASURANSI_POLIS,
-                ALERGI: pasien.ALERGI,
-            },
-            posisi: {
-                ANTRIAN: pasien.ANTRIAN,
-                KAMAR_ID: pasien.KAMAR_ID,
-                DPJP: pasien.DPJP,
-                DOKTER: pasien.DOKTER,
-                POLI: pasien.POLI,
-                POLI_ID: pasien.POLI_ID,
-                ID_BPJS_DR: pasien.ID_BPJS_DR,
-            },
-        }))
-        showNotice(`Pasien aktif: ${pasien.NAME}`)
-    }
 
     const loadRiwayat = useCallback((filterDokter: boolean) => {
         // TODO: Panggil endpoint riwayat kunjungan dengan parameter filterDokter
@@ -445,16 +380,6 @@ export default function DetailPasienPage() {
             )
             .join('\n\n')
     }
-
-    const filteredPasien = listPasien.filter((item) => {
-        const keyword = searchPasien.trim().toLowerCase()
-        if (!keyword) return true
-        return (
-            item.NAME.toLowerCase().includes(keyword) ||
-            item.NO_RM.toLowerCase().includes(keyword) ||
-            item.ANTRIAN.toLowerCase().includes(keyword)
-        )
-    })
 
     const isSameDoctor = selectedDrPemeriksa === DR_ID
 
@@ -786,165 +711,84 @@ export default function DetailPasienPage() {
                 </div>
             </div>
 
-            {/* MAIN BODY: LIST PASIEN DI KIRI + TAB AKTIF DI KANAN */}
-            <div className="flex-1 min-h-0 w-full px-4 lg:px-5 pt-2.5 pb-3 grid grid-cols-1 lg:grid-cols-[270px_1fr] gap-3 overflow-y-auto lg:overflow-hidden">
-                {/* TABLE LIST PASIEN */}
-                <Card className={`${entryCardBaseClass} h-full min-h-[220px] lg:min-h-0 flex flex-col overflow-hidden`}>
-                    <CardHeader className={entryCardHeaderClass}>
-                        <div className="flex items-center gap-1.5">
-                            <Users className="h-3.5 w-3.5 text-[#0F766E]" />
-                            <CardTitle className="text-xs font-bold text-[#0F172A]">List Pasien</CardTitle>
-                        </div>
-                        <Badge className="h-5 px-1.5 text-[10px] bg-[#CCFBF1] text-[#0F766E] hover:bg-[#CCFBF1]">
-                            {filteredPasien.length}
-                        </Badge>
-                    </CardHeader>
-                    <div className="p-2 border-b border-[#DCE6E3] bg-[#F8FAFC] shrink-0">
-                        <div className="relative">
-                            <Search className="h-3.5 w-3.5 text-[#475569] absolute left-2.5 top-1/2 -translate-y-1/2" />
-                            <Input
-                                value={searchPasien}
-                                onChange={(e) => setSearchPasien(e.target.value)}
-                                placeholder="Cari nama, RM, antrean..."
-                                className="h-7 pl-7 text-[11px] bg-white border-[#DCE6E3] text-[#0F172A] shadow-none"
-                            />
-                        </div>
-                    </div>
-                    <div className="flex-1 min-h-0 overflow-y-auto">
-                        <Table>
-                            <TableHeader className="sticky top-0 bg-[#EEF4F2] z-10">
-                                <TableRow className="h-7 border-[#DCE6E3] hover:bg-transparent">
-                                    <TableHead className="h-7 px-2 text-[10px] font-bold text-[#0F172A] w-14">
-                                        Antrean
-                                    </TableHead>
-                                    <TableHead className="h-7 px-2 text-[10px] font-bold text-[#0F172A]">
-                                        Pasien
-                                    </TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {filteredPasien.length ? (
-                                    filteredPasien.map((pasien) => {
-                                        const isSelected = identitas.NO_RM === pasien.NO_RM
-                                        return (
-                                            <TableRow
-                                                key={pasien.NO_RM}
-                                                onClick={() => handleSelectPasien(pasien)}
-                                                className={`cursor-pointer border-[#DCE6E3] transition-colors ${
-                                                    isSelected
-                                                        ? 'bg-[#CCFBF1]/85 text-[#0F766E]'
-                                                        : 'hover:bg-[#F0F5F4] text-[#0F172A]'
-                                                }`}
-                                            >
-                                                <TableCell className="px-2 py-2 align-top">
-                                                    <span className="inline-block rounded bg-[#0F766E]/10 px-1.5 py-0.5 text-[10px] font-bold text-[#0F766E]">
-                                                        {pasien.ANTRIAN}
-                                                    </span>
-                                                </TableCell>
-                                                <TableCell className="px-2 py-2">
-                                                    <div className="text-[11px] font-bold leading-tight truncate max-w-[165px]">
-                                                        {pasien.NAME}
-                                                    </div>
-                                                    <div className="flex items-center justify-between gap-1 mt-0.5 text-[10px] text-[#475569]">
-                                                        <span>RM {pasien.NO_RM}</span>
-                                                        <span className="font-medium text-[#0F766E]">
-                                                            {pasien.STATUS_LAYANAN}
-                                                        </span>
-                                                    </div>
-                                                </TableCell>
-                                            </TableRow>
-                                        )
-                                    })
-                                ) : (
-                                    <TableRow>
-                                        <TableCell colSpan={2} className="py-6 text-center text-[11px] text-[#475569]">
-                                            Belum ada data antrean pasien
-                                        </TableCell>
-                                    </TableRow>
-                                )}
-                            </TableBody>
-                        </Table>
-                    </div>
-                </Card>
+            {/* MAIN BODY: KONTEN TAB AKTIF */}
+            <div className="flex-1 min-h-0 w-full px-4 lg:px-5 pt-2.5 pb-3 flex flex-col overflow-hidden">
+                {activeMainTab === 'entry' && (
+                    <EntryPemeriksaanTab
+                        pasienId={pasienId}
+                        perawatan={perawatan}
+                        onProses={ONPROSES}
+                        nmDokter={NM_DOKTER}
+                        identitas={identitas}
+                        posisi={posisi}
+                        klinis={klinis}
+                        copyPayload={copyPayload}
+                        riwayatResep={riwayatResep}
+                        onSaveSuccess={(updatedKlinis, logMessage) => {
+                            updateState({
+                                statusAntri: 2,
+                                taskBpjsLog: [...state.taskBpjsLog, logMessage],
+                                klinis: updatedKlinis,
+                                activeMainTab: 'rekam_medis',
+                            })
+                            setActiveRekamMedisSection('ringkasan')
+                            showNotice('Data pemeriksaan berhasil disimpan.')
+                        }}
+                        onCancel={() => {
+                            updateState({ activeMainTab: 'rekam_medis' })
+                            setActiveRekamMedisSection('ringkasan')
+                        }}
+                        onOpenSurat={(jenis) => {
+                            setActiveSuratSection(jenis)
+                            updateState({ activeMainTab: 'surat' })
+                        }}
+                        onNotify={showNotice}
+                    />
+                )}
 
-                {/* KONTEN TAB TERPISAH */}
-                <div className="min-h-0 h-full flex flex-col overflow-hidden">
-                    {activeMainTab === 'entry' && (
-                        <EntryPemeriksaanTab
-                            pasienId={pasienId}
-                            perawatan={perawatan}
-                            onProses={ONPROSES}
-                            nmDokter={NM_DOKTER}
-                            identitas={identitas}
-                            posisi={posisi}
-                            klinis={klinis}
-                            copyPayload={copyPayload}
-                            riwayatResep={riwayatResep}
-                            onSaveSuccess={(updatedKlinis, logMessage) => {
-                                updateState({
-                                    statusAntri: 2,
-                                    taskBpjsLog: [...state.taskBpjsLog, logMessage],
-                                    klinis: updatedKlinis,
-                                    activeMainTab: 'rekam_medis',
-                                })
-                                setActiveRekamMedisSection('ringkasan')
-                                showNotice('Data pemeriksaan berhasil disimpan.')
-                            }}
-                            onCancel={() => {
-                                updateState({ activeMainTab: 'rekam_medis' })
-                                setActiveRekamMedisSection('ringkasan')
-                            }}
-                            onOpenSurat={(jenis) => {
-                                setActiveSuratSection(jenis)
-                                updateState({ activeMainTab: 'surat' })
-                            }}
-                            onNotify={showNotice}
-                        />
-                    )}
+                {activeMainTab === 'rekam_medis' && (
+                    <RekamMedisTab
+                        activeSection={activeRekamMedisSection}
+                        onSelectSection={setActiveRekamMedisSection}
+                        activeTrxId={activeTrxId}
+                        selectedTrxId={selectedTrxId}
+                        nmDokter={NM_DOKTER}
+                        isSameDoctor={isSameDoctor}
+                        justMyDoctor={justMyDoctor}
+                        onToggleJustMyDoctor={(checked) => {
+                            updateState({ justMyDoctor: checked })
+                            loadRiwayat(checked)
+                        }}
+                        identitas={identitas}
+                        posisi={posisi}
+                        klinis={klinis}
+                        riwayatList={riwayatList}
+                        cpptList={cpptList}
+                        fileScanList={fileScanList}
+                        frame8Visible={frame8Visible}
+                        onCloseFrame8={() => updateState({ frame8Visible: false })}
+                        onSelectRiwayatRow={handleRowClick}
+                        onCopyToEntry={handleCopyMode}
+                        onOpenModal={(data) => updateState({ frBesar: data })}
+                        formatPemeriksaanText={formatPemeriksaanText}
+                        formatTindakanText={formatTindakanText}
+                        formatLabText={formatLabText}
+                        formatRadText={formatRadText}
+                        formatPenunjangText={formatPenunjangText}
+                    />
+                )}
 
-                    {activeMainTab === 'rekam_medis' && (
-                        <RekamMedisTab
-                            activeSection={activeRekamMedisSection}
-                            onSelectSection={setActiveRekamMedisSection}
-                            activeTrxId={activeTrxId}
-                            selectedTrxId={selectedTrxId}
-                            isSameDoctor={isSameDoctor}
-                            justMyDoctor={justMyDoctor}
-                            onToggleJustMyDoctor={(checked) => {
-                                updateState({ justMyDoctor: checked })
-                                loadRiwayat(checked)
-                            }}
-                            identitas={identitas}
-                            posisi={posisi}
-                            klinis={klinis}
-                            riwayatList={riwayatList}
-                            cpptList={cpptList}
-                            fileScanList={fileScanList}
-                            frame8Visible={frame8Visible}
-                            onCloseFrame8={() => updateState({ frame8Visible: false })}
-                            onSelectRiwayatRow={handleRowClick}
-                            onCopyToEntry={handleCopyMode}
-                            onOpenModal={(data) => updateState({ frBesar: data })}
-                            formatPemeriksaanText={formatPemeriksaanText}
-                            formatTindakanText={formatTindakanText}
-                            formatLabText={formatLabText}
-                            formatRadText={formatRadText}
-                            formatPenunjangText={formatPenunjangText}
-                        />
-                    )}
-
-                    {activeMainTab === 'surat' && (
-                        <SuratMedisTab
-                            activeSection={activeSuratSection}
-                            onSelectSection={setActiveSuratSection}
-                            identitas={identitas}
-                            posisi={posisi}
-                            klinis={klinis}
-                            nmDokter={NM_DOKTER}
-                            onOpenPreview={(data) => updateState({ frBesar: data })}
-                        />
-                    )}
-                </div>
+                {activeMainTab === 'surat' && (
+                    <SuratMedisTab
+                        activeSection={activeSuratSection}
+                        onSelectSection={setActiveSuratSection}
+                        identitas={identitas}
+                        posisi={posisi}
+                        klinis={klinis}
+                        nmDokter={NM_DOKTER}
+                        onOpenPreview={(data) => updateState({ frBesar: data })}
+                    />
+                )}
             </div>
 
             {/* MODAL 1: ZOOM TEKS & PACS RADIOLOGI */}
