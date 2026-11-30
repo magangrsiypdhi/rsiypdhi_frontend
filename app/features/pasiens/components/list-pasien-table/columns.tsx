@@ -31,7 +31,7 @@ export const columns = columnHelper.columns([
     columnHelper.accessor('antri', {
         header: 'Antri',
         cell: (info) => (
-            <div className="inline-flex items-center justify-center min-w-9 rounded-md text-xs font-bold text-neutral-700">
+            <div className="inline-flex items-center justify-center min-w-9 rounded-md text-xs font-semibold text-neutral-700">
                 {info.getValue()}
             </div>
         ),
@@ -48,7 +48,7 @@ export const columns = columnHelper.columns([
                     {noRm}
                 </span>
             ) : (
-                <span className="px-1 text-xs font-semibold text-teal-700">{noRm}</span>
+                <span className="px-1 text-xs font-medium text-teal-700">{noRm}</span>
             )
         },
     }),
@@ -61,7 +61,7 @@ export const columns = columnHelper.columns([
 
             return (
                 <div className="flex flex-col gap-1 max-w-57.5">
-                    <div className="text-xs font-semibold text-neutral-800 truncate">
+                    <div className="text-xs font-medium text-neutral-800 truncate">
                         {nama} <span className="font-normal text-neutral-500">({umur})</span>
                     </div>
                     {(isPrioritas || belumTriase) && (
@@ -72,7 +72,7 @@ export const columns = columnHelper.columns([
                                 </span>
                             )}
                             {belumTriase && (
-                                <span className="px-1.5 py-0.5 rounded bg-teal-50 border border-teal-200/80 text-[10px] font-semibold tracking-wide text-teal-700 uppercase leading-none">
+                                <span className="px-1.5 py-0.5 rounded bg-teal-50 border border-teal-200/80 text-[10px] font-medium tracking-wide text-teal-700 uppercase leading-none">
                                     BELUM TRIASE
                                 </span>
                             )}
@@ -96,7 +96,7 @@ export const columns = columnHelper.columns([
 
             return (
                 <span
-                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
+                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${
                         isBpjs
                             ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80'
                             : 'bg-slate-100 text-slate-600 border-slate-200/80'
