@@ -1,5 +1,7 @@
 import { ChevronRightIcon } from 'lucide-react'
 import * as React from 'react'
+import { Link } from 'react-router'
+import { cn } from '~/lib/utils'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '~/components/ui/collapsible'
 import {
     SidebarGroup,
@@ -13,6 +15,7 @@ import {
 } from '~/components/ui/sidebar'
 
 export type NavItem = {
+    id?: string
     title: string
     url?: string
     icon?: React.ReactNode
@@ -20,65 +23,101 @@ export type NavItem = {
     items?: NavItem[]
 }
 
+function getItemKey(item: NavItem): string {
+    return item.id ?? item.title
+}
+
 function hasChildren(item: NavItem): item is NavItem & { items: NavItem[] } {
     return !!item.items && item.items.length > 0
 }
 
-function NavSubItem({ item }: { item: NavItem }) {
+function renderMenuLink(url?: string) {
+    if (!url || url === '#') {
+        return <button type="button" />
+    }
+
+    if (url.startsWith('http')) {
+        return <a href={url} target="_blank" rel="noreferrer" />
+    }
+
+    return <Link to={url} />
+}
+
+type NavTreeItemProps = {
+    item: NavItem
+    depth: number
+}
+
+/**
+ * Recursively render a menu item and all of its descendants.
+ *
+ * Every item that has children owns its own Collapsible state, so any depth
+ * of the sidebar tree can collapse and expand independently.
+ */
+function NavTreeItem({ item, depth }: NavTreeItemProps) {
+    const isActive = item.isActive ?? false
+    const [open, setOpen] = React.useState(isActive)
+
+    React.useEffect(() => {
+        setOpen(isActive)
+    }, [isActive])
+
     if (!hasChildren(item)) {
+        if (depth === 0) {
+            return (
+                <SidebarMenuItem>
+                    <SidebarMenuButton isActive={isActive} tooltip={item.title} render={renderMenuLink(item.url)}>
+                        {item.icon}
+                        <span className="text-[13px] tracking-tighter text-black">{item.title}</span>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+            )
+        }
+
         return (
             <SidebarMenuSubItem>
-                <SidebarMenuSubButton isActive={item.isActive} render={<a href={item.url ?? '#'} />}>
-                    {item.icon}
-                    <span>{item.title}</span>
+                <SidebarMenuSubButton isActive={isActive} render={renderMenuLink(item.url)}>
+                    <span className="text-[13px] tracking-tighter text-black">{item.title}</span>
                 </SidebarMenuSubButton>
             </SidebarMenuSubItem>
         )
     }
 
-    return (
-        <Collapsible defaultOpen={item.isActive} className="group/collapsible" render={<SidebarMenuSubItem />}>
-            <CollapsibleTrigger render={<SidebarMenuSubButton render={<button type="button" />} />}>
-                {item.icon}
-                <span>{item.title}</span>
-                <ChevronRightIcon className="ml-auto transition-transform duration-200 group-data-open/collapsible:rotate-90" />
-            </CollapsibleTrigger>
-            <CollapsibleContent>
-                <SidebarMenuSub>
-                    {item.items.map((child) => (
-                        <NavSubItem key={child.title} item={child} />
-                    ))}
-                </SidebarMenuSub>
-            </CollapsibleContent>
-        </Collapsible>
+    const triggerContent = (
+        <>
+            {depth === 0 ? item.icon : null}
+            <span className="text-[13px] tracking-tighter text-black">{item.title}</span>
+            <ChevronRightIcon
+                className={cn(
+                    'ml-auto size-4 shrink-0 text-black transition-transform duration-200',
+                    open && 'rotate-90',
+                )}
+            />
+        </>
     )
-}
 
-function NavMenuItem({ item }: { item: NavItem }) {
-    if (!hasChildren(item)) {
+    const children = item.items.map((child) => <NavTreeItem key={getItemKey(child)} item={child} depth={depth + 1} />)
+
+    if (depth === 0) {
         return (
-            <SidebarMenuItem>
-                <SidebarMenuButton isActive={item.isActive} tooltip={item.title} render={<a href={item.url ?? '#'} />}>
-                    {item.icon}
-                    <span>{item.title}</span>
-                </SidebarMenuButton>
-            </SidebarMenuItem>
+            <Collapsible open={open} onOpenChange={setOpen} className="group/collapsible" render={<SidebarMenuItem />}>
+                <CollapsibleTrigger render={<SidebarMenuButton isActive={isActive} tooltip={item.title} />}>
+                    {triggerContent}
+                </CollapsibleTrigger>
+                <CollapsibleContent>
+                    <SidebarMenuSub>{children}</SidebarMenuSub>
+                </CollapsibleContent>
+            </Collapsible>
         )
     }
 
     return (
-        <Collapsible defaultOpen={item.isActive} className="group/collapsible" render={<SidebarMenuItem />}>
-            <CollapsibleTrigger render={<SidebarMenuButton tooltip={item.title} />}>
-                {item.icon}
-                <span>{item.title}</span>
-                <ChevronRightIcon className="ml-auto transition-transform duration-200 group-data-open/collapsible:rotate-90" />
+        <Collapsible open={open} onOpenChange={setOpen} className="group/collapsible" render={<SidebarMenuSubItem />}>
+            <CollapsibleTrigger render={<SidebarMenuSubButton isActive={isActive} render={<button type="button" />} />}>
+                {triggerContent}
             </CollapsibleTrigger>
             <CollapsibleContent>
-                <SidebarMenuSub>
-                    {item.items.map((child) => (
-                        <NavSubItem key={child.title} item={child} />
-                    ))}
-                </SidebarMenuSub>
+                <SidebarMenuSub>{children}</SidebarMenuSub>
             </CollapsibleContent>
         </Collapsible>
     )
@@ -87,10 +126,10 @@ function NavMenuItem({ item }: { item: NavItem }) {
 export function NavMain({ items }: { items: NavItem[] }) {
     return (
         <SidebarGroup>
-            <SidebarGroupLabel>Daftar Halaman</SidebarGroupLabel>
+            <SidebarGroupLabel className="text-[13px] tracking-tighter text-black/50">Menu Utama</SidebarGroupLabel>
             <SidebarMenu>
                 {items.map((item) => (
-                    <NavMenuItem key={item.title} item={item} />
+                    <NavTreeItem key={getItemKey(item)} item={item} depth={0} />
                 ))}
             </SidebarMenu>
         </SidebarGroup>
