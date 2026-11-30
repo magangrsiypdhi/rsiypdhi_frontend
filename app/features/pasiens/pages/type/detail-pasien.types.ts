@@ -1,8 +1,9 @@
 export type RawatType = 'RJ' | 'RI' | 'RM'
 export type TabType = 'dokter' | 'coding'
 export type MainTabType = 'entry' | 'rekam_medis' | 'surat'
-export type RekamMedisSectionType = 'ringkasan' | 'penunjang' | 'riwayat' | 'cppt' | 'filescan' | 'icare'
+export type RekamMedisSectionType = 'riwayat' | 'ringkasan' | 'penunjang' | 'cppt' | 'filescan' | 'icare' | 'assesment_awal'
 export type SuratSectionType = 'sakit' | 'sehat' | 'rujukan'
+
 
 export type DiagnosisEntry = {
     ps: 'P' | 'S' | 'DD'
@@ -174,6 +175,7 @@ export const EMPTY_KLINIS: KlinisData = {
         tarifCbg: 0,
     },
 }
+
 
 export const entryCardBaseClass = 'gap-0 border-[#9FB3AE] bg-[#F9FBFA] py-0 shadow-xs'
 export const entryCardHeaderClass =
