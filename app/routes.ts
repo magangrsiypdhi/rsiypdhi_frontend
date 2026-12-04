@@ -16,10 +16,12 @@ export default [
 
         // pasien routes
         route('pasien', 'features/pasiens/layouts/pasien-layout.tsx', [
+            
             route('list', 'features/pasiens/pages/list-pasien-page.tsx'),
             route(':rmId/tambah-rekam-medis', 'features/pasiens/pages/tambah-rekam-medis-page.tsx'),
-            route(':rmId/assesment-awal', 'features/pasiens/pages/assesment-awal-page.tsx'),
-            route(':rmId', 'features/pasiens/pages/detail-pasien-page.tsx'),
+            route(':rmId/assesment-awal', 'features/pasiens/pages/asspage.tsx'),
+            route(':rmId', 'features/pasiens/pages/detail-pasien-new-page.tsx'),
+        
         ]),
     ]),
 ] satisfies RouteConfig
