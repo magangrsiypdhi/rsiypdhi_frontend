@@ -1,15 +1,19 @@
 export type DashboardRsMenu = {
+    group_id: string | null
+    group_name: string | null
     menu_id: string
+    parent_menu: string | null
     menu_name: string
-    parent_menu: string
-    menu_form: string
+    menu_form: string | null
     menu_url: string | null
-    menu_no: string
+    menu_no: string | null
     menu_image: string | null
-    menu_level: string | number
-    active_status: string
-    dir: string | null
-    setting_user: string | null
+    menu_level: string | number | null
+    menu_active_status: string | null
+    menu_setting_user: string | null
+    menu_dir: string | null
+    menu_modidate: string | null
+    menu_modiby: string | null
     children: DashboardRsMenu[]
 }
 
