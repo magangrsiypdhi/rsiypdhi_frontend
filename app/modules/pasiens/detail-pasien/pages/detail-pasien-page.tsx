@@ -1,14 +1,15 @@
 import type { LucideIcon } from 'lucide-react'
 import { ClipboardPen, FileSignature, FileText } from 'lucide-react'
+import { useEffect } from 'react'
 import type { SetURLSearchParams } from 'react-router'
 import { Card, CardContent } from '~/components/ui/card'
 import { ScrollArea } from '~/components/ui/scroll-area'
 import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs'
 import { useReduceQueryParams } from '~/lib/use-reduce-query-params'
-import SuratLeftSide from '../components/surat-leftside'
-import RekamMedisLeftside from '../components/rekam-medis-leftside'
 import { PatientBanner } from '../components/banner-pasien'
 import EntryPemeriksaanLeftside from '../components/entry-pemeriksaan-leftside'
+import RekamMedisLeftside from '../components/rekam-medis-leftside'
+import SuratLeftSide from '../components/surat-leftside'
 import AsesmenKeperawatanLengkapSection from '../sections/assesment-lanjutan-keperawatan-section'
 import CpptSection from '../sections/cppt-section'
 import FileScanSection from '../sections/filescan-section'
@@ -18,7 +19,11 @@ import LabRadiologiSection from '../sections/lab-radiologi-section'
 import { default as ResumeMedisSection } from '../sections/resume-medis-section'
 import { RiwayatKunjunganSection } from '../sections/riwayat-kunjungan-section'
 
-const pemeriksaanTabs: {
+/**
+ * _ means private for this file / modules
+ */
+
+const _pemeriksaanTabs: {
     id: 'entry-pemeriksaan' | 'rekam-medis' | 'surat'
     label: string
     icon: LucideIcon
@@ -40,14 +45,37 @@ const pemeriksaanTabs: {
     },
 ]
 
-function RenderLeftSideFromTab({
+const _onMountedPanelInit = {
+    'rekam-medis': 'resume-medis',
+    surat: 'surat-keterangan-sakit',
+} as Record<string, string>
+
+const _mainSectionFromTabObject = {
+    'rekam-medis': {
+        'resume-medis': <ResumeMedisSection />,
+        'assesmen-awal': <AsesmenKeperawatanLengkapSection />,
+        cppt: <CpptSection />,
+        'lab-radiologi': <LabRadiologiSection />,
+        'file-scan': <FileScanSection />,
+        'icare-bpjs': <ICareBpjsSection />,
+        'riwayat-kunjungan': <RiwayatKunjunganSection />,
+    },
+
+    surat: {
+        'surat-keterangan-sakit': <FormSuratKeteranganSakitSection />,
+        'surat-keterangan-sehat': <FormSuratKeteranganSakitSection />,
+        'surat-rujukan-kontrol': <FormSuratKeteranganSakitSection />,
+    },
+}
+
+function _RenderLeftSideFromTab({
     searchParams,
     setSearchParams,
 }: {
     searchParams: URLSearchParams
     setSearchParams: SetURLSearchParams
 }) {
-    switch (searchParams.get('t1')) {
+    switch (searchParams.get('tab')) {
         case 'rekam-medis':
             return <RekamMedisLeftside searchParams={searchParams} setSearchParams={setSearchParams} />
         case 'surat':
@@ -57,34 +85,54 @@ function RenderLeftSideFromTab({
     }
 }
 
-function RenderMainSectionFromTab({ searchParams }: { searchParams: URLSearchParams }) {
-    switch (searchParams.get('t2')) {
+function _RenderMainSectionFromTab({ searchParams }: { searchParams: URLSearchParams }) {
+    const activePanel = searchParams.get('panel')
+
+    switch (activePanel) {
         case 'resume-medis':
-            return <ResumeMedisSection />
+            return _mainSectionFromTabObject['rekam-medis'][activePanel]
         case 'assesmen-awal':
-            return <AsesmenKeperawatanLengkapSection />
+            return _mainSectionFromTabObject['rekam-medis'][activePanel]
         case 'cppt':
-            return <CpptSection />
+            return _mainSectionFromTabObject['rekam-medis'][activePanel]
         case 'lab-radiologi':
-            return <LabRadiologiSection />
+            return _mainSectionFromTabObject['rekam-medis'][activePanel]
         case 'file-scan':
-            return <FileScanSection />
+            return _mainSectionFromTabObject['rekam-medis'][activePanel]
         case 'icare-bpjs':
-            return <ICareBpjsSection />
+            return _mainSectionFromTabObject['rekam-medis'][activePanel]
         case 'riwayat-kunjungan':
-            return <RiwayatKunjunganSection />
+            return _mainSectionFromTabObject['rekam-medis'][activePanel]
 
         case 'surat-keterangan-sakit':
-            return <FormSuratKeteranganSakitSection />
+            return _mainSectionFromTabObject.surat[activePanel]
         case 'surat-keterangan-sehat':
-            return <FormSuratKeteranganSakitSection />
+            return _mainSectionFromTabObject.surat[activePanel]
         case 'surat-rujukan-kontrol':
-            return <FormSuratKeteranganSakitSection />
+            return _mainSectionFromTabObject.surat[activePanel]
     }
 }
 
 function DetailPasienPage() {
     const { searchParams, setSearchParams } = useReduceQueryParams()
+    const activeTab = searchParams.get('tab')
+
+    useEffect(() => {
+        if (activeTab === null) {
+            setSearchParams((old) => ({
+                ...Object.fromEntries(old),
+                tab: 'rekam-medis',
+                panel: 'resume-medis',
+            }))
+        }
+
+        if (activeTab !== null) {
+            setSearchParams((old) => ({
+                ...Object.fromEntries(old),
+                panel: _onMountedPanelInit[activeTab],
+            }))
+        }
+    }, [activeTab])
 
     return (
         <div className="flex flex-col h-full p-3 gap-y-3 overflow-hidden">
@@ -94,14 +142,14 @@ function DetailPasienPage() {
 
             <div className="grid grid-cols-[300px_1fr] gap-x-3 flex-1 min-h-0">
                 {/* SIDEBAR KIRI */}
-                <RenderLeftSideFromTab searchParams={searchParams} setSearchParams={setSearchParams} />
+                <_RenderLeftSideFromTab searchParams={searchParams} setSearchParams={setSearchParams} />
 
                 {/* SIDEBAR KANAN (MAIN) */}
                 <div className="w-full min-h-0 flex flex-col gap-y-2">
                     {/* filter bar */}
                     <Tabs defaultValue="rekam-medis">
                         <TabsList>
-                            {pemeriksaanTabs.map((tab) => {
+                            {_pemeriksaanTabs.map((tab) => {
                                 const Icon = tab.icon
                                 return (
                                     <TabsTrigger
@@ -110,7 +158,7 @@ function DetailPasienPage() {
                                         onClick={() => {
                                             setSearchParams((old) => ({
                                                 ...Object.fromEntries(old),
-                                                t1: tab.id,
+                                                tab: tab.id,
                                             }))
                                         }}
                                     >
@@ -127,7 +175,7 @@ function DetailPasienPage() {
                         <CardContent className="min-h-0 flex-1 p-0">
                             <ScrollArea className="h-full">
                                 <div className="p-2">
-                                    <RenderMainSectionFromTab searchParams={searchParams} />
+                                    <_RenderMainSectionFromTab searchParams={searchParams} />
                                 </div>
                             </ScrollArea>
                         </CardContent>

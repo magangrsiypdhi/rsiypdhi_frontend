@@ -82,7 +82,7 @@ type Props = {
 }
 
 export default function RekamMedisLeftside({ searchParams, setSearchParams }: Props) {
-    const activeId = searchParams.get('t2') ?? kunjunganTabs[0].id
+    const activeId = searchParams.get('panel') ?? kunjunganTabs[0].id
 
     return (
         <Card className="flex h-full flex-col gap-0 overflow-hidden py-0 shadow-none divide-y">
@@ -101,7 +101,7 @@ export default function RekamMedisLeftside({ searchParams, setSearchParams }: Pr
                                     setSearchParams(
                                         (old) => {
                                             const next = new URLSearchParams(old)
-                                            next.set('t2', tab.id)
+                                            next.set('panel', tab.id)
                                             return next
                                         },
                                         { replace: true },
