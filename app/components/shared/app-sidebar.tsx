@@ -184,7 +184,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" render={<Link to="/dashboard" />}>
-                            <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
+                            <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-muted text-sidebar-primary-foreground">
                                 <img
                                     src="/rsiy-pdhi-logo-1.png"
                                     alt="Logo RSIY PDHI"
@@ -201,7 +201,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             </SidebarHeader>
             <SidebarContent>
                 {isLoading ? <MenuSkeleton /> : <NavMain items={navItems} />}
-                <NavSecondary items={secondaryItems} className="mt-auto" />
+                {/* <NavSecondary items={secondaryItems} className="mt-auto" /> */}
             </SidebarContent>
 
             <SidebarFooter>

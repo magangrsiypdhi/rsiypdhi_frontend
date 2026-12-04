@@ -1,0 +1,1899 @@
+import {
+    ArrowDownToLine,
+    Baby,
+    Brain,
+    ChevronDown,
+    ChevronUp,
+    ClipboardCheck,
+    HeartHandshake,
+    Pill,
+    Plus,
+    Save,
+    ShieldAlert,
+    Sparkles,
+    Stethoscope,
+    Trash2,
+    User,
+    UserCheck,
+    X,
+} from 'lucide-react'
+import { useState } from 'react'
+import { Badge } from '~/components/ui/badge'
+import { Button } from '~/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
+import { Checkbox } from '~/components/ui/checkbox'
+import { Input } from '~/components/ui/input'
+import { Label } from '~/components/ui/label'
+import { Separator } from '~/components/ui/separator'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~/components/ui/table'
+import { Textarea } from '~/components/ui/textarea'
+import { cn } from '~/lib/utils'
+import { PengkajianNyeriEdukasiSection } from '../components/detail-pasien/pengkajian-nyeri-edukasi-section'
+
+type RiwayatItem = {
+    id: string
+    penyakit: string
+    keterangan: string
+}
+
+type AlergiItem = {
+    id: string
+    alergiInfo: string
+    pemicu: string
+    keterangan: string
+}
+
+type DiagnosaKepItem = {
+    id: string
+    kode: string
+    diagnosis: string
+}
+
+type HeaderPasienState = {
+    namaPasien: string
+    noRm: string
+    umur: string
+    subJudul: string
+    triase: string
+    risikoTinggi: boolean
+    riwayatPengobatan: boolean
+    rekonsiliasiAktif: boolean
+}
+
+type PengkajianKeperawatanState = {
+    keluhanUtama: string
+    riwayatSekarang: string
+    rpdList: RiwayatItem[]
+    isAddingRpd: boolean
+    rpdPenyakit: string
+    rpdKeterangan: string
+    rpkList: RiwayatItem[]
+    isAddingRpk: boolean
+    rpkPenyakit: string
+    rpkKeterangan: string
+    alergiList: AlergiItem[]
+    isAddingAlergi: boolean
+    alergiNama: string
+    alergiPemicu: string
+    alergiKet: string
+    metodeAnamnesa: 'Auto Anamnesa' | 'Allo Anamnesa'
+    alatBantu: 'Tidak' | 'Tongkat' | 'Kursi Roda'
+    cacatAdl: 'Tidak' | 'Ada'
+}
+
+type RisikoJatuhState = {
+    pegangPenopang: boolean
+    berjalanTidakSeimbang: boolean
+    langkahPencegahan: string
+}
+
+type SkriningGiziState = {
+    terlihatKurus: boolean
+    pakaianLonggar: boolean
+    kehilanganBb: boolean
+    penurunanAsupan: boolean
+    lemahLelah: boolean
+    penyakitPerubahanMakan: boolean
+    kondisiKhusus: boolean
+    rujukAhliGizi: boolean
+}
+
+type NyeriEdukasiState = {
+    tampilkanPanelNyeri: boolean
+    keluhanNyeri: 'Tidak Nyeri' | 'Ada Nyeri'
+    skorNyeri: number
+    kebutuhanEdukasi: 'Tidak Ada' | 'Ada Kebutuhan'
+}
+
+type TindakanDiagnosaState = {
+    isOpen: boolean
+    uraianTindakan: string
+    catatanMasalah: string
+    kodeInput: string
+    diagnosisInput: string
+    daftarDiagnosa: DiagnosaKepItem[]
+}
+
+type PsikososialState = {
+    isOpen: boolean
+    emosi: 'Tenang' | 'Cemas' | 'Takut' | 'Marah' | 'Sedih'
+    kecenderunganBunuhDiri: boolean
+    masalahPerilaku: boolean
+    hubunganKeluargaBaik: boolean
+    tempatTinggal: 'Sendiri' | 'Keluarga' | 'Lainnya'
+    bimbinganSpiritual: boolean
+    bimbinganIbadah: boolean
+    nilaiKebudayaanKhusus: boolean
+    statusEkonomi: 'Baik' | 'Cukup' | 'Kurang'
+    riwayatGangguanJiwa: boolean
+    riwayatKeluargaGangguanJiwa: boolean
+}
+
+type SpiritualState = {
+    isOpen: boolean
+    baligh: boolean
+    halanganIbadah: boolean
+    thoharohBerwudhu: boolean
+    posisiSholat: 'Berdiri' | 'Duduk' | 'Berbaring'
+    diagnosisSpiritual: 'Bisa Melakukan Ibadah Standar' | 'Perlu Bimbingan' | 'Lainnya'
+    kondisiEmosionalBerat: boolean
+    hambatanThoharoh: boolean
+    hambatanIbadah: boolean
+    kebutuhanKonseling: boolean
+    faseTerminal: boolean
+    kondisiSekaratulMaut: boolean
+}
+
+type AsesmenLanjutanState = {
+    subAsesmenAktif: 'Kebidanan' | 'Neonatus' | 'Geriatri' | null
+}
+
+export default function AsesmenKeperawatanLengkapView() {
+    const [headerPasien, setHeaderPasien] = useState<HeaderPasienState>({
+        namaPasien: 'Pasien Tanpa Nama',
+        noRm: '135157',
+        umur: '25 Thn',
+        subJudul: 'Asesmen Awal Keperawatan · RJ',
+        triase: 'Triase Standar',
+        risikoTinggi: false,
+        riwayatPengobatan: false,
+        rekonsiliasiAktif: false,
+    })
+
+    const [pengkajian, setPengkajian] = useState<PengkajianKeperawatanState>({
+        keluhanUtama: '',
+        riwayatSekarang: '',
+        rpdList: [],
+        isAddingRpd: true,
+        rpdPenyakit: '',
+        rpdKeterangan: '',
+        rpkList: [],
+        isAddingRpk: false,
+        rpkPenyakit: '',
+        rpkKeterangan: '',
+        alergiList: [],
+        isAddingAlergi: false,
+        alergiNama: '',
+        alergiPemicu: '',
+        alergiKet: '',
+        metodeAnamnesa: 'Auto Anamnesa',
+        alatBantu: 'Tidak',
+        cacatAdl: 'Tidak',
+    })
+
+    const [risikoJatuh, setRisikoJatuh] = useState<RisikoJatuhState>({
+        pegangPenopang: false,
+        berjalanTidakSeimbang: false,
+        langkahPencegahan: '',
+    })
+
+    const [skriningGizi, setSkriningGizi] = useState<SkriningGiziState>({
+        terlihatKurus: false,
+        pakaianLonggar: false,
+        kehilanganBb: false,
+        penurunanAsupan: false,
+        lemahLelah: false,
+        penyakitPerubahanMakan: false,
+        kondisiKhusus: false,
+        rujukAhliGizi: false,
+    })
+
+    const [nyeriEdukasi, setNyeriEdukasi] = useState<NyeriEdukasiState>({
+        tampilkanPanelNyeri: false,
+        keluhanNyeri: 'Tidak Nyeri',
+        skorNyeri: 0,
+        kebutuhanEdukasi: 'Tidak Ada',
+    })
+
+    const [tindakanDiagnosa, setTindakanDiagnosa] = useState<TindakanDiagnosaState>({
+        isOpen: true,
+        uraianTindakan: 'Anamnesa',
+        catatanMasalah: '',
+        kodeInput: '-',
+        diagnosisInput: '',
+        daftarDiagnosa: [],
+    })
+
+    const [psikososial, setPsikososial] = useState<PsikososialState>({
+        isOpen: true,
+        emosi: 'Tenang',
+        kecenderunganBunuhDiri: false,
+        masalahPerilaku: false,
+        hubunganKeluargaBaik: true,
+        tempatTinggal: 'Keluarga',
+        bimbinganSpiritual: true,
+        bimbinganIbadah: true,
+        nilaiKebudayaanKhusus: false,
+        statusEkonomi: 'Baik',
+        riwayatGangguanJiwa: false,
+        riwayatKeluargaGangguanJiwa: false,
+    })
+
+    const [spiritual, setSpiritual] = useState<SpiritualState>({
+        isOpen: true,
+        baligh: true,
+        halanganIbadah: false,
+        thoharohBerwudhu: true,
+        posisiSholat: 'Berbaring',
+        diagnosisSpiritual: 'Bisa Melakukan Ibadah Standar',
+        kondisiEmosionalBerat: false,
+        hambatanThoharoh: false,
+        hambatanIbadah: false,
+        kebutuhanKonseling: false,
+        faseTerminal: false,
+        kondisiSekaratulMaut: false,
+    })
+
+    const [asesmenLanjutan, setAsesmenLanjutan] = useState<AsesmenLanjutanState>({
+        subAsesmenAktif: null,
+    })
+
+    const isBerisikoJatuh = risikoJatuh.pegangPenopang || risikoJatuh.berjalanTidakSeimbang
+
+    const skorGizi = [
+        skriningGizi.terlihatKurus,
+        skriningGizi.pakaianLonggar,
+        skriningGizi.kehilanganBb,
+        skriningGizi.penurunanAsupan,
+        skriningGizi.lemahLelah,
+        skriningGizi.penyakitPerubahanMakan,
+    ].filter(Boolean).length
+
+    const handleSimpanRpd = () => {
+        if (!pengkajian.rpdPenyakit.trim()) return
+        setPengkajian((prev) => ({
+            ...prev,
+            rpdList: [
+                ...prev.rpdList,
+                {
+                    id: crypto.randomUUID(),
+                    penyakit: prev.rpdPenyakit.trim(),
+                    keterangan: prev.rpdKeterangan.trim() || '-',
+                },
+            ],
+            rpdPenyakit: '',
+            rpdKeterangan: '',
+        }))
+    }
+
+    const handleSimpanRpk = () => {
+        if (!pengkajian.rpkPenyakit.trim()) return
+        setPengkajian((prev) => ({
+            ...prev,
+            rpkList: [
+                ...prev.rpkList,
+                {
+                    id: crypto.randomUUID(),
+                    penyakit: prev.rpkPenyakit.trim(),
+                    keterangan: prev.rpkKeterangan.trim() || '-',
+                },
+            ],
+            rpkPenyakit: '',
+            rpkKeterangan: '',
+            isAddingRpk: false,
+        }))
+    }
+
+    const handleSimpanAlergi = () => {
+        if (!pengkajian.alergiNama.trim()) return
+        setPengkajian((prev) => ({
+            ...prev,
+            alergiList: [
+                ...prev.alergiList,
+                {
+                    id: crypto.randomUUID(),
+                    alergiInfo: prev.alergiNama.trim(),
+                    pemicu: prev.alergiPemicu.trim() || '-',
+                    keterangan: prev.alergiKet.trim() || '-',
+                },
+            ],
+            alergiNama: '',
+            alergiPemicu: '',
+            alergiKet: '',
+            isAddingAlergi: false,
+        }))
+    }
+
+    const handleTarikSubjektifTerakhir = () => {
+        setPengkajian((prev) => ({
+            ...prev,
+            keluhanUtama: 'Nyeri ulu hati sejak 3 hari lalu disertai mual.',
+            riwayatSekarang: 'Keluhan muncul perlahan, memburuk setelah makan porsi besar atau makanan pedas/asam.',
+        }))
+    }
+
+    const handleToggleRisikoJatuh = (field: 'pegangPenopang' | 'berjalanTidakSeimbang', checked: boolean) => {
+        setRisikoJatuh((prev) => {
+            const next = { ...prev, [field]: checked }
+            const berisiko = next.pegangPenopang || next.berjalanTidakSeimbang
+            return {
+                ...next,
+                langkahPencegahan: berisiko
+                    ? prev.langkahPencegahan ||
+                      'Dekatkan bel panggil, pasang pengaman tempat tidur, orientasi lingkungan, dan dampingi saat mobilisasi.'
+                    : '',
+            }
+        })
+    }
+
+    const handleTambahDiagnosa = () => {
+        if (!tindakanDiagnosa.diagnosisInput.trim()) return
+        setTindakanDiagnosa((prev) => ({
+            ...prev,
+            daftarDiagnosa: [
+                ...prev.daftarDiagnosa,
+                {
+                    id: crypto.randomUUID(),
+                    kode: prev.kodeInput.trim() || '-',
+                    diagnosis: prev.diagnosisInput.trim(),
+                },
+            ],
+            kodeInput: '-',
+            diagnosisInput: '',
+        }))
+    }
+
+    const handleSimpanAsesmen = () => {
+        console.log({
+            headerPasien,
+            pengkajian,
+            risikoJatuh,
+            skriningGizi,
+            nyeriEdukasi,
+            tindakanDiagnosa,
+            psikososial,
+            spiritual,
+            asesmenLanjutan,
+        })
+    }
+
+    return (
+        <div className="space-y-3 text-xs">
+            {/* 0. HEADER IDENTITAS PASIEN & AKSI CEPAT */}
+            <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
+                <CardContent className="flex flex-wrap items-center justify-between gap-2 p-2">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                        <User className="size-4" />
+                        <div className="min-w-0 space-y-0.5">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="text-sm font-semibold text-foreground">{headerPasien.namaPasien}</span>
+                                <span className="font-mono text-[11px] font-semibold text-emerald-700">
+                                    RM: {headerPasien.noRm}
+                                </span>
+                                <span className="text-[11px] text-muted-foreground">{headerPasien.umur}</span>
+                                <Badge
+                                    variant="outline"
+                                    className="rounded-md border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700"
+                                >
+                                    {headerPasien.triase}
+                                </Badge>
+                            </div>
+                            <p className="text-[11px] text-muted-foreground">{headerPasien.subJudul}</p>
+                        </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex items-center gap-1.5">
+                            <Checkbox
+                                id="hdr-risiko-tinggi"
+                                checked={headerPasien.risikoTinggi}
+                                onCheckedChange={(v) =>
+                                    setHeaderPasien((prev) => ({ ...prev, risikoTinggi: v === true }))
+                                }
+                                className="cursor-pointer"
+                            />
+                            <Label htmlFor="hdr-risiko-tinggi" className="cursor-pointer text-xs font-medium">
+                                Risiko Tinggi
+                            </Label>
+                        </div>
+
+                        <div className="flex items-center gap-1.5">
+                            <Checkbox
+                                id="hdr-riwayat-pengobatan"
+                                checked={headerPasien.riwayatPengobatan}
+                                onCheckedChange={(v) =>
+                                    setHeaderPasien((prev) => ({ ...prev, riwayatPengobatan: v === true }))
+                                }
+                                className="cursor-pointer"
+                            />
+                            <Label htmlFor="hdr-riwayat-pengobatan" className="cursor-pointer text-xs font-medium">
+                                Riwayat Pengobatan
+                            </Label>
+                        </div>
+
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="xs"
+                            onClick={() =>
+                                setHeaderPasien((prev) => ({
+                                    ...prev,
+                                    rekonsiliasiAktif: !prev.rekonsiliasiAktif,
+                                }))
+                            }
+                            className={cn(
+                                'h-7 gap-1.5 bg-background px-2.5 text-xs font-medium',
+                                headerPasien.rekonsiliasiAktif &&
+                                    'border-emerald-500 bg-emerald-50/70 text-emerald-800',
+                            )}
+                        >
+                            <Pill className="size-3.5 text-emerald-700" />
+                            Rekonsiliasi Obat
+                        </Button>
+                    </div>
+                </CardContent>
+            </Card>
+
+            {/* 1. PENGKAJIAN KEPERAWATAN & RIWAYAT ALERGI */}
+            <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
+                <CardHeader className="flex flex-row items-start justify-between gap-2 px-2 py-2">
+                    <div className="flex items-start gap-2.5">
+                        <ClipboardCheck className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                        <div className="space-y-0.5">
+                            <CardTitle className="text-sm font-semibold">
+                                Pengkajian Keperawatan &amp; Riwayat Alergi
+                            </CardTitle>
+                            <CardDescription className="text-xs">
+                                Anamnesa subjektif, riwayat penyakit, alergi, dan status fungsional pasien
+                            </CardDescription>
+                        </div>
+                    </div>
+
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="xs"
+                        onClick={handleTarikSubjektifTerakhir}
+                        className="h-6 shrink-0 border-emerald-200/80 bg-emerald-50/70 px-2.5 text-[11px] font-medium text-emerald-700 hover:bg-emerald-100/70"
+                    >
+                        Subjektif Terakhir
+                    </Button>
+                </CardHeader>
+
+                <CardContent className="space-y-3 p-2 text-xs">
+                    <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+                        <div className="space-y-1.5 rounded-lg border bg-muted/30 p-3">
+                            <Label htmlFor="keluhan-utama" className="text-xs font-semibold">
+                                Keluhan Utama <span className="text-red-500">*</span>
+                            </Label>
+                            <Textarea
+                                id="keluhan-utama"
+                                value={pengkajian.keluhanUtama}
+                                onChange={(e) => setPengkajian((prev) => ({ ...prev, keluhanUtama: e.target.value }))}
+                                placeholder="Tuliskan keluhan utama pasien..."
+                                className="min-h-20 resize-y bg-background text-xs"
+                            />
+                        </div>
+
+                        <div className="space-y-1.5 rounded-lg border bg-muted/30 p-3">
+                            <Label htmlFor="riwayat-sekarang" className="text-xs font-semibold">
+                                Riwayat Penyakit Sekarang <span className="text-red-500">*</span>
+                            </Label>
+                            <Textarea
+                                id="riwayat-sekarang"
+                                value={pengkajian.riwayatSekarang}
+                                onChange={(e) =>
+                                    setPengkajian((prev) => ({ ...prev, riwayatSekarang: e.target.value }))
+                                }
+                                placeholder="Tuliskan kronologi riwayat penyakit sekarang..."
+                                className="min-h-20 resize-y bg-background text-xs"
+                            />
+                        </div>
+                    </div>
+
+                    <Separator />
+
+                    <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+                        {/* Riwayat Penyakit Dahulu */}
+                        <div className="space-y-2 rounded-lg border bg-muted/30 p-3">
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-semibold text-foreground">Riwayat Penyakit Dahulu</span>
+                                <div className="flex items-center gap-3">
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setPengkajian((prev) => ({
+                                                ...prev,
+                                                rpdList: [
+                                                    {
+                                                        id: 'rpd-1',
+                                                        penyakit: 'Gastritis Erosif',
+                                                        keterangan: 'Riwayat pengobatan rawat jalan 2025',
+                                                    },
+                                                ],
+                                            }))
+                                        }
+                                        className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-amber-700 hover:underline"
+                                    >
+                                        <ArrowDownToLine className="size-3" />
+                                        Tarik data
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setPengkajian((prev) => ({ ...prev, isAddingRpd: true }))}
+                                        className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-emerald-700 hover:underline"
+                                    >
+                                        <Plus className="size-3" />
+                                        Tambah
+                                    </button>
+                                </div>
+                            </div>
+
+                            {pengkajian.isAddingRpd && (
+                                <div className="flex flex-wrap items-center gap-1.5 rounded-md">
+                                    <Input
+                                        value={pengkajian.rpdPenyakit}
+                                        onChange={(e) =>
+                                            setPengkajian((prev) => ({ ...prev, rpdPenyakit: e.target.value }))
+                                        }
+                                        placeholder="Nama penyakit..."
+                                        className="h-7 min-w-36 flex-1 border-emerald-300/80 bg-background text-xs"
+                                    />
+                                    <Input
+                                        value={pengkajian.rpdKeterangan}
+                                        onChange={(e) =>
+                                            setPengkajian((prev) => ({ ...prev, rpdKeterangan: e.target.value }))
+                                        }
+                                        placeholder="Keterangan..."
+                                        className="h-7 min-w-36 flex-1 bg-background text-xs"
+                                    />
+                                    <Button
+                                        type="button"
+                                        size="xs"
+                                        onClick={handleSimpanRpd}
+                                        className="h-7 bg-primary px-2.5 text-[11px] text-white hover:bg-emerald-800"
+                                    >
+                                        Simpan
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="icon-xs"
+                                        onClick={() => setPengkajian((prev) => ({ ...prev, isAddingRpd: false }))}
+                                        aria-label="Tutup form RPD"
+                                        className="size-7 bg-background"
+                                    >
+                                        <X className="size-3.5" />
+                                    </Button>
+                                </div>
+                            )}
+
+                            <div className="overflow-hidden rounded-md border border-emerald-200/70 bg-background">
+                                <Table>
+                                    <TableHeader className="bg-emerald-50/60">
+                                        <TableRow className="hover:bg-transparent">
+                                            <TableHead className="h-8 px-3 text-xs font-semibold text-emerald-800">
+                                                Penyakit
+                                            </TableHead>
+                                            <TableHead className="h-8 px-3 text-xs font-semibold text-emerald-800">
+                                                Keterangan
+                                            </TableHead>
+                                            {pengkajian.rpdList.length > 0 && <TableHead className="h-8 w-8 px-1" />}
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {pengkajian.rpdList.length > 0 ? (
+                                            pengkajian.rpdList.map((item) => (
+                                                <TableRow key={item.id}>
+                                                    <TableCell className="px-3 py-2 text-xs font-medium">
+                                                        {item.penyakit}
+                                                    </TableCell>
+                                                    <TableCell className="px-3 py-2 text-xs text-muted-foreground">
+                                                        {item.keterangan}
+                                                    </TableCell>
+                                                    <TableCell className="px-1 py-2">
+                                                        <Button
+                                                            type="button"
+                                                            variant="ghost"
+                                                            size="icon-xs"
+                                                            onClick={() =>
+                                                                setPengkajian((prev) => ({
+                                                                    ...prev,
+                                                                    rpdList: prev.rpdList.filter(
+                                                                        (r) => r.id !== item.id,
+                                                                    ),
+                                                                }))
+                                                            }
+                                                            aria-label="Hapus riwayat"
+                                                        >
+                                                            <Trash2 className="size-3.5 text-muted-foreground" />
+                                                        </Button>
+                                                    </TableCell>
+                                                </TableRow>
+                                            ))
+                                        ) : (
+                                            <TableRow className="hover:bg-transparent">
+                                                <TableCell
+                                                    colSpan={2}
+                                                    className="py-5 text-center text-xs text-muted-foreground"
+                                                >
+                                                    Belum ada riwayat penyakit dahulu
+                                                </TableCell>
+                                            </TableRow>
+                                        )}
+                                    </TableBody>
+                                </Table>
+                            </div>
+                        </div>
+
+                        {/* Riwayat Penyakit Keluarga */}
+                        <div className="space-y-2 rounded-lg border bg-muted/30 p-3">
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-semibold text-foreground">Riwayat Penyakit Keluarga</span>
+                                <div className="flex items-center gap-3">
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setPengkajian((prev) => ({
+                                                ...prev,
+                                                rpkList: [
+                                                    {
+                                                        id: 'rpk-1',
+                                                        penyakit: 'Hipertensi',
+                                                        keterangan: 'Ayah kandung',
+                                                    },
+                                                ],
+                                            }))
+                                        }
+                                        className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-amber-700 hover:underline"
+                                    >
+                                        <ArrowDownToLine className="size-3" />
+                                        Tarik data
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setPengkajian((prev) => ({ ...prev, isAddingRpk: true }))}
+                                        className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-emerald-700 hover:underline"
+                                    >
+                                        <Plus className="size-3" />
+                                        Tambah
+                                    </button>
+                                </div>
+                            </div>
+
+                            {pengkajian.isAddingRpk && (
+                                <div className="flex flex-wrap items-center gap-1.5 rounded-md border border-emerald-200/80 bg-emerald-50/40 p-2">
+                                    <Input
+                                        value={pengkajian.rpkPenyakit}
+                                        onChange={(e) =>
+                                            setPengkajian((prev) => ({ ...prev, rpkPenyakit: e.target.value }))
+                                        }
+                                        placeholder="Nama penyakit..."
+                                        className="h-7 min-w-36 flex-1 bg-background text-xs"
+                                    />
+                                    <Input
+                                        value={pengkajian.rpkKeterangan}
+                                        onChange={(e) =>
+                                            setPengkajian((prev) => ({ ...prev, rpkKeterangan: e.target.value }))
+                                        }
+                                        placeholder="Keterangan..."
+                                        className="h-7 min-w-36 flex-1 bg-background text-xs"
+                                    />
+                                    <Button
+                                        type="button"
+                                        size="xs"
+                                        onClick={handleSimpanRpk}
+                                        className="h-7 bg-primary px-2.5 text-[11px] text-white hover:bg-emerald-800"
+                                    >
+                                        Simpan
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="icon-xs"
+                                        onClick={() => setPengkajian((prev) => ({ ...prev, isAddingRpk: false }))}
+                                        aria-label="Tutup form RPK"
+                                        className="size-7 bg-background"
+                                    >
+                                        <X className="size-3.5" />
+                                    </Button>
+                                </div>
+                            )}
+
+                            <div className="overflow-hidden rounded-md border border-emerald-200/70 bg-background">
+                                <Table>
+                                    <TableHeader className="bg-emerald-50/60">
+                                        <TableRow className="hover:bg-transparent">
+                                            <TableHead className="h-8 px-3 text-xs font-semibold text-emerald-800">
+                                                Penyakit
+                                            </TableHead>
+                                            <TableHead className="h-8 px-3 text-xs font-semibold text-emerald-800">
+                                                Keterangan
+                                            </TableHead>
+                                            {pengkajian.rpkList.length > 0 && <TableHead className="h-8 w-8 px-1" />}
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {pengkajian.rpkList.length > 0 ? (
+                                            pengkajian.rpkList.map((item) => (
+                                                <TableRow key={item.id}>
+                                                    <TableCell className="px-3 py-2 text-xs font-medium">
+                                                        {item.penyakit}
+                                                    </TableCell>
+                                                    <TableCell className="px-3 py-2 text-xs text-muted-foreground">
+                                                        {item.keterangan}
+                                                    </TableCell>
+                                                    <TableCell className="px-1 py-2">
+                                                        <Button
+                                                            type="button"
+                                                            variant="ghost"
+                                                            size="icon-xs"
+                                                            onClick={() =>
+                                                                setPengkajian((prev) => ({
+                                                                    ...prev,
+                                                                    rpkList: prev.rpkList.filter(
+                                                                        (r) => r.id !== item.id,
+                                                                    ),
+                                                                }))
+                                                            }
+                                                            aria-label="Hapus riwayat keluarga"
+                                                        >
+                                                            <Trash2 className="size-3.5 text-muted-foreground" />
+                                                        </Button>
+                                                    </TableCell>
+                                                </TableRow>
+                                            ))
+                                        ) : (
+                                            <TableRow className="hover:bg-transparent">
+                                                <TableCell
+                                                    colSpan={2}
+                                                    className="py-5 text-center text-xs text-muted-foreground"
+                                                >
+                                                    Belum ada riwayat penyakit keluarga
+                                                </TableCell>
+                                            </TableRow>
+                                        )}
+                                    </TableBody>
+                                </Table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+                        {/* Alergi dan Informasi Lain */}
+                        <div className="space-y-2 rounded-lg border bg-muted/30 p-3">
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-semibold text-foreground">Alergi dan Informasi Lain</span>
+                                <div className="flex items-center gap-3">
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setPengkajian((prev) => ({
+                                                ...prev,
+                                                alergiList: [
+                                                    {
+                                                        id: 'alergi-1',
+                                                        alergiInfo: 'Alergi Obat',
+                                                        pemicu: 'Amoxicillin',
+                                                        keterangan: 'Ruam kulit & gatal',
+                                                    },
+                                                ],
+                                            }))
+                                        }
+                                        className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-amber-700 hover:underline"
+                                    >
+                                        <ArrowDownToLine className="size-3" />
+                                        Tarik data
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setPengkajian((prev) => ({ ...prev, isAddingAlergi: true }))}
+                                        className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-emerald-700 hover:underline"
+                                    >
+                                        <Plus className="size-3" />
+                                        Tambah
+                                    </button>
+                                </div>
+                            </div>
+
+                            {pengkajian.isAddingAlergi && (
+                                <div className="flex flex-wrap items-center gap-1.5 rounded-md border border-emerald-200/80 bg-emerald-50/40 p-2">
+                                    <Input
+                                        value={pengkajian.alergiNama}
+                                        onChange={(e) =>
+                                            setPengkajian((prev) => ({ ...prev, alergiNama: e.target.value }))
+                                        }
+                                        placeholder="Alergi / Info..."
+                                        className="h-7 min-w-28 flex-1 bg-background text-xs"
+                                    />
+                                    <Input
+                                        value={pengkajian.alergiPemicu}
+                                        onChange={(e) =>
+                                            setPengkajian((prev) => ({ ...prev, alergiPemicu: e.target.value }))
+                                        }
+                                        placeholder="Pemicu..."
+                                        className="h-7 min-w-28 flex-1 bg-background text-xs"
+                                    />
+                                    <Input
+                                        value={pengkajian.alergiKet}
+                                        onChange={(e) =>
+                                            setPengkajian((prev) => ({ ...prev, alergiKet: e.target.value }))
+                                        }
+                                        placeholder="Keterangan..."
+                                        className="h-7 min-w-28 flex-1 bg-background text-xs"
+                                    />
+                                    <Button
+                                        type="button"
+                                        size="xs"
+                                        onClick={handleSimpanAlergi}
+                                        className="h-7 bg-primary px-2.5 text-[11px] text-white hover:bg-emerald-800"
+                                    >
+                                        Simpan
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="icon-xs"
+                                        onClick={() => setPengkajian((prev) => ({ ...prev, isAddingAlergi: false }))}
+                                        aria-label="Tutup form alergi"
+                                        className="size-7 bg-background"
+                                    >
+                                        <X className="size-3.5" />
+                                    </Button>
+                                </div>
+                            )}
+
+                            <div className="overflow-hidden rounded-md border border-emerald-200/70 bg-background">
+                                <Table>
+                                    <TableHeader className="bg-emerald-50/60">
+                                        <TableRow className="hover:bg-transparent">
+                                            <TableHead className="h-8 px-3 text-xs font-semibold text-emerald-800">
+                                                Alergi / Info
+                                            </TableHead>
+                                            <TableHead className="h-8 px-3 text-xs font-semibold text-emerald-800">
+                                                Pemicu
+                                            </TableHead>
+                                            <TableHead className="h-8 px-3 text-xs font-semibold text-emerald-800">
+                                                Keterangan
+                                            </TableHead>
+                                            {pengkajian.alergiList.length > 0 && <TableHead className="h-8 w-8 px-1" />}
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {pengkajian.alergiList.length > 0 ? (
+                                            pengkajian.alergiList.map((item) => (
+                                                <TableRow key={item.id}>
+                                                    <TableCell className="px-3 py-2 text-xs font-medium">
+                                                        {item.alergiInfo}
+                                                    </TableCell>
+                                                    <TableCell className="px-3 py-2 text-xs">{item.pemicu}</TableCell>
+                                                    <TableCell className="px-3 py-2 text-xs text-muted-foreground">
+                                                        {item.keterangan}
+                                                    </TableCell>
+                                                    <TableCell className="px-1 py-2">
+                                                        <Button
+                                                            type="button"
+                                                            variant="ghost"
+                                                            size="icon-xs"
+                                                            onClick={() =>
+                                                                setPengkajian((prev) => ({
+                                                                    ...prev,
+                                                                    alergiList: prev.alergiList.filter(
+                                                                        (r) => r.id !== item.id,
+                                                                    ),
+                                                                }))
+                                                            }
+                                                            aria-label="Hapus alergi"
+                                                        >
+                                                            <Trash2 className="size-3.5 text-muted-foreground" />
+                                                        </Button>
+                                                    </TableCell>
+                                                </TableRow>
+                                            ))
+                                        ) : (
+                                            <TableRow className="hover:bg-transparent">
+                                                <TableCell
+                                                    colSpan={3}
+                                                    className="py-5 text-center text-xs text-muted-foreground"
+                                                >
+                                                    Belum ada catatan alergi atau informasi lain
+                                                </TableCell>
+                                            </TableRow>
+                                        )}
+                                    </TableBody>
+                                </Table>
+                            </div>
+                        </div>
+
+                        {/* Metode Anamnesa */}
+                        <div className="space-y-2 rounded-lg border bg-muted/30 p-3">
+                            <span className="block text-xs font-semibold text-foreground">Metode Anamnesa</span>
+                            <div className="inline-flex items-center gap-1 rounded-md border border-emerald-200/70 bg-emerald-50/40 p-1">
+                                {(['Auto Anamnesa', 'Allo Anamnesa'] as const).map((metode) => {
+                                    const active = pengkajian.metodeAnamnesa === metode
+                                    return (
+                                        <button
+                                            key={metode}
+                                            type="button"
+                                            onClick={() =>
+                                                setPengkajian((prev) => ({ ...prev, metodeAnamnesa: metode }))
+                                            }
+                                            className={cn(
+                                                'cursor-pointer rounded px-2.5 py-1 text-xs transition-colors',
+                                                active
+                                                    ? 'border border-border bg-background font-semibold text-foreground shadow-2xs'
+                                                    : 'font-medium text-muted-foreground hover:text-foreground',
+                                            )}
+                                        >
+                                            {metode}
+                                        </button>
+                                    )
+                                })}
+                            </div>
+                        </div>
+                    </div>
+
+                    <Separator />
+
+                    <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+                        {/* Alat Bantu */}
+                        <div className="space-y-2 rounded-lg border bg-muted/30 p-3">
+                            <span className="block text-xs font-semibold text-foreground">Alat Bantu</span>
+                            <div className="grid grid-cols-3 gap-1 rounded-md border border-emerald-200/70 bg-emerald-50/40 p-1">
+                                {(['Tidak', 'Tongkat', 'Kursi Roda'] as const).map((item) => {
+                                    const active = pengkajian.alatBantu === item
+                                    return (
+                                        <button
+                                            key={item}
+                                            type="button"
+                                            onClick={() => setPengkajian((prev) => ({ ...prev, alatBantu: item }))}
+                                            className={cn(
+                                                'cursor-pointer rounded py-1 text-center text-xs transition-colors',
+                                                active
+                                                    ? 'border border-border bg-background font-semibold text-foreground shadow-2xs'
+                                                    : 'font-medium text-muted-foreground hover:text-foreground',
+                                            )}
+                                        >
+                                            {item}
+                                        </button>
+                                    )
+                                })}
+                            </div>
+                        </div>
+
+                        {/* Cacat Tubuh & Status Fungsional (ADL) */}
+                        <div className="space-y-2 rounded-lg border bg-muted/30 p-3">
+                            <span className="block text-xs font-semibold text-foreground">
+                                Cacat Tubuh &amp; Status Fungsional (ADL)
+                            </span>
+                            <div className="flex flex-wrap items-center gap-2">
+                                <div className="inline-flex items-center gap-1 rounded-md border border-emerald-200/70 bg-emerald-50/40 p-1">
+                                    {(['Tidak', 'Ada'] as const).map((opsi) => {
+                                        const active = pengkajian.cacatAdl === opsi
+                                        return (
+                                            <button
+                                                key={opsi}
+                                                type="button"
+                                                onClick={() => setPengkajian((prev) => ({ ...prev, cacatAdl: opsi }))}
+                                                className={cn(
+                                                    'cursor-pointer rounded px-2.5 py-1 text-xs transition-colors',
+                                                    active
+                                                        ? 'border border-border bg-background font-semibold text-foreground shadow-2xs'
+                                                        : 'font-medium text-muted-foreground hover:text-foreground',
+                                                )}
+                                            >
+                                                {opsi}
+                                            </button>
+                                        )
+                                    })}
+                                </div>
+
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="xs"
+                                    className="h-7 border-emerald-200/80 bg-emerald-50/70 px-2.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100/70"
+                                >
+                                    Isi ADL
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
+                </CardContent>
+            </Card>
+
+            {/* 2. RISIKO JATUH DEWASA & SKRINING GIZI */}
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+                {/* Risiko Jatuh Dewasa */}
+                <Card className="flex min-w-0 flex-col gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
+                    <CardHeader className="flex flex-row items-start justify-between gap-2 px-2 py-2">
+                        <div className="flex items-start gap-2.5">
+                            <ShieldAlert className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                            <div className="space-y-0.5">
+                                <CardTitle className="text-sm font-semibold">
+                                    Risiko Jatuh Dewasa (Get Up and Go)
+                                </CardTitle>
+                                <CardDescription className="text-xs">
+                                    Penilaian risiko jatuh otomatis mengisi langkah pencegahan
+                                </CardDescription>
+                            </div>
+                        </div>
+
+                        <Badge
+                            variant="outline"
+                            className={cn(
+                                'shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium',
+                                isBerisikoJatuh
+                                    ? 'border-red-200 bg-red-50 text-red-700'
+                                    : 'border-emerald-200 bg-emerald-50 text-emerald-700',
+                            )}
+                        >
+                            {isBerisikoJatuh ? 'Berisiko' : 'Tidak Berisiko'}
+                        </Badge>
+                    </CardHeader>
+
+                    <CardContent className="flex flex-1 flex-col justify-between gap-3 p-2">
+                        <div className="space-y-2.5 rounded-lg border bg-muted/30 p-3 leading-relaxed">
+                            <div className="flex items-start gap-2">
+                                <Checkbox
+                                    id="rj-penopang"
+                                    checked={risikoJatuh.pegangPenopang}
+                                    onCheckedChange={(v) => handleToggleRisikoJatuh('pegangPenopang', v === true)}
+                                    className="mt-0.5 cursor-pointer"
+                                />
+                                <Label htmlFor="rj-penopang" className="cursor-pointer text-xs font-normal">
+                                    Apakah pasien memegang pinggiran kursi/meja/benda lain sebagai penopang saat akan
+                                    duduk?
+                                </Label>
+                            </div>
+
+                            <div className="flex items-start gap-2">
+                                <Checkbox
+                                    id="rj-seimbang"
+                                    checked={risikoJatuh.berjalanTidakSeimbang}
+                                    onCheckedChange={(v) =>
+                                        handleToggleRisikoJatuh('berjalanTidakSeimbang', v === true)
+                                    }
+                                    className="mt-0.5 cursor-pointer"
+                                />
+                                <Label htmlFor="rj-seimbang" className="cursor-pointer text-xs font-normal">
+                                    Cara berjalan pasien saat akan duduk di kursi. Apakah pasien tampak tidak
+                                    seimbang/sempoyongan/limbung?
+                                </Label>
+                            </div>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-200/80 bg-emerald-50/40 p-3">
+                            <div className="space-y-0.5">
+                                <p className="font-semibold text-emerald-900">Kesimpulan Risiko Jatuh</p>
+                                <p className="text-[11px] text-emerald-800/80">
+                                    {isBerisikoJatuh
+                                        ? 'Ditemukan indikasi risiko jatuh, langkah pencegahan diaktifkan.'
+                                        : 'Tidak ditemukan indikasi risiko jatuh saat pengkajian awal.'}
+                                </p>
+                            </div>
+                            <Badge
+                                variant="outline"
+                                className={cn(
+                                    'shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium',
+                                    isBerisikoJatuh
+                                        ? 'border-red-200 bg-red-50 text-red-700'
+                                        : 'border-emerald-200 bg-background text-emerald-700',
+                                )}
+                            >
+                                {isBerisikoJatuh ? 'Berisiko' : 'Tidak Berisiko'}
+                            </Badge>
+                        </div>
+                    </CardContent>
+                </Card>
+
+                {/* Skrining Gizi pada Dewasa */}
+                <Card className="flex min-w-0 flex-col gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
+                    <CardHeader className="flex flex-row items-start justify-between gap-2 px-2 py-2">
+                        <div className="flex items-start gap-2.5">
+                            <Stethoscope className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                            <div className="space-y-0.5">
+                                <CardTitle className="text-sm font-semibold">Skrining Gizi pada Dewasa</CardTitle>
+                                <CardDescription className="text-xs">
+                                    Kriteria penilaian gizi pasien usia 17 tahun ke atas
+                                </CardDescription>
+                            </div>
+                        </div>
+
+                        <Badge
+                            variant="outline"
+                            className="shrink-0 rounded-md border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700"
+                        >
+                            Skor: {skorGizi}
+                        </Badge>
+                    </CardHeader>
+
+                    <CardContent className="flex flex-1 flex-col gap-2.5 p-2">
+                        <div className="space-y-2 rounded-lg border bg-muted/30 p-3 leading-relaxed">
+                            {(
+                                [
+                                    ['terlihatKurus', 'Apakah pasien terlihat kurus?'],
+                                    ['pakaianLonggar', 'Apakah pakaian anda terasa lebih longgar?'],
+                                    [
+                                        'kehilanganBb',
+                                        'Apakah akhir-akhir ini anda kehilangan berat badan secara tidak sengaja (3-6 bulan terakhir)?',
+                                    ],
+                                    [
+                                        'penurunanAsupan',
+                                        'Apakah anda mengalami penurunan asupan makan selama 1 minggu terakhir?',
+                                    ],
+                                    ['lemahLelah', 'Apakah anda merasakan lemah, lelah, tidak bertenaga?'],
+                                    [
+                                        'penyakitPerubahanMakan',
+                                        'Apakah anda menderita penyakit yang mengakibatkan adanya perubahan jumlah/jenis makanan yang anda makan?',
+                                    ],
+                                ] as const
+                            ).map(([key, text]) => (
+                                <div key={key} className="flex items-start gap-2">
+                                    <Checkbox
+                                        id={`gizi-${key}`}
+                                        checked={skriningGizi[key]}
+                                        onCheckedChange={(v) =>
+                                            setSkriningGizi((prev) => ({ ...prev, [key]: v === true }))
+                                        }
+                                        className="mt-0.5 cursor-pointer"
+                                    />
+                                    <Label htmlFor={`gizi-${key}`} className="cursor-pointer text-xs font-normal">
+                                        {text}
+                                    </Label>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-200/80 bg-emerald-50/40 p-3">
+                            <div className="space-y-0.5">
+                                <p className="font-semibold text-emerald-900">
+                                    {skorGizi >= 2 ? 'Pasien berisiko malnutrisi' : 'Pasien tidak berisiko malnutrisi'}
+                                </p>
+                                <p className="text-[11px] text-emerald-800/80">
+                                    {skorGizi >= 2
+                                        ? 'Disarankan rujuk ke ahli gizi untuk asesmen gizi lanjutan.'
+                                        : 'Pasien tidak beresiko malnutrisi, tidak dirujuk ahli gizi untuk dilanjutkan asesmen gizi'}
+                                </p>
+                            </div>
+                            <Badge
+                                variant="outline"
+                                className="shrink-0 rounded-md border-emerald-200 bg-background px-2 py-0.5 text-[11px] font-medium text-emerald-700"
+                            >
+                                {skorGizi >= 2 ? 'Perlu Perhatian' : 'Aman'}
+                            </Badge>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-4 px-1">
+                            <div className="flex items-center gap-2">
+                                <Checkbox
+                                    id="gizi-khusus"
+                                    checked={skriningGizi.kondisiKhusus}
+                                    onCheckedChange={(v) =>
+                                        setSkriningGizi((prev) => ({ ...prev, kondisiKhusus: v === true }))
+                                    }
+                                    className="cursor-pointer"
+                                />
+                                <Label htmlFor="gizi-khusus" className="cursor-pointer text-xs font-normal">
+                                    Pasien Kondisi Khusus
+                                </Label>
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                                <Checkbox
+                                    id="gizi-rujuk"
+                                    checked={skriningGizi.rujukAhliGizi}
+                                    onCheckedChange={(v) =>
+                                        setSkriningGizi((prev) => ({ ...prev, rujukAhliGizi: v === true }))
+                                    }
+                                    className="cursor-pointer"
+                                />
+                                <Label htmlFor="gizi-rujuk" className="cursor-pointer text-xs font-normal">
+                                    Rekomendasi Rujuk Ahli Gizi
+                                </Label>
+                            </div>
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
+
+            {/* 3. PENGKAJIAN NYERI & KEBUTUHAN EDUKASI */}
+            <PengkajianNyeriEdukasiSection />
+
+            {/* 4. TINDAKAN KEPERAWATAN MANDIRI & DIAGNOSA KEPERAWATAN */}
+            <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
+                <CardHeader className="flex flex-row items-center justify-between gap-2 px-2 py-2">
+                    <div className="flex items-center gap-2">
+                        <CardTitle className="text-sm font-semibold">
+                            Tindakan Keperawatan Mandiri &amp; Diagnosa Keperawatan
+                        </CardTitle>
+                        <Badge
+                            variant="outline"
+                            className="rounded-md border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700"
+                        >
+                            {tindakanDiagnosa.daftarDiagnosa.length} Diagnosa
+                        </Badge>
+                    </div>
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-xs"
+                        onClick={() => setTindakanDiagnosa((prev) => ({ ...prev, isOpen: !prev.isOpen }))}
+                        aria-label="Toggle Tindakan & Diagnosa"
+                    >
+                        {tindakanDiagnosa.isOpen ? (
+                            <ChevronUp className="size-4 text-muted-foreground" />
+                        ) : (
+                            <ChevronDown className="size-4 text-muted-foreground" />
+                        )}
+                    </Button>
+                </CardHeader>
+
+                {tindakanDiagnosa.isOpen && (
+                    <CardContent className="grid grid-cols-1 gap-3 p-2 lg:grid-cols-2">
+                        <div className="space-y-2.5 rounded-lg border bg-muted/30 p-3">
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="font-semibold text-foreground">Tindakan Keperawatan Mandiri</span>
+                                <span className="text-[11px] text-muted-foreground">
+                                    Rencana tindakan mandiri perawat dan catatan masalah
+                                </span>
+                            </div>
+
+                            <div className="space-y-1">
+                                <Label htmlFor="uraian-tindakan" className="text-xs font-medium">
+                                    Uraian Tindakan Keperawatan Mandiri
+                                </Label>
+                                <Textarea
+                                    id="uraian-tindakan"
+                                    value={tindakanDiagnosa.uraianTindakan}
+                                    onChange={(e) =>
+                                        setTindakanDiagnosa((prev) => ({ ...prev, uraianTindakan: e.target.value }))
+                                    }
+                                    className="min-h-20 bg-background text-xs"
+                                />
+                            </div>
+
+                            <div className="space-y-1">
+                                <Label htmlFor="catatan-masalah" className="text-xs font-medium">
+                                    Catatan Masalah Keperawatan (Text19)
+                                </Label>
+                                <Input
+                                    id="catatan-masalah"
+                                    value={tindakanDiagnosa.catatanMasalah}
+                                    onChange={(e) =>
+                                        setTindakanDiagnosa((prev) => ({ ...prev, catatanMasalah: e.target.value }))
+                                    }
+                                    placeholder="Catatan tambahan masalah keperawatan..."
+                                    className="h-8 bg-background text-xs"
+                                />
+                            </div>
+                        </div>
+
+                        <div className="space-y-2.5 rounded-lg border bg-muted/30 p-3">
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="font-semibold text-foreground">Diagnosa Keperawatan</span>
+                                <span className="text-[11px] text-muted-foreground">
+                                    Pencarian master diagnosa keperawatan (SDKI)
+                                </span>
+                            </div>
+
+                            <div className="flex flex-wrap items-end gap-2">
+                                <div className="w-20 space-y-1">
+                                    <Label htmlFor="kode-sdki" className="text-xs font-medium">
+                                        Kode
+                                    </Label>
+                                    <Input
+                                        id="kode-sdki"
+                                        value={tindakanDiagnosa.kodeInput}
+                                        onChange={(e) =>
+                                            setTindakanDiagnosa((prev) => ({ ...prev, kodeInput: e.target.value }))
+                                        }
+                                        className="h-8 bg-background text-xs"
+                                    />
+                                </div>
+                                <div className="min-w-44 flex-1 space-y-1">
+                                    <Label htmlFor="nama-sdki" className="text-xs font-medium">
+                                        Diagnosis
+                                    </Label>
+                                    <Input
+                                        id="nama-sdki"
+                                        value={tindakanDiagnosa.diagnosisInput}
+                                        onChange={(e) =>
+                                            setTindakanDiagnosa((prev) => ({
+                                                ...prev,
+                                                diagnosisInput: e.target.value,
+                                            }))
+                                        }
+                                        placeholder="Ketik nama atau kode diagnosa..."
+                                        className="h-8 bg-background text-xs"
+                                    />
+                                </div>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="xs"
+                                    onClick={handleTambahDiagnosa}
+                                    className="h-8 border-emerald-200/80 bg-emerald-50/70 px-2.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100/70"
+                                >
+                                    + Tambah
+                                </Button>
+                            </div>
+
+                            <div className="overflow-hidden rounded-md border border-emerald-200/70 bg-background">
+                                <Table>
+                                    <TableHeader className="bg-emerald-50/60">
+                                        <TableRow className="hover:bg-transparent">
+                                            <TableHead className="h-8 px-3 text-xs font-semibold text-emerald-800">
+                                                Kode
+                                            </TableHead>
+                                            <TableHead className="h-8 px-3 text-xs font-semibold text-emerald-800">
+                                                Diagnosis
+                                            </TableHead>
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {tindakanDiagnosa.daftarDiagnosa.length > 0 ? (
+                                            tindakanDiagnosa.daftarDiagnosa.map((item) => (
+                                                <TableRow key={item.id}>
+                                                    <TableCell className="px-3 py-2 font-mono text-xs">
+                                                        {item.kode}
+                                                    </TableCell>
+                                                    <TableCell className="px-3 py-2 text-xs">
+                                                        {item.diagnosis}
+                                                    </TableCell>
+                                                </TableRow>
+                                            ))
+                                        ) : (
+                                            <TableRow className="hover:bg-transparent">
+                                                <TableCell
+                                                    colSpan={2}
+                                                    className="py-5 text-center text-xs text-muted-foreground"
+                                                >
+                                                    Belum ada diagnosa keperawatan yang dipilih
+                                                </TableCell>
+                                            </TableRow>
+                                        )}
+                                    </TableBody>
+                                </Table>
+                            </div>
+                        </div>
+                    </CardContent>
+                )}
+            </Card>
+
+            {/* 5. ASESMEN PSIKOLOGIS & STATUS PSIKOSOSIAL EKONOMI */}
+            <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
+                <CardHeader className="flex flex-row items-center justify-between gap-2 px-2 py-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Brain className="size-4 shrink-0 text-muted-foreground" />
+                        <CardTitle className="text-sm font-semibold">
+                            Asesmen Psikologis &amp; Status Psikososial Ekonomi
+                        </CardTitle>
+                        <Badge
+                            variant="outline"
+                            className="rounded-md border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700"
+                        >
+                            Emosi: {psikososial.emosi} · Ekonomi: {psikososial.statusEkonomi}
+                        </Badge>
+                    </div>
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-xs"
+                        onClick={() => setPsikososial((prev) => ({ ...prev, isOpen: !prev.isOpen }))}
+                        aria-label="Toggle Asesmen Psikososial"
+                    >
+                        {psikososial.isOpen ? (
+                            <ChevronUp className="size-4 text-muted-foreground" />
+                        ) : (
+                            <ChevronDown className="size-4 text-muted-foreground" />
+                        )}
+                    </Button>
+                </CardHeader>
+
+                {psikososial.isOpen && (
+                    <CardContent className="grid grid-cols-1 gap-3 p-2 lg:grid-cols-2">
+                        <div className="space-y-3 rounded-lg border bg-muted/30 p-3">
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="font-semibold text-foreground">Asesmen Psikologis</span>
+                                <span className="text-[11px] text-muted-foreground">
+                                    Kondisi emosional dan risiko perilaku pasien
+                                </span>
+                            </div>
+
+                            <div className="space-y-1.5">
+                                <span className="block text-xs font-medium">Status Emosional Saat Ini</span>
+                                <div className="grid grid-cols-5 gap-1 rounded-md border border-emerald-200/70 bg-emerald-50/40 p-1">
+                                    {(['Tenang', 'Cemas', 'Takut', 'Marah', 'Sedih'] as const).map((emosi) => (
+                                        <button
+                                            key={emosi}
+                                            type="button"
+                                            onClick={() => setPsikososial((prev) => ({ ...prev, emosi }))}
+                                            className={cn(
+                                                'cursor-pointer rounded py-1 text-center text-xs transition-colors',
+                                                psikososial.emosi === emosi
+                                                    ? 'border border-border bg-background font-semibold text-foreground shadow-2xs'
+                                                    : 'font-medium text-muted-foreground hover:text-foreground',
+                                            )}
+                                        >
+                                            {emosi}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="space-y-2 pt-1">
+                                <div className="flex items-center gap-2">
+                                    <Checkbox
+                                        id="psiko-bunuh-diri"
+                                        checked={psikososial.kecenderunganBunuhDiri}
+                                        onCheckedChange={(v) =>
+                                            setPsikososial((prev) => ({ ...prev, kecenderunganBunuhDiri: v === true }))
+                                        }
+                                        className="cursor-pointer"
+                                    />
+                                    <Label htmlFor="psiko-bunuh-diri" className="cursor-pointer text-xs font-normal">
+                                        Kecenderungan Bunuh Diri
+                                    </Label>
+                                </div>
+
+                                <div className="flex items-center gap-2">
+                                    <Checkbox
+                                        id="psiko-perilaku"
+                                        checked={psikososial.masalahPerilaku}
+                                        onCheckedChange={(v) =>
+                                            setPsikososial((prev) => ({ ...prev, masalahPerilaku: v === true }))
+                                        }
+                                        className="cursor-pointer"
+                                    />
+                                    <Label htmlFor="psiko-perilaku" className="cursor-pointer text-xs font-normal">
+                                        Masalah Perilaku
+                                    </Label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="space-y-3 rounded-lg border bg-muted/30 p-3">
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="font-semibold text-foreground">Status Psikososial dan Ekonomi</span>
+                                <span className="text-[11px] text-muted-foreground">
+                                    Dukungan sosial, lingkungan tempat tinggal, dan ekonomi pasien
+                                </span>
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                                <Checkbox
+                                    id="sosial-keluarga-baik"
+                                    checked={psikososial.hubunganKeluargaBaik}
+                                    onCheckedChange={(v) =>
+                                        setPsikososial((prev) => ({ ...prev, hubunganKeluargaBaik: v === true }))
+                                    }
+                                    className="cursor-pointer"
+                                />
+                                <Label htmlFor="sosial-keluarga-baik" className="cursor-pointer text-xs font-normal">
+                                    Hubungan pasien dengan keluarga baik
+                                </Label>
+                            </div>
+
+                            <div className="space-y-1.5">
+                                <span className="block text-xs font-medium">Tempat Tinggal</span>
+                                <div className="inline-flex items-center gap-1 rounded-md border border-emerald-200/70 bg-emerald-50/40 p-1">
+                                    {(['Sendiri', 'Keluarga', 'Lainnya'] as const).map((tempat) => (
+                                        <button
+                                            key={tempat}
+                                            type="button"
+                                            onClick={() =>
+                                                setPsikososial((prev) => ({ ...prev, tempatTinggal: tempat }))
+                                            }
+                                            className={cn(
+                                                'cursor-pointer rounded px-2.5 py-1 text-xs transition-colors',
+                                                psikososial.tempatTinggal === tempat
+                                                    ? 'border border-border bg-background font-semibold text-foreground shadow-2xs'
+                                                    : 'font-medium text-muted-foreground hover:text-foreground',
+                                            )}
+                                        >
+                                            {tempat}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="space-y-2">
+                                <div className="flex items-center gap-2">
+                                    <Checkbox
+                                        id="sosial-spiritual"
+                                        checked={psikososial.bimbinganSpiritual}
+                                        onCheckedChange={(v) =>
+                                            setPsikososial((prev) => ({ ...prev, bimbinganSpiritual: v === true }))
+                                        }
+                                        className="cursor-pointer"
+                                    />
+                                    <Label htmlFor="sosial-spiritual" className="cursor-pointer text-xs font-normal">
+                                        Bimbingan Spiritual: Motivasi Kesembuhan
+                                    </Label>
+                                </div>
+
+                                <div className="flex items-center gap-2">
+                                    <Checkbox
+                                        id="sosial-ibadah"
+                                        checked={psikososial.bimbinganIbadah}
+                                        onCheckedChange={(v) =>
+                                            setPsikososial((prev) => ({ ...prev, bimbinganIbadah: v === true }))
+                                        }
+                                        className="cursor-pointer"
+                                    />
+                                    <Label htmlFor="sosial-ibadah" className="cursor-pointer text-xs font-normal">
+                                        Bimbingan Ibadah
+                                    </Label>
+                                </div>
+
+                                <div className="flex items-center gap-2">
+                                    <Checkbox
+                                        id="sosial-budaya"
+                                        checked={psikososial.nilaiKebudayaanKhusus}
+                                        onCheckedChange={(v) =>
+                                            setPsikososial((prev) => ({ ...prev, nilaiKebudayaanKhusus: v === true }))
+                                        }
+                                        className="cursor-pointer"
+                                    />
+                                    <Label htmlFor="sosial-budaya" className="cursor-pointer text-xs font-normal">
+                                        Ada Nilai Keyakinan / Kebudayaan Khusus
+                                    </Label>
+                                </div>
+                            </div>
+
+                            <div className="space-y-1.5">
+                                <span className="block text-xs font-medium">Status Ekonomi</span>
+                                <div className="grid grid-cols-3 gap-1 rounded-md border border-emerald-200/70 bg-emerald-50/40 p-1">
+                                    {(['Baik', 'Cukup', 'Kurang'] as const).map((ekonomi) => (
+                                        <button
+                                            key={ekonomi}
+                                            type="button"
+                                            onClick={() =>
+                                                setPsikososial((prev) => ({ ...prev, statusEkonomi: ekonomi }))
+                                            }
+                                            className={cn(
+                                                'cursor-pointer rounded py-1 text-center text-xs transition-colors',
+                                                psikososial.statusEkonomi === ekonomi
+                                                    ? 'border border-border bg-background font-semibold text-foreground shadow-2xs'
+                                                    : 'font-medium text-muted-foreground hover:text-foreground',
+                                            )}
+                                        >
+                                            {ekonomi}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-4 pt-1">
+                                <div className="flex items-center gap-2">
+                                    <Checkbox
+                                        id="jiwa-diri"
+                                        checked={psikososial.riwayatGangguanJiwa}
+                                        onCheckedChange={(v) =>
+                                            setPsikososial((prev) => ({ ...prev, riwayatGangguanJiwa: v === true }))
+                                        }
+                                        className="cursor-pointer"
+                                    />
+                                    <Label htmlFor="jiwa-diri" className="cursor-pointer text-xs font-normal">
+                                        Riwayat Gangguan Jiwa
+                                    </Label>
+                                </div>
+
+                                <div className="flex items-center gap-2">
+                                    <Checkbox
+                                        id="jiwa-keluarga"
+                                        checked={psikososial.riwayatKeluargaGangguanJiwa}
+                                        onCheckedChange={(v) =>
+                                            setPsikososial((prev) => ({
+                                                ...prev,
+                                                riwayatKeluargaGangguanJiwa: v === true,
+                                            }))
+                                        }
+                                        className="cursor-pointer"
+                                    />
+                                    <Label htmlFor="jiwa-keluarga" className="cursor-pointer text-xs font-normal">
+                                        Riwayat Keluarga Gangguan Jiwa
+                                    </Label>
+                                </div>
+                            </div>
+                        </div>
+                    </CardContent>
+                )}
+            </Card>
+
+            {/* 6. PENGKAJIAN SPIRITUAL & ASESMEN SPIRITUAL TAMBAHAN */}
+            <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
+                <CardHeader className="flex flex-row items-center justify-between gap-2 px-2 py-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <HeartHandshake className="size-4 shrink-0 text-muted-foreground" />
+                        <CardTitle className="text-sm font-semibold">
+                            Pengkajian Spiritual &amp; Asesmen Spiritual Tambahan
+                        </CardTitle>
+                        <Badge
+                            variant="outline"
+                            className="rounded-md border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700"
+                        >
+                            Sholat: {spiritual.posisiSholat} · {spiritual.thoharohBerwudhu ? 'Berwudhu' : 'Tayamum'}
+                        </Badge>
+                    </div>
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-xs"
+                        onClick={() => setSpiritual((prev) => ({ ...prev, isOpen: !prev.isOpen }))}
+                        aria-label="Toggle Pengkajian Spiritual"
+                    >
+                        {spiritual.isOpen ? (
+                            <ChevronUp className="size-4 text-muted-foreground" />
+                        ) : (
+                            <ChevronDown className="size-4 text-muted-foreground" />
+                        )}
+                    </Button>
+                </CardHeader>
+
+                {spiritual.isOpen && (
+                    <CardContent className="grid grid-cols-1 gap-3 p-2 lg:grid-cols-2">
+                        <div className="space-y-3 rounded-lg border bg-muted/30 p-3">
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="font-semibold text-foreground">Pengkajian Spiritual</span>
+                                <span className="text-[11px] text-muted-foreground">
+                                    Kemampuan ibadah dan diagnosis kebutuhan spiritual
+                                </span>
+                            </div>
+
+                            <div className="space-y-2">
+                                <div className="flex items-center gap-2">
+                                    <Checkbox
+                                        id="spr-baligh"
+                                        checked={spiritual.baligh}
+                                        onCheckedChange={(v) =>
+                                            setSpiritual((prev) => ({ ...prev, baligh: v === true }))
+                                        }
+                                        className="cursor-pointer"
+                                    />
+                                    <Label htmlFor="spr-baligh" className="cursor-pointer text-xs font-normal">
+                                        Baligh
+                                    </Label>
+                                </div>
+
+                                <div className="flex items-center gap-2">
+                                    <Checkbox
+                                        id="spr-halangan"
+                                        checked={spiritual.halanganIbadah}
+                                        onCheckedChange={(v) =>
+                                            setSpiritual((prev) => ({ ...prev, halanganIbadah: v === true }))
+                                        }
+                                        className="cursor-pointer"
+                                    />
+                                    <Label htmlFor="spr-halangan" className="cursor-pointer text-xs font-normal">
+                                        Halangan Ibadah
+                                    </Label>
+                                </div>
+
+                                <div className="flex items-center gap-2">
+                                    <Checkbox
+                                        id="spr-wudhu"
+                                        checked={spiritual.thoharohBerwudhu}
+                                        onCheckedChange={(v) =>
+                                            setSpiritual((prev) => ({ ...prev, thoharohBerwudhu: v === true }))
+                                        }
+                                        className="cursor-pointer"
+                                    />
+                                    <Label htmlFor="spr-wudhu" className="cursor-pointer text-xs font-normal">
+                                        Thoharoh dengan Berwudhu (Tidak dicentang = Tayamum)
+                                    </Label>
+                                </div>
+                            </div>
+
+                            <div className="space-y-1.5">
+                                <span className="block text-xs font-medium">Posisi Sholat</span>
+                                <div className="grid grid-cols-3 gap-1 rounded-md border border-emerald-200/70 bg-emerald-50/40 p-1">
+                                    {(['Berdiri', 'Duduk', 'Berbaring'] as const).map((posisi) => (
+                                        <button
+                                            key={posisi}
+                                            type="button"
+                                            onClick={() => setSpiritual((prev) => ({ ...prev, posisiSholat: posisi }))}
+                                            className={cn(
+                                                'cursor-pointer rounded py-1 text-center text-xs transition-colors',
+                                                spiritual.posisiSholat === posisi
+                                                    ? 'border border-border bg-background font-semibold text-foreground shadow-2xs'
+                                                    : 'font-medium text-muted-foreground hover:text-foreground',
+                                            )}
+                                        >
+                                            {posisi}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="space-y-1.5">
+                                <span className="block text-xs font-medium">Diagnosis Spiritual</span>
+                                <div className="space-y-1 rounded-md border border-emerald-200/70 bg-emerald-50/40 p-1">
+                                    {(['Bisa Melakukan Ibadah Standar', 'Perlu Bimbingan', 'Lainnya'] as const).map(
+                                        (diag) => (
+                                            <button
+                                                key={diag}
+                                                type="button"
+                                                onClick={() =>
+                                                    setSpiritual((prev) => ({ ...prev, diagnosisSpiritual: diag }))
+                                                }
+                                                className={cn(
+                                                    'w-full cursor-pointer rounded px-2.5 py-1.5 text-left text-xs transition-colors',
+                                                    spiritual.diagnosisSpiritual === diag
+                                                        ? 'bg-primary font-semibold text-white'
+                                                        : 'font-medium text-foreground hover:bg-background/70',
+                                                )}
+                                            >
+                                                {diag}
+                                            </button>
+                                        ),
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="space-y-2.5 rounded-lg border bg-muted/30 p-3">
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="font-semibold text-foreground">Asesmen Spiritual Tambahan</span>
+                                <span className="text-[11px] text-muted-foreground">
+                                    Kondisi khusus yang memerlukan pendampingan rohani
+                                </span>
+                            </div>
+
+                            <div className="space-y-2.5 pt-1">
+                                {(
+                                    [
+                                        ['kondisiEmosionalBerat', 'Kondisi Emosional dan Psikis berat'],
+                                        ['hambatanThoharoh', 'Hambatan thoharoh'],
+                                        ['hambatanIbadah', 'Hambatan Ibadah'],
+                                        ['kebutuhanKonseling', 'Kebutuhan konseling spiritual'],
+                                        ['faseTerminal', 'Fase terminal dalam waktu lama'],
+                                        ['kondisiSekaratulMaut', 'Kondisi sekaratul maut'],
+                                    ] as const
+                                ).map(([key, label]) => (
+                                    <div key={key} className="flex items-center gap-2">
+                                        <Checkbox
+                                            id={`spr-tambahan-${key}`}
+                                            checked={spiritual[key]}
+                                            onCheckedChange={(v) =>
+                                                setSpiritual((prev) => ({ ...prev, [key]: v === true }))
+                                            }
+                                            className="cursor-pointer"
+                                        />
+                                        <Label
+                                            htmlFor={`spr-tambahan-${key}`}
+                                            className="cursor-pointer text-xs font-normal"
+                                        >
+                                            {label}
+                                        </Label>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </CardContent>
+                )}
+            </Card>
+
+            {/* 7. ASESMEN LANJUTAN & PENCEGAHAN RISIKO */}
+            <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
+                <CardHeader className="flex flex-row items-start justify-between gap-2 px-2 py-2">
+                    <div className="flex items-start gap-2.5">
+                        <Sparkles className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                        <div className="space-y-0.5">
+                            <CardTitle className="text-sm font-semibold">
+                                Asesmen Lanjutan &amp; Pencegahan Risiko
+                            </CardTitle>
+                            <CardDescription className="text-xs">
+                                Formulir asesmen spesialis dan rencana pencegahan risiko jatuh
+                            </CardDescription>
+                        </div>
+                    </div>
+
+                    <Badge
+                        variant="outline"
+                        className="shrink-0 rounded-md border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700"
+                    >
+                        Primary Survey
+                    </Badge>
+                </CardHeader>
+
+                <CardContent className="space-y-3 p-2">
+                    <div className="space-y-1.5 rounded-lg border bg-muted/30 p-3">
+                        <span className="block font-semibold text-foreground">
+                            Akses Formulir Sub-Asesmen Spesialis
+                        </span>
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                            {(
+                                [
+                                    ['Kebidanan', Stethoscope],
+                                    ['Neonatus', Baby],
+                                    ['Geriatri', UserCheck],
+                                ] as const
+                            ).map(([label, Icon]) => {
+                                const active = asesmenLanjutan.subAsesmenAktif === label
+                                return (
+                                    <Button
+                                        key={label}
+                                        type="button"
+                                        variant="outline"
+                                        size="xs"
+                                        onClick={() =>
+                                            setAsesmenLanjutan((prev) => ({
+                                                ...prev,
+                                                subAsesmenAktif: prev.subAsesmenAktif === label ? null : label,
+                                            }))
+                                        }
+                                        className={cn(
+                                            'h-8 justify-center gap-1.5 bg-background text-xs font-medium',
+                                            active && 'border-emerald-500 bg-emerald-50/70 text-emerald-800',
+                                        )}
+                                    >
+                                        <Icon className="size-3.5 text-emerald-700" />
+                                        {label}
+                                    </Button>
+                                )
+                            })}
+                        </div>
+                    </div>
+
+                    <div className="space-y-1.5 rounded-lg border bg-muted/30 p-3">
+                        <div className="flex items-center justify-between gap-2">
+                            <Label htmlFor="langkah-pencegahan" className="text-xs font-semibold">
+                                Langkah Pencegahan Risiko Jatuh
+                            </Label>
+                            <span className="text-[11px] text-muted-foreground">
+                                Terisi otomatis saat risiko dipilih
+                            </span>
+                        </div>
+                        <Textarea
+                            id="langkah-pencegahan"
+                            value={risikoJatuh.langkahPencegahan}
+                            onChange={(e) => setRisikoJatuh((prev) => ({ ...prev, langkahPencegahan: e.target.value }))}
+                            placeholder="Otomatis terisi saat risiko jatuh dipilih atau tulis manual langkah pencegahan..."
+                            className="min-h-16 bg-background text-xs"
+                        />
+                    </div>
+
+                    <Separator />
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-1 py-0.5">
+                        <p className="text-[11px] text-muted-foreground">
+                            Pastikan keluhan utama, riwayat penyakit sekarang, dan skrining risiko telah terisi sebelum
+                            menyimpan.
+                        </p>
+                        <div className="flex items-center gap-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="xs"
+                                className="h-7 bg-background px-3 text-xs font-medium"
+                            >
+                                Batal / Tutup
+                            </Button>
+                            <Button
+                                type="button"
+                                size="xs"
+                                onClick={handleSimpanAsesmen}
+                                className="h-7 gap-1.5 bg-primary px-3 text-xs font-medium text-white hover:bg-emerald-800"
+                            >
+                                <Save className="size-3.5" />
+                                Simpan Asesmen
+                            </Button>
+                        </div>
+                    </div>
+                </CardContent>
+            </Card>
+        </div>
+    )
+}

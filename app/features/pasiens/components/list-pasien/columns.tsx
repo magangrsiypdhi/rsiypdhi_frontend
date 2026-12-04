@@ -61,8 +61,8 @@ export const columns = columnHelper.columns([
 
             return (
                 <div className="flex flex-col gap-1 max-w-57.5">
-                    <div className="text-xs font-medium text-neutral-800 truncate">
-                        {nama} <span className="font-normal text-neutral-500">({umur})</span>
+                    <div className="text-sm tracking-tight text-neutral-800 truncate">
+                        {nama} <span className="font-normal text-neutral-500 text-xs">({umur})</span>
                     </div>
                     {(isPrioritas || belumTriase) && (
                         <div className="flex items-center gap-1.5 flex-wrap">
