@@ -28,7 +28,7 @@ import { Separator } from '~/components/ui/separator'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~/components/ui/table'
 import { Textarea } from '~/components/ui/textarea'
 import { cn } from '~/lib/utils'
-import { PengkajianNyeriEdukasiSection } from '../components/detail-pasien/pengkajian-nyeri-edukasi-section'
+import { PengkajianNyeriEdukasiSection } from './pengkajian-nyeri-edukasi-section'
 
 type RiwayatItem = {
     id: string
@@ -148,7 +148,7 @@ type AsesmenLanjutanState = {
     subAsesmenAktif: 'Kebidanan' | 'Neonatus' | 'Geriatri' | null
 }
 
-export default function AsesmenKeperawatanLengkapView() {
+export default function AsesmenKeperawatanLengkapSection() {
     const [headerPasien, setHeaderPasien] = useState<HeaderPasienState>({
         namaPasien: 'Pasien Tanpa Nama',
         noRm: '135157',

@@ -1,16 +1,26 @@
 import { useQuery } from '@tanstack/react-query'
 import { format } from 'date-fns'
 import { id } from 'date-fns/locale'
-import { AppWindowIcon, BadgeCheck, CalendarDays, FileCheck2, Hospital, Stethoscope } from 'lucide-react'
+import {
+    ArrowRightLeft,
+    BadgeCheck,
+    CalendarDays,
+    CheckCircle2,
+    Clock,
+    FileCheck2,
+    Hospital,
+    Stethoscope,
+    Users,
+    type LucideIcon,
+} from 'lucide-react'
 import { useState } from 'react'
 import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '~/components/ui/item'
 import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs'
 import { apiInternal } from '~/lib/axios'
 import { useReduceQueryParams } from '~/lib/use-reduce-query-params'
-import { columns } from '../components/list-pasien/columns'
-import { fetchData } from '../components/list-pasien/fetch-data'
-import { DataTable } from '../components/list-pasien/table'
-import { Clock, CheckCircle2, ArrowRightLeft, Users, type LucideIcon } from 'lucide-react'
+import { columns } from '../components/tables/columns'
+import { fetchData } from '../components/tables/fetch-data'
+import { DataTable } from '../components/tables/table'
 
 type FilterTabId = 'belum' | 'sudah' | 'mutasi' | 'semua'
 type FilterTabItem = {

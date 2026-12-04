@@ -1,33 +1,28 @@
-import { ClipboardPen, FileSignature, FileText } from 'lucide-react'
-
-import { PatientBanner } from '../components/detail-pasien/banner-pasien'
-
 import type { LucideIcon } from 'lucide-react'
+import { ClipboardPen, FileSignature, FileText } from 'lucide-react'
 import type { SetURLSearchParams } from 'react-router'
 import { Card, CardContent } from '~/components/ui/card'
 import { ScrollArea } from '~/components/ui/scroll-area'
 import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs'
 import { useReduceQueryParams } from '~/lib/use-reduce-query-params'
-import SuratLeftSide from '../components/detail-pasien/surat-leftside'
-import { VisitHistoryCard } from '../components/detail-pasien/visit-history-card'
-import VisitSidebar from '../components/detail-pasien/visit-sidebar'
-import AsesmenLanjutanKeperawatanPage from './assesment-lanjutan-keperawatan-page'
-import CpptPage from './cppt-page'
-import FileScanPage from './filescan-page'
-import ICareBpjsPage from './icare-bpjs-page'
-import LabRadiologiPage from './lab-radiologi-page'
-import ResumeMedisPage from './resume-medis-page'
-import SuratLeftSidebar from '../components/detail-pasien/surat-leftside'
-import FormSuratKeteranganSakitPage from '../components/detail-pasien/form-surat-keterangan-sakit-page'
-import EntryPemeriksaanLeftside from '../components/detail-pasien/entry-pemeriksaan-leftside'
+import SuratLeftSide from '../components/surat-leftside'
+import RekamMedisLeftside from '../components/rekam-medis-leftside'
+import { PatientBanner } from '../components/banner-pasien'
+import EntryPemeriksaanLeftside from '../components/entry-pemeriksaan-leftside'
+import AsesmenKeperawatanLengkapSection from '../sections/assesment-lanjutan-keperawatan-section'
+import CpptSection from '../sections/cppt-section'
+import FileScanSection from '../sections/filescan-section'
+import FormSuratKeteranganSakitSection from '../sections/form-surat-keterangan-sakit-section'
+import ICareBpjsSection from '../sections/icare-bpjs-section'
+import LabRadiologiSection from '../sections/lab-radiologi-section'
+import { default as ResumeMedisSection } from '../sections/resume-medis-section'
+import { RiwayatKunjunganSection } from '../sections/riwayat-kunjungan-section'
 
-type PemeriksaanTabItem = {
+const pemeriksaanTabs: {
     id: 'entry-pemeriksaan' | 'rekam-medis' | 'surat'
     label: string
     icon: LucideIcon
-}
-
-const pemeriksaanTabs: PemeriksaanTabItem[] = [
+}[] = [
     {
         id: 'rekam-medis',
         label: 'Rekam Medis',
@@ -45,7 +40,7 @@ const pemeriksaanTabs: PemeriksaanTabItem[] = [
     },
 ]
 
-function RenderLeftSide({
+function RenderLeftSideFromTab({
     searchParams,
     setSearchParams,
 }: {
@@ -54,41 +49,37 @@ function RenderLeftSide({
 }) {
     switch (searchParams.get('t1')) {
         case 'rekam-medis':
-            return <VisitSidebar searchParams={searchParams} setSearchParams={setSearchParams} />
+            return <RekamMedisLeftside searchParams={searchParams} setSearchParams={setSearchParams} />
         case 'surat':
-            return <SuratLeftSidebar searchParams={searchParams} setSearchParams={setSearchParams} />
+            return <SuratLeftSide searchParams={searchParams} setSearchParams={setSearchParams} />
         case 'entry-pemeriksaan':
             return <EntryPemeriksaanLeftside searchParams={searchParams} setSearchParams={setSearchParams} />
-        default:
-            return <VisitSidebar searchParams={searchParams} setSearchParams={setSearchParams} />
     }
 }
 
-function RenderMainContent({ searchParams }: { searchParams: URLSearchParams }) {
+function RenderMainSectionFromTab({ searchParams }: { searchParams: URLSearchParams }) {
     switch (searchParams.get('t2')) {
         case 'resume-medis':
-            return <ResumeMedisPage />
+            return <ResumeMedisSection />
         case 'assesmen-awal':
-            return <AsesmenLanjutanKeperawatanPage />
+            return <AsesmenKeperawatanLengkapSection />
         case 'cppt':
-            return <CpptPage />
+            return <CpptSection />
         case 'lab-radiologi':
-            return <LabRadiologiPage />
+            return <LabRadiologiSection />
         case 'file-scan':
-            return <FileScanPage />
+            return <FileScanSection />
         case 'icare-bpjs':
-            return <ICareBpjsPage />
+            return <ICareBpjsSection />
         case 'riwayat-kunjungan':
-            return <VisitHistoryCard />
+            return <RiwayatKunjunganSection />
 
         case 'surat-keterangan-sakit':
-            return <FormSuratKeteranganSakitPage />
+            return <FormSuratKeteranganSakitSection />
         case 'surat-keterangan-sehat':
-            return <FormSuratKeteranganSakitPage />
+            return <FormSuratKeteranganSakitSection />
         case 'surat-rujukan-kontrol':
-            return <FormSuratKeteranganSakitPage />
-        default:
-            return <ResumeMedisPage />
+            return <FormSuratKeteranganSakitSection />
     }
 }
 
@@ -103,7 +94,7 @@ function DetailPasienPage() {
 
             <div className="grid grid-cols-[300px_1fr] gap-x-3 flex-1 min-h-0">
                 {/* SIDEBAR KIRI */}
-                <RenderLeftSide searchParams={searchParams} setSearchParams={setSearchParams} />
+                <RenderLeftSideFromTab searchParams={searchParams} setSearchParams={setSearchParams} />
 
                 {/* SIDEBAR KANAN (MAIN) */}
                 <div className="w-full min-h-0 flex flex-col gap-y-2">
@@ -136,7 +127,7 @@ function DetailPasienPage() {
                         <CardContent className="min-h-0 flex-1 p-0">
                             <ScrollArea className="h-full">
                                 <div className="p-2">
-                                    <RenderMainContent searchParams={searchParams} />
+                                    <RenderMainSectionFromTab searchParams={searchParams} />
                                 </div>
                             </ScrollArea>
                         </CardContent>

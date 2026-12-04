@@ -132,7 +132,7 @@ const stripe: Record<VisitType, string> = {
     UGD: 'border-l-red-500',
 }
 
-export function VisitHistoryCard() {
+export function RiwayatKunjunganSection() {
     const [onlyMine, setOnlyMine] = useState(false)
     const data = onlyMine ? visits.filter((v) => v.isMyDoctor) : visits
 

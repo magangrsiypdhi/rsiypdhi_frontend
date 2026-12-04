@@ -1,4 +1,13 @@
-import { CalendarCheck, ClipboardCheck, FileHeart, type LucideIcon } from 'lucide-react'
+import {
+    ClipboardCheck,
+    FileScan,
+    FileSpreadsheet,
+    FileText,
+    FlaskConical,
+    History,
+    ShieldCheck,
+    type LucideIcon,
+} from 'lucide-react'
 import type { SetURLSearchParams } from 'react-router'
 
 import { Card } from '~/components/ui/card'
@@ -6,33 +15,14 @@ import { Item, ItemContent, ItemMedia, ItemTitle } from '~/components/ui/item'
 import { ScrollArea } from '~/components/ui/scroll-area'
 import { cn } from '~/lib/utils'
 
-import {
-    ArrowRightLeft,
-    BedDouble,
-    Brain,
-    CalendarPlus,
-    ClipboardList,
-    FileClock,
-    FileText,
-    MessageSquareHeart,
-    Pill,
-    Siren,
-} from 'lucide-react'
-
 type KunjunganTabId =
-    | 'surat-keterangan-sakit'
-    | 'surat-keterangan-sehat'
-    | 'surat-rujukan-kontrol'
-    | 'skdp'
-    | 'surat-keterangan-emergency'
-    | 'form-pesanan-pasien-prb'
-    | 'surat-rujuk-internal'
-    | 'surat-perintah-mondok'
-    | 'kesehatan-jiwa'
-    | 'lainnya'
-    | 'konsultasi'
-    | 'discharge-planning'
-    | 'skdp-offline'
+    | 'resume-medis'
+    | 'assesmen-awal'
+    | 'lab-radiologi'
+    | 'cppt'
+    | 'file-scan'
+    | 'icare-bpjs'
+    | 'riwayat-kunjungan'
 
 type KunjunganTabItem = {
     id: KunjunganTabId
@@ -43,82 +33,46 @@ type KunjunganTabItem = {
 
 const kunjunganTabs: KunjunganTabItem[] = [
     {
-        id: 'surat-keterangan-sakit',
-        label: 'Surat Keterangan Sakit',
-        icon: FileHeart,
+        id: 'resume-medis',
+        label: 'Resume Medis',
+        icon: FileSpreadsheet,
         completed: true,
     },
     {
-        id: 'surat-keterangan-sehat',
-        label: 'Surat Keterangan Sehat',
+        id: 'assesmen-awal',
+        label: 'Asesmen Awal',
         icon: ClipboardCheck,
         completed: true,
     },
     {
-        id: 'surat-rujukan-kontrol',
-        label: 'Surat Rujukan & Kontrol',
-        icon: CalendarCheck,
+        id: 'lab-radiologi',
+        label: 'Lab & Radiologi',
+        icon: FlaskConical,
         completed: false,
     },
     {
-        id: 'skdp',
-        label: 'SKDP',
-        icon: CalendarPlus,
-        completed: false,
-    },
-    {
-        id: 'surat-keterangan-emergency',
-        label: 'Surat Keterangan Emergency',
-        icon: Siren,
-        completed: false,
-    },
-    {
-        id: 'form-pesanan-pasien-prb',
-        label: 'Form Pesanan pasien PRB',
-        icon: Pill,
-        completed: false,
-    },
-    {
-        id: 'surat-rujuk-internal',
-        label: 'Surat Rujuk Internal',
-        icon: ArrowRightLeft,
-        completed: false,
-    },
-    {
-        id: 'surat-perintah-mondok',
-        label: 'Surat Perintah Mondok',
-        icon: BedDouble,
-        completed: false,
-    },
-    {
-        id: 'kesehatan-jiwa',
-        label: 'Kesehatan Jiwa',
-        icon: Brain,
-        completed: false,
-    },
-    {
-        id: 'konsultasi',
-        label: 'Konsultasi',
-        icon: MessageSquareHeart,
-        completed: false,
-    },
-    {
-        id: 'discharge-planning',
-        label: 'Discharge Planning',
-        icon: ClipboardList,
-        completed: false,
-    },
-    {
-        id: 'skdp-offline',
-        label: 'SKDP Offline',
-        icon: FileClock,
-        completed: false,
-    },
-    {
-        id: 'lainnya',
-        label: 'Lainnya',
+        id: 'cppt',
+        label: 'CPPT',
         icon: FileText,
         completed: false,
+    },
+    {
+        id: 'file-scan',
+        label: 'File Scan',
+        icon: FileScan,
+        completed: false,
+    },
+    {
+        id: 'icare-bpjs',
+        label: 'iCare BPJS',
+        icon: ShieldCheck,
+        completed: false,
+    },
+    {
+        id: 'riwayat-kunjungan',
+        label: 'Riwayat Kunjungan',
+        icon: History,
+        completed: true,
     },
 ]
 
@@ -127,7 +81,7 @@ type Props = {
     setSearchParams: SetURLSearchParams
 }
 
-export default function SuratLeftSidebar({ searchParams, setSearchParams }: Props) {
+export default function RekamMedisLeftside({ searchParams, setSearchParams }: Props) {
     const activeId = searchParams.get('t2') ?? kunjunganTabs[0].id
 
     return (

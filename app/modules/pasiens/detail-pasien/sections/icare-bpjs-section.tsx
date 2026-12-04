@@ -7,7 +7,7 @@ const iCareBpjsData = {
     kodeBpjsDpjp: '112233',
 }
 
-export default function ICareBpjsPage() {
+export default function ICareBpjsSection() {
     return (
         <Card className="gap-0 overflow-hidden py-0 shadow-none">
             <CardHeader className="flex flex-row items-center gap-2.5 px-2 py-2">
