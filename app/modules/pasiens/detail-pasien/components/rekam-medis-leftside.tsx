@@ -33,6 +33,12 @@ type KunjunganTabItem = {
 
 const kunjunganTabs: KunjunganTabItem[] = [
     {
+        id: 'riwayat-kunjungan',
+        label: 'Riwayat Kunjungan',
+        icon: History,
+        completed: true,
+    },
+    {
         id: 'resume-medis',
         label: 'Resume Medis',
         icon: FileSpreadsheet,
@@ -68,12 +74,6 @@ const kunjunganTabs: KunjunganTabItem[] = [
         icon: ShieldCheck,
         completed: false,
     },
-    {
-        id: 'riwayat-kunjungan',
-        label: 'Riwayat Kunjungan',
-        icon: History,
-        completed: true,
-    },
 ]
 
 type Props = {
@@ -88,41 +88,43 @@ export default function RekamMedisLeftside({ searchParams, setSearchParams }: Pr
         <Card className="flex h-full flex-col gap-0 overflow-hidden py-0 shadow-none divide-y">
             <ScrollArea className="min-h-0 flex-1">
                 <div className="flex flex-col p-1.5">
-                    {kunjunganTabs.map((tab) => {
-                        const Icon = tab.icon
-                        const isActive = activeId === tab.id
+                    {kunjunganTabs
+                        .filter((tab) => tab.id !== 'resume-medis')
+                        .map((tab) => {
+                            const Icon = tab.icon
+                            const isActive = activeId === tab.id
 
-                        return (
-                            <Item
-                                key={tab.id}
-                                size="xs"
-                                variant={isActive ? 'muted' : 'default'}
-                                onClick={() => {
-                                    setSearchParams(
-                                        (old) => {
-                                            const next = new URLSearchParams(old)
-                                            next.set('panel', tab.id)
-                                            return next
-                                        },
-                                        { replace: true },
-                                    )
-                                }}
-                                className={cn(
-                                    'w-full cursor-pointer items-center gap-2 px-2.5 py-2 text-left transition-colors',
-                                    isActive ? 'bg-muted font-medium text-foreground' : 'hover:bg-muted/50',
-                                )}
-                            >
-                                <ItemMedia variant="icon" className="shrink-0">
-                                    <Icon className="size-3.5" />
-                                </ItemMedia>
-                                <ItemContent className="min-w-0">
-                                    <ItemTitle className="truncate text-sm tracking-tight leading-none font-normal">
-                                        {tab.label}
-                                    </ItemTitle>
-                                </ItemContent>
-                            </Item>
-                        )
-                    })}
+                            return (
+                                <Item
+                                    key={tab.id}
+                                    size="xs"
+                                    variant={isActive ? 'muted' : 'default'}
+                                    onClick={() => {
+                                        setSearchParams(
+                                            (old) => {
+                                                const next = new URLSearchParams(old)
+                                                next.set('panel', tab.id)
+                                                return next
+                                            },
+                                            { replace: true },
+                                        )
+                                    }}
+                                    className={cn(
+                                        'w-full cursor-pointer items-center gap-2 px-2.5 py-2 text-left transition-colors',
+                                        isActive ? 'bg-muted font-medium text-foreground' : 'hover:bg-muted/50',
+                                    )}
+                                >
+                                    <ItemMedia variant="icon" className="shrink-0">
+                                        <Icon className="size-3.5" />
+                                    </ItemMedia>
+                                    <ItemContent className="min-w-0">
+                                        <ItemTitle className="truncate text-sm tracking-tight leading-none font-normal">
+                                            {tab.label}
+                                        </ItemTitle>
+                                    </ItemContent>
+                                </Item>
+                            )
+                        })}
                 </div>
             </ScrollArea>
         </Card>

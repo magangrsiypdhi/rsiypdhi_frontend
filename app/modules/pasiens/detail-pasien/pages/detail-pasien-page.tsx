@@ -46,7 +46,7 @@ const _pemeriksaanTabs: {
 ]
 
 const _onMountedPanelInit = {
-    'rekam-medis': 'resume-medis',
+    'rekam-medis': 'riwayat-kunjungan',
     surat: 'surat-keterangan-sakit',
 } as Record<string, string>
 
@@ -122,7 +122,7 @@ function DetailPasienPage() {
             setSearchParams((old) => ({
                 ...Object.fromEntries(old),
                 tab: 'rekam-medis',
-                panel: 'resume-medis',
+                panel: 'riwayat-kunjungan',
             }))
         }
 
@@ -171,14 +171,12 @@ function DetailPasienPage() {
                     </Tabs>
 
                     {/* main content of filter tab */}
-                    <Card className="flex min-h-0 flex-1 flex-col gap-0 overflow-hidden py-0 shadow-none">
-                        <CardContent className="min-h-0 flex-1 p-0">
-                            <ScrollArea className="h-full">
-                                <div className="p-2">
-                                    <_RenderMainSectionFromTab searchParams={searchParams} />
-                                </div>
-                            </ScrollArea>
-                        </CardContent>
+                    <Card className="flex min-h-0 flex-1 flex-col gap-0 py-0 ovhid shadow-none">
+                        <ScrollArea className="h-full">
+                            <div className="p-1.5">
+                                <_RenderMainSectionFromTab searchParams={searchParams} />
+                            </div>
+                        </ScrollArea>
                     </Card>
                 </div>
             </div>
