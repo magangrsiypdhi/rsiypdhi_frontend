@@ -210,7 +210,7 @@ function getCalculatedScore(state: NyeriEdukasiState): {
     }
 }
 
-export function PengkajianNyeriEdukasiSection() {
+export function PengkajianNyeriEdukasiTab() {
     const [nyeriEdukasi, setNyeriEdukasi] = useState<NyeriEdukasiState>({
         tampilkanPanelNyeri: false,
         keluhanNyeri: 'Tidak Nyeri',

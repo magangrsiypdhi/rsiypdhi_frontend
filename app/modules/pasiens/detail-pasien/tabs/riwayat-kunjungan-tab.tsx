@@ -219,7 +219,7 @@ const sepData = {
     tarifInaCbg: 'Rp 40.000',
 }
 
-export function RiwayatKunjunganSection() {
+export function RiwayatKunjunganTab() {
     const [onlyMine, setOnlyMine] = useState(false)
     const data = onlyMine ? visits.filter((v) => v.isMyDoctor) : visits
 

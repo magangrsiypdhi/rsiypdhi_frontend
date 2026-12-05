@@ -32,7 +32,7 @@ const poliklinikOptions = ['KLINIK PENYAKIT DALAM', 'KLINIK JANTUNG & PEMBULUH D
 
 const dokterOptions = ['dr. ANDRI RAIS, SP.PD', 'dr. HENDRA WIJAYA, SP.PD', 'dr. BUDI SANTOSO, SP.JP']
 
-export default function FormSuratKeteranganSakitSection() {
+export default function FormSuratKeteranganSakitTab() {
     const [keteranganPasien, setKeteranganPasien] = useState<KeteranganPasienState>({
         namaNoRm: 'CHOIRUL KURNIAWAN, TN/ 245074',
         noKartuBpjs: '',

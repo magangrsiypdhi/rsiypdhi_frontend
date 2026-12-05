@@ -42,7 +42,7 @@ const penunjangLainData = [
     },
 ]
 
-export default function LabRadiologiSection() {
+export default function LabRadiologiTab() {
     return (
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
             {/* KOLOM 1: LABORATORIUM */}

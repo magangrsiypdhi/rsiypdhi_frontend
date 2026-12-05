@@ -9,7 +9,6 @@ import {
     type LucideIcon,
 } from 'lucide-react'
 import type { SetURLSearchParams } from 'react-router'
-
 import { Card } from '~/components/ui/card'
 import { Item, ItemContent, ItemMedia, ItemTitle } from '~/components/ui/item'
 import { ScrollArea } from '~/components/ui/scroll-area'
@@ -82,18 +81,10 @@ type Props = {
 }
 
 export default function AssesmenAwalLeftside({ searchParams, setSearchParams }: Props) {
-    const activeId = searchParams.get('panel') ?? asesmenAwalTabs[0].id
+    const activeId = searchParams.get('tab') ?? asesmenAwalTabs[0].id
 
-    const handleSelectSection = (tabId: AsesmenAwalTabId) => {
-        setSearchParams(
-            (old) => {
-                const next = new URLSearchParams(old)
-                next.set(encodeURIComponent('#'), tabId)
-                return next
-            },
-            { replace: true },
-        )
-
+    function handleSelectSection(tabId: AsesmenAwalTabId) {
+        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#${tabId}`)
         document.getElementById(tabId)?.scrollIntoView({
             behavior: 'smooth',
             block: 'start',

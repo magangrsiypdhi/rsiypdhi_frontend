@@ -45,7 +45,7 @@ const cpptData: CpptEntry[] = [
     },
 ]
 
-export default function CpptSection() {
+export default function CpptTab() {
     return (
         <Card className="gap-0 overflow-hidden py-0 shadow-none">
             <CardHeader className="flex flex-row items-center gap-2.5 px-2 py-2">

@@ -1,13 +1,4 @@
-import {
-    ClipboardCheck,
-    FileScan,
-    FileSpreadsheet,
-    FileText,
-    FlaskConical,
-    History,
-    ShieldCheck,
-    type LucideIcon,
-} from 'lucide-react'
+import { FileScan, FileSpreadsheet, FileText, FlaskConical, History, ShieldCheck, type LucideIcon } from 'lucide-react'
 import type { SetURLSearchParams } from 'react-router'
 
 import { Card } from '~/components/ui/card'
@@ -15,14 +6,7 @@ import { Item, ItemContent, ItemMedia, ItemTitle } from '~/components/ui/item'
 import { ScrollArea } from '~/components/ui/scroll-area'
 import { cn } from '~/lib/utils'
 
-type KunjunganTabId =
-    | 'resume-medis'
-    | 'assesmen-awal'
-    | 'lab-radiologi'
-    | 'cppt'
-    | 'file-scan'
-    | 'icare-bpjs'
-    | 'riwayat-kunjungan'
+type KunjunganTabId = 'resume-medis' | 'lab-radiologi' | 'cppt' | 'file-scan' | 'icare-bpjs' | 'riwayat-kunjungan'
 
 type KunjunganTabItem = {
     id: KunjunganTabId
@@ -44,12 +28,6 @@ const kunjunganTabs: KunjunganTabItem[] = [
         icon: FileSpreadsheet,
         completed: true,
     },
-    // {
-    //     id: 'assesmen-awal',
-    //     label: 'Asesmen Awal',
-    //     icon: ClipboardCheck,
-    //     completed: true,
-    // },
     {
         id: 'lab-radiologi',
         label: 'Lab & Radiologi',
@@ -82,7 +60,7 @@ type Props = {
 }
 
 export default function RekamMedisLeftside({ searchParams, setSearchParams }: Props) {
-    const activeId = searchParams.get('panel') ?? kunjunganTabs[0].id
+    const activeId = searchParams.get('tab') ?? kunjunganTabs[0].id
 
     return (
         <Card className="flex h-full flex-col gap-0 overflow-hidden py-0 shadow-none divide-y">
@@ -103,7 +81,7 @@ export default function RekamMedisLeftside({ searchParams, setSearchParams }: Pr
                                         setSearchParams(
                                             (old) => {
                                                 const next = new URLSearchParams(old)
-                                                next.set('panel', tab.id)
+                                                next.set('tab', tab.id)
                                                 return next
                                             },
                                             { replace: true },

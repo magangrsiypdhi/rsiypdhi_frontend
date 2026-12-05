@@ -88,7 +88,7 @@ const sepData = {
     tarifInaCbg: 'Rp 40.000',
 }
 
-export default function ResumeMedisSection() {
+export default function ResumeMedisTab() {
     return (
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1.45fr_1fr]">
             {/* KOLOM KIRI */}
