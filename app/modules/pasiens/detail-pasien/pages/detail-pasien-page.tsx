@@ -52,13 +52,13 @@ const _onMountedPanelInit = {
 
 const _mainSectionFromTabObject = {
     'rekam-medis': {
+        'riwayat-kunjungan': <RiwayatKunjunganSection />,
         'resume-medis': <ResumeMedisSection />,
         'assesmen-awal': <AsesmenKeperawatanLengkapSection />,
         cppt: <CpptSection />,
         'lab-radiologi': <LabRadiologiSection />,
         'file-scan': <FileScanSection />,
         'icare-bpjs': <ICareBpjsSection />,
-        'riwayat-kunjungan': <RiwayatKunjunganSection />,
     },
 
     surat: {
@@ -89,6 +89,9 @@ function _RenderMainSectionFromTab({ searchParams }: { searchParams: URLSearchPa
     const activePanel = searchParams.get('panel')
 
     switch (activePanel) {
+        case 'riwayat-kunjungan':
+            return _mainSectionFromTabObject['rekam-medis'][activePanel]
+
         case 'resume-medis':
             return _mainSectionFromTabObject['rekam-medis'][activePanel]
         case 'assesmen-awal':
@@ -101,9 +104,6 @@ function _RenderMainSectionFromTab({ searchParams }: { searchParams: URLSearchPa
             return _mainSectionFromTabObject['rekam-medis'][activePanel]
         case 'icare-bpjs':
             return _mainSectionFromTabObject['rekam-medis'][activePanel]
-        case 'riwayat-kunjungan':
-            return _mainSectionFromTabObject['rekam-medis'][activePanel]
-
         case 'surat-keterangan-sakit':
             return _mainSectionFromTabObject.surat[activePanel]
         case 'surat-keterangan-sehat':
@@ -122,7 +122,7 @@ function DetailPasienPage() {
             setSearchParams((old) => ({
                 ...Object.fromEntries(old),
                 tab: 'rekam-medis',
-                panel: 'resume-medis',
+                panel: 'riwayat-kunjungan',
             }))
         }
 

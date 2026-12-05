@@ -88,7 +88,23 @@ const sepData = {
     tarifInaCbg: 'Rp 40.000',
 }
 
-export default function ResumeMedisSection() {
+type ResumeMedisSectionProps = {
+    visit?: {
+        number: string
+        visitedAt: string
+        unit: string
+        doctor: string
+    }
+}
+
+export default function ResumeMedisSection({ visit }: ResumeMedisSectionProps) {
+    const visitInfo = visit ?? {
+        number: kunjunganData.noKunjungan,
+        visitedAt: kunjunganData.tanggal,
+        unit: kunjunganData.unit,
+        doctor: kunjunganData.dokter,
+    }
+
     return (
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1.45fr_1fr]">
             {/* KOLOM KIRI */}
@@ -101,10 +117,10 @@ export default function ResumeMedisSection() {
 
                             <div className="space-y-0.5">
                                 <CardTitle className="text-sm font-semibold">
-                                    Pemeriksaan &amp; SOAP ({kunjunganData.noKunjungan})
+                                    Pemeriksaan &amp; SOAP ({visitInfo.number})
                                 </CardTitle>
                                 <CardDescription className="text-xs">
-                                    {kunjunganData.tanggal} · {kunjunganData.unit} · {kunjunganData.dokter}
+                                    {visitInfo.visitedAt.replace('T', ' ')} · {visitInfo.unit} · {visitInfo.doctor}
                                 </CardDescription>
                             </div>
                         </div>
@@ -116,7 +132,7 @@ export default function ResumeMedisSection() {
                     <CardContent className="p-2">
                         <div className="space-y-3 rounded-lg border bg-muted/50 p-3 text-xs leading-relaxed">
                             <p className="font-semibold uppercase tracking-wide text-muted-foreground">
-                                DOKTER: {kunjunganData.dokter}
+                                DOKTER: {visitInfo.doctor}
                             </p>
 
                             <div className="space-y-1">

@@ -40,7 +40,7 @@ function ListPasienPage() {
         isError,
     } = useQuery({
         queryFn: async () => {
-            await apiInternal.get(`/api/rawat-jalan/pasien/list${parsedUrlString || ''}`)
+            // await apiInternal.get(`/api/rawat-jalan/pasien/list${parsedUrlString || ''}`)
             return fetchData()
         },
         queryKey: ['list-pasien', searchParams.get('periksa')],

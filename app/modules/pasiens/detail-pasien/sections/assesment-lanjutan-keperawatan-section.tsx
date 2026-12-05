@@ -20,7 +20,7 @@ import {
 import { useState } from 'react'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
 import { Checkbox } from '~/components/ui/checkbox'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
@@ -164,7 +164,7 @@ export default function AsesmenKeperawatanLengkapSection() {
         keluhanUtama: '',
         riwayatSekarang: '',
         rpdList: [],
-        isAddingRpd: true,
+        isAddingRpd: false,
         rpdPenyakit: '',
         rpdKeterangan: '',
         rpkList: [],
@@ -453,9 +453,6 @@ export default function AsesmenKeperawatanLengkapSection() {
                             <CardTitle className="text-sm font-semibold">
                                 Pengkajian Keperawatan &amp; Riwayat Alergi
                             </CardTitle>
-                            <CardDescription className="text-xs">
-                                Anamnesa subjektif, riwayat penyakit, alergi, dan status fungsional pasien
-                            </CardDescription>
                         </div>
                     </div>
 
@@ -1023,9 +1020,6 @@ export default function AsesmenKeperawatanLengkapSection() {
                                 <CardTitle className="text-sm font-semibold">
                                     Risiko Jatuh Dewasa (Get Up and Go)
                                 </CardTitle>
-                                <CardDescription className="text-xs">
-                                    Penilaian risiko jatuh otomatis mengisi langkah pencegahan
-                                </CardDescription>
                             </div>
                         </div>
 
@@ -1104,9 +1098,6 @@ export default function AsesmenKeperawatanLengkapSection() {
                             <Stethoscope className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                             <div className="space-y-0.5">
                                 <CardTitle className="text-sm font-semibold">Skrining Gizi pada Dewasa</CardTitle>
-                                <CardDescription className="text-xs">
-                                    Kriteria penilaian gizi pasien usia 17 tahun ke atas
-                                </CardDescription>
                             </div>
                         </div>
 
@@ -1794,9 +1785,6 @@ export default function AsesmenKeperawatanLengkapSection() {
                             <CardTitle className="text-sm font-semibold">
                                 Asesmen Lanjutan &amp; Pencegahan Risiko
                             </CardTitle>
-                            <CardDescription className="text-xs">
-                                Formulir asesmen spesialis dan rencana pencegahan risiko jatuh
-                            </CardDescription>
                         </div>
                     </div>
 
