@@ -164,7 +164,7 @@ export default function AsesmenKeperawatanLengkapSection() {
         keluhanUtama: '',
         riwayatSekarang: '',
         rpdList: [],
-        isAddingRpd: false,
+        isAddingRpd: true,
         rpdPenyakit: '',
         rpdKeterangan: '',
         rpkList: [],
@@ -373,14 +373,10 @@ export default function AsesmenKeperawatanLengkapSection() {
             <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
                 <CardContent className="flex flex-wrap items-center justify-between gap-2 p-2">
                     <div className="flex min-w-0 items-center gap-2.5">
-                        <User className="size-4" />
+                       
                         <div className="min-w-0 space-y-0.5">
                             <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="text-sm font-semibold text-foreground">{headerPasien.namaPasien}</span>
-                                <span className="font-mono text-[11px] font-semibold text-emerald-700">
-                                    RM: {headerPasien.noRm}
-                                </span>
-                                <span className="text-[11px] text-muted-foreground">{headerPasien.umur}</span>
+                                
                                 <Badge
                                     variant="outline"
                                     className="rounded-md border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700"
@@ -453,6 +449,7 @@ export default function AsesmenKeperawatanLengkapSection() {
                             <CardTitle className="text-sm font-semibold">
                                 Pengkajian Keperawatan &amp; Riwayat Alergi
                             </CardTitle>
+                           
                         </div>
                     </div>
 
@@ -469,7 +466,7 @@ export default function AsesmenKeperawatanLengkapSection() {
 
                 <CardContent className="space-y-3 p-2 text-xs">
                     <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-                        <div className="space-y-1.5 rounded-lg border bg-muted/30 p-3">
+                        <section className="space-y-1.5">
                             <Label htmlFor="keluhan-utama" className="text-xs font-semibold">
                                 Keluhan Utama <span className="text-red-500">*</span>
                             </Label>
@@ -480,9 +477,9 @@ export default function AsesmenKeperawatanLengkapSection() {
                                 placeholder="Tuliskan keluhan utama pasien..."
                                 className="min-h-20 resize-y bg-background text-xs"
                             />
-                        </div>
+                        </section>
 
-                        <div className="space-y-1.5 rounded-lg border bg-muted/30 p-3">
+                        <section className="space-y-1.5">
                             <Label htmlFor="riwayat-sekarang" className="text-xs font-semibold">
                                 Riwayat Penyakit Sekarang <span className="text-red-500">*</span>
                             </Label>
@@ -495,14 +492,14 @@ export default function AsesmenKeperawatanLengkapSection() {
                                 placeholder="Tuliskan kronologi riwayat penyakit sekarang..."
                                 className="min-h-20 resize-y bg-background text-xs"
                             />
-                        </div>
+                        </section>
                     </div>
 
                     <Separator />
 
                     <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                         {/* Riwayat Penyakit Dahulu */}
-                        <div className="space-y-2 rounded-lg border bg-muted/30 p-3">
+                        <section className="space-y-2">
                             <div className="flex items-center justify-between gap-2">
                                 <span className="text-xs font-semibold text-foreground">Riwayat Penyakit Dahulu</span>
                                 <div className="flex items-center gap-3">
@@ -631,13 +628,13 @@ export default function AsesmenKeperawatanLengkapSection() {
                                     </TableBody>
                                 </Table>
                             </div>
-                        </div>
+                        </section>
 
                         {/* Riwayat Penyakit Keluarga */}
-                        <div className="space-y-2 rounded-lg border bg-muted/30 p-3">
+                        <section className="space-y-2">
                             <div className="flex items-center justify-between gap-2">
                                 <span className="text-xs font-semibold text-foreground">Riwayat Penyakit Keluarga</span>
-                                <div className="flex items-center gap-3">
+                                <section className="flex items-center gap-3">
                                     <button
                                         type="button"
                                         onClick={() =>
@@ -665,7 +662,7 @@ export default function AsesmenKeperawatanLengkapSection() {
                                         <Plus className="size-3" />
                                         Tambah
                                     </button>
-                                </div>
+                                </section>
                             </div>
 
                             {pengkajian.isAddingRpk && (
@@ -763,12 +760,12 @@ export default function AsesmenKeperawatanLengkapSection() {
                                     </TableBody>
                                 </Table>
                             </div>
-                        </div>
+                        </section>
                     </div>
 
                     <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                         {/* Alergi dan Informasi Lain */}
-                        <div className="space-y-2 rounded-lg border bg-muted/30 p-3">
+                        <section className="space-y-2 ">
                             <div className="flex items-center justify-between gap-2">
                                 <span className="text-xs font-semibold text-foreground">Alergi dan Informasi Lain</span>
                                 <div className="flex items-center gap-3">
@@ -910,10 +907,10 @@ export default function AsesmenKeperawatanLengkapSection() {
                                     </TableBody>
                                 </Table>
                             </div>
-                        </div>
+                        </section>
 
                         {/* Metode Anamnesa */}
-                        <div className="space-y-2 rounded-lg border bg-muted/30 p-3">
+                        <section className="space-y-2 ">
                             <span className="block text-xs font-semibold text-foreground">Metode Anamnesa</span>
                             <div className="inline-flex items-center gap-1 rounded-md border border-emerald-200/70 bg-emerald-50/40 p-1">
                                 {(['Auto Anamnesa', 'Allo Anamnesa'] as const).map((metode) => {
@@ -937,14 +934,14 @@ export default function AsesmenKeperawatanLengkapSection() {
                                     )
                                 })}
                             </div>
-                        </div>
+                        </section>
                     </div>
 
                     <Separator />
 
                     <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                         {/* Alat Bantu */}
-                        <div className="space-y-2 rounded-lg border bg-muted/30 p-3">
+                        <section className="space-y-2">
                             <span className="block text-xs font-semibold text-foreground">Alat Bantu</span>
                             <div className="grid grid-cols-3 gap-1 rounded-md border border-emerald-200/70 bg-emerald-50/40 p-1">
                                 {(['Tidak', 'Tongkat', 'Kursi Roda'] as const).map((item) => {
@@ -966,10 +963,10 @@ export default function AsesmenKeperawatanLengkapSection() {
                                     )
                                 })}
                             </div>
-                        </div>
+                        </section>
 
                         {/* Cacat Tubuh & Status Fungsional (ADL) */}
-                        <div className="space-y-2 rounded-lg border bg-muted/30 p-3">
+                        <section className="space-y-2">
                             <span className="block text-xs font-semibold text-foreground">
                                 Cacat Tubuh &amp; Status Fungsional (ADL)
                             </span>
@@ -1004,7 +1001,7 @@ export default function AsesmenKeperawatanLengkapSection() {
                                     Isi ADL
                                 </Button>
                             </div>
-                        </div>
+                        </section>
                     </div>
                 </CardContent>
             </Card>
@@ -1020,6 +1017,7 @@ export default function AsesmenKeperawatanLengkapSection() {
                                 <CardTitle className="text-sm font-semibold">
                                     Risiko Jatuh Dewasa (Get Up and Go)
                                 </CardTitle>
+                              
                             </div>
                         </div>
 
@@ -1098,6 +1096,7 @@ export default function AsesmenKeperawatanLengkapSection() {
                             <Stethoscope className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                             <div className="space-y-0.5">
                                 <CardTitle className="text-sm font-semibold">Skrining Gizi pada Dewasa</CardTitle>
+                               
                             </div>
                         </div>
 
@@ -1785,6 +1784,7 @@ export default function AsesmenKeperawatanLengkapSection() {
                             <CardTitle className="text-sm font-semibold">
                                 Asesmen Lanjutan &amp; Pencegahan Risiko
                             </CardTitle>
+                           
                         </div>
                     </div>
 

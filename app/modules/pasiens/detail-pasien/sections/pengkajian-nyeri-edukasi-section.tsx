@@ -269,9 +269,7 @@ export function PengkajianNyeriEdukasiSection() {
                         <CardTitle className="text-sm font-semibold">
                             Pengkajian Nyeri &amp; Kebutuhan Edukasi
                         </CardTitle>
-                        <CardDescription className="text-xs">
-                            Penilaian keluhan nyeri dan informasi edukasi pasien
-                        </CardDescription>
+
                     </div>
 
                     <Button
