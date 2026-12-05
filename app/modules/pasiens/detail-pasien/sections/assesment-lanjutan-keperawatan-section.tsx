@@ -1,4 +1,4 @@
-import {
+ import {
     ArrowDownToLine,
     Baby,
     Brain,
@@ -164,7 +164,7 @@ export default function AsesmenKeperawatanLengkapSection() {
         keluhanUtama: '',
         riwayatSekarang: '',
         rpdList: [],
-        isAddingRpd: true,
+        isAddingRpd: false,
         rpdPenyakit: '',
         rpdKeterangan: '',
         rpkList: [],
@@ -634,7 +634,7 @@ export default function AsesmenKeperawatanLengkapSection() {
                         <section className="space-y-2">
                             <div className="flex items-center justify-between gap-2">
                                 <span className="text-xs font-semibold text-foreground">Riwayat Penyakit Keluarga</span>
-                                <section className="flex items-center gap-3">
+                                <div className="flex items-center gap-3">
                                     <button
                                         type="button"
                                         onClick={() =>
@@ -662,7 +662,7 @@ export default function AsesmenKeperawatanLengkapSection() {
                                         <Plus className="size-3" />
                                         Tambah
                                     </button>
-                                </section>
+                                </div>
                             </div>
 
                             {pengkajian.isAddingRpk && (
@@ -1035,7 +1035,7 @@ export default function AsesmenKeperawatanLengkapSection() {
                     </CardHeader>
 
                     <CardContent className="flex flex-1 flex-col justify-between gap-3 p-2">
-                        <div className="space-y-2.5 rounded-lg border bg-muted/30 p-3 leading-relaxed">
+                        <section className="space-y-2.5 ">
                             <div className="flex items-start gap-2">
                                 <Checkbox
                                     id="rj-penopang"
@@ -1063,7 +1063,7 @@ export default function AsesmenKeperawatanLengkapSection() {
                                     seimbang/sempoyongan/limbung?
                                 </Label>
                             </div>
-                        </div>
+                        </section>
 
                         <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-200/80 bg-emerald-50/40 p-3">
                             <div className="space-y-0.5">
@@ -1109,7 +1109,7 @@ export default function AsesmenKeperawatanLengkapSection() {
                     </CardHeader>
 
                     <CardContent className="flex flex-1 flex-col gap-2.5 p-2">
-                        <div className="space-y-2 rounded-lg border bg-muted/30 p-3 leading-relaxed">
+                        <section className="space-y-2">
                             {(
                                 [
                                     ['terlihatKurus', 'Apakah pasien terlihat kurus?'],
@@ -1143,7 +1143,7 @@ export default function AsesmenKeperawatanLengkapSection() {
                                     </Label>
                                 </div>
                             ))}
-                        </div>
+                        </section>
 
                         <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-200/80 bg-emerald-50/40 p-3">
                             <div className="space-y-0.5">
@@ -1214,7 +1214,7 @@ export default function AsesmenKeperawatanLengkapSection() {
                             {tindakanDiagnosa.daftarDiagnosa.length} Diagnosa
                         </Badge>
                     </div>
-                    <Button
+                    <Button 
                         type="button"
                         variant="ghost"
                         size="icon-xs"
@@ -1231,12 +1231,10 @@ export default function AsesmenKeperawatanLengkapSection() {
 
                 {tindakanDiagnosa.isOpen && (
                     <CardContent className="grid grid-cols-1 gap-3 p-2 lg:grid-cols-2">
-                        <div className="space-y-2.5 rounded-lg border bg-muted/30 p-3">
+                        <section className="space-y-2.5">
                             <div className="flex items-center justify-between gap-2">
                                 <span className="font-semibold text-foreground">Tindakan Keperawatan Mandiri</span>
-                                <span className="text-[11px] text-muted-foreground">
-                                    Rencana tindakan mandiri perawat dan catatan masalah
-                                </span>
+                               
                             </div>
 
                             <div className="space-y-1">
@@ -1267,9 +1265,9 @@ export default function AsesmenKeperawatanLengkapSection() {
                                     className="h-8 bg-background text-xs"
                                 />
                             </div>
-                        </div>
+                        </section>
 
-                        <div className="space-y-2.5 rounded-lg border bg-muted/30 p-3">
+                        <section className="space-y-2.5">
                             <div className="flex items-center justify-between gap-2">
                                 <span className="font-semibold text-foreground">Diagnosa Keperawatan</span>
                                 <span className="text-[11px] text-muted-foreground">
@@ -1356,7 +1354,7 @@ export default function AsesmenKeperawatanLengkapSection() {
                                     </TableBody>
                                 </Table>
                             </div>
-                        </div>
+                        </section>
                     </CardContent>
                 )}
             </Card>
@@ -1393,12 +1391,10 @@ export default function AsesmenKeperawatanLengkapSection() {
 
                 {psikososial.isOpen && (
                     <CardContent className="grid grid-cols-1 gap-3 p-2 lg:grid-cols-2">
-                        <div className="space-y-3 rounded-lg border bg-muted/30 p-3">
+                        <section className="space-y-3">
                             <div className="flex items-center justify-between gap-2">
                                 <span className="font-semibold text-foreground">Asesmen Psikologis</span>
-                                <span className="text-[11px] text-muted-foreground">
-                                    Kondisi emosional dan risiko perilaku pasien
-                                </span>
+                               
                             </div>
 
                             <div className="space-y-1.5">
@@ -1451,9 +1447,9 @@ export default function AsesmenKeperawatanLengkapSection() {
                                     </Label>
                                 </div>
                             </div>
-                        </div>
+                        </section>
 
-                        <div className="space-y-3 rounded-lg border bg-muted/30 p-3">
+                        <section className="space-y-3">
                             <div className="flex items-center justify-between gap-2">
                                 <span className="font-semibold text-foreground">Status Psikososial dan Ekonomi</span>
                                 <span className="text-[11px] text-muted-foreground">
@@ -1597,7 +1593,7 @@ export default function AsesmenKeperawatanLengkapSection() {
                                     </Label>
                                 </div>
                             </div>
-                        </div>
+                        </section>
                     </CardContent>
                 )}
             </Card>
@@ -1634,7 +1630,7 @@ export default function AsesmenKeperawatanLengkapSection() {
 
                 {spiritual.isOpen && (
                     <CardContent className="grid grid-cols-1 gap-3 p-2 lg:grid-cols-2">
-                        <div className="space-y-3 rounded-lg border bg-muted/30 p-3">
+                        <section className="space-y-3">
                             <div className="flex items-center justify-between gap-2">
                                 <span className="font-semibold text-foreground">Pengkajian Spiritual</span>
                                 <span className="text-[11px] text-muted-foreground">
@@ -1731,9 +1727,9 @@ export default function AsesmenKeperawatanLengkapSection() {
                                     )}
                                 </div>
                             </div>
-                        </div>
+                        </section>
 
-                        <div className="space-y-2.5 rounded-lg border bg-muted/30 p-3">
+                        <section className="space-y-2.5">
                             <div className="flex items-center justify-between gap-2">
                                 <span className="font-semibold text-foreground">Asesmen Spiritual Tambahan</span>
                                 <span className="text-[11px] text-muted-foreground">
@@ -1770,7 +1766,7 @@ export default function AsesmenKeperawatanLengkapSection() {
                                     </div>
                                 ))}
                             </div>
-                        </div>
+                        </section>
                     </CardContent>
                 )}
             </Card>
@@ -1797,7 +1793,7 @@ export default function AsesmenKeperawatanLengkapSection() {
                 </CardHeader>
 
                 <CardContent className="space-y-3 p-2">
-                    <div className="space-y-1.5 rounded-lg border bg-muted/30 p-3">
+                    <section className="space-y-1.5">
                         <span className="block font-semibold text-foreground">
                             Akses Formulir Sub-Asesmen Spesialis
                         </span>
@@ -1833,9 +1829,9 @@ export default function AsesmenKeperawatanLengkapSection() {
                                 )
                             })}
                         </div>
-                    </div>
+                    </section>
 
-                    <div className="space-y-1.5 rounded-lg border bg-muted/30 p-3">
+                    <section className="space-y-1.5">
                         <div className="flex items-center justify-between gap-2">
                             <Label htmlFor="langkah-pencegahan" className="text-xs font-semibold">
                                 Langkah Pencegahan Risiko Jatuh
@@ -1851,7 +1847,7 @@ export default function AsesmenKeperawatanLengkapSection() {
                             placeholder="Otomatis terisi saat risiko jatuh dipilih atau tulis manual langkah pencegahan..."
                             className="min-h-16 bg-background text-xs"
                         />
-                    </div>
+                    </section>
 
                     <Separator />
 

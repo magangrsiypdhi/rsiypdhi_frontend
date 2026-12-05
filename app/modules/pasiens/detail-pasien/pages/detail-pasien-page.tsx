@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
-import { ClipboardPen, FileSignature, FileText } from 'lucide-react'
+import { ClipboardCheck, ClipboardPen, FileSignature, FileText } from 'lucide-react'
 import { useEffect } from 'react'
 import type { SetURLSearchParams } from 'react-router'
 import { Card, CardContent } from '~/components/ui/card'
@@ -24,7 +24,7 @@ import { RiwayatKunjunganSection } from '../sections/riwayat-kunjungan-section'
  */
 
 const _pemeriksaanTabs: {
-    id: 'entry-pemeriksaan' | 'rekam-medis' | 'surat'
+    id: 'entry-pemeriksaan' | 'rekam-medis' | 'assessment' | 'surat'
     label: string
     icon: LucideIcon
 }[] = [
@@ -32,6 +32,11 @@ const _pemeriksaanTabs: {
         id: 'rekam-medis',
         label: 'Rekam Medis',
         icon: FileText,
+    },
+    {
+        id: 'assessment',
+        label: 'Asesmen Awal',
+        icon: ClipboardCheck,
     },
     {
         id: 'surat',
@@ -47,6 +52,7 @@ const _pemeriksaanTabs: {
 
 const _onMountedPanelInit = {
     'rekam-medis': 'riwayat-kunjungan',
+    assessment: 'assesmen-awal',
     surat: 'surat-keterangan-sakit',
 } as Record<string, string>
 
@@ -82,6 +88,8 @@ function _RenderLeftSideFromTab({
             return <SuratLeftSide searchParams={searchParams} setSearchParams={setSearchParams} />
         case 'entry-pemeriksaan':
             return <EntryPemeriksaanLeftside searchParams={searchParams} setSearchParams={setSearchParams} />
+        case 'assessment':
+            return null
     }
 }
 
@@ -95,7 +103,9 @@ function _RenderMainSectionFromTab({ searchParams }: { searchParams: URLSearchPa
         case 'resume-medis':
             return _mainSectionFromTabObject['rekam-medis'][activePanel]
         case 'assesmen-awal':
-            return _mainSectionFromTabObject['rekam-medis'][activePanel]
+            return searchParams.get('tab') === 'assessment'
+                ? _mainSectionFromTabObject['rekam-medis']['assesmen-awal']
+                : _mainSectionFromTabObject['rekam-medis'][activePanel]
         case 'cppt':
             return _mainSectionFromTabObject['rekam-medis'][activePanel]
         case 'lab-radiologi':
@@ -116,6 +126,7 @@ function _RenderMainSectionFromTab({ searchParams }: { searchParams: URLSearchPa
 function DetailPasienPage() {
     const { searchParams, setSearchParams } = useReduceQueryParams()
     const activeTab = searchParams.get('tab')
+    const isAssessmentTab = activeTab === 'assessment'
 
     useEffect(() => {
         if (activeTab === null) {
@@ -140,14 +151,22 @@ function DetailPasienPage() {
                 <PatientBanner />
             </div>
 
-            <div className="grid grid-cols-[300px_1fr] gap-x-3 flex-1 min-h-0">
+            <div
+                className={
+                    isAssessmentTab
+                        ? 'grid grid-cols-1 gap-x-3 flex-1 min-h-0'
+                        : 'grid grid-cols-[300px_1fr] gap-x-3 flex-1 min-h-0'
+                }
+            >
                 {/* SIDEBAR KIRI */}
-                <_RenderLeftSideFromTab searchParams={searchParams} setSearchParams={setSearchParams} />
+                {!isAssessmentTab && (
+                    <_RenderLeftSideFromTab searchParams={searchParams} setSearchParams={setSearchParams} />
+                )}
 
                 {/* SIDEBAR KANAN (MAIN) */}
                 <div className="w-full min-h-0 flex flex-col gap-y-2">
                     {/* filter bar */}
-                    <Tabs defaultValue="rekam-medis">
+                    <Tabs value={activeTab ?? 'rekam-medis'}>
                         <TabsList>
                             {_pemeriksaanTabs.map((tab) => {
                                 const Icon = tab.icon
