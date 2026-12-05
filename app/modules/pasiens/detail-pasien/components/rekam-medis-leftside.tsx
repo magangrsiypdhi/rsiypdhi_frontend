@@ -44,12 +44,12 @@ const kunjunganTabs: KunjunganTabItem[] = [
         icon: FileSpreadsheet,
         completed: true,
     },
-    {
-        id: 'assesmen-awal',
-        label: 'Asesmen Awal',
-        icon: ClipboardCheck,
-        completed: true,
-    },
+    // {
+    //     id: 'assesmen-awal',
+    //     label: 'Asesmen Awal',
+    //     icon: ClipboardCheck,
+    //     completed: true,
+    // },
     {
         id: 'lab-radiologi',
         label: 'Lab & Radiologi',

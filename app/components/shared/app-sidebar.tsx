@@ -144,7 +144,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         queryKey: ['dashboard-layout-sidebar'],
         queryFn: async () => {
             try {
-                const data = await apiInternal.get('/api/dashboard/layout/menu-items?formatter=tree')
+                const data = await apiInternal.get('/webservice/dashboard/layout/menu-items?formatter=tree')
                 return data.data as DashboardRsMenu[]
             } catch (err) {
                 return getErrorOnCatch(err)
@@ -156,7 +156,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         queryKey: ['current-user'],
         queryFn: async () => {
             try {
-                const response = await apiInternal.get('/api/auth/current-user')
+                const response = await apiInternal.get('/webservice/auth/current-user')
                 return response.data as User
             } catch {
                 return null

@@ -26,7 +26,6 @@ export default function DashboardLayout() {
     return (
         <SidebarProvider>
             <AppSidebar />
-
             <SidebarInset className="max-h-[calc(100vh-14px)] overflow-y-scroll shadow-none! border! border-border">
                 <header className="flex h-11 shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
                     <div className="flex items-center gap-2 px-4">

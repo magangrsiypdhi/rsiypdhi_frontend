@@ -31,7 +31,7 @@ type FilterTabItem = {
 }
 
 function ListPasienPage() {
-    const { searchParams, setSearchParams, parsedUrlString } = useReduceQueryParams()
+    const { searchParams, setSearchParams, parsedQueryParamsUrl } = useReduceQueryParams()
     const [globalFilter, setGlobalFilter] = useState('')
 
     const {
@@ -40,7 +40,7 @@ function ListPasienPage() {
         isError,
     } = useQuery({
         queryFn: async () => {
-            await apiInternal.get(`/api/rawat-jalan/pasien/list${parsedUrlString || ''}`)
+            await apiInternal.get(`/webservice/rawat-jalan/pasien/list${parsedQueryParamsUrl || ''}`)
             return fetchData()
         },
         queryKey: ['list-pasien', searchParams.get('periksa')],

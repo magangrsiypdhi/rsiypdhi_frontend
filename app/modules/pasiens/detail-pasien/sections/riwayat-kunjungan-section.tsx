@@ -1,5 +1,5 @@
 import { format } from 'date-fns'
-import { AlertTriangle, ChevronsUpDown, FileSpreadsheet, History } from 'lucide-react'
+import { AlertTriangle, FileSpreadsheet, History } from 'lucide-react'
 import { Fragment, useState } from 'react'
 
 import { Badge } from '~/components/ui/badge'
@@ -8,19 +8,19 @@ import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
 import { Checkbox } from '~/components/ui/checkbox'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '~/components/ui/collapsible'
 import { Field, FieldLabel } from '~/components/ui/field'
-import {
-    Item,
-    ItemActions,
-    ItemContent,
-    ItemDescription,
-    ItemGroup,
-    ItemSeparator,
-    ItemTitle,
-} from '~/components/ui/item'
+import { Item, ItemContent, ItemDescription, ItemGroup, ItemSeparator, ItemTitle } from '~/components/ui/item'
 import { ScrollArea } from '~/components/ui/scroll-area'
 import { cn } from '~/lib/utils'
 
 import { Activity, FileText, Pill, Receipt, Stethoscope } from 'lucide-react'
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from '~/components/ui/dialog'
 
 type VisitType = 'RI' | 'RJ' | 'UGD'
 
@@ -272,22 +272,283 @@ export function RiwayatKunjunganSection() {
                                         variant="default"
                                         size="xs"
                                         className={cn(
-                                            'items-start rounded-none border-0 border-l-11 px-3 py-2 transition-colors',
+                                            'items-start rounded-none border-0 border-l-11 px-3 py-2 transition-colors pr-6',
                                             stripe[v.type],
                                             v.isMyDoctor ? 'bg-yellow-300 hover:bg-yellow-300/90' : 'hover:bg-muted/50',
                                         )}
                                     >
                                         <ItemContent className="min-w-0 gap-0.5 py-2">
-                                            <span className="text-sm mb-1 text-muted-foreground underline underline-offset-2">
-                                                {format(new Date(v.visitedAt), 'yyyy-MM-dd HH:mm')}
-                                            </span>
-                                            <ItemTitle className="font-semibold text-foreground">{v.unit}</ItemTitle>
-                                            <ItemDescription className="text-muted-foreground">
-                                                {v.doctor}
-                                            </ItemDescription>
+                                            <div className="flex items-center justify-between">
+                                                <div className="">
+                                                    <span className="text-sm mb-1 text-muted-foreground underline underline-offset-2">
+                                                        {format(new Date(v.visitedAt), 'yyyy-MM-dd HH:mm')}
+                                                    </span>
+                                                    <ItemTitle className="font-semibold text-foreground">
+                                                        {v.unit}
+                                                    </ItemTitle>
+                                                    <ItemDescription className="text-muted-foreground">
+                                                        {v.doctor}
+                                                    </ItemDescription>
+                                                </div>
+
+                                                <Badge
+                                                    variant="outline"
+                                                    className="h-5 rounded-full border-emerald-200 bg-emerald-50 px-2 text-xs font-medium text-emerald-700"
+                                                >
+                                                    {v.number.split('-')[0]}
+                                                </Badge>
+                                            </div>
 
                                             <CollapsibleContent className="mt-3 rounded-md bg-[#f7f7f7] px-4 text-xs leading-relaxed text-foreground">
                                                 <div className="divide-y divide-border">
+                                                    {/* Tombol + Icon Dokumen untuk membuka Dialog */}
+                                                    {v.type === 'RI' && (
+                                                        <div
+                                                            className="flex items-center justify-between py-3"
+                                                            onClick={(e) => e.stopPropagation()}
+                                                        >
+                                                            <Dialog>
+                                                                <DialogTrigger
+                                                                    render={
+                                                                        <Button
+                                                                            className="w-full"
+                                                                            variant="outline"
+                                                                            size="sm"
+                                                                            onClick={(e) => {
+                                                                                e.stopPropagation()
+                                                                            }}
+                                                                        />
+                                                                    }
+                                                                >
+                                                                    <FileText className="size-3.5 shrink-0" />
+                                                                    <span>Lihat Dokumen</span>
+                                                                </DialogTrigger>
+
+                                                                <DialogContent
+                                                                    onClick={(e) => e.stopPropagation()}
+                                                                    className="max-h-[85vh] overflow-y-auto sm:max-w-5xl"
+                                                                >
+                                                                    <DialogHeader className="border-b pb-3 text-left">
+                                                                        <div className="flex items-center gap-2">
+                                                                            <Badge className="bg-emerald-600 text-white hover:bg-emerald-600">
+                                                                                Rawat Inap
+                                                                            </Badge>
+                                                                            <span className="font-mono text-xs text-muted-foreground">
+                                                                                RI-20260718-0005
+                                                                            </span>
+                                                                        </div>
+                                                                        <DialogTitle className="pt-1 text-base">
+                                                                            Resume Medis Rawat Inap
+                                                                        </DialogTitle>
+                                                                        <DialogDescription className="text-xs">
+                                                                            Bangsal Cempaka 3B • DPJP: dr. Hendra
+                                                                            Wijaya, Sp.PD
+                                                                        </DialogDescription>
+                                                                    </DialogHeader>
+
+                                                                    <div className="space-y-2.5 py-2 text-xs leading-relaxed">
+                                                                        {/* Card Informasi Masuk, Keluar & Ruang */}
+                                                                        <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
+                                                                            <CardHeader className="px-2 py-2">
+                                                                                <CardTitle className="text-sm font-semibold">
+                                                                                    Informasi Rawat &amp; Ruang
+                                                                                </CardTitle>
+                                                                            </CardHeader>
+                                                                            <CardContent className="grid grid-cols-2 gap-3 px-3 pb-3 pt-1 sm:grid-cols-3">
+                                                                                <div>
+                                                                                    <p className="text-muted-foreground">
+                                                                                        Tanggal Masuk
+                                                                                    </p>
+                                                                                    <p className="font-medium text-foreground">
+                                                                                        2026-07-18 14:30
+                                                                                    </p>
+                                                                                </div>
+                                                                                <div>
+                                                                                    <p className="text-muted-foreground">
+                                                                                        Tanggal Keluar
+                                                                                    </p>
+                                                                                    <p className="font-medium text-foreground">
+                                                                                        2026-07-21 10:00
+                                                                                    </p>
+                                                                                </div>
+                                                                                <div>
+                                                                                    <p className="text-muted-foreground">
+                                                                                        Keadaan Pulang
+                                                                                    </p>
+                                                                                    <p className="font-medium text-emerald-700">
+                                                                                        Membaik
+                                                                                    </p>
+                                                                                </div>
+                                                                                <div className="col-span-2 sm:col-span-3">
+                                                                                    <p className="text-muted-foreground">
+                                                                                        Ruang / Kamar
+                                                                                    </p>
+                                                                                    <p className="font-medium text-foreground">
+                                                                                        Bangsal Cempaka 3B No. 04
+                                                                                    </p>
+                                                                                </div>
+                                                                            </CardContent>
+                                                                        </Card>
+
+                                                                        {/* Card Ringkasan Perjalanan Penyakit */}
+                                                                        <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
+                                                                            <CardHeader className="px-2 py-2">
+                                                                                <CardTitle className="text-sm font-semibold">
+                                                                                    Ringkasan Perjalanan Penyakit
+                                                                                </CardTitle>
+                                                                            </CardHeader>
+                                                                            <CardContent className="px-3 pb-3 pt-1 text-muted-foreground">
+                                                                                Pasien masuk dengan keluhan nyeri ulu
+                                                                                hati hebat, mual, dan tidak dapat masuk
+                                                                                asupan oral sejak 3 hari lalu. Kondisi
+                                                                                membaik setelah terapi cairan, PPI
+                                                                                intravena, dan edukasi diet lambung.
+                                                                            </CardContent>
+                                                                        </Card>
+
+                                                                        {/* Card Diagnosa Masuk & Diagnosa Akhir */}
+                                                                        <div className="grid gap-2.5 sm:grid-cols-2">
+                                                                            <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
+                                                                                <CardHeader className="px-2 py-2">
+                                                                                    <CardTitle className="text-sm font-semibold">
+                                                                                        Diagnosa Masuk
+                                                                                    </CardTitle>
+                                                                                </CardHeader>
+                                                                                <CardContent className="px-3 pb-3 pt-1 text-muted-foreground">
+                                                                                    K29.1 Other acute gastritis
+                                                                                </CardContent>
+                                                                            </Card>
+
+                                                                            <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
+                                                                                <CardHeader className="px-2 py-2">
+                                                                                    <CardTitle className="text-sm font-semibold">
+                                                                                        Diagnosa Akhir
+                                                                                    </CardTitle>
+                                                                                </CardHeader>
+                                                                                <CardContent className="px-3 pb-3 pt-1">
+                                                                                    <ul className="list-disc space-y-0.5 pl-4 text-muted-foreground">
+                                                                                        <li>
+                                                                                            K30 Functional dyspepsia
+                                                                                            (Primary)
+                                                                                        </li>
+                                                                                        <li>
+                                                                                            K21.9 Gastro-esophageal
+                                                                                            reflux disease without
+                                                                                            esophagitis (Secondary)
+                                                                                        </li>
+                                                                                    </ul>
+                                                                                </CardContent>
+                                                                            </Card>
+                                                                        </div>
+
+                                                                        {/* Card Pemeriksaan Fisik */}
+                                                                        <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
+                                                                            <CardHeader className="px-2 py-2">
+                                                                                <CardTitle className="text-sm font-semibold">
+                                                                                    Pemeriksaan Fisik
+                                                                                </CardTitle>
+                                                                            </CardHeader>
+                                                                            <CardContent className="px-3 pb-3 pt-1 text-muted-foreground">
+                                                                                TD: 128/82 mmHg | Nadi: 84 x/mnt | Suhu:
+                                                                                36.7 °C | RR: 18 x/mnt | SpO2: 99% |
+                                                                                Nyeri tekan epigastrium (+).
+                                                                            </CardContent>
+                                                                        </Card>
+
+                                                                        {/* Card Hasil Penunjang */}
+                                                                        <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
+                                                                            <CardHeader className="px-2 py-2">
+                                                                                <CardTitle className="text-sm font-semibold">
+                                                                                    Hasil Penunjang (Lab / Radiologi)
+                                                                                </CardTitle>
+                                                                            </CardHeader>
+                                                                            <CardContent className="px-3 pb-3 pt-1">
+                                                                                <ul className="list-disc space-y-0.5 pl-4 text-muted-foreground">
+                                                                                    <li>
+                                                                                        Darah Lengkap: Hb 13.8 g/dL,
+                                                                                        Leukosit 7.400/uL, Trombosit
+                                                                                        265.000/uL
+                                                                                    </li>
+                                                                                    <li>
+                                                                                        EKG 12 Lead: Sinus rhythm, HR 82
+                                                                                        bpm, normal axis
+                                                                                    </li>
+                                                                                </ul>
+                                                                            </CardContent>
+                                                                        </Card>
+
+                                                                        {/* Card Tindakan & Prosedur + Terapi / Obat Pulang */}
+                                                                        <div className="grid gap-2.5 sm:grid-cols-2">
+                                                                            <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
+                                                                                <CardHeader className="px-2 py-2">
+                                                                                    <CardTitle className="text-sm font-semibold">
+                                                                                        Tindakan &amp; Prosedur
+                                                                                    </CardTitle>
+                                                                                </CardHeader>
+                                                                                <CardContent className="px-3 pb-3 pt-1">
+                                                                                    <ul className="list-disc space-y-0.5 pl-4 text-muted-foreground">
+                                                                                        <li>
+                                                                                            Pemeriksaan Dokter Spesialis
+                                                                                            Penyakit Dalam (TND-001)
+                                                                                        </li>
+                                                                                        <li>
+                                                                                            Pemeriksaan EKG 12 Lead
+                                                                                            (TND-014)
+                                                                                        </li>
+                                                                                        <li>
+                                                                                            [89.52] Electrocardiogram
+                                                                                        </li>
+                                                                                    </ul>
+                                                                                </CardContent>
+                                                                            </Card>
+
+                                                                            <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
+                                                                                <CardHeader className="px-2 py-2">
+                                                                                    <CardTitle className="text-sm font-semibold">
+                                                                                        Terapi / Obat Pulang
+                                                                                    </CardTitle>
+                                                                                </CardHeader>
+                                                                                <CardContent className="px-3 pb-3 pt-1">
+                                                                                    <ul className="list-disc space-y-0.5 pl-4 text-muted-foreground">
+                                                                                        <li>
+                                                                                            R/ Omeprazole 20 mg Caps No.
+                                                                                            XX — S 2 dd 1 caps
+                                                                                        </li>
+                                                                                        <li>
+                                                                                            R/ Sucralfate Suspensi 100
+                                                                                            mL Fls No. I — S 3 dd 1 Cth
+                                                                                        </li>
+                                                                                        <li>
+                                                                                            R/ Domperidone 10 mg Tab No.
+                                                                                            XV — S 3 dd 1 tab
+                                                                                        </li>
+                                                                                    </ul>
+                                                                                </CardContent>
+                                                                            </Card>
+                                                                        </div>
+
+                                                                        {/* Card Instruksi Pulang & Catatan Penting */}
+                                                                        <Card className="gap-0 overflow-hidden border-yellow-200 bg-yellow-50/60 py-0 shadow-none">
+                                                                            <CardHeader className="px-2 py-2">
+                                                                                <CardTitle className="text-sm font-semibold text-yellow-950">
+                                                                                    Instruksi Pulang &amp; Catatan
+                                                                                    Penting
+                                                                                </CardTitle>
+                                                                            </CardHeader>
+                                                                            <CardContent className="px-3 pb-3 pt-1 text-yellow-950">
+                                                                                Alergi Amoxicillin (ruam kulit &amp;
+                                                                                gatal). Hindari obat golongan NSAID
+                                                                                tanpa proteksi lambung, makan porsi
+                                                                                kecil tapi sering, dan kontrol poli
+                                                                                sesuai jadwal.
+                                                                            </CardContent>
+                                                                        </Card>
+                                                                    </div>
+                                                                </DialogContent>
+                                                            </Dialog>
+                                                        </div>
+                                                    )}
+
                                                     {/* SOAP */}
                                                     <section className="py-4">
                                                         <div className="mb-2 flex items-center gap-2">
@@ -442,15 +703,6 @@ export function RiwayatKunjunganSection() {
                                                 </div>
                                             </CollapsibleContent>
                                         </ItemContent>
-
-                                        <ItemActions className="flex shrink-0 items-center gap-1">
-                                            <Badge
-                                                variant="outline"
-                                                className="h-5 rounded-full border-emerald-200 bg-emerald-50 px-2 text-xs font-medium text-emerald-700"
-                                            >
-                                                {v.number.split('-')[0]}
-                                            </Badge>
-                                        </ItemActions>
                                     </Item>
                                 </CollapsibleTrigger>
                             </Collapsible>
