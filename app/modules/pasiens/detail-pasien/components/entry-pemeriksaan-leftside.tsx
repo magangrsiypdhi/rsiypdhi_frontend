@@ -274,7 +274,7 @@ export default function EntryPemeriksaanLeftside({
                                         setSearchParams(
                                             (old) => {
                                                 const next = new URLSearchParams(old)
-                                                next.set('panel', tab.id)
+                                                next.set('tab', tab.id)
                                                 return next
                                             },
                                             { replace: true },

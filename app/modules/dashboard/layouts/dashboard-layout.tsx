@@ -11,17 +11,36 @@ import {
 } from '~/components/ui/breadcrumb'
 import { Separator } from '~/components/ui/separator'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '~/components/ui/sidebar'
+import { formatSegment } from '~/lib/utils'
+import type { Route } from './+types/dashboard-layout'
 
-function formatSegment(segment: string): string {
-    return segment
-        .split('-')
-        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-        .join(' ')
-}
+// export async function clientLoader() {
+//     let currentUserData: User | null = null
 
-export default function DashboardLayout() {
+//     try {
+//         currentUserData = await requireCurrentUser()
+//     } catch (err) {
+//         if (axios.isAxiosError(err)) {
+//             const errObject = getErrorOnCatch(err)
+//             if (errObject.status_code === 401) return redirect('/login')
+//         }
+//     }
+
+//     if (currentUserData) {
+//         const { isExist } = requireUserGroupIds(currentUserData, ['dokter'])
+//         if (!isExist) throw data('unauthorized', 403)
+
+//         return { currentUserData }
+//     }
+
+//     return redirect('/login')
+// }
+
+export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
     const location = useLocation()
     const locations = location.pathname.split('/').filter((path) => path !== '' && path !== 'dashboard')
+
+    // logFn()({ currentUserData: loaderData.currentUserData })
 
     return (
         <SidebarProvider>

@@ -12,5 +12,5 @@ export function useReduceQueryParams() {
         return str
     }, '')
 
-    return { searchParams, setSearchParams, searchParamsItems, parsedUrlString }
+    return { searchParams, setSearchParams, searchParamsItems, parsedQueryParamsUrl: parsedUrlString }
 }

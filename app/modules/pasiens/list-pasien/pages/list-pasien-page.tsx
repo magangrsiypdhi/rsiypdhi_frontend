@@ -31,7 +31,7 @@ type FilterTabItem = {
 }
 
 function ListPasienPage() {
-    const { searchParams, setSearchParams, parsedUrlString } = useReduceQueryParams()
+    const { searchParams, setSearchParams, parsedQueryParamsUrl } = useReduceQueryParams()
     const [globalFilter, setGlobalFilter] = useState('')
 
     const {
