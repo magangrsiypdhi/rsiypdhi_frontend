@@ -85,9 +85,40 @@ function ObservedSection({ id, root, onIntersectionChange, children }: ObservedS
     )
 }
 
+function getPatientAgeInYears(age: string): number | null {
+    const normalizedAge = age.toLowerCase()
+    const years = normalizedAge.match(/(\d+(?:[.,]\d+)?)\s*(?:thn|tahun|th)\b/)
+    const months = normalizedAge.match(/(\d+(?:[.,]\d+)?)\s*(?:bln|bulan|bl)\b/)
+    const monthValue = months ? Number(months[1].replace(',', '.')) : 0
+
+    if (years) {
+        return Number(years[1].replace(',', '.')) + monthValue / 12
+    }
+
+    if (months) {
+        return monthValue / 12
+    }
+
+    const numericAge = Number(normalizedAge.trim())
+    return Number.isFinite(numericAge) ? numericAge : null
+}
+
+function getHumptyDumptyEducation(isHighRisk: boolean): string {
+    const supervision = 'Memberikan edukasi kepada keluarga untuk selalu mendampingi pasien dan membantu mobilisasi.'
+    const safeTransport =
+        'Jika pasien menggunakan kursi roda/brancard, pastikan roda terkunci dan pengaman brancard selalu dinaikkan.'
+
+    if (isHighRisk) {
+        return `${supervision}\n${safeTransport}\nPasangkan tanda risiko jatuh (kalung kuning) dan jelaskan bahwa kalung harus selalu dipakai hingga administrasi rawat jalan selesai.`
+    }
+
+    return `${supervision}\n${safeTransport}`
+}
+
 type AssesmentKeperawatanTabProps = {
     scrollRoot?: Element | null
     onActiveSectionChange?: (sectionId: AsesmenAwalSectionId) => void
+    poliId?: string
 }
 
 function getCalculatedScore(state: NyeriEdukasiState): {
@@ -139,6 +170,7 @@ function getCalculatedScore(state: NyeriEdukasiState): {
 export default function AssesmentKeperawatanTab({
     scrollRoot = null,
     onActiveSectionChange,
+    poliId = '',
 }: AssesmentKeperawatanTabProps = {}) {
     const sectionEntriesRef = useRef(new Map<AsesmenAwalSectionId, IntersectionObserverEntry>())
 
@@ -175,7 +207,7 @@ export default function AssesmentKeperawatanTab({
     const [headerPasien, setHeaderPasien] = useState<HeaderPasienState>({
         namaPasien: 'Pasien Tanpa Nama',
         noRm: '135157',
-        umur: '25 Thn',
+        umur: '12 Thn',
         subJudul: 'Asesmen Awal Keperawatan · RJ',
         triase: 'Triase Standar',
         risikoTinggi: false,
@@ -204,6 +236,7 @@ export default function AssesmentKeperawatanTab({
     const [risikoJatuh, setRisikoJatuh] = useState<RisikoJatuhState>({
         pegangPenopang: false,
         berjalanTidakSeimbang: false,
+        humptyDumptyScore: '',
         langkahPencegahan: '',
     })
 
@@ -288,7 +321,9 @@ export default function AssesmentKeperawatanTab({
     })
 
     const isBerisikoJatuh = risikoJatuh.pegangPenopang || risikoJatuh.berjalanTidakSeimbang
-
+    const umurPasienTahun = getPatientAgeInYears(headerPasien.umur)
+    const isPasienDewasa = umurPasienTahun !== null && umurPasienTahun > 17
+    const isPoliHemodialisis = ['HEMODIALIS', 'HEMODIALISIS'].includes(poliId.trim().toUpperCase())
     const skorGizi = [
         skriningGizi.terlihatKurus,
         skriningGizi.pakaianLonggar,
@@ -379,6 +414,14 @@ export default function AssesmentKeperawatanTab({
         })
     }
 
+    function handleHumptyDumptyScoreChange(score: '>=12' | '<12') {
+        setRisikoJatuh((prev) => ({
+            ...prev,
+            humptyDumptyScore: score,
+            langkahPencegahan: getHumptyDumptyEducation(score === '>=12'),
+        }))
+    }
+
     function handleTambahDiagnosa() {
         if (!tindakanDiagnosa.diagnosisInput.trim()) return
         setTindakanDiagnosa((prev) => ({
@@ -413,7 +456,7 @@ export default function AssesmentKeperawatanTab({
     return (
         <div className="space-y-3 text-xs">
             {/* 0. HEADER IDENTITAS PASIEN & AKSI CEPAT */}
-            <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
+            <Card className="gap-0 overflow-hidden bg-muted/30 py-0 shadow-none">
                 <CardContent className="flex flex-wrap items-center justify-between gap-2 p-2">
                     <div className="flex min-w-0 items-center gap-2.5">
                         <div className="min-w-0 space-y-0.5">
@@ -487,7 +530,7 @@ export default function AssesmentKeperawatanTab({
                 root={scrollRoot}
                 onIntersectionChange={handleSectionIntersection}
             >
-                <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
+                <Card className="gap-0 overflow-hidden bg-muted/30 py-0 shadow-none">
                     <CardHeader className="flex flex-col gap-2 px-2 py-2 sm:flex-row sm:items-start sm:justify-between">
                         <div className="flex items-start gap-2.5">
                             <ClipboardCheck className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
@@ -941,195 +984,307 @@ export default function AssesmentKeperawatanTab({
                 root={scrollRoot}
                 onIntersectionChange={handleSectionIntersection}
             >
-                <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-                    {/* Risiko Jatuh Dewasa */}
-                    <Card className="flex min-w-0 flex-col gap-0 overflow-hidden bg-muted/30 py-0 shadow-none">
-                        <CardHeader className="flex flex-row items-start justify-between gap-2 px-2 py-2">
-                            <div className="flex items-start gap-2.5">
-                                <ShieldAlert className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                                <div className="space-y-0.5">
-                                    <CardTitle className="text-sm font-semibold">
-                                        Risiko Jatuh Dewasa (Get Up and Go)
-                                    </CardTitle>
-                                </div>
-                            </div>
-
-                            <Badge
-                                variant="outline"
-                                className={cn(
-                                    'shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium',
-                                    isBerisikoJatuh
-                                        ? 'border-red-200 bg-red-50 text-red-700'
-                                        : 'border-emerald-200 bg-emerald-50 text-emerald-700',
-                                )}
-                            >
-                                {isBerisikoJatuh ? 'Berisiko' : 'Tidak Berisiko'}
-                            </Badge>
+                {isPoliHemodialisis ? (
+                    <Card className="gap-0 overflow-hidden bg-muted/30 py-0 shadow-none">
+                        <CardHeader className="px-2 py-2">
+                            <CardTitle className="text-sm font-semibold">Asesmen Hemodialisis</CardTitle>
                         </CardHeader>
-
-                        <CardContent className="flex flex-1 flex-col justify-between gap-3 p-2">
-                            <div className="space-y-2.5 ">
-                                <div className="flex items-start gap-2">
-                                    <Checkbox
-                                        id="rj-penopang"
-                                        checked={risikoJatuh.pegangPenopang}
-                                        onCheckedChange={(v) => handleToggleRisikoJatuh('pegangPenopang', v === true)}
-                                        className="mt-0.5 cursor-pointer"
-                                    />
-                                    <Label htmlFor="rj-penopang" className="cursor-pointer text-xs font-normal">
-                                        Apakah pasien memegang pinggiran kursi/meja/benda lain sebagai penopang saat
-                                        akan duduk?
-                                    </Label>
-                                </div>
-
-                                <div className="flex items-start gap-2">
-                                    <Checkbox
-                                        id="rj-seimbang"
-                                        checked={risikoJatuh.berjalanTidakSeimbang}
-                                        onCheckedChange={(v) =>
-                                            handleToggleRisikoJatuh('berjalanTidakSeimbang', v === true)
-                                        }
-                                        className="mt-0.5 cursor-pointer"
-                                    />
-                                    <Label htmlFor="rj-seimbang" className="cursor-pointer text-xs font-normal">
-                                        Cara berjalan pasien saat akan duduk di kursi. Apakah pasien tampak tidak
-                                        seimbang/sempoyongan/limbung?
-                                    </Label>
-                                </div>
+                        <CardContent className="p-2">
+                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                <Button type="button" variant="outline" className="h-auto min-h-10 whitespace-normal">
+                                    Pengkajian Nutrisi dan Risiko Jatuh HD
+                                </Button>
+                                <Button type="button" variant="outline" className="h-auto min-h-10 whitespace-normal">
+                                    Peresepan HD
+                                </Button>
                             </div>
-
-                            <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-200/80 bg-emerald-50/40 p-3">
-                                <div className="space-y-0.5">
-                                    <p className="font-semibold text-emerald-900">Kesimpulan Risiko Jatuh</p>
-                                    <p className="text-[11px] text-emerald-800/80">
-                                        {isBerisikoJatuh
-                                            ? 'Ditemukan indikasi risiko jatuh, langkah pencegahan diaktifkan.'
-                                            : 'Tidak ditemukan indikasi risiko jatuh saat pengkajian awal.'}
-                                    </p>
+                        </CardContent>
+                    </Card>
+                ) : (
+                    <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+                        {/* Risiko Jatuh  */}
+                        <Card className="flex min-w-0 flex-col gap-0 overflow-hidden bg-muted/30 py-0 shadow-none">
+                            <CardHeader className="flex flex-row items-start justify-between gap-2 px-2 py-2">
+                                <div className="flex items-start gap-2.5">
+                                    <ShieldAlert className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                                    <div className="space-y-0.5">
+                                        <CardTitle className="text-sm font-semibold">
+                                            {umurPasienTahun === null
+                                                ? 'Risiko Jatuh'
+                                                : isPasienDewasa
+                                                  ? 'Risiko Jatuh Dewasa'
+                                                  : 'Risiko Jatuh Anak · Humpty Dumpty'}
+                                        </CardTitle>
+                                    </div>
                                 </div>
+
                                 <Badge
                                     variant="outline"
                                     className={cn(
                                         'shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium',
-                                        isBerisikoJatuh
-                                            ? 'border-red-200 bg-red-50 text-red-700'
-                                            : 'border-emerald-200 bg-background text-emerald-700',
+                                        umurPasienTahun === null
+                                            ? 'border-amber-200 bg-amber-50 text-amber-700'
+                                            : isPasienDewasa
+                                              ? isBerisikoJatuh
+                                                  ? 'border-red-200 bg-red-50 text-red-700'
+                                                  : 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                              : risikoJatuh.humptyDumptyScore === ''
+                                                ? 'border-amber-200 bg-amber-50 text-amber-700'
+                                                : risikoJatuh.humptyDumptyScore === '>=12'
+                                                  ? 'border-red-200 bg-red-50 text-red-700'
+                                                  : 'border-emerald-200 bg-emerald-50 text-emerald-700',
                                     )}
                                 >
-                                    {isBerisikoJatuh ? 'Berisiko' : 'Tidak Berisiko'}
+                                    {umurPasienTahun === null
+                                        ? 'Umur tidak tersedia'
+                                        : isPasienDewasa
+                                          ? isBerisikoJatuh
+                                              ? 'Berisiko'
+                                              : 'Tidak Berisiko'
+                                          : risikoJatuh.humptyDumptyScore === ''
+                                            ? 'Belum dinilai'
+                                            : risikoJatuh.humptyDumptyScore === '>=12'
+                                              ? 'Risiko Tinggi'
+                                              : 'Risiko Rendah'}
                                 </Badge>
-                            </div>
-                        </CardContent>
-                    </Card>
+                            </CardHeader>
 
-                    {/* Skrining Gizi pada Dewasa */}
-                    <Card className="flex min-w-0 flex-col gap-0 overflow-hidden bg-muted/30 py-0 shadow-none">
-                        <CardHeader className="flex flex-row items-start justify-between gap-2 px-2 py-2">
-                            <div className="flex items-start gap-2.5">
-                                <Stethoscope className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                                <div className="space-y-0.5">
-                                    <CardTitle className="text-sm font-semibold">Skrining Gizi pada Dewasa</CardTitle>
-                                </div>
-                            </div>
+                            <CardContent className="flex flex-1 flex-col justify-between gap-3 p-2">
+                                {umurPasienTahun === null ? (
+                                    <p className="text-xs text-muted-foreground">
+                                        Umur pasien belum tersedia. Risiko jatuh belum dapat ditampilkan.
+                                    </p>
+                                ) : isPasienDewasa ? (
+                                    <>
+                                        <div className="space-y-2.5">
+                                            <div className="flex items-start gap-2">
+                                                <Checkbox
+                                                    id="rj-penopang"
+                                                    checked={risikoJatuh.pegangPenopang}
+                                                    onCheckedChange={(v) =>
+                                                        handleToggleRisikoJatuh('pegangPenopang', v === true)
+                                                    }
+                                                    className="mt-0.5 cursor-pointer"
+                                                />
+                                                <Label
+                                                    htmlFor="rj-penopang"
+                                                    className="cursor-pointer text-xs font-normal"
+                                                >
+                                                    Apakah pasien memegang pinggiran kursi/meja/benda lain sebagai
+                                                    penopang saat akan duduk?
+                                                </Label>
+                                            </div>
 
-                            <Badge
-                                variant="outline"
-                                className="shrink-0 rounded-md border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700"
-                            >
-                                Skor: {skorGizi}
-                            </Badge>
-                        </CardHeader>
+                                            <div className="flex items-start gap-2">
+                                                <Checkbox
+                                                    id="rj-seimbang"
+                                                    checked={risikoJatuh.berjalanTidakSeimbang}
+                                                    onCheckedChange={(v) =>
+                                                        handleToggleRisikoJatuh('berjalanTidakSeimbang', v === true)
+                                                    }
+                                                    className="mt-0.5 cursor-pointer"
+                                                />
+                                                <Label
+                                                    htmlFor="rj-seimbang"
+                                                    className="cursor-pointer text-xs font-normal"
+                                                >
+                                                    Cara berjalan pasien saat akan duduk di kursi. Apakah pasien tampak
+                                                    tidak seimbang/sempoyongan/limbung?
+                                                </Label>
+                                            </div>
+                                        </div>
 
-                        <CardContent className="flex flex-1 flex-col gap-2.5 p-2">
-                            <div className="space-y-2">
-                                {(
-                                    [
-                                        ['terlihatKurus', 'Apakah pasien terlihat kurus?'],
-                                        ['pakaianLonggar', 'Apakah pakaian anda terasa lebih longgar?'],
-                                        [
-                                            'kehilanganBb',
-                                            'Apakah akhir-akhir ini anda kehilangan berat badan secara tidak sengaja (3-6 bulan terakhir)?',
-                                        ],
-                                        [
-                                            'penurunanAsupan',
-                                            'Apakah anda mengalami penurunan asupan makan selama 1 minggu terakhir?',
-                                        ],
-                                        ['lemahLelah', 'Apakah anda merasakan lemah, lelah, tidak bertenaga?'],
-                                        [
-                                            'penyakitPerubahanMakan',
-                                            'Apakah anda menderita penyakit yang mengakibatkan adanya perubahan jumlah/jenis makanan yang anda makan?',
-                                        ],
-                                    ] as const
-                                ).map(([key, text]) => (
-                                    <div key={key} className="flex items-start gap-2">
-                                        <Checkbox
-                                            id={`gizi-${key}`}
-                                            checked={skriningGizi[key]}
-                                            onCheckedChange={(v) =>
-                                                setSkriningGizi((prev) => ({ ...prev, [key]: v === true }))
-                                            }
-                                            className="mt-0.5 cursor-pointer"
-                                        />
-                                        <Label htmlFor={`gizi-${key}`} className="cursor-pointer text-xs font-normal">
-                                            {text}
-                                        </Label>
+                                        <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-200/80 bg-emerald-50/40 p-3">
+                                            <div className="space-y-0.5">
+                                                <p className="font-semibold text-emerald-900">
+                                                    Kesimpulan Risiko Jatuh
+                                                </p>
+                                                <p className="text-[11px] text-emerald-800/80">
+                                                    {isBerisikoJatuh
+                                                        ? 'Ditemukan indikasi risiko jatuh, langkah pencegahan diaktifkan.'
+                                                        : 'Tidak ditemukan indikasi risiko jatuh saat pengkajian awal.'}
+                                                </p>
+                                            </div>
+                                            <Badge
+                                                variant="outline"
+                                                className={cn(
+                                                    'shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium',
+                                                    isBerisikoJatuh
+                                                        ? 'border-red-200 bg-red-50 text-red-700'
+                                                        : 'border-emerald-200 bg-background text-emerald-700',
+                                                )}
+                                            >
+                                                {isBerisikoJatuh ? 'Berisiko' : 'Tidak Berisiko'}
+                                            </Badge>
+                                        </div>
+                                    </>
+                                ) : (
+                                    <>
+                                        <div className="space-y-2">
+                                            <span className="text-xs font-semibold">Skor Humpty Dumpty</span>
+                                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    onClick={() => handleHumptyDumptyScoreChange('>=12')}
+                                                    className={cn(
+                                                        'h-auto justify-start whitespace-normal p-2.5 text-left text-xs',
+                                                        risikoJatuh.humptyDumptyScore === '>=12' &&
+                                                            'border-red-300 bg-red-50 text-red-700 hover:bg-red-50',
+                                                    )}
+                                                >
+                                                    Skor ≥ 12 (Risiko Tinggi)
+                                                </Button>
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    onClick={() => handleHumptyDumptyScoreChange('<12')}
+                                                    className={cn(
+                                                        'h-auto justify-start whitespace-normal p-2.5 text-left text-xs',
+                                                        risikoJatuh.humptyDumptyScore === '<12' &&
+                                                            'border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-50',
+                                                    )}
+                                                >
+                                                    Skor &lt; 12 (Risiko Rendah)
+                                                </Button>
+                                            </div>
+                                            <p className="text-[11px] text-muted-foreground">
+                                                Risiko tinggi: skor ≥ 12 · Risiko rendah: skor &lt; 12
+                                            </p>
+                                        </div>
+                                        <div className="rounded-lg border border-emerald-200/80 bg-emerald-50/40 p-3">
+                                            <p className="font-semibold text-emerald-900">
+                                                Kesimpulan Risiko Jatuh Anak
+                                            </p>
+                                            {risikoJatuh.humptyDumptyScore === '' ? (
+                                                <p className="mt-1 text-[11px] text-emerald-800/80">
+                                                    Pilih kategori skor untuk menentukan langkah pencegahan.
+                                                </p>
+                                            ) : (
+                                                <p className="mt-1 whitespace-pre-line text-[11px] text-emerald-800/80">
+                                                    {getHumptyDumptyEducation(risikoJatuh.humptyDumptyScore === '>=12')}
+                                                </p>
+                                            )}
+                                        </div>
+                                    </>
+                                )}
+                            </CardContent>
+                        </Card>
+
+                        {/* Skrining Gizi pada Dewasa */}
+                        <Card className="flex min-w-0 flex-col gap-0 overflow-hidden bg-muted/30 py-0 shadow-none">
+                            <CardHeader className="flex flex-row items-start justify-between gap-2 px-2 py-2">
+                                <div className="flex items-start gap-2.5">
+                                    <Stethoscope className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                                    <div className="space-y-0.5">
+                                        <CardTitle className="text-sm font-semibold">
+                                            Skrining Gizi pada Dewasa
+                                        </CardTitle>
                                     </div>
-                                ))}
-                            </div>
-
-                            <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-200/80 bg-emerald-50/40 p-3">
-                                <div className="space-y-0.5">
-                                    <p className="font-semibold text-emerald-900">
-                                        {skorGizi >= 2
-                                            ? 'Pasien berisiko malnutrisi'
-                                            : 'Pasien tidak berisiko malnutrisi'}
-                                    </p>
-                                    <p className="text-[11px] text-emerald-800/80">
-                                        {skorGizi >= 2
-                                            ? 'Disarankan rujuk ke ahli gizi untuk asesmen gizi lanjutan.'
-                                            : 'Pasien tidak beresiko malnutrisi, tidak dirujuk ahli gizi untuk dilanjutkan asesmen gizi'}
-                                    </p>
                                 </div>
+
                                 <Badge
                                     variant="outline"
-                                    className="shrink-0 rounded-md border-emerald-200 bg-background px-2 py-0.5 text-[11px] font-medium text-emerald-700"
+                                    className="shrink-0 rounded-md border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700"
                                 >
-                                    {skorGizi >= 2 ? 'Perlu Perhatian' : 'Aman'}
+                                    Skor: {skorGizi}
                                 </Badge>
-                            </div>
+                            </CardHeader>
 
-                            <div className="flex flex-wrap items-center gap-4 px-1">
-                                <div className="flex items-center gap-2">
-                                    <Checkbox
-                                        id="gizi-khusus"
-                                        checked={skriningGizi.kondisiKhusus}
-                                        onCheckedChange={(v) =>
-                                            setSkriningGizi((prev) => ({ ...prev, kondisiKhusus: v === true }))
-                                        }
-                                        className="cursor-pointer"
-                                    />
-                                    <Label htmlFor="gizi-khusus" className="cursor-pointer text-xs font-normal">
-                                        Pasien Kondisi Khusus
-                                    </Label>
+                            <CardContent className="flex flex-1 flex-col gap-2.5 p-2">
+                                <div className="space-y-2">
+                                    {(
+                                        [
+                                            ['terlihatKurus', 'Apakah pasien terlihat kurus?'],
+                                            ['pakaianLonggar', 'Apakah pakaian anda terasa lebih longgar?'],
+                                            [
+                                                'kehilanganBb',
+                                                'Apakah akhir-akhir ini anda kehilangan berat badan secara tidak sengaja (3-6 bulan terakhir)?',
+                                            ],
+                                            [
+                                                'penurunanAsupan',
+                                                'Apakah anda mengalami penurunan asupan makan selama 1 minggu terakhir?',
+                                            ],
+                                            ['lemahLelah', 'Apakah anda merasakan lemah, lelah, tidak bertenaga?'],
+                                            [
+                                                'penyakitPerubahanMakan',
+                                                'Apakah anda menderita penyakit yang mengakibatkan adanya perubahan jumlah/jenis makanan yang anda makan?',
+                                            ],
+                                        ] as const
+                                    ).map(([key, text]) => (
+                                        <div key={key} className="flex items-start gap-2">
+                                            <Checkbox
+                                                id={`gizi-${key}`}
+                                                checked={skriningGizi[key]}
+                                                onCheckedChange={(v) =>
+                                                    setSkriningGizi((prev) => ({ ...prev, [key]: v === true }))
+                                                }
+                                                className="mt-0.5 cursor-pointer"
+                                            />
+                                            <Label
+                                                htmlFor={`gizi-${key}`}
+                                                className="cursor-pointer text-xs font-normal"
+                                            >
+                                                {text}
+                                            </Label>
+                                        </div>
+                                    ))}
                                 </div>
 
-                                <div className="flex items-center gap-2">
-                                    <Checkbox
-                                        id="gizi-rujuk"
-                                        checked={skriningGizi.rujukAhliGizi}
-                                        onCheckedChange={(v) =>
-                                            setSkriningGizi((prev) => ({ ...prev, rujukAhliGizi: v === true }))
-                                        }
-                                        className="cursor-pointer"
-                                    />
-                                    <Label htmlFor="gizi-rujuk" className="cursor-pointer text-xs font-normal">
-                                        Rekomendasi Rujuk Ahli Gizi
-                                    </Label>
+                                <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-200/80 bg-emerald-50/40 p-3">
+                                    <div className="space-y-0.5">
+                                        <p className="font-semibold text-emerald-900">
+                                            {skorGizi >= 2
+                                                ? 'Pasien berisiko malnutrisi'
+                                                : 'Pasien tidak berisiko malnutrisi'}
+                                        </p>
+                                        <p className="text-[11px] text-emerald-800/80">
+                                            {skorGizi >= 2
+                                                ? 'Disarankan rujuk ke ahli gizi untuk asesmen gizi lanjutan.'
+                                                : 'Pasien tidak beresiko malnutrisi, tidak dirujuk ahli gizi untuk dilanjutkan asesmen gizi'}
+                                        </p>
+                                    </div>
+                                    <Badge
+                                        variant="outline"
+                                        className="shrink-0 rounded-md border-emerald-200 bg-background px-2 py-0.5 text-[11px] font-medium text-emerald-700"
+                                    >
+                                        {skorGizi >= 2 ? 'Perlu Perhatian' : 'Aman'}
+                                    </Badge>
                                 </div>
-                            </div>
-                        </CardContent>
-                    </Card>
-                </div>
+
+                                <div className="flex flex-wrap items-center gap-4 px-1">
+                                    <div className="flex items-center gap-2">
+                                        <Checkbox
+                                            id="gizi-khusus"
+                                            checked={skriningGizi.kondisiKhusus}
+                                            onCheckedChange={(v) =>
+                                                setSkriningGizi((prev) => ({ ...prev, kondisiKhusus: v === true }))
+                                            }
+                                            className="cursor-pointer"
+                                        />
+                                        <Label htmlFor="gizi-khusus" className="cursor-pointer text-xs font-normal">
+                                            Pasien Kondisi Khusus
+                                        </Label>
+                                    </div>
+
+                                    <div className="flex items-center gap-2">
+                                        <Checkbox
+                                            id="gizi-rujuk"
+                                            checked={skriningGizi.rujukAhliGizi}
+                                            onCheckedChange={(v) =>
+                                                setSkriningGizi((prev) => ({ ...prev, rujukAhliGizi: v === true }))
+                                            }
+                                            className="cursor-pointer"
+                                        />
+                                        <Label htmlFor="gizi-rujuk" className="cursor-pointer text-xs font-normal">
+                                            Rekomendasi Rujuk Ahli Gizi
+                                        </Label>
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </div>
+                )}
             </ObservedSection>
 
             {/* 3. PENGKAJIAN NYERI & KEBUTUHAN EDUKASI */}
@@ -1138,7 +1293,7 @@ export default function AssesmentKeperawatanTab({
                 root={scrollRoot}
                 onIntersectionChange={handleSectionIntersection}
             >
-                <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
+                <Card className="gap-0 overflow-hidden bg-muted/30 py-0 shadow-none">
                     <CardHeader className="flex flex-row items-start justify-between gap-2 px-2 py-2">
                         <div className="space-y-0.5">
                             <CardTitle className="text-sm font-semibold">
@@ -1162,9 +1317,9 @@ export default function AssesmentKeperawatanTab({
                         </Button>
                     </CardHeader>
 
-                    <CardContent className="space-y-2.5 p-2">
+                    <CardContent className="space-y-2.5 p-2 ">
                         <div className="grid grid-cols-1 gap-3 rounded-lg border bg-muted/30 p-3 md:grid-cols-[1fr_auto_1fr] md:items-center">
-                            <div className="space-y-1.5">
+                            <div className="space-y-0">
                                 <span className="block font-semibold text-foreground">Keluhan Nyeri</span>
                                 <Tabs value={nyeriEdukasi.keluhanNyeri} onValueChange={handleKeluhanNyeriChange}>
                                     <TabsList className="h-8 border border-emerald-200/70 bg-emerald-50/40 p-1">
@@ -1290,7 +1445,7 @@ export default function AssesmentKeperawatanTab({
 
                             {/* 1. NUMERIC */}
                             <TabsContent value="Numeric" className="mt-0">
-                                <div className="flex items-center gap-3 rounded-lg border border-emerald-200/70 bg-muted/20 p-1">
+                                <div className="flex items-center gap-3 rounded-lg border border-emerald-200/70 bg-muted/30 p-1">
                                     <Input
                                         type="number"
                                         min={0}
@@ -1346,7 +1501,7 @@ export default function AssesmentKeperawatanTab({
                                     {flaccGroups.map((group) => (
                                         <div
                                             key={group.key}
-                                            className="space-y-2 rounded-lg border border-emerald-200/70 bg-muted/20 p-3"
+                                            className="space-y-2 rounded-lg border border-emerald-200/70 bg-muted/30 p-3"
                                         >
                                             <p className="text-xs font-semibold text-foreground">{group.title}</p>
                                             <div className="space-y-1.5">
@@ -1388,7 +1543,7 @@ export default function AssesmentKeperawatanTab({
                                     {nipsGroups.map((group) => (
                                         <div
                                             key={group.key}
-                                            className="space-y-2 rounded-lg border border-emerald-200/70 bg-muted/20 p-3"
+                                            className="space-y-2 rounded-lg border border-emerald-200/70 bg-muted/30 p-3"
                                         >
                                             <p className="text-xs font-semibold text-foreground">{group.title}</p>
                                             <div className="flex flex-wrap gap-1.5">
@@ -1454,7 +1609,7 @@ export default function AssesmentKeperawatanTab({
                 root={scrollRoot}
                 onIntersectionChange={handleSectionIntersection}
             >
-                <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
+                <Card className="gap-0 overflow-hidden bg-muted/30 py-0 shadow-none">
                     <CardHeader className="flex flex-row items-center justify-between gap-2 px-2 py-2">
                         <div className="flex items-center gap-2">
                             <CardTitle className="text-sm font-semibold">
@@ -1484,14 +1639,7 @@ export default function AssesmentKeperawatanTab({
 
                     {tindakanDiagnosa.isOpen && (
                         <CardContent className="grid grid-cols-1 gap-3 p-2 lg:grid-cols-2">
-                            <div className="space-y-2.5 rounded-lg border bg-muted/30 p-3">
-                                <div className="flex items-center justify-between gap-2">
-                                    <span className="font-semibold text-foreground">Tindakan Keperawatan Mandiri</span>
-                                    <span className="text-[11px] text-muted-foreground">
-                                        Rencana tindakan mandiri perawat dan catatan masalah
-                                    </span>
-                                </div>
-
+                            <div className="space-y-2.5 ">
                                 <div className="space-y-1">
                                     <Label htmlFor="uraian-tindakan" className="text-xs font-medium">
                                         Uraian Tindakan Keperawatan Mandiri
@@ -1508,7 +1656,7 @@ export default function AssesmentKeperawatanTab({
 
                                 <div className="space-y-1">
                                     <Label htmlFor="catatan-masalah" className="text-xs font-medium">
-                                        Catatan Masalah Keperawatan (Text19)
+                                        Catatan Masalah Keperawatan
                                     </Label>
                                     <Input
                                         id="catatan-masalah"
@@ -1522,12 +1670,9 @@ export default function AssesmentKeperawatanTab({
                                 </div>
                             </div>
 
-                            <div className="space-y-2.5 rounded-lg border bg-muted/30 p-3">
+                            <div className="space-y-2.5 ">
                                 <div className="flex items-center justify-between gap-2">
                                     <span className="font-semibold text-foreground">Diagnosa Keperawatan</span>
-                                    <span className="text-[11px] text-muted-foreground">
-                                        Pencarian master diagnosa keperawatan (SDKI)
-                                    </span>
                                 </div>
 
                                 <div className="flex flex-wrap items-end gap-2">
@@ -1621,7 +1766,7 @@ export default function AssesmentKeperawatanTab({
                 root={scrollRoot}
                 onIntersectionChange={handleSectionIntersection}
             >
-                <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
+                <Card className="gap-0 overflow-hidden bg-muted/30 py-0 shadow-none">
                     <CardHeader className="flex flex-row items-center justify-between gap-2 px-2 py-2">
                         <div className="flex flex-wrap items-center gap-2">
                             <Brain className="size-4 shrink-0 text-muted-foreground" />
@@ -1652,14 +1797,7 @@ export default function AssesmentKeperawatanTab({
 
                     {psikososial.isOpen && (
                         <CardContent className="grid grid-cols-1 gap-3 p-2 lg:grid-cols-2">
-                            <div className="space-y-3 rounded-lg border bg-muted/30 p-3">
-                                <div className="flex items-center justify-between gap-2">
-                                    <span className="font-semibold text-foreground">Asesmen Psikologis</span>
-                                    <span className="text-[11px] text-muted-foreground">
-                                        Kondisi emosional dan risiko perilaku pasien
-                                    </span>
-                                </div>
-
+                            <div className="space-y-3 ">
                                 <div className="space-y-1.5">
                                     <span className="block text-xs font-medium">Status Emosional Saat Ini</span>
                                     <Tabs
@@ -1722,7 +1860,7 @@ export default function AssesmentKeperawatanTab({
                                 </div>
                             </div>
 
-                            <div className="space-y-3 rounded-lg border bg-muted/30 p-3">
+                            <div className="space-y-3">
                                 <div className="flex items-center justify-between gap-2">
                                     <span className="font-semibold text-foreground">
                                         Status Psikososial dan Ekonomi
@@ -1896,7 +2034,7 @@ export default function AssesmentKeperawatanTab({
                 root={scrollRoot}
                 onIntersectionChange={handleSectionIntersection}
             >
-                <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
+                <Card className="gap-0 overflow-hidden bg-muted/30 py-0 shadow-none">
                     <CardHeader className="flex flex-row items-center justify-between gap-2 px-2 py-2">
                         <div className="flex flex-wrap items-center gap-2">
                             <HeartHandshake className="size-4 shrink-0 text-muted-foreground" />
@@ -1927,12 +2065,9 @@ export default function AssesmentKeperawatanTab({
 
                     {spiritual.isOpen && (
                         <CardContent className="grid grid-cols-1 gap-3 p-2 lg:grid-cols-2">
-                            <div className="space-y-3 rounded-lg border bg-muted/30 p-3">
+                            <div className="space-y-3">
                                 <div className="flex items-center justify-between gap-2">
                                     <span className="font-semibold text-foreground">Pengkajian Spiritual</span>
-                                    <span className="text-[11px] text-muted-foreground">
-                                        Kemampuan ibadah dan diagnosis kebutuhan spiritual
-                                    </span>
                                 </div>
 
                                 <div className="space-y-2">
@@ -2033,7 +2168,7 @@ export default function AssesmentKeperawatanTab({
                                 </div>
                             </div>
 
-                            <div className="space-y-2.5 rounded-lg border bg-muted/30 p-3">
+                            <div className="space-y-2.5">
                                 <div className="flex items-center justify-between gap-2">
                                     <span className="font-semibold text-foreground">Asesmen Spiritual Tambahan</span>
                                     <span className="text-[11px] text-muted-foreground">
@@ -2082,7 +2217,7 @@ export default function AssesmentKeperawatanTab({
                 root={scrollRoot}
                 onIntersectionChange={handleSectionIntersection}
             >
-                <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
+                <Card className="gap-0 overflow-hidden bg-muted/30 py-0 shadow-none">
                     <CardHeader className="flex flex-row items-start justify-between gap-2 px-2 py-2">
                         <div className="flex items-start gap-2.5">
                             <Sparkles className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
@@ -2102,7 +2237,7 @@ export default function AssesmentKeperawatanTab({
                     </CardHeader>
 
                     <CardContent className="space-y-3 p-2">
-                        <div className="space-y-1.5 rounded-lg border bg-muted/30 p-3">
+                        <div className="space-y-1.5 3">
                             <span className="block font-semibold text-foreground">
                                 Akses Formulir Sub-Asesmen Spesialis
                             </span>
@@ -2140,7 +2275,7 @@ export default function AssesmentKeperawatanTab({
                             </div>
                         </div>
 
-                        <div className="space-y-1.5 rounded-lg border bg-muted/30 p-3">
+                        <div className="space-y-1.5">
                             <div className="flex items-center justify-between gap-2">
                                 <Label htmlFor="langkah-pencegahan" className="text-xs font-semibold">
                                     Langkah Pencegahan Risiko Jatuh

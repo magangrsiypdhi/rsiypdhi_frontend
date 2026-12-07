@@ -44,6 +44,7 @@ export type PengkajianKeperawatanState = {
 export type RisikoJatuhState = {
     pegangPenopang: boolean
     berjalanTidakSeimbang: boolean
+    humptyDumptyScore: '>=12' | '<12' | ''
     langkahPencegahan: string
 }
 

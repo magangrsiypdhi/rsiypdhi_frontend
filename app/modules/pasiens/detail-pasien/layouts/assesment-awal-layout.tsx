@@ -9,11 +9,15 @@ import type { AsesmenAwalSectionId } from '../tabs/assesment-keperawatan/types'
 
 const DEFAULT_SECTION_ID: AsesmenAwalSectionId = ASESMEN_AWAL_SECTION_IDS[0]
 
+type AssesmentAwalLayoutProps = {
+    poliId?: string
+}
+
 function isAsesmenAwalSectionId(value: string): value is AsesmenAwalSectionId {
     return (ASESMEN_AWAL_SECTION_IDS as readonly string[]).includes(value)
 }
 
-function RekamMedisLayout() {
+function RekamMedisLayout({ poliId = '' }: AssesmentAwalLayoutProps = {}) {
     const { searchParams, setSearchParams } = useReduceQueryParams()
     const scrollAreaContainerRef = useRef<HTMLDivElement>(null)
     const [scrollRoot, setScrollRoot] = useState<Element | null>(null)
@@ -102,6 +106,7 @@ function RekamMedisLayout() {
                         <AssesmentKeperawatanTab
                             scrollRoot={scrollRoot}
                             onActiveSectionChange={handleActiveSectionChange}
+                            poliId={poliId}
                         />
                     </div>
                 </ScrollArea>

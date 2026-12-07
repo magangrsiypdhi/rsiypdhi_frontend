@@ -33,7 +33,7 @@ const asesmenAwalTabs: AsesmenAwalTabItem[] = [
     },
     {
         id: 'risiko-jatuh-dewasa',
-        label: 'Risiko Jatuh Dewasa',
+        label: 'Risiko Jatuh',
         icon: ShieldAlert,
         completed: true,
     },
@@ -122,8 +122,11 @@ export default function AssesmentAwalLeftside({ searchParams, activeSection, onS
                             </Item>
                         )
                     })}
+                    
                 </div>
             </ScrollArea>
         </Card>
+        
     )
+    
 }
