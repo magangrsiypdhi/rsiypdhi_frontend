@@ -6,6 +6,7 @@ import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '~/components/ui/select'
 import { Textarea } from '~/components/ui/textarea'
+import { logFn } from '~/lib/utils'
 import { dokterOptions, poliklinikOptions } from './consts'
 import type { KeteranganPasienState, KeteranganState, KontrolState } from './types'
 
@@ -53,7 +54,7 @@ export default function FormSuratKeteranganSakitTab() {
     }
 
     const handleSimpan = () => {
-        console.log({
+        logFn()({
             keteranganPasien,
             kontrol,
             keterangan,
