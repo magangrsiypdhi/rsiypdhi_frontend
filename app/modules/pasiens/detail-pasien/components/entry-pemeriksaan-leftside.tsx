@@ -14,11 +14,9 @@ import {
 } from 'lucide-react'
 import { useMemo } from 'react'
 import type { SetURLSearchParams } from 'react-router'
-import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { Card } from '~/components/ui/card'
 import { Checkbox } from '~/components/ui/checkbox'
-import { Input } from '~/components/ui/input'
 import { Item, ItemContent, ItemMedia, ItemTitle } from '~/components/ui/item'
 import { Label } from '~/components/ui/label'
 import { ScrollArea } from '~/components/ui/scroll-area'
@@ -167,9 +165,115 @@ export type PemeriksaanUIState = {
     sendToCppt: boolean
 }
 
+export const initialPemeriksaanState: PemeriksaanUIState = {
+    noRm: '135157',
+    namaPasien: 'Pasien Tanpa Nama',
+    jenisLayanan: 'RAWAT JALAN',
+    poliId: 'PO01',
+    namaPoli: 'Poli Penyakit Dalam',
+    tanggal: '07/12/2026',
+    jam: '10:50',
+    isPrb: false,
+    konsulLabel: '',
+
+    keluhanUtama: '',
+    rps: '',
+    rpd: '',
+    rpk: '',
+    informasiLain: '',
+    alergi: '',
+    keadaanUmum: 'Baik',
+    kesadaran: 'Compos Mentis',
+    pfKepala: '',
+    pfLeher: '',
+    pfThorax: '',
+    pfCor: '',
+    pfPulmo: '',
+    pfAbdomen: '',
+    pfEkstremitas: '',
+    pfStatusLokalis: '',
+    pfStatusMental: '',
+    pfPemLain: '',
+
+    tensi: '',
+    nadi: '',
+    resp: '',
+    suhu: '',
+    spo2: '',
+    nyeri: '',
+    bb: '',
+    tb: '',
+    lk: '',
+
+    masalahList: [],
+    tolakUkur: '',
+
+    diagnosaList: [],
+    prosedurList: [],
+
+    resepList: [],
+    isIter: false,
+    tglIter: '',
+
+    preventif: '',
+    promotif: '',
+    rehabilitatif: '',
+    kuratifTambahan: '',
+    rencanaPenunjang: '',
+    intervensiSpiritual: '',
+    ketIntSpiritual: '',
+    ketPulang: '',
+    ketPulangDetail: '',
+    edukasiKepada: 'pasien',
+    namaKeluarga: '',
+    hubunganKeluarga: '',
+    alasanEdukasi: '',
+
+    terapiFT: false,
+    terapiOT: false,
+    terapiTW: false,
+    rehabAnjuran: '',
+    rehabEvaluasi: '',
+    rehabTindakan: '',
+    rehabFrekuensi: '',
+    rehabSuspekPenyakitKerja: 'Tidak',
+
+    tindakanList: [],
+
+    catatanPenting: '',
+    statusKasus: 'baru',
+    sifatPenyakit: 'akut',
+    isPrmrj: false,
+    kewaspadaan: [],
+    tingkatPenularan: 'tidak-menular',
+    ruangIsolasi: 'tidak',
+    sendToCppt: false,
+}
+
 type BagianPengisianItem = {
     id: BagianPengisianId
     label: string
+    icon: LucideIcon
+}
+
+const VALID_BAGIAN_IDS: BagianPengisianId[] = [
+    'anamnesa',
+    'vital-sign',
+    'permasalahan-medis',
+    'diagnosa-prosedur',
+    'resep-obat',
+    'tata-laksana',
+    'tindakan-billing',
+    'catatan-penting-status',
+    'penunjang-histori',
+]
+
+function resolveActiveTab(tabParam: string | null): BagianPengisianId {
+    if (!tabParam || tabParam === 'anamnesa-fisik') return 'anamnesa'
+    if (VALID_BAGIAN_IDS.includes(tabParam as BagianPengisianId)) {
+        return tabParam as BagianPengisianId
+    }
+    return 'anamnesa'
 }
 
 type Props = {
@@ -189,78 +293,64 @@ export default function EntryPemeriksaanLeftside({
     onSimpan,
     onCetakResume,
 }: Props) {
-    const activeId = (searchParams.get('panel') as BagianPengisianId) ?? 'anamnesa'
+    const activeId = resolveActiveTab(searchParams.get('tab'))
     const isPoliRehab = ['PO10', 'PO17', 'PO23', 'PO19'].includes(state.poliId)
 
     const bagianPengisianTabs: BagianPengisianItem[] = useMemo(() => {
-        const vsCount = [
-            state.tensi,
-            state.nadi,
-            state.resp,
-            state.suhu,
-            state.spo2,
-            state.nyeri,
-            state.bb,
-            state.tb,
-            state.lk,
-        ].filter((v) => v.trim() !== '').length
-
-        const hasAnamnesa = Boolean(state.keluhanUtama.trim() || state.rps.trim())
-        const hasTataLaksana = Boolean(
-            state.preventif.trim() ||
-            state.promotif.trim() ||
-            state.rehabilitatif.trim() ||
-            state.kuratifTambahan.trim() ||
-            state.ketPulang.trim(),
-        )
-        const tensi = state.tensi.replace(/^\/|\/$/g, '')
-
         return [
             {
                 id: 'anamnesa',
                 label: 'Anamnesa',
+                icon: ClipboardList,
             },
             {
                 id: 'vital-sign',
                 label: 'Vital Sign',
+                icon: HeartPulse,
             },
             {
                 id: 'permasalahan-medis',
                 label: 'Permasalahan Medis',
+                icon: AlertCircle,
             },
             {
                 id: 'diagnosa-prosedur',
                 label: 'Diagnosa & Prosedur',
+                icon: Stethoscope,
             },
             {
                 id: 'resep-obat',
                 label: 'Resep Obat',
+                icon: Pill,
             },
             {
                 id: 'tata-laksana',
                 label: isPoliRehab ? 'Tata Laksana KFR' : 'Tata Laksana',
+                icon: FileCheck2,
             },
             {
                 id: 'tindakan-billing',
                 label: 'Tindakan Billing',
+                icon: Activity,
             },
             {
                 id: 'catatan-penting-status',
                 label: 'Catatan Penting & Status',
+                icon: FileText,
             },
             {
                 id: 'penunjang-histori',
                 label: 'Penunjang & Histori',
+                icon: FolderOpen,
             },
         ]
-    }, [state, isPoliRehab])
+    }, [isPoliRehab])
 
     return (
         <div className="flex h-full flex-col gap-2">
-
             {/* DAFTAR BAGIAN PENGISIAN & RINGKASAN */}
             <Card className="flex h-full min-h-0 flex-1 flex-col gap-0 overflow-hidden py-0 shadow-none">
-                            <ScrollArea className="min-h-0 flex-1">
+                <ScrollArea className="min-h-0 flex-1">
                     <div className="flex flex-col p-1.5">
                         {bagianPengisianTabs.map((tab) => {
                             const isActive = activeId === tab.id

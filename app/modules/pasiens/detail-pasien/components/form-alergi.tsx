@@ -91,9 +91,7 @@ export function FormAlergi({ value, onChange }: FormAlergiProps) {
     return (
         <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-semibold text-foreground">
-                    Riwayat Alergi Obat & Makanan
-                </span>
+                <span className="text-sm font-semibold text-foreground">Riwayat Alergi Obat & Makanan</span>
                 <div className="flex items-center gap-3">
                     <button
                         type="button"
@@ -307,7 +305,7 @@ export function FormAlergi({ value, onChange }: FormAlergiProps) {
                             ))
                         ) : (
                             <TableRow className="hover:bg-transparent">
-                                <TableCell colSpan={3} className="h-[70px] text-center text-sm text-muted-foreground">
+                                <TableCell colSpan={3} className="h-17.5 text-center text-sm text-muted-foreground">
                                     Belum ada catatan alergi atau informasi lain
                                 </TableCell>
                             </TableRow>
