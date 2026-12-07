@@ -17,138 +17,160 @@ import {
     UserCheck,
     X,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useCallback, useRef, useState, type ReactNode } from 'react'
+import { useOnInView } from 'react-intersection-observer'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
 import { Checkbox } from '~/components/ui/checkbox'
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '~/components/ui/dialog'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import { Separator } from '~/components/ui/separator'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~/components/ui/table'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '~/components/ui/tabs'
 import { Textarea } from '~/components/ui/textarea'
 import { cn } from '~/lib/utils'
-import { PengkajianNyeriEdukasiTab } from './pengkajian-nyeri-edukasi-tab'
+import {
+    ASESMEN_AWAL_SECTION_IDS,
+    SECTION_OBSERVER_THRESHOLDS,
+    flaccGroups,
+    nipsGroups,
+    wongBakerOptions,
+} from './consts'
+import type {
+    AsesmenAwalSectionId,
+    AsesmenLanjutanState,
+    HeaderPasienState,
+    MetodeSkalaNyeri,
+    NyeriEdukasiState,
+    PengkajianKeperawatanState,
+    PsikososialState,
+    RisikoJatuhState,
+    SkriningGiziState,
+    SpiritualState,
+    TindakanDiagnosaState,
+} from './types'
 
-type RiwayatItem = {
-    id: string
-    penyakit: string
-    keterangan: string
+type ObservedSectionProps = {
+    id: AsesmenAwalSectionId
+    root: Element | null
+    onIntersectionChange: (id: AsesmenAwalSectionId, entry: IntersectionObserverEntry) => void
+    children: ReactNode
 }
 
-type AlergiItem = {
-    id: string
-    alergiInfo: string
-    pemicu: string
-    keterangan: string
+function ObservedSection({ id, root, onIntersectionChange, children }: ObservedSectionProps) {
+    const ref = useOnInView(
+        (_inView, entry) => {
+            onIntersectionChange(id, entry)
+        },
+        {
+            root,
+            threshold: SECTION_OBSERVER_THRESHOLDS,
+        },
+    )
+
+    return (
+        <section ref={ref} id={id} className="scroll-mt-3">
+            {children}
+        </section>
+    )
 }
 
-type DiagnosaKepItem = {
-    id: string
-    kode: string
-    diagnosis: string
+type AssesmentKeperawatanTabProps = {
+    scrollRoot?: Element | null
+    onActiveSectionChange?: (sectionId: AsesmenAwalSectionId) => void
 }
 
-type HeaderPasienState = {
-    namaPasien: string
-    noRm: string
-    umur: string
-    subJudul: string
-    triase: string
-    risikoTinggi: boolean
-    riwayatPengobatan: boolean
-    rekonsiliasiAktif: boolean
+function getCalculatedScore(state: NyeriEdukasiState): {
+    score: number
+    statusText: string
+} {
+    if (state.metodeSkala === 'Numeric') {
+        const parsed = Number(state.numericScore)
+        const hasValue = state.numericScore.trim() !== '' && !Number.isNaN(parsed)
+        const score = hasValue ? Math.max(0, Math.min(10, parsed)) : 0
+        return {
+            score,
+            statusText: hasValue ? (score === 0 ? 'Tidak Nyeri' : 'Nyeri') : 'Pilih Skala',
+        }
+    }
+
+    if (state.metodeSkala === 'Wong-Baker') {
+        const option = wongBakerOptions.find((o) => o.score === state.wongBakerScore)
+        const label = option ? option.label.split(' - ')[1] : 'Tidak Sakit'
+        return {
+            score: state.wongBakerScore,
+            statusText: label,
+        }
+    }
+
+    if (state.metodeSkala === 'FLACC') {
+        const score =
+            state.flacc.face + state.flacc.legs + state.flacc.activity + state.flacc.cry + state.flacc.consolability
+        return {
+            score,
+            statusText: score === 0 ? 'Tidak Nyeri' : 'Ada Nyeri',
+        }
+    }
+
+    const score =
+        state.nips.facialExpression +
+        state.nips.cry +
+        state.nips.breathingPatterns +
+        state.nips.arms +
+        state.nips.legs +
+        state.nips.stateOfArousal
+
+    return {
+        score,
+        statusText: score === 0 ? 'Tidak Perlu Intervensi' : 'Perlu Intervensi',
+    }
 }
 
-type PengkajianKeperawatanState = {
-    keluhanUtama: string
-    riwayatSekarang: string
-    rpdList: RiwayatItem[]
-    isAddingRpd: boolean
-    rpdPenyakit: string
-    rpdKeterangan: string
-    rpkList: RiwayatItem[]
-    isAddingRpk: boolean
-    rpkPenyakit: string
-    rpkKeterangan: string
-    alergiList: AlergiItem[]
-    isAddingAlergi: boolean
-    alergiNama: string
-    alergiPemicu: string
-    alergiKet: string
-    metodeAnamnesa: 'Auto Anamnesa' | 'Allo Anamnesa'
-    alatBantu: 'Tidak' | 'Tongkat' | 'Kursi Roda'
-    cacatAdl: 'Tidak' | 'Ada'
-}
+export default function AssesmentKeperawatanTab({
+    scrollRoot = null,
+    onActiveSectionChange,
+}: AssesmentKeperawatanTabProps = {}) {
+    const sectionEntriesRef = useRef(new Map<AsesmenAwalSectionId, IntersectionObserverEntry>())
 
-type RisikoJatuhState = {
-    pegangPenopang: boolean
-    berjalanTidakSeimbang: boolean
-    langkahPencegahan: string
-}
+    const handleSectionIntersection = useCallback(
+        (id: AsesmenAwalSectionId, entry: IntersectionObserverEntry) => {
+            sectionEntriesRef.current.set(id, entry)
 
-type SkriningGiziState = {
-    terlihatKurus: boolean
-    pakaianLonggar: boolean
-    kehilanganBb: boolean
-    penurunanAsupan: boolean
-    lemahLelah: boolean
-    penyakitPerubahanMakan: boolean
-    kondisiKhusus: boolean
-    rujukAhliGizi: boolean
-}
+            const intersecting = ASESMEN_AWAL_SECTION_IDS.filter(
+                (sectionId) => sectionEntriesRef.current.get(sectionId)?.isIntersecting,
+            )
+            if (intersecting.length === 0) return
 
-type NyeriEdukasiState = {
-    tampilkanPanelNyeri: boolean
-    keluhanNyeri: 'Tidak Nyeri' | 'Ada Nyeri'
-    skorNyeri: number
-    kebutuhanEdukasi: 'Tidak Ada' | 'Ada Kebutuhan'
-}
+            let nextActive: AsesmenAwalSectionId = intersecting[0]
+            if (scrollRoot && scrollRoot.scrollTop + scrollRoot.clientHeight >= scrollRoot.scrollHeight - 4) {
+                nextActive = intersecting[intersecting.length - 1]
+            } else {
+                for (const sectionId of intersecting) {
+                    const sectionEntry = sectionEntriesRef.current.get(sectionId)
+                    if (!sectionEntry) continue
+                    const rootTop = sectionEntry.rootBounds?.top ?? 0
+                    const rootHeight = sectionEntry.rootBounds?.height ?? 0
+                    const anchorOffset = Math.min(120, rootHeight * 0.25)
+                    if (sectionEntry.boundingClientRect.top <= rootTop + anchorOffset) {
+                        nextActive = sectionId
+                    }
+                }
+            }
 
-type TindakanDiagnosaState = {
-    isOpen: boolean
-    uraianTindakan: string
-    catatanMasalah: string
-    kodeInput: string
-    diagnosisInput: string
-    daftarDiagnosa: DiagnosaKepItem[]
-}
+            onActiveSectionChange?.(nextActive)
+        },
+        [onActiveSectionChange, scrollRoot],
+    )
 
-type PsikososialState = {
-    isOpen: boolean
-    emosi: 'Tenang' | 'Cemas' | 'Takut' | 'Marah' | 'Sedih'
-    kecenderunganBunuhDiri: boolean
-    masalahPerilaku: boolean
-    hubunganKeluargaBaik: boolean
-    tempatTinggal: 'Sendiri' | 'Keluarga' | 'Lainnya'
-    bimbinganSpiritual: boolean
-    bimbinganIbadah: boolean
-    nilaiKebudayaanKhusus: boolean
-    statusEkonomi: 'Baik' | 'Cukup' | 'Kurang'
-    riwayatGangguanJiwa: boolean
-    riwayatKeluargaGangguanJiwa: boolean
-}
-
-type SpiritualState = {
-    isOpen: boolean
-    baligh: boolean
-    halanganIbadah: boolean
-    thoharohBerwudhu: boolean
-    posisiSholat: 'Berdiri' | 'Duduk' | 'Berbaring'
-    diagnosisSpiritual: 'Bisa Melakukan Ibadah Standar' | 'Perlu Bimbingan' | 'Lainnya'
-    kondisiEmosionalBerat: boolean
-    hambatanThoharoh: boolean
-    hambatanIbadah: boolean
-    kebutuhanKonseling: boolean
-    faseTerminal: boolean
-    kondisiSekaratulMaut: boolean
-}
-
-type AsesmenLanjutanState = {
-    subAsesmenAktif: 'Kebidanan' | 'Neonatus' | 'Geriatri' | null
-}
-
-export default function AssesmentKeperawatanLengkapTab() {
     const [headerPasien, setHeaderPasien] = useState<HeaderPasienState>({
         namaPasien: 'Pasien Tanpa Nama',
         noRm: '135157',
@@ -203,6 +225,25 @@ export default function AssesmentKeperawatanLengkapTab() {
         keluhanNyeri: 'Tidak Nyeri',
         skorNyeri: 0,
         kebutuhanEdukasi: 'Tidak Ada',
+        modalNyeriOpen: false,
+        metodeSkala: 'Numeric',
+        numericScore: '',
+        wongBakerScore: 0,
+        flacc: {
+            face: 0,
+            legs: 0,
+            activity: 0,
+            cry: 0,
+            consolability: 0,
+        },
+        nips: {
+            facialExpression: 0,
+            cry: 0,
+            breathingPatterns: 0,
+            arms: 0,
+            legs: 0,
+            stateOfArousal: 0,
+        },
     })
 
     const [tindakanDiagnosa, setTindakanDiagnosa] = useState<TindakanDiagnosaState>({
@@ -259,7 +300,31 @@ export default function AssesmentKeperawatanLengkapTab() {
         skriningGizi.penyakitPerubahanMakan,
     ].filter(Boolean).length
 
-    const handleSimpanRpd = () => {
+    const computedNyeri = getCalculatedScore(nyeriEdukasi)
+
+    const handleKeluhanNyeriChange = (value: string) => {
+        const nextValue = value === 'Ada Nyeri' ? 'Ada Nyeri' : 'Tidak Nyeri'
+        setNyeriEdukasi((prev) => ({
+            ...prev,
+            keluhanNyeri: nextValue,
+            skorNyeri: nextValue === 'Ada Nyeri' ? computedNyeri.score : 0,
+            modalNyeriOpen: nextValue === 'Ada Nyeri',
+        }))
+    }
+
+    const handleSimpanModalNyeri = () => {
+        setNyeriEdukasi((prev) => {
+            const nextComputed = getCalculatedScore(prev)
+            return {
+                ...prev,
+                skorNyeri: nextComputed.score,
+                keluhanNyeri: nextComputed.score > 0 ? 'Ada Nyeri' : prev.keluhanNyeri,
+                modalNyeriOpen: false,
+            }
+        })
+    }
+
+    function handleSimpanRpd() {
         if (!pengkajian.rpdPenyakit.trim()) return
         setPengkajian((prev) => ({
             ...prev,
@@ -276,7 +341,7 @@ export default function AssesmentKeperawatanLengkapTab() {
         }))
     }
 
-    const handleSimpanRpk = () => {
+    function handleSimpanRpk() {
         if (!pengkajian.rpkPenyakit.trim()) return
         setPengkajian((prev) => ({
             ...prev,
@@ -294,7 +359,7 @@ export default function AssesmentKeperawatanLengkapTab() {
         }))
     }
 
-    const handleSimpanAlergi = () => {
+    function handleSimpanAlergi() {
         if (!pengkajian.alergiNama.trim()) return
         setPengkajian((prev) => ({
             ...prev,
@@ -314,7 +379,7 @@ export default function AssesmentKeperawatanLengkapTab() {
         }))
     }
 
-    const handleTarikSubjektifTerakhir = () => {
+    function handleTarikSubjektifTerakhir() {
         setPengkajian((prev) => ({
             ...prev,
             keluhanUtama: 'Nyeri ulu hati sejak 3 hari lalu disertai mual.',
@@ -322,7 +387,7 @@ export default function AssesmentKeperawatanLengkapTab() {
         }))
     }
 
-    const handleToggleRisikoJatuh = (field: 'pegangPenopang' | 'berjalanTidakSeimbang', checked: boolean) => {
+    function handleToggleRisikoJatuh(field: 'pegangPenopang' | 'berjalanTidakSeimbang', checked: boolean) {
         setRisikoJatuh((prev) => {
             const next = { ...prev, [field]: checked }
             const berisiko = next.pegangPenopang || next.berjalanTidakSeimbang
@@ -336,7 +401,7 @@ export default function AssesmentKeperawatanLengkapTab() {
         })
     }
 
-    const handleTambahDiagnosa = () => {
+    function handleTambahDiagnosa() {
         if (!tindakanDiagnosa.diagnosisInput.trim()) return
         setTindakanDiagnosa((prev) => ({
             ...prev,
@@ -353,7 +418,7 @@ export default function AssesmentKeperawatanLengkapTab() {
         }))
     }
 
-    const handleSimpanAsesmen = () => {
+    function handleSimpanAsesmen() {
         console.log({
             headerPasien,
             pengkajian,
@@ -445,7 +510,11 @@ export default function AssesmentKeperawatanLengkapTab() {
             </Card>
 
             {/* 1. PENGKAJIAN KEPERAWATAN & RIWAYAT ALERGI */}
-            <section id="pengkajian-keperawatan-riwayat-alergi" className="scroll-mt-3">
+            <ObservedSection
+                id="pengkajian-keperawatan-riwayat-alergi"
+                root={scrollRoot}
+                onIntersectionChange={handleSectionIntersection}
+            >
                 <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
                     <CardHeader className="flex flex-row items-start justify-between gap-2 px-2 py-2">
                         <div className="flex items-start gap-2.5">
@@ -937,28 +1006,27 @@ export default function AssesmentKeperawatanLengkapTab() {
                             {/* Metode Anamnesa */}
                             <div className="space-y-2 rounded-lg border bg-muted/30 p-3">
                                 <span className="block text-xs font-semibold text-foreground">Metode Anamnesa</span>
-                                <div className="inline-flex items-center gap-1 rounded-md border border-emerald-200/70 bg-emerald-50/40 p-1">
-                                    {(['Auto Anamnesa', 'Allo Anamnesa'] as const).map((metode) => {
-                                        const active = pengkajian.metodeAnamnesa === metode
-                                        return (
-                                            <button
+                                <Tabs
+                                    value={pengkajian.metodeAnamnesa}
+                                    onValueChange={(v) =>
+                                        setPengkajian((prev) => ({
+                                            ...prev,
+                                            metodeAnamnesa: v as PengkajianKeperawatanState['metodeAnamnesa'],
+                                        }))
+                                    }
+                                >
+                                    <TabsList className="h-8 border border-emerald-200/70 bg-emerald-50/40 p-1">
+                                        {(['Auto Anamnesa', 'Allo Anamnesa'] as const).map((metode) => (
+                                            <TabsTrigger
                                                 key={metode}
-                                                type="button"
-                                                onClick={() =>
-                                                    setPengkajian((prev) => ({ ...prev, metodeAnamnesa: metode }))
-                                                }
-                                                className={cn(
-                                                    'cursor-pointer rounded px-2.5 py-1 text-xs transition-colors',
-                                                    active
-                                                        ? 'border border-border bg-background font-semibold text-foreground shadow-2xs'
-                                                        : 'font-medium text-muted-foreground hover:text-foreground',
-                                                )}
+                                                value={metode}
+                                                className="h-6 cursor-pointer px-2.5 text-xs"
                                             >
                                                 {metode}
-                                            </button>
-                                        )
-                                    })}
-                                </div>
+                                            </TabsTrigger>
+                                        ))}
+                                    </TabsList>
+                                </Tabs>
                             </div>
                         </div>
 
@@ -968,26 +1036,27 @@ export default function AssesmentKeperawatanLengkapTab() {
                             {/* Alat Bantu */}
                             <div className="space-y-2 rounded-lg border bg-muted/30 p-3">
                                 <span className="block text-xs font-semibold text-foreground">Alat Bantu</span>
-                                <div className="grid grid-cols-3 gap-1 rounded-md border border-emerald-200/70 bg-emerald-50/40 p-1">
-                                    {(['Tidak', 'Tongkat', 'Kursi Roda'] as const).map((item) => {
-                                        const active = pengkajian.alatBantu === item
-                                        return (
-                                            <button
+                                <Tabs
+                                    value={pengkajian.alatBantu}
+                                    onValueChange={(v) =>
+                                        setPengkajian((prev) => ({
+                                            ...prev,
+                                            alatBantu: v as PengkajianKeperawatanState['alatBantu'],
+                                        }))
+                                    }
+                                >
+                                    <TabsList className="grid h-8 w-full grid-cols-3 border border-emerald-200/70 bg-emerald-50/40 p-1">
+                                        {(['Tidak', 'Tongkat', 'Kursi Roda'] as const).map((item) => (
+                                            <TabsTrigger
                                                 key={item}
-                                                type="button"
-                                                onClick={() => setPengkajian((prev) => ({ ...prev, alatBantu: item }))}
-                                                className={cn(
-                                                    'cursor-pointer rounded py-1 text-center text-xs transition-colors',
-                                                    active
-                                                        ? 'border border-border bg-background font-semibold text-foreground shadow-2xs'
-                                                        : 'font-medium text-muted-foreground hover:text-foreground',
-                                                )}
+                                                value={item}
+                                                className="h-6 cursor-pointer px-2.5 text-xs"
                                             >
                                                 {item}
-                                            </button>
-                                        )
-                                    })}
-                                </div>
+                                            </TabsTrigger>
+                                        ))}
+                                    </TabsList>
+                                </Tabs>
                             </div>
 
                             {/* Cacat Tubuh & Status Fungsional (ADL) */}
@@ -996,28 +1065,27 @@ export default function AssesmentKeperawatanLengkapTab() {
                                     Cacat Tubuh &amp; Status Fungsional (ADL)
                                 </span>
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <div className="inline-flex items-center gap-1 rounded-md border border-emerald-200/70 bg-emerald-50/40 p-1">
-                                        {(['Tidak', 'Ada'] as const).map((opsi) => {
-                                            const active = pengkajian.cacatAdl === opsi
-                                            return (
-                                                <button
+                                    <Tabs
+                                        value={pengkajian.cacatAdl}
+                                        onValueChange={(v) =>
+                                            setPengkajian((prev) => ({
+                                                ...prev,
+                                                cacatAdl: v as PengkajianKeperawatanState['cacatAdl'],
+                                            }))
+                                        }
+                                    >
+                                        <TabsList className="h-8 border border-emerald-200/70 bg-emerald-50/40 p-1">
+                                            {(['Tidak', 'Ada'] as const).map((opsi) => (
+                                                <TabsTrigger
                                                     key={opsi}
-                                                    type="button"
-                                                    onClick={() =>
-                                                        setPengkajian((prev) => ({ ...prev, cacatAdl: opsi }))
-                                                    }
-                                                    className={cn(
-                                                        'cursor-pointer rounded px-2.5 py-1 text-xs transition-colors',
-                                                        active
-                                                            ? 'border border-border bg-background font-semibold text-foreground shadow-2xs'
-                                                            : 'font-medium text-muted-foreground hover:text-foreground',
-                                                    )}
+                                                    value={opsi}
+                                                    className="h-6 cursor-pointer px-2.5 text-xs"
                                                 >
                                                     {opsi}
-                                                </button>
-                                            )
-                                        })}
-                                    </div>
+                                                </TabsTrigger>
+                                            ))}
+                                        </TabsList>
+                                    </Tabs>
 
                                     <Button
                                         type="button"
@@ -1032,10 +1100,14 @@ export default function AssesmentKeperawatanLengkapTab() {
                         </div>
                     </CardContent>
                 </Card>
-            </section>
+            </ObservedSection>
 
             {/* 2. RISIKO JATUH DEWASA & SKRINING GIZI */}
-            <section id="risiko-jatuh-dewasa" className="scroll-mt-3">
+            <ObservedSection
+                id="risiko-jatuh-dewasa"
+                root={scrollRoot}
+                onIntersectionChange={handleSectionIntersection}
+            >
                 <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                     {/* Risiko Jatuh Dewasa */}
                     <Card className="flex min-w-0 flex-col gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
@@ -1231,15 +1303,333 @@ export default function AssesmentKeperawatanLengkapTab() {
                         </CardContent>
                     </Card>
                 </div>
-            </section>
+            </ObservedSection>
 
             {/* 3. PENGKAJIAN NYERI & KEBUTUHAN EDUKASI */}
-            <section id="pengkajian-nyeri-kebutuhan-edukasi" className="scroll-mt-3">
-                <PengkajianNyeriEdukasiTab />
-            </section>
+            <ObservedSection
+                id="pengkajian-nyeri-kebutuhan-edukasi"
+                root={scrollRoot}
+                onIntersectionChange={handleSectionIntersection}
+            >
+                <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
+                    <CardHeader className="flex flex-row items-start justify-between gap-2 px-2 py-2">
+                        <div className="space-y-0.5">
+                            <CardTitle className="text-sm font-semibold">
+                                Pengkajian Nyeri &amp; Kebutuhan Edukasi
+                            </CardTitle>
+                            <CardDescription className="text-xs">
+                                Penilaian keluhan nyeri dan informasi edukasi pasien
+                            </CardDescription>
+                        </div>
+
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="xs"
+                            onClick={() =>
+                                setNyeriEdukasi((prev) => ({
+                                    ...prev,
+                                    tampilkanPanelNyeri: !prev.tampilkanPanelNyeri,
+                                }))
+                            }
+                            className="h-6 shrink-0 border-emerald-200/80 bg-emerald-50/70 px-2.5 text-[11px] font-medium text-emerald-700 hover:bg-emerald-100/70"
+                        >
+                            {nyeriEdukasi.tampilkanPanelNyeri ? 'Sembunyikan Nyeri' : 'Tampilkan Nyeri'}
+                        </Button>
+                    </CardHeader>
+
+                    <CardContent className="space-y-2.5 p-2">
+                        <div className="grid grid-cols-1 gap-3 rounded-lg border bg-muted/30 p-3 md:grid-cols-[1fr_auto_1fr] md:items-center">
+                            <div className="space-y-1.5">
+                                <span className="block font-semibold text-foreground">Keluhan Nyeri</span>
+                                <Tabs value={nyeriEdukasi.keluhanNyeri} onValueChange={handleKeluhanNyeriChange}>
+                                    <TabsList className="h-8 border border-emerald-200/70 bg-emerald-50/40 p-1">
+                                        <TabsTrigger value="Tidak Nyeri" className="h-6 cursor-pointer px-2.5 text-xs">
+                                            Tidak Nyeri
+                                        </TabsTrigger>
+                                        <TabsTrigger
+                                            value="Ada Nyeri"
+                                            onClick={() =>
+                                                setNyeriEdukasi((prev) => ({
+                                                    ...prev,
+                                                    keluhanNyeri: 'Ada Nyeri',
+                                                    modalNyeriOpen: true,
+                                                }))
+                                            }
+                                            className="h-6 cursor-pointer px-2.5 text-xs"
+                                        >
+                                            Ada Nyeri
+                                        </TabsTrigger>
+                                    </TabsList>
+                                </Tabs>
+                            </div>
+
+                            <Badge
+                                variant="outline"
+                                className="w-fit rounded-md border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700"
+                            >
+                                Skor {nyeriEdukasi.skorNyeri} · {nyeriEdukasi.keluhanNyeri}
+                            </Badge>
+
+                            <div className="space-y-1.5">
+                                <span className="block font-semibold text-foreground">
+                                    Kebutuhan Edukasi Pasien &amp; Keluarga
+                                </span>
+                                <Tabs
+                                    value={nyeriEdukasi.kebutuhanEdukasi}
+                                    onValueChange={(value) =>
+                                        setNyeriEdukasi((prev) => ({
+                                            ...prev,
+                                            kebutuhanEdukasi: value === 'Ada Kebutuhan' ? 'Ada Kebutuhan' : 'Tidak Ada',
+                                        }))
+                                    }
+                                >
+                                    <TabsList className="h-8 border border-emerald-200/70 bg-emerald-50/40 p-1">
+                                        <TabsTrigger value="Tidak Ada" className="h-6 cursor-pointer px-2.5 text-xs">
+                                            Tidak Ada
+                                        </TabsTrigger>
+                                        <TabsTrigger
+                                            value="Ada Kebutuhan"
+                                            className="h-6 cursor-pointer px-2.5 text-xs"
+                                        >
+                                            Ada Kebutuhan
+                                        </TabsTrigger>
+                                    </TabsList>
+                                </Tabs>
+                            </div>
+                        </div>
+
+                        {nyeriEdukasi.tampilkanPanelNyeri && (
+                            <div className="flex items-center justify-between gap-3 rounded-lg border bg-muted/30 p-3">
+                                <span className="text-xs text-muted-foreground">
+                                    Metode aktif:{' '}
+                                    <strong className="text-foreground">{nyeriEdukasi.metodeSkala}</strong> · Skor:{' '}
+                                    <strong className="text-foreground">{nyeriEdukasi.skorNyeri}</strong>
+                                </span>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="xs"
+                                    onClick={() => setNyeriEdukasi((prev) => ({ ...prev, modalNyeriOpen: true }))}
+                                    className="h-7 border-emerald-200/80 bg-emerald-50/70 px-2.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100/70"
+                                >
+                                    Atur Skala Nyeri
+                                </Button>
+                            </div>
+                        )}
+                    </CardContent>
+                </Card>
+
+                {/* MODAL METODE SKALA NYERI (NUMERIC, WONG-BAKER, FLACC, NIPS) */}
+                <Dialog
+                    open={nyeriEdukasi.modalNyeriOpen}
+                    onOpenChange={(open) => setNyeriEdukasi((prev) => ({ ...prev, modalNyeriOpen: open }))}
+                >
+                    <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-4xl">
+                        <DialogHeader className="flex flex-row items-start justify-between gap-2 space-y-0 pr-6">
+                            <div className="space-y-0.5">
+                                <DialogTitle className="text-sm font-semibold">Metode Skala Nyeri</DialogTitle>
+                                <DialogDescription className="text-xs">
+                                    Pilih instrumen pengukuran nyeri yang sesuai dengan usia dan kondisi pasien
+                                </DialogDescription>
+                            </div>
+
+                            <Badge
+                                variant="outline"
+                                className="shrink-0 rounded-md border-amber-300 bg-amber-50/80 px-2.5 py-0.5 text-[11px] font-medium text-amber-700"
+                            >
+                                Skor {computedNyeri.score} · {computedNyeri.statusText}
+                            </Badge>
+                        </DialogHeader>
+
+                        <Tabs
+                            value={nyeriEdukasi.metodeSkala}
+                            onValueChange={(val) =>
+                                setNyeriEdukasi((prev) => ({
+                                    ...prev,
+                                    metodeSkala: val as MetodeSkalaNyeri,
+                                }))
+                            }
+                            className="space-y-3"
+                        >
+                            <TabsList className="grid w-full grid-cols-4 border border-emerald-200/70 bg-emerald-50/40">
+                                {(['Numeric', 'Wong-Baker', 'FLACC', 'NIPS'] as const).map((metode) => (
+                                    <TabsTrigger
+                                        key={metode}
+                                        value={metode}
+                                        className="cursor-pointer text-xs font-medium"
+                                    >
+                                        {metode}
+                                    </TabsTrigger>
+                                ))}
+                            </TabsList>
+
+                            {/* 1. NUMERIC */}
+                            <TabsContent value="Numeric" className="mt-0">
+                                <div className="flex items-center gap-3 rounded-lg border border-emerald-200/70 bg-muted/20 p-1">
+                                    <Input
+                                        type="number"
+                                        min={0}
+                                        max={10}
+                                        value={nyeriEdukasi.numericScore}
+                                        onChange={(e) =>
+                                            setNyeriEdukasi((prev) => ({
+                                                ...prev,
+                                                numericScore: e.target.value,
+                                            }))
+                                        }
+                                        placeholder="0 - 10"
+                                        className="h-8 w-24 border-emerald-300/80 bg-background text-xs"
+                                    />
+                                    <Label className="text-xs font-medium text-foreground">
+                                        Masukkan skor nyeri (0 hingga 10)
+                                    </Label>
+                                </div>
+                            </TabsContent>
+
+                            {/* 2. WONG-BAKER */}
+                            <TabsContent value="Wong-Baker" className="mt-0">
+                                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-6">
+                                    {wongBakerOptions.map((item) => {
+                                        const active = nyeriEdukasi.wongBakerScore === item.score
+                                        return (
+                                            <button
+                                                key={item.score}
+                                                type="button"
+                                                onClick={() =>
+                                                    setNyeriEdukasi((prev) => ({
+                                                        ...prev,
+                                                        wongBakerScore: item.score,
+                                                    }))
+                                                }
+                                                className={cn(
+                                                    'cursor-pointer rounded-md border px-2.5 py-2 text-center text-xs font-medium transition-colors',
+                                                    active
+                                                        ? 'bg-primary font-semibold text-white'
+                                                        : 'border-emerald-200/80 bg-background text-foreground hover:bg-emerald-50/50',
+                                                )}
+                                            >
+                                                {item.label}
+                                            </button>
+                                        )
+                                    })}
+                                </div>
+                            </TabsContent>
+
+                            {/* 3. FLACC */}
+                            <TabsContent value="FLACC" className="mt-0">
+                                <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                                    {flaccGroups.map((group) => (
+                                        <div
+                                            key={group.key}
+                                            className="space-y-2 rounded-lg border border-emerald-200/70 bg-muted/20 p-3"
+                                        >
+                                            <p className="text-xs font-semibold text-foreground">{group.title}</p>
+                                            <div className="space-y-1.5">
+                                                {group.options.map((opt) => {
+                                                    const active = nyeriEdukasi.flacc[group.key] === opt.value
+                                                    return (
+                                                        <button
+                                                            key={opt.value}
+                                                            type="button"
+                                                            onClick={() =>
+                                                                setNyeriEdukasi((prev) => ({
+                                                                    ...prev,
+                                                                    flacc: {
+                                                                        ...prev.flacc,
+                                                                        [group.key]: opt.value,
+                                                                    },
+                                                                }))
+                                                            }
+                                                            className={cn(
+                                                                'w-full cursor-pointer rounded-md border px-2.5 py-1.5 text-left text-xs transition-colors',
+                                                                active
+                                                                    ? 'bg-primary font-semibold text-white'
+                                                                    : 'border-emerald-200/70 bg-background text-foreground hover:bg-emerald-50/50',
+                                                            )}
+                                                        >
+                                                            {opt.label}
+                                                        </button>
+                                                    )
+                                                })}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </TabsContent>
+
+                            {/* 4. NIPS */}
+                            <TabsContent value="NIPS" className="mt-0">
+                                <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                                    {nipsGroups.map((group) => (
+                                        <div
+                                            key={group.key}
+                                            className="space-y-2 rounded-lg border border-emerald-200/70 bg-muted/20 p-3"
+                                        >
+                                            <p className="text-xs font-semibold text-foreground">{group.title}</p>
+                                            <div className="flex flex-wrap gap-1.5">
+                                                {group.options.map((opt) => {
+                                                    const active = nyeriEdukasi.nips[group.key] === opt.value
+                                                    return (
+                                                        <button
+                                                            key={opt.value}
+                                                            type="button"
+                                                            onClick={() =>
+                                                                setNyeriEdukasi((prev) => ({
+                                                                    ...prev,
+                                                                    nips: {
+                                                                        ...prev.nips,
+                                                                        [group.key]: opt.value,
+                                                                    },
+                                                                }))
+                                                            }
+                                                            className={cn(
+                                                                'cursor-pointer rounded-md border px-2.5 py-1.5 text-left text-xs transition-colors',
+                                                                active
+                                                                    ? 'bg-primary font-semibold text-white'
+                                                                    : 'border-emerald-200/70 bg-background text-foreground hover:bg-emerald-50/50',
+                                                            )}
+                                                        >
+                                                            {opt.label}
+                                                        </button>
+                                                    )
+                                                })}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </TabsContent>
+                        </Tabs>
+
+                        <DialogFooter>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="xs"
+                                onClick={() => setNyeriEdukasi((prev) => ({ ...prev, modalNyeriOpen: false }))}
+                                className="h-7 px-3 text-xs"
+                            >
+                                Tutup
+                            </Button>
+                            <Button
+                                type="button"
+                                size="xs"
+                                onClick={handleSimpanModalNyeri}
+                                className="h-7 bg-primary px-3 text-xs text-white hover:bg-emerald-800"
+                            >
+                                Terapkan Skor
+                            </Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
+            </ObservedSection>
 
             {/* 4. TINDAKAN KEPERAWATAN MANDIRI & DIAGNOSA KEPERAWATAN */}
-            <section id="tindakan-diagnosa-keperawatan" className="scroll-mt-3">
+            <ObservedSection
+                id="tindakan-diagnosa-keperawatan"
+                root={scrollRoot}
+                onIntersectionChange={handleSectionIntersection}
+            >
                 <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
                     <CardHeader className="flex flex-row items-center justify-between gap-2 px-2 py-2">
                         <div className="flex items-center gap-2">
@@ -1399,10 +1789,14 @@ export default function AssesmentKeperawatanLengkapTab() {
                         </CardContent>
                     )}
                 </Card>
-            </section>
+            </ObservedSection>
 
             {/* 5. ASESMEN PSIKOLOGIS & STATUS PSIKOSOSIAL EKONOMI */}
-            <section id="asesmen-psikologis-psikososial-ekonomi" className="scroll-mt-3">
+            <ObservedSection
+                id="asesmen-psikologis-psikososial-ekonomi"
+                root={scrollRoot}
+                onIntersectionChange={handleSectionIntersection}
+            >
                 <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
                     <CardHeader className="flex flex-row items-center justify-between gap-2 px-2 py-2">
                         <div className="flex flex-wrap items-center gap-2">
@@ -1444,23 +1838,27 @@ export default function AssesmentKeperawatanLengkapTab() {
 
                                 <div className="space-y-1.5">
                                     <span className="block text-xs font-medium">Status Emosional Saat Ini</span>
-                                    <div className="grid grid-cols-5 gap-1 rounded-md border border-emerald-200/70 bg-emerald-50/40 p-1">
-                                        {(['Tenang', 'Cemas', 'Takut', 'Marah', 'Sedih'] as const).map((emosi) => (
-                                            <button
-                                                key={emosi}
-                                                type="button"
-                                                onClick={() => setPsikososial((prev) => ({ ...prev, emosi }))}
-                                                className={cn(
-                                                    'cursor-pointer rounded py-1 text-center text-xs transition-colors',
-                                                    psikososial.emosi === emosi
-                                                        ? 'border border-border bg-background font-semibold text-foreground shadow-2xs'
-                                                        : 'font-medium text-muted-foreground hover:text-foreground',
-                                                )}
-                                            >
-                                                {emosi}
-                                            </button>
-                                        ))}
-                                    </div>
+                                    <Tabs
+                                        value={psikososial.emosi}
+                                        onValueChange={(v) =>
+                                            setPsikososial((prev) => ({
+                                                ...prev,
+                                                emosi: v as PsikososialState['emosi'],
+                                            }))
+                                        }
+                                    >
+                                        <TabsList className="grid h-8 w-full grid-cols-5 border border-emerald-200/70 bg-emerald-50/40 p-1">
+                                            {(['Tenang', 'Cemas', 'Takut', 'Marah', 'Sedih'] as const).map((emosi) => (
+                                                <TabsTrigger
+                                                    key={emosi}
+                                                    value={emosi}
+                                                    className="h-6 cursor-pointer px-2 text-xs"
+                                                >
+                                                    {emosi}
+                                                </TabsTrigger>
+                                            ))}
+                                        </TabsList>
+                                    </Tabs>
                                 </div>
 
                                 <div className="space-y-2 pt-1">
@@ -1529,25 +1927,27 @@ export default function AssesmentKeperawatanLengkapTab() {
 
                                 <div className="space-y-1.5">
                                     <span className="block text-xs font-medium">Tempat Tinggal</span>
-                                    <div className="inline-flex items-center gap-1 rounded-md border border-emerald-200/70 bg-emerald-50/40 p-1">
-                                        {(['Sendiri', 'Keluarga', 'Lainnya'] as const).map((tempat) => (
-                                            <button
-                                                key={tempat}
-                                                type="button"
-                                                onClick={() =>
-                                                    setPsikososial((prev) => ({ ...prev, tempatTinggal: tempat }))
-                                                }
-                                                className={cn(
-                                                    'cursor-pointer rounded px-2.5 py-1 text-xs transition-colors',
-                                                    psikososial.tempatTinggal === tempat
-                                                        ? 'border border-border bg-background font-semibold text-foreground shadow-2xs'
-                                                        : 'font-medium text-muted-foreground hover:text-foreground',
-                                                )}
-                                            >
-                                                {tempat}
-                                            </button>
-                                        ))}
-                                    </div>
+                                    <Tabs
+                                        value={psikososial.tempatTinggal}
+                                        onValueChange={(v) =>
+                                            setPsikososial((prev) => ({
+                                                ...prev,
+                                                tempatTinggal: v as PsikososialState['tempatTinggal'],
+                                            }))
+                                        }
+                                    >
+                                        <TabsList className="h-8 border border-emerald-200/70 bg-emerald-50/40 p-1">
+                                            {(['Sendiri', 'Keluarga', 'Lainnya'] as const).map((tempat) => (
+                                                <TabsTrigger
+                                                    key={tempat}
+                                                    value={tempat}
+                                                    className="h-6 cursor-pointer px-2.5 text-xs"
+                                                >
+                                                    {tempat}
+                                                </TabsTrigger>
+                                            ))}
+                                        </TabsList>
+                                    </Tabs>
                                 </div>
 
                                 <div className="space-y-2">
@@ -1602,25 +2002,27 @@ export default function AssesmentKeperawatanLengkapTab() {
 
                                 <div className="space-y-1.5">
                                     <span className="block text-xs font-medium">Status Ekonomi</span>
-                                    <div className="grid grid-cols-3 gap-1 rounded-md border border-emerald-200/70 bg-emerald-50/40 p-1">
-                                        {(['Baik', 'Cukup', 'Kurang'] as const).map((ekonomi) => (
-                                            <button
-                                                key={ekonomi}
-                                                type="button"
-                                                onClick={() =>
-                                                    setPsikososial((prev) => ({ ...prev, statusEkonomi: ekonomi }))
-                                                }
-                                                className={cn(
-                                                    'cursor-pointer rounded py-1 text-center text-xs transition-colors',
-                                                    psikososial.statusEkonomi === ekonomi
-                                                        ? 'border border-border bg-background font-semibold text-foreground shadow-2xs'
-                                                        : 'font-medium text-muted-foreground hover:text-foreground',
-                                                )}
-                                            >
-                                                {ekonomi}
-                                            </button>
-                                        ))}
-                                    </div>
+                                    <Tabs
+                                        value={psikososial.statusEkonomi}
+                                        onValueChange={(v) =>
+                                            setPsikososial((prev) => ({
+                                                ...prev,
+                                                statusEkonomi: v as PsikososialState['statusEkonomi'],
+                                            }))
+                                        }
+                                    >
+                                        <TabsList className="grid h-8 w-full grid-cols-3 border border-emerald-200/70 bg-emerald-50/40 p-1">
+                                            {(['Baik', 'Cukup', 'Kurang'] as const).map((ekonomi) => (
+                                                <TabsTrigger
+                                                    key={ekonomi}
+                                                    value={ekonomi}
+                                                    className="h-6 cursor-pointer px-2.5 text-xs"
+                                                >
+                                                    {ekonomi}
+                                                </TabsTrigger>
+                                            ))}
+                                        </TabsList>
+                                    </Tabs>
                                 </div>
 
                                 <div className="flex flex-wrap items-center gap-4 pt-1">
@@ -1662,10 +2064,14 @@ export default function AssesmentKeperawatanLengkapTab() {
                         </CardContent>
                     )}
                 </Card>
-            </section>
+            </ObservedSection>
 
             {/* 6. PENGKAJIAN SPIRITUAL & ASESMEN SPIRITUAL TAMBAHAN */}
-            <section id="pengkajian-spiritual-tambahan" className="scroll-mt-3">
+            <ObservedSection
+                id="pengkajian-spiritual-tambahan"
+                root={scrollRoot}
+                onIntersectionChange={handleSectionIntersection}
+            >
                 <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
                     <CardHeader className="flex flex-row items-center justify-between gap-2 px-2 py-2">
                         <div className="flex flex-wrap items-center gap-2">
@@ -1751,50 +2157,55 @@ export default function AssesmentKeperawatanLengkapTab() {
 
                                 <div className="space-y-1.5">
                                     <span className="block text-xs font-medium">Posisi Sholat</span>
-                                    <div className="grid grid-cols-3 gap-1 rounded-md border border-emerald-200/70 bg-emerald-50/40 p-1">
-                                        {(['Berdiri', 'Duduk', 'Berbaring'] as const).map((posisi) => (
-                                            <button
-                                                key={posisi}
-                                                type="button"
-                                                onClick={() =>
-                                                    setSpiritual((prev) => ({ ...prev, posisiSholat: posisi }))
-                                                }
-                                                className={cn(
-                                                    'cursor-pointer rounded py-1 text-center text-xs transition-colors',
-                                                    spiritual.posisiSholat === posisi
-                                                        ? 'border border-border bg-background font-semibold text-foreground shadow-2xs'
-                                                        : 'font-medium text-muted-foreground hover:text-foreground',
-                                                )}
-                                            >
-                                                {posisi}
-                                            </button>
-                                        ))}
-                                    </div>
+                                    <Tabs
+                                        value={spiritual.posisiSholat}
+                                        onValueChange={(v) =>
+                                            setSpiritual((prev) => ({
+                                                ...prev,
+                                                posisiSholat: v as SpiritualState['posisiSholat'],
+                                            }))
+                                        }
+                                    >
+                                        <TabsList className="grid h-8 w-full grid-cols-3 border border-emerald-200/70 bg-emerald-50/40 p-1">
+                                            {(['Berdiri', 'Duduk', 'Berbaring'] as const).map((posisi) => (
+                                                <TabsTrigger
+                                                    key={posisi}
+                                                    value={posisi}
+                                                    className="h-6 cursor-pointer px-2.5 text-xs"
+                                                >
+                                                    {posisi}
+                                                </TabsTrigger>
+                                            ))}
+                                        </TabsList>
+                                    </Tabs>
                                 </div>
 
                                 <div className="space-y-1.5">
                                     <span className="block text-xs font-medium">Diagnosis Spiritual</span>
-                                    <div className="space-y-1 rounded-md border border-emerald-200/70 bg-emerald-50/40 p-1">
-                                        {(['Bisa Melakukan Ibadah Standar', 'Perlu Bimbingan', 'Lainnya'] as const).map(
-                                            (diag) => (
-                                                <button
+                                    <Tabs
+                                        orientation="vertical"
+                                        value={spiritual.diagnosisSpiritual}
+                                        onValueChange={(v) =>
+                                            setSpiritual((prev) => ({
+                                                ...prev,
+                                                diagnosisSpiritual: v as SpiritualState['diagnosisSpiritual'],
+                                            }))
+                                        }
+                                    >
+                                        <TabsList className="w-full border border-emerald-200/70 bg-emerald-50/40 p-1">
+                                            {(
+                                                ['Bisa Melakukan Ibadah Standar', 'Perlu Bimbingan', 'Lainnya'] as const
+                                            ).map((diag) => (
+                                                <TabsTrigger
                                                     key={diag}
-                                                    type="button"
-                                                    onClick={() =>
-                                                        setSpiritual((prev) => ({ ...prev, diagnosisSpiritual: diag }))
-                                                    }
-                                                    className={cn(
-                                                        'w-full cursor-pointer rounded px-2.5 py-1.5 text-left text-xs transition-colors',
-                                                        spiritual.diagnosisSpiritual === diag
-                                                            ? 'bg-primary font-semibold text-white'
-                                                            : 'font-medium text-foreground hover:bg-background/70',
-                                                    )}
+                                                    value={diag}
+                                                    className="h-7 cursor-pointer px-2.5 text-xs data-active:bg-primary data-active:text-white"
                                                 >
                                                     {diag}
-                                                </button>
-                                            ),
-                                        )}
-                                    </div>
+                                                </TabsTrigger>
+                                            ))}
+                                        </TabsList>
+                                    </Tabs>
                                 </div>
                             </div>
 
@@ -1839,10 +2250,14 @@ export default function AssesmentKeperawatanLengkapTab() {
                         </CardContent>
                     )}
                 </Card>
-            </section>
+            </ObservedSection>
 
             {/* 7. ASESMEN LANJUTAN & PENCEGAHAN RISIKO */}
-            <section id="asesmen-lanjutan-pencegahan-risiko" className="scroll-mt-3">
+            <ObservedSection
+                id="asesmen-lanjutan-pencegahan-risiko"
+                root={scrollRoot}
+                onIntersectionChange={handleSectionIntersection}
+            >
                 <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
                     <CardHeader className="flex flex-row items-start justify-between gap-2 px-2 py-2">
                         <div className="flex items-start gap-2.5">
@@ -1953,7 +2368,7 @@ export default function AssesmentKeperawatanLengkapTab() {
                         </div>
                     </CardContent>
                 </Card>
-            </section>
+            </ObservedSection>
         </div>
     )
 }

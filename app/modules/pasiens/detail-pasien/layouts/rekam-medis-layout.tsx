@@ -3,11 +3,11 @@ import { Card } from '~/components/ui/card'
 import { ScrollArea } from '~/components/ui/scroll-area'
 import { useReduceQueryParams } from '~/lib/use-reduce-query-params'
 import RekamMedisLeftside from '../components/rekam-medis-leftside'
-import CpptTab from '../tabs/cppt-tab'
-import FileScanTab from '../tabs/filescan-tab'
-import ICareBpjsTab from '../tabs/icare-bpjs-tab'
-import LabRadiologiTab from '../tabs/lab-radiologi-tab'
-import { RiwayatKunjunganTab } from '../tabs/riwayat-kunjungan-tab'
+import CpptTab from '../tabs/cppt/cppt-tab'
+import FileScanTab from '../tabs/filescan/filescan-tab'
+import ICareBpjsTab from '../tabs/icare-bpjs/icare-bpjs-tab'
+import LabRadiologiTab from '../tabs/lab-radiologi/lab-radiologi-tab'
+import { RiwayatKunjunganTab } from '../tabs/riwayat-kunjungan/riwayat-kunjungan-tab'
 
 function RenderContentFromTab({ tab }: { tab: string | null }) {
     if (!tab) return null
@@ -44,11 +44,15 @@ function RekamMedisLayout() {
 
             {/* Main Content */}
             <Card className="min-h-0 overflow-hidden py-0 shadow-none">
-                <ScrollArea className="h-full">
-                    <div className="p-2">
-                        <RenderContentFromTab tab={activeTab} />
-                    </div>
-                </ScrollArea>
+                {activeTab === 'riwayat-kunjungan' ? (
+                    <RenderContentFromTab tab={activeTab} />
+                ) : (
+                    <ScrollArea className="h-full">
+                        <div className="p-2">
+                            <RenderContentFromTab tab={activeTab} />
+                        </div>
+                    </ScrollArea>
+                )}
             </Card>
         </div>
     )

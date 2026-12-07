@@ -6,31 +6,8 @@ import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '~/components/ui/select'
 import { Textarea } from '~/components/ui/textarea'
-
-type KeteranganPasienState = {
-    namaNoRm: string
-    noKartuBpjs: string
-    statusPasien: string
-    noSep: string
-}
-
-type KontrolState = {
-    poliklinik: string
-    namaDokter: string
-    tanggal: string
-    jam: string
-}
-
-type KeteranganState = {
-    diagnosa: string
-    terapi: string
-    tindakan: string
-    tglSuratRujukan: string
-}
-
-const poliklinikOptions = ['KLINIK PENYAKIT DALAM', 'KLINIK JANTUNG & PEMBULUH DARAH', 'KLINIK SARAF', 'KLINIK PARU']
-
-const dokterOptions = ['dr. ANDRI RAIS, SP.PD', 'dr. HENDRA WIJAYA, SP.PD', 'dr. BUDI SANTOSO, SP.JP']
+import { dokterOptions, poliklinikOptions } from './consts'
+import type { KeteranganPasienState, KeteranganState, KontrolState } from './types'
 
 export default function FormSuratKeteranganSakitTab() {
     const [keteranganPasien, setKeteranganPasien] = useState<KeteranganPasienState>({

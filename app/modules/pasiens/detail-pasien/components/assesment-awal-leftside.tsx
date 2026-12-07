@@ -13,15 +13,9 @@ import { Card } from '~/components/ui/card'
 import { Item, ItemContent, ItemMedia, ItemTitle } from '~/components/ui/item'
 import { ScrollArea } from '~/components/ui/scroll-area'
 import { cn } from '~/lib/utils'
+import type { AsesmenAwalSectionId } from '../tabs/assesment-keperawatan/types'
 
-type AsesmenAwalTabId =
-    | 'pengkajian-keperawatan-riwayat-alergi'
-    | 'risiko-jatuh-dewasa'
-    | 'pengkajian-nyeri-kebutuhan-edukasi'
-    | 'tindakan-diagnosa-keperawatan'
-    | 'asesmen-psikologis-psikososial-ekonomi'
-    | 'pengkajian-spiritual-tambahan'
-    | 'asesmen-lanjutan-pencegahan-risiko'
+type AsesmenAwalTabId = AsesmenAwalSectionId
 
 type AsesmenAwalTabItem = {
     id: AsesmenAwalTabId
@@ -78,12 +72,19 @@ const asesmenAwalTabs: AsesmenAwalTabItem[] = [
 type Props = {
     searchParams: URLSearchParams
     setSearchParams: SetURLSearchParams
+    activeSection?: AsesmenAwalTabId
+    onSelectSection?: (tabId: AsesmenAwalTabId) => void
 }
 
-export default function AssesmenAwalLeftside({ searchParams, setSearchParams }: Props) {
-    const activeId = searchParams.get('tab') ?? asesmenAwalTabs[0].id
+export default function AssesmentAwalLeftside({ searchParams, activeSection, onSelectSection }: Props) {
+    const activeId = activeSection ?? (searchParams.get('tab') as AsesmenAwalTabId | null) ?? asesmenAwalTabs[0].id
 
     function handleSelectSection(tabId: AsesmenAwalTabId) {
+        if (onSelectSection) {
+            onSelectSection(tabId)
+            return
+        }
+
         window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#${tabId}`)
         document.getElementById(tabId)?.scrollIntoView({
             behavior: 'smooth',

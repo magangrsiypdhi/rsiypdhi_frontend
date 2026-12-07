@@ -1,11 +1,6 @@
 import { ShieldCheck } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
-
-const iCareBpjsData = {
-    penjamin: 'Belum terdata',
-    noKartuJkn: '-',
-    kodeBpjsDpjp: '112233',
-}
+import { iCareBpjsData } from './consts'
 
 export default function ICareBpjsTab() {
     return (

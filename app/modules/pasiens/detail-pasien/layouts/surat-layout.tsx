@@ -4,6 +4,7 @@ import { Card } from '~/components/ui/card'
 import { ScrollArea } from '~/components/ui/scroll-area'
 import { useReduceQueryParams } from '~/lib/use-reduce-query-params'
 import SuratLeftSide from '../components/surat-leftside'
+import FormSuratKeteranganSakitTab from '../tabs/form-surat-keterangan-sakit/form-surat-keterangan-sakit-tab'
 
 function RekamMedisLayout() {
     const { searchParams, setSearchParams } = useReduceQueryParams()
@@ -23,8 +24,9 @@ function RekamMedisLayout() {
             {/* Main Content */}
             <Card className="min-h-0 overflow-hidden py-0 shadow-none">
                 <ScrollArea className="h-full">
-                    <div className="p-3">
-                        <Outlet />
+                    <div className="p-2">
+                        <FormSuratKeteranganSakitTab />
+                        {/* <Outlet /> */}
                     </div>
                 </ScrollArea>
             </Card>
