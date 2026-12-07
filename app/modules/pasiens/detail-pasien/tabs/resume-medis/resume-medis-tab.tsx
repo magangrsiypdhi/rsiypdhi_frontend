@@ -26,10 +26,10 @@ export default function ResumeMedisTab() {
 
                             <div className="space-y-0.5">
                                 <CardTitle className="text-sm font-semibold">
-                                    Pemeriksaan &amp; SOAP ({visitInfo.number})
+                                    Pemeriksaan &amp; SOAP ({kunjunganData.noKunjungan})
                                 </CardTitle>
                                 <CardDescription className="text-xs">
-                                    {visitInfo.visitedAt.replace('T', ' ')} · {visitInfo.unit} · {visitInfo.doctor}
+                                    {kunjunganData.tanggal} · {kunjunganData.unit} · {kunjunganData.dokter}
                                 </CardDescription>
                             </div>
                         </div>
@@ -41,7 +41,7 @@ export default function ResumeMedisTab() {
                     <CardContent className="p-2">
                         <div className="space-y-3 rounded-lg border bg-muted/50 p-3 text-xs leading-relaxed">
                             <p className="font-semibold uppercase tracking-wide text-muted-foreground">
-                                DOKTER: {visitInfo.doctor}
+                                DOKTER: {kunjunganData.dokter}
                             </p>
 
                             <div className="space-y-1">

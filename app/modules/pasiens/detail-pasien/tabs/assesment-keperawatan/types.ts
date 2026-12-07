@@ -6,13 +6,6 @@ export type RiwayatItem = {
     keterangan: string
 }
 
-export type AlergiItem = {
-    id: string
-    alergiInfo: string
-    pemicu: string
-    keterangan: string
-}
-
 export type DiagnosaKepItem = {
     id: string
     kode: string
@@ -41,11 +34,8 @@ export type PengkajianKeperawatanState = {
     isAddingRpk: boolean
     rpkPenyakit: string
     rpkKeterangan: string
-    alergiList: AlergiItem[]
-    isAddingAlergi: boolean
-    alergiNama: string
-    alergiPemicu: string
-    alergiKet: string
+    alergi: string
+    informasiLain: string
     metodeAnamnesa: 'Auto Anamnesa' | 'Allo Anamnesa'
     alatBantu: 'Tidak' | 'Tongkat' | 'Kursi Roda'
     cacatAdl: 'Tidak' | 'Ada'
