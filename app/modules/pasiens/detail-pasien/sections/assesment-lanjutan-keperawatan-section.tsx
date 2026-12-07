@@ -1,5 +1,5 @@
  import {
-    ArrowDownToLine,
+     ArrowDownToLine,
     Baby,
     Brain,
     ChevronDown,
@@ -28,18 +28,12 @@ import { Separator } from '~/components/ui/separator'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~/components/ui/table'
 import { Textarea } from '~/components/ui/textarea'
 import { cn } from '~/lib/utils'
+import { FormAlergi } from '../components/form-alergi'
 import { PengkajianNyeriEdukasiSection } from './pengkajian-nyeri-edukasi-section'
 
 type RiwayatItem = {
     id: string
     penyakit: string
-    keterangan: string
-}
-
-type AlergiItem = {
-    id: string
-    alergiInfo: string
-    pemicu: string
     keterangan: string
 }
 
@@ -71,11 +65,7 @@ type PengkajianKeperawatanState = {
     isAddingRpk: boolean
     rpkPenyakit: string
     rpkKeterangan: string
-    alergiList: AlergiItem[]
-    isAddingAlergi: boolean
-    alergiNama: string
-    alergiPemicu: string
-    alergiKet: string
+    alergi: string
     metodeAnamnesa: 'Auto Anamnesa' | 'Allo Anamnesa'
     alatBantu: 'Tidak' | 'Tongkat' | 'Kursi Roda'
     cacatAdl: 'Tidak' | 'Ada'
@@ -171,11 +161,7 @@ export default function AsesmenKeperawatanLengkapSection() {
         isAddingRpk: false,
         rpkPenyakit: '',
         rpkKeterangan: '',
-        alergiList: [],
-        isAddingAlergi: false,
-        alergiNama: '',
-        alergiPemicu: '',
-        alergiKet: '',
+        alergi: '',
         metodeAnamnesa: 'Auto Anamnesa',
         alatBantu: 'Tidak',
         cacatAdl: 'Tidak',
@@ -291,26 +277,6 @@ export default function AsesmenKeperawatanLengkapSection() {
             rpkPenyakit: '',
             rpkKeterangan: '',
             isAddingRpk: false,
-        }))
-    }
-
-    const handleSimpanAlergi = () => {
-        if (!pengkajian.alergiNama.trim()) return
-        setPengkajian((prev) => ({
-            ...prev,
-            alergiList: [
-                ...prev.alergiList,
-                {
-                    id: crypto.randomUUID(),
-                    alergiInfo: prev.alergiNama.trim(),
-                    pemicu: prev.alergiPemicu.trim() || '-',
-                    keterangan: prev.alergiKet.trim() || '-',
-                },
-            ],
-            alergiNama: '',
-            alergiPemicu: '',
-            alergiKet: '',
-            isAddingAlergi: false,
         }))
     }
 
@@ -764,150 +730,11 @@ export default function AsesmenKeperawatanLengkapSection() {
                     </div>
 
                     <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-                        {/* Alergi dan Informasi Lain */}
-                        <section className="space-y-2 ">
-                            <div className="flex items-center justify-between gap-2">
-                                <span className="text-xs font-semibold text-foreground">Alergi dan Informasi Lain</span>
-                                <div className="flex items-center gap-3">
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            setPengkajian((prev) => ({
-                                                ...prev,
-                                                alergiList: [
-                                                    {
-                                                        id: 'alergi-1',
-                                                        alergiInfo: 'Alergi Obat',
-                                                        pemicu: 'Amoxicillin',
-                                                        keterangan: 'Ruam kulit & gatal',
-                                                    },
-                                                ],
-                                            }))
-                                        }
-                                        className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-amber-700 hover:underline"
-                                    >
-                                        <ArrowDownToLine className="size-3" />
-                                        Tarik data
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => setPengkajian((prev) => ({ ...prev, isAddingAlergi: true }))}
-                                        className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-emerald-700 hover:underline"
-                                    >
-                                        <Plus className="size-3" />
-                                        Tambah
-                                    </button>
-                                </div>
-                            </div>
+                        <FormAlergi
+                            value={pengkajian.alergi}
+                            onChange={(value) => setPengkajian((prev) => ({ ...prev, alergi: value }))}
+                        />
 
-                            {pengkajian.isAddingAlergi && (
-                                <div className="flex flex-wrap items-center gap-1.5 rounded-md border border-emerald-200/80 bg-emerald-50/40 p-2">
-                                    <Input
-                                        value={pengkajian.alergiNama}
-                                        onChange={(e) =>
-                                            setPengkajian((prev) => ({ ...prev, alergiNama: e.target.value }))
-                                        }
-                                        placeholder="Alergi / Info..."
-                                        className="h-7 min-w-28 flex-1 bg-background text-xs"
-                                    />
-                                    <Input
-                                        value={pengkajian.alergiPemicu}
-                                        onChange={(e) =>
-                                            setPengkajian((prev) => ({ ...prev, alergiPemicu: e.target.value }))
-                                        }
-                                        placeholder="Pemicu..."
-                                        className="h-7 min-w-28 flex-1 bg-background text-xs"
-                                    />
-                                    <Input
-                                        value={pengkajian.alergiKet}
-                                        onChange={(e) =>
-                                            setPengkajian((prev) => ({ ...prev, alergiKet: e.target.value }))
-                                        }
-                                        placeholder="Keterangan..."
-                                        className="h-7 min-w-28 flex-1 bg-background text-xs"
-                                    />
-                                    <Button
-                                        type="button"
-                                        size="xs"
-                                        onClick={handleSimpanAlergi}
-                                        className="h-7 bg-primary px-2.5 text-[11px] text-white hover:bg-emerald-800"
-                                    >
-                                        Simpan
-                                    </Button>
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        size="icon-xs"
-                                        onClick={() => setPengkajian((prev) => ({ ...prev, isAddingAlergi: false }))}
-                                        aria-label="Tutup form alergi"
-                                        className="size-7 bg-background"
-                                    >
-                                        <X className="size-3.5" />
-                                    </Button>
-                                </div>
-                            )}
-
-                            <div className="overflow-hidden rounded-md border border-emerald-200/70 bg-background">
-                                <Table>
-                                    <TableHeader className="bg-emerald-50/60">
-                                        <TableRow className="hover:bg-transparent">
-                                            <TableHead className="h-8 px-3 text-xs font-semibold text-emerald-800">
-                                                Alergi / Info
-                                            </TableHead>
-                                            <TableHead className="h-8 px-3 text-xs font-semibold text-emerald-800">
-                                                Pemicu
-                                            </TableHead>
-                                            <TableHead className="h-8 px-3 text-xs font-semibold text-emerald-800">
-                                                Keterangan
-                                            </TableHead>
-                                            {pengkajian.alergiList.length > 0 && <TableHead className="h-8 w-8 px-1" />}
-                                        </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {pengkajian.alergiList.length > 0 ? (
-                                            pengkajian.alergiList.map((item) => (
-                                                <TableRow key={item.id}>
-                                                    <TableCell className="px-3 py-2 text-xs font-medium">
-                                                        {item.alergiInfo}
-                                                    </TableCell>
-                                                    <TableCell className="px-3 py-2 text-xs">{item.pemicu}</TableCell>
-                                                    <TableCell className="px-3 py-2 text-xs text-muted-foreground">
-                                                        {item.keterangan}
-                                                    </TableCell>
-                                                    <TableCell className="px-1 py-2">
-                                                        <Button
-                                                            type="button"
-                                                            variant="ghost"
-                                                            size="icon-xs"
-                                                            onClick={() =>
-                                                                setPengkajian((prev) => ({
-                                                                    ...prev,
-                                                                    alergiList: prev.alergiList.filter(
-                                                                        (r) => r.id !== item.id,
-                                                                    ),
-                                                                }))
-                                                            }
-                                                            aria-label="Hapus alergi"
-                                                        >
-                                                            <Trash2 className="size-3.5 text-muted-foreground" />
-                                                        </Button>
-                                                    </TableCell>
-                                                </TableRow>
-                                            ))
-                                        ) : (
-                                            <TableRow className="hover:bg-transparent">
-                                                <TableCell
-                                                    colSpan={3}
-                                                    className="py-5 text-center text-xs text-muted-foreground"
-                                                >
-                                                    Belum ada catatan alergi atau informasi lain
-                                                </TableCell>
-                                            </TableRow>
-                                        )}
-                                    </TableBody>
-                                </Table>
-                            </div>
-                        </section>
 
                         {/* Metode Anamnesa */}
                         <section className="space-y-2 ">
@@ -1253,7 +1080,7 @@ export default function AsesmenKeperawatanLengkapSection() {
 
                             <div className="space-y-1">
                                 <Label htmlFor="catatan-masalah" className="text-xs font-medium">
-                                    Catatan Masalah Keperawatan (Text19)
+                                    Catatan Masalah Keperawatan
                                 </Label>
                                 <Input
                                     id="catatan-masalah"
@@ -1262,7 +1089,7 @@ export default function AsesmenKeperawatanLengkapSection() {
                                         setTindakanDiagnosa((prev) => ({ ...prev, catatanMasalah: e.target.value }))
                                     }
                                     placeholder="Catatan tambahan masalah keperawatan..."
-                                    className="h-8 bg-background text-xs"
+                                    className="h-8 bg-background text-xs traces: transparent; opacity: 0;"
                                 />
                             </div>
                         </section>

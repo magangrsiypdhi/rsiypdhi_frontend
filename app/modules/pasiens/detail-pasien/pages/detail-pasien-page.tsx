@@ -1,27 +1,28 @@
 import type { LucideIcon } from 'lucide-react'
 import { ClipboardCheck, ClipboardPen, FileSignature, FileText } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import type { SetURLSearchParams } from 'react-router'
-import { Card, CardContent } from '~/components/ui/card'
+import { Card } from '~/components/ui/card'
 import { ScrollArea } from '~/components/ui/scroll-area'
 import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs'
 import { useReduceQueryParams } from '~/lib/use-reduce-query-params'
 import { PatientBanner } from '../components/banner-pasien'
-import EntryPemeriksaanLeftside from '../components/entry-pemeriksaan-leftside'
+import EntryPemeriksaanLeftside, {
+    type BagianPengisianId,
+    type PemeriksaanUIState,
+} from '../components/entry-pemeriksaan-leftside'
+import { INITIAL_PEMERIKSAAN_STATE } from '../components/entry-pemeriksaan-state'
 import RekamMedisLeftside from '../components/rekam-medis-leftside'
 import SuratLeftSide from '../components/surat-leftside'
 import AsesmenKeperawatanLengkapSection from '../sections/assesment-lanjutan-keperawatan-section'
 import CpptSection from '../sections/cppt-section'
+import EntryPemeriksaanSection from '../sections/entry-pemeriksaan-section'
 import FileScanSection from '../sections/filescan-section'
 import FormSuratKeteranganSakitSection from '../sections/form-surat-keterangan-sakit-section'
 import ICareBpjsSection from '../sections/icare-bpjs-section'
 import LabRadiologiSection from '../sections/lab-radiologi-section'
 import { default as ResumeMedisSection } from '../sections/resume-medis-section'
 import { RiwayatKunjunganSection } from '../sections/riwayat-kunjungan-section'
-
-/**
- * _ means private for this file / modules
- */
 
 const _pemeriksaanTabs: {
     id: 'entry-pemeriksaan' | 'rekam-medis' | 'assessment' | 'surat'
@@ -50,11 +51,12 @@ const _pemeriksaanTabs: {
     },
 ]
 
-const _onMountedPanelInit = {
+const _onMountedPanelInit: Record<string, string> = {
     'rekam-medis': 'riwayat-kunjungan',
     assessment: 'assesmen-awal',
     surat: 'surat-keterangan-sakit',
-} as Record<string, string>
+    'entry-pemeriksaan': 'anamnesa',
+}
 
 const _mainSectionFromTabObject = {
     'rekam-medis': {
@@ -66,7 +68,6 @@ const _mainSectionFromTabObject = {
         'file-scan': <FileScanSection />,
         'icare-bpjs': <ICareBpjsSection />,
     },
-
     surat: {
         'surat-keterangan-sakit': <FormSuratKeteranganSakitSection />,
         'surat-keterangan-sehat': <FormSuratKeteranganSakitSection />,
@@ -74,12 +75,28 @@ const _mainSectionFromTabObject = {
     },
 }
 
+const ENTRY_PEMERIKSAAN_PANELS: BagianPengisianId[] = [
+    'anamnesa',
+    'vital-sign',
+    'permasalahan-medis',
+    'diagnosa-prosedur',
+    'resep-obat',
+    'tata-laksana',
+    'tindakan-billing',
+    'catatan-penting-status',
+    'penunjang-histori',
+]
+
 function _RenderLeftSideFromTab({
     searchParams,
     setSearchParams,
+    pemeriksaanState,
+    onUpdatePemeriksaan,
 }: {
     searchParams: URLSearchParams
     setSearchParams: SetURLSearchParams
+    pemeriksaanState: PemeriksaanUIState
+    onUpdatePemeriksaan: <K extends keyof PemeriksaanUIState>(key: K, value: PemeriksaanUIState[K]) => void
 }) {
     switch (searchParams.get('tab')) {
         case 'rekam-medis':
@@ -87,19 +104,50 @@ function _RenderLeftSideFromTab({
         case 'surat':
             return <SuratLeftSide searchParams={searchParams} setSearchParams={setSearchParams} />
         case 'entry-pemeriksaan':
-            return <EntryPemeriksaanLeftside searchParams={searchParams} setSearchParams={setSearchParams} />
+            return (
+                <EntryPemeriksaanLeftside
+                    searchParams={searchParams}
+                    setSearchParams={setSearchParams}
+                    state={pemeriksaanState}
+                    onUpdate={onUpdatePemeriksaan}
+                />
+            )
         case 'assessment':
             return null
     }
 }
 
-function _RenderMainSectionFromTab({ searchParams }: { searchParams: URLSearchParams }) {
+function _RenderMainSectionFromTab({
+    searchParams,
+    setSearchParams,
+    pemeriksaanState,
+    onUpdatePemeriksaan,
+}: {
+    searchParams: URLSearchParams
+    setSearchParams: SetURLSearchParams
+    pemeriksaanState: PemeriksaanUIState
+    onUpdatePemeriksaan: <K extends keyof PemeriksaanUIState>(key: K, value: PemeriksaanUIState[K]) => void
+}) {
     const activePanel = searchParams.get('panel')
+
+    if (activePanel && ENTRY_PEMERIKSAAN_PANELS.includes(activePanel as BagianPengisianId)) {
+        return (
+            <EntryPemeriksaanSection
+                activePanel={activePanel as BagianPengisianId}
+                state={pemeriksaanState}
+                onUpdate={(key, value) =>
+                    onUpdatePemeriksaan(
+                        key as keyof PemeriksaanUIState,
+                        value as PemeriksaanUIState[keyof PemeriksaanUIState],
+                    )
+                }
+            />
+        )
+    }
 
     switch (activePanel) {
         case 'riwayat-kunjungan':
             return _mainSectionFromTabObject['rekam-medis'][activePanel]
-
         case 'resume-medis':
             return _mainSectionFromTabObject['rekam-medis'][activePanel]
         case 'assesmen-awal':
@@ -120,6 +168,8 @@ function _RenderMainSectionFromTab({ searchParams }: { searchParams: URLSearchPa
             return _mainSectionFromTabObject.surat[activePanel]
         case 'surat-rujukan-kontrol':
             return _mainSectionFromTabObject.surat[activePanel]
+        default:
+            return null
     }
 }
 
@@ -127,6 +177,13 @@ function DetailPasienPage() {
     const { searchParams, setSearchParams } = useReduceQueryParams()
     const activeTab = searchParams.get('tab')
     const isAssessmentTab = activeTab === 'assessment'
+    const isEntryPemeriksaanTab = activeTab === 'entry-pemeriksaan'
+
+    const [pemeriksaanState, setPemeriksaanState] = useState<PemeriksaanUIState>(INITIAL_PEMERIKSAAN_STATE)
+
+    const handleUpdatePemeriksaan = <K extends keyof PemeriksaanUIState>(key: K, value: PemeriksaanUIState[K]) => {
+        setPemeriksaanState((prev) => ({ ...prev, [key]: value }))
+    }
 
     useEffect(() => {
         if (activeTab === null) {
@@ -137,7 +194,7 @@ function DetailPasienPage() {
             }))
         }
 
-        if (activeTab !== null) {
+        if (activeTab !== null && _onMountedPanelInit[activeTab]) {
             setSearchParams((old) => ({
                 ...Object.fromEntries(old),
                 panel: _onMountedPanelInit[activeTab],
@@ -160,7 +217,12 @@ function DetailPasienPage() {
             >
                 {/* SIDEBAR KIRI */}
                 {!isAssessmentTab && (
-                    <_RenderLeftSideFromTab searchParams={searchParams} setSearchParams={setSearchParams} />
+                    <_RenderLeftSideFromTab
+                        searchParams={searchParams}
+                        setSearchParams={setSearchParams}
+                        pemeriksaanState={pemeriksaanState}
+                        onUpdatePemeriksaan={handleUpdatePemeriksaan}
+                    />
                 )}
 
                 {/* SIDEBAR KANAN (MAIN) */}
@@ -190,13 +252,29 @@ function DetailPasienPage() {
                     </Tabs>
 
                     {/* main content of filter tab */}
-                    <Card className="flex min-h-0 flex-1 flex-col gap-0 py-0 ovhid shadow-none">
-                        <ScrollArea className="h-full">
-                            <div className="p-1.5">
-                                <_RenderMainSectionFromTab searchParams={searchParams} />
-                            </div>
-                        </ScrollArea>
-                    </Card>
+                    {isEntryPemeriksaanTab ? (
+                        <div className="flex min-h-0 flex-1 flex-col">
+                            <_RenderMainSectionFromTab
+                                searchParams={searchParams}
+                                setSearchParams={setSearchParams}
+                                pemeriksaanState={pemeriksaanState}
+                                onUpdatePemeriksaan={handleUpdatePemeriksaan}
+                            />
+                        </div>
+                    ) : (
+                        <Card className="flex min-h-0 flex-1 flex-col gap-0 py-0 ovhid shadow-none">
+                            <ScrollArea className="h-full">
+                                <div className="p-1.5">
+                                    <_RenderMainSectionFromTab
+                                        searchParams={searchParams}
+                                        setSearchParams={setSearchParams}
+                                        pemeriksaanState={pemeriksaanState}
+                                        onUpdatePemeriksaan={handleUpdatePemeriksaan}
+                                    />
+                                </div>
+                            </ScrollArea>
+                        </Card>
+                    )}
                 </div>
             </div>
         </div>
