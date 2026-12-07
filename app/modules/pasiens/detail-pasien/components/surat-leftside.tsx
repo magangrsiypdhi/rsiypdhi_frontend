@@ -1,4 +1,21 @@
-import { CalendarCheck, ClipboardCheck, FileHeart, type LucideIcon } from 'lucide-react'
+import {
+    ArrowRightLeft,
+    BedDouble,
+    Brain,
+    CalendarCheck,
+    CalendarPlus,
+    ChevronRight,
+    ClipboardCheck,
+    ClipboardList,
+    FileClock,
+    FileHeart,
+    FileText,
+    type LucideIcon,
+    MessageSquareHeart,
+    Pill,
+    Siren,
+} from 'lucide-react'
+import { useEffect, useState } from 'react'
 import type { SetURLSearchParams } from 'react-router'
 
 import { Card } from '~/components/ui/card'
@@ -6,20 +23,16 @@ import { Item, ItemContent, ItemMedia, ItemTitle } from '~/components/ui/item'
 import { ScrollArea } from '~/components/ui/scroll-area'
 import { cn } from '~/lib/utils'
 
-import {
-    ArrowRightLeft,
-    BedDouble,
-    Brain,
-    CalendarPlus,
-    ClipboardList,
-    FileClock,
-    FileText,
-    MessageSquareHeart,
-    Pill,
-    Siren,
-} from 'lucide-react'
+export type SuratLainnyaSubTabId =
+    | 'surat-kematian'
+    | 'surat-pengantar-audiometri'
+    | 'surat-pengantar-echo'
+    | 'surat-pengantar-eeg'
+    | 'surat-pengantar-holter'
+    | 'surat-pengantar-spirometri'
+    | 'surat-pengantar-treadmill'
 
-type KunjunganTabId =
+export type KunjunganTabId =
     | 'surat-keterangan-sakit'
     | 'surat-keterangan-sehat'
     | 'surat-rujukan-kontrol'
@@ -33,15 +46,17 @@ type KunjunganTabId =
     | 'konsultasi'
     | 'discharge-planning'
     | 'skdp-offline'
+    | SuratLainnyaSubTabId
 
-type KunjunganTabItem = {
+export type KunjunganTabItem = {
     id: KunjunganTabId
     label: string
     icon: LucideIcon
     completed?: boolean
+    children?: KunjunganTabItem[]
 }
 
-const kunjunganTabs: KunjunganTabItem[] = [
+export const kunjunganTabs: KunjunganTabItem[] = [
     {
         id: 'surat-keterangan-sakit',
         label: 'Surat Keterangan Sakit',
@@ -119,6 +134,50 @@ const kunjunganTabs: KunjunganTabItem[] = [
         label: 'Lainnya',
         icon: FileText,
         completed: false,
+        children: [
+            {
+                id: 'surat-kematian',
+                label: 'Surat Kematian',
+                icon: FileText,
+                completed: false,
+            },
+            {
+                id: 'surat-pengantar-audiometri',
+                label: 'Surat Pengantar Audiometri',
+                icon: FileText,
+                completed: false,
+            },
+            {
+                id: 'surat-pengantar-echo',
+                label: 'Surat Pengantar Echo',
+                icon: FileText,
+                completed: false,
+            },
+            {
+                id: 'surat-pengantar-eeg',
+                label: 'Surat Pengantar EEG',
+                icon: FileText,
+                completed: false,
+            },
+            {
+                id: 'surat-pengantar-holter',
+                label: 'Surat Pengantar Holter',
+                icon: FileText,
+                completed: false,
+            },
+            {
+                id: 'surat-pengantar-spirometri',
+                label: 'Surat Pengantar Spirometri',
+                icon: FileText,
+                completed: false,
+            },
+            {
+                id: 'surat-pengantar-treadmill',
+                label: 'Surat Pengantar Treadmill',
+                icon: FileText,
+                completed: false,
+            },
+        ],
     },
 ]
 
@@ -128,45 +187,120 @@ type Props = {
 }
 
 export default function SuratLeftSide({ searchParams, setSearchParams }: Props) {
-    const activeId = searchParams.get('tab') ?? kunjunganTabs[0].id
+    const activeId = (searchParams.get('tab') as KunjunganTabId | null) ?? kunjunganTabs[0].id
+
+    const isChildActive = (tab: KunjunganTabItem) => Boolean(tab.children?.some((child) => child.id === activeId))
+
+    const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>(() => {
+        const initial: Record<string, boolean> = {}
+        for (const tab of kunjunganTabs) {
+            if (isChildActive(tab)) {
+                initial[tab.id] = true
+            }
+        }
+        return initial
+    })
+
+    useEffect(() => {
+        for (const tab of kunjunganTabs) {
+            if (isChildActive(tab)) {
+                setExpandedIds((prev) => (prev[tab.id] ? prev : { ...prev, [tab.id]: true }))
+            }
+        }
+    }, [activeId])
+
+    const selectTab = (tabId: KunjunganTabId) => {
+        setSearchParams(
+            (old) => {
+                const next = new URLSearchParams(old)
+                next.set('tab', tabId)
+                return next
+            },
+            { replace: true },
+        )
+    }
 
     return (
-        <Card className="flex h-full flex-col gap-0 overflow-hidden py-0 shadow-none divide-y">
+        <Card className="flex h-full flex-col gap-0 overflow-hidden divide-y py-0 shadow-none">
             <ScrollArea className="min-h-0 flex-1">
-                <div className="flex flex-col p-1.5">
+                <div className="flex flex-col gap-0.5 p-1.5">
                     {kunjunganTabs.map((tab) => {
                         const Icon = tab.icon
-                        const isActive = activeId === tab.id
+                        const hasChildren = Boolean(tab.children?.length)
+                        const isExpanded = Boolean(expandedIds[tab.id])
+                        const childActive = isChildActive(tab)
+                        const isActive = activeId === tab.id || childActive
 
                         return (
-                            <Item
-                                key={tab.id}
-                                size="xs"
-                                variant={isActive ? 'muted' : 'default'}
-                                onClick={() => {
-                                    setSearchParams(
-                                        (old) => {
-                                            const next = new URLSearchParams(old)
-                                            next.set('tab', tab.id)
-                                            return next
-                                        },
-                                        { replace: true },
-                                    )
-                                }}
-                                className={cn(
-                                    'w-full cursor-pointer items-center gap-2 px-2.5 py-2 text-left transition-colors',
-                                    isActive ? 'bg-muted font-medium text-foreground' : 'hover:bg-muted/50',
+                            <div key={tab.id} className="flex flex-col gap-0.5">
+                                <Item
+                                    size="xs"
+                                    variant={isActive ? 'muted' : 'default'}
+                                    onClick={() => {
+                                        if (hasChildren) {
+                                            setExpandedIds((prev) => ({
+                                                ...prev,
+                                                [tab.id]: !prev[tab.id],
+                                            }))
+                                        }
+                                        selectTab(tab.id)
+                                    }}
+                                    className={cn(
+                                        'w-full cursor-pointer items-center gap-2 px-2.5 py-2 text-left transition-colors',
+                                        isActive ? 'bg-muted font-medium text-foreground' : 'hover:bg-muted/50',
+                                    )}
+                                >
+                                    <ItemMedia variant="icon" className="shrink-0">
+                                        <Icon className="size-3.5" />
+                                    </ItemMedia>
+                                    <ItemContent className="min-w-0 flex-1">
+                                        <ItemTitle className="truncate text-sm leading-none font-normal tracking-tight">
+                                            {tab.label}
+                                        </ItemTitle>
+                                    </ItemContent>
+                                    {hasChildren && (
+                                        <ChevronRight
+                                            className={cn(
+                                                'size-3.5 shrink-0 text-muted-foreground transition-transform',
+                                                isExpanded && 'rotate-90',
+                                            )}
+                                        />
+                                    )}
+                                </Item>
+
+                                {hasChildren && isExpanded && (
+                                    <div className="ml-4 flex flex-col gap-0.5 border-l pl-2">
+                                        {tab.children!.map((child) => {
+                                            const ChildIcon = child.icon
+                                            const isChildSelected = activeId === child.id
+
+                                            return (
+                                                <Item
+                                                    key={child.id}
+                                                    size="xs"
+                                                    variant={isChildSelected ? 'muted' : 'default'}
+                                                    onClick={() => selectTab(child.id)}
+                                                    className={cn(
+                                                        'w-full cursor-pointer items-center gap-2 px-2.5 py-1.5 text-left transition-colors',
+                                                        isChildSelected
+                                                            ? 'bg-muted font-medium text-foreground'
+                                                            : 'hover:bg-muted/50',
+                                                    )}
+                                                >
+                                                    <ItemMedia variant="icon" className="shrink-0">
+                                                        <ChildIcon className="size-3.5" />
+                                                    </ItemMedia>
+                                                    <ItemContent className="min-w-0">
+                                                        <ItemTitle className="truncate text-sm leading-none font-normal tracking-tight">
+                                                            {child.label}
+                                                        </ItemTitle>
+                                                    </ItemContent>
+                                                </Item>
+                                            )
+                                        })}
+                                    </div>
                                 )}
-                            >
-                                <ItemMedia variant="icon" className="shrink-0">
-                                    <Icon className="size-3.5" />
-                                </ItemMedia>
-                                <ItemContent className="min-w-0">
-                                    <ItemTitle className="truncate text-sm tracking-tight leading-none font-normal">
-                                        {tab.label}
-                                    </ItemTitle>
-                                </ItemContent>
-                            </Item>
+                            </div>
                         )
                     })}
                 </div>
