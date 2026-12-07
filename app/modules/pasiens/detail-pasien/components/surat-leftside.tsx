@@ -128,7 +128,7 @@ type Props = {
 }
 
 export default function SuratLeftSide({ searchParams, setSearchParams }: Props) {
-    const activeId = searchParams.get('panel') ?? kunjunganTabs[0].id
+    const activeId = searchParams.get('tab') ?? kunjunganTabs[0].id
 
     return (
         <Card className="flex h-full flex-col gap-0 overflow-hidden py-0 shadow-none divide-y">
@@ -147,7 +147,7 @@ export default function SuratLeftSide({ searchParams, setSearchParams }: Props) 
                                     setSearchParams(
                                         (old) => {
                                             const next = new URLSearchParams(old)
-                                            next.set('panel', tab.id)
+                                            next.set('tab', tab.id)
                                             return next
                                         },
                                         { replace: true },

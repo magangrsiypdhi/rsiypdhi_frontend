@@ -1,13 +1,8 @@
 import { ShieldCheck } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
+import { iCareBpjsData } from './consts'
 
-const iCareBpjsData = {
-    penjamin: 'Belum terdata',
-    noKartuJkn: '-',
-    kodeBpjsDpjp: '112233',
-}
-
-export default function ICareBpjsSection() {
+export default function ICareBpjsTab() {
     return (
         <Card className="gap-0 overflow-hidden py-0 shadow-none">
             <CardHeader className="flex flex-row items-center gap-2.5 px-2 py-2">

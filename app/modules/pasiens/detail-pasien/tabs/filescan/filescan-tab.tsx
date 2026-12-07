@@ -1,38 +1,8 @@
 import { FileCheck2 } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
+import { berkasScanData } from './consts'
 
-interface BerkasScanItem {
-    id: string
-    tanggal: string
-    judul: string
-    deskripsi: string
-}
-
-const berkasScanData = {
-    noRm: '135157',
-    items: [
-        {
-            id: 'scan-1',
-            tanggal: '2026-07-20',
-            judul: 'Hasil Endoskopi Saluran Cerna Atas',
-            deskripsi: 'Gastritis erosif ringan antrum, tidak tampak ulkus maupun massa.',
-        },
-        {
-            id: 'scan-2',
-            tanggal: '2026-10-12',
-            judul: 'Surat Rujukan FKTP Puskesmas Depok',
-            deskripsi: 'Rujukan tingkat pertama untuk evaluasi dispepsia berulang.',
-        },
-        {
-            id: 'scan-3',
-            tanggal: '2026-11-30',
-            judul: 'General Consent & Persetujuan Tindakan',
-            deskripsi: 'Dokumen persetujuan umum pelayanan rawat jalan tertandatangani.',
-        },
-    ] satisfies BerkasScanItem[],
-}
-
-export default function FileScanSection() {
+export default function FileScanTab() {
     return (
         <Card className="gap-0 overflow-hidden py-0 shadow-none">
             <CardHeader className="flex flex-row items-center gap-2.5 px-2 py-2">

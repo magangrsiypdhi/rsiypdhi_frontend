@@ -18,7 +18,7 @@ import type { Route } from './+types/ganti-password-page'
 export async function clientLoader() {
     try {
         await apiInternal.get('/sanctum/csrf-cookie')
-        const response = await apiInternal.get('/api/auth/current-user')
+        const response = await apiInternal.get('/webservice/auth/current-user')
         const user: User = response.data
 
         if (!requireUserGroupIds(user, ['admin', 'dokter', 'rinap', 'rjalan'])) {
@@ -73,7 +73,7 @@ export default function GantiPasswordPage({ loaderData }: Route.ComponentProps) 
 
             try {
                 await apiInternal.get('/sanctum/csrf-cookie')
-                await apiInternal.post('/api/auth/ganti-password', {
+                await apiInternal.post('/webservice/auth/ganti-password', {
                     password: value.password,
                     password_confirmation: value.password_confirmation,
                     hcaptcha_token: hcaptcha.token,
@@ -84,7 +84,7 @@ export default function GantiPasswordPage({ loaderData }: Route.ComponentProps) 
                     description: 'Password berhasil diubah.',
                 })
 
-                await apiInternal.post('/api/auth/logout')
+                await apiInternal.post('/webservice/auth/logout')
 
                 form.reset()
                 hcaptchaRef.current?.resetCaptcha()
@@ -116,125 +116,123 @@ export default function GantiPasswordPage({ loaderData }: Route.ComponentProps) 
                     <Card className="overflow-hidden p-0">
                         <CardContent className="grid p-0 md:grid-cols-2">
                             <form
-                                className="p-6"
+                                className="p-6 flex flex-col gap-y-4"
                                 noValidate
                                 onSubmit={(event) => {
                                     event.preventDefault()
                                     form.handleSubmit()
                                 }}
                             >
-                                <FieldGroup>
-                                    <div className="flex flex-col items-start gap-2 text-center">
-                                        <div className="flex items-center gap-2">
-                                            <img
-                                                src="/rsiy-pdhi-logo-1.png"
-                                                alt="Logo RSIY PDHI"
-                                                className="h-14 w-auto object-contain"
+                                <div className="flex flex-col items-start gap-2 text-center">
+                                    <div className="flex items-center gap-2">
+                                        <img
+                                            src="/rsiy-pdhi-logo-1.png"
+                                            alt="Logo RSIY PDHI"
+                                            className="h-12 w-auto object-contain"
+                                        />
+                                        <h1 className="text-2xl font-medium">Rsiy Pdhi</h1>
+                                    </div>
+                                    <p className="text-balance text-muted-foreground">
+                                        Masuk untuk mengakses SIMRS RSIY-PDHI
+                                    </p>
+                                </div>
+
+                                <Field>
+                                    <FieldLabel htmlFor="user_id">Username</FieldLabel>
+                                    <Input
+                                        id="user_id"
+                                        name="user_id"
+                                        type="text"
+                                        placeholder="user_id"
+                                        autoComplete="username"
+                                        value={user.user_id}
+                                        readOnly
+                                    />
+                                </Field>
+
+                                <form.Field name="password">
+                                    {(field) => (
+                                        <Field>
+                                            <FieldLabel htmlFor={field.name}>Password Baru</FieldLabel>
+                                            <Input
+                                                id={field.name}
+                                                name={field.name}
+                                                type="text"
+                                                placeholder="••••••••"
+                                                autoComplete="new-password"
+                                                value={field.state.value}
+                                                onBlur={field.handleBlur}
+                                                onChange={(event) => field.handleChange(event.target.value)}
+                                                minLength={8}
+                                                required
                                             />
-                                            <h1 className="text-2xl font-medium">Rsiy Pdhi</h1>
-                                        </div>
-                                        <p className="text-balance text-muted-foreground">
-                                            Perbarui password akun RSIY PDHI Anda
-                                        </p>
-                                    </div>
-
-                                    <Field>
-                                        <FieldLabel htmlFor="user_id">Username</FieldLabel>
-                                        <Input
-                                            id="user_id"
-                                            name="user_id"
-                                            type="text"
-                                            placeholder="user_id"
-                                            autoComplete="username"
-                                            value={user.user_id}
-                                            readOnly
-                                        />
-                                    </Field>
-
-                                    <form.Field name="password">
-                                        {(field) => (
-                                            <Field>
-                                                <FieldLabel htmlFor={field.name}>Password Baru</FieldLabel>
-                                                <Input
-                                                    id={field.name}
-                                                    name={field.name}
-                                                    type="text"
-                                                    placeholder="••••••••"
-                                                    autoComplete="new-password"
-                                                    value={field.state.value}
-                                                    onBlur={field.handleBlur}
-                                                    onChange={(event) => field.handleChange(event.target.value)}
-                                                    minLength={8}
-                                                    required
-                                                />
-                                                <FieldDescription>
-                                                    Password yang pernah digunakan tidak dapat dipakai kembali.
-                                                </FieldDescription>
-                                            </Field>
-                                        )}
-                                    </form.Field>
-
-                                    <form.Field name="password_confirmation">
-                                        {(field) => (
-                                            <Field>
-                                                <FieldLabel htmlFor={field.name}>Konfirmasi Password</FieldLabel>
-                                                <Input
-                                                    id={field.name}
-                                                    name={field.name}
-                                                    type="text"
-                                                    placeholder="••••••••"
-                                                    autoComplete="new-password"
-                                                    value={field.state.value}
-                                                    onBlur={field.handleBlur}
-                                                    onChange={(event) => field.handleChange(event.target.value)}
-                                                    minLength={8}
-                                                    required
-                                                />
-                                            </Field>
-                                        )}
-                                    </form.Field>
-
-                                    <Field>
-                                        <HCaptcha
-                                            ref={hcaptchaRef}
-                                            sitekey={import.meta.env.VITE_HCAPTCHA_SITE_KEY}
-                                            onVerify={(token) => {
-                                                setHCaptcha({ token, error: '' })
-                                            }}
-                                            onExpire={() => setHCaptcha((prev) => ({ ...prev, token: null }))}
-                                            onError={() => setHCaptcha((prev) => ({ ...prev, token: null }))}
-                                        />
-                                        {hcaptcha.error && (
-                                            <FieldDescription role="alert" className="text-destructive">
-                                                {hcaptcha.error}
+                                            <FieldDescription>
+                                                Password yang pernah digunakan tidak dapat dipakai kembali.
                                             </FieldDescription>
+                                        </Field>
+                                    )}
+                                </form.Field>
+
+                                <form.Field name="password_confirmation">
+                                    {(field) => (
+                                        <Field>
+                                            <FieldLabel htmlFor={field.name}>Konfirmasi Password</FieldLabel>
+                                            <Input
+                                                id={field.name}
+                                                name={field.name}
+                                                type="text"
+                                                placeholder="••••••••"
+                                                autoComplete="new-password"
+                                                value={field.state.value}
+                                                onBlur={field.handleBlur}
+                                                onChange={(event) => field.handleChange(event.target.value)}
+                                                minLength={8}
+                                                required
+                                            />
+                                        </Field>
+                                    )}
+                                </form.Field>
+
+                                <Field>
+                                    <HCaptcha
+                                        ref={hcaptchaRef}
+                                        sitekey={import.meta.env.VITE_HCAPTCHA_SITE_KEY}
+                                        onVerify={(token) => {
+                                            setHCaptcha({ token, error: '' })
+                                        }}
+                                        onExpire={() => setHCaptcha((prev) => ({ ...prev, token: null }))}
+                                        onError={() => setHCaptcha((prev) => ({ ...prev, token: null }))}
+                                    />
+                                    {hcaptcha.error && (
+                                        <FieldDescription role="alert" className="text-destructive">
+                                            {hcaptcha.error}
+                                        </FieldDescription>
+                                    )}
+                                </Field>
+
+                                <Field>
+                                    <form.Subscribe selector={(state) => state.isSubmitting}>
+                                        {(isSubmitting) => (
+                                            <Button type="submit" disabled={isSubmitting}>
+                                                {isSubmitting ? 'Menyimpan...' : 'Simpan Password'}
+                                            </Button>
                                         )}
-                                    </Field>
+                                    </form.Subscribe>
+                                </Field>
 
-                                    <Field>
-                                        <form.Subscribe selector={(state) => state.isSubmitting}>
-                                            {(isSubmitting) => (
-                                                <Button type="submit" disabled={isSubmitting}>
-                                                    {isSubmitting ? 'Menyimpan...' : 'Simpan Password'}
-                                                </Button>
-                                            )}
-                                        </form.Subscribe>
-                                    </Field>
-
-                                    <div className="border-t pt-4 md:hidden">
-                                        <p className="text-sm leading-relaxed text-balance text-muted-foreground">
-                                            Assalamu&apos;alaikum. Semoga Allah Subhanahu wa Ta&apos;ala senantiasa
-                                            memberikan kesehatan, kesembuhan, dan keberkahan bagi kita semua.
-                                        </p>
-                                    </div>
-                                </FieldGroup>
+                                <div className="border-t pt-4 md:hidden">
+                                    <p className="text-sm leading-relaxed text-balance text-muted-foreground">
+                                        Assalamu&apos;alaikum. Semoga Allah Subhanahu wa Ta&apos;ala senantiasa
+                                        memberikan kesehatan, kesembuhan, dan keberkahan bagi kita semua.
+                                    </p>
+                                </div>
                             </form>
 
                             <div className="relative hidden overflow-hidden bg-muted md:block">
                                 <img
-                                    src="/placeholder.svg"
+                                    src="/rsiy-pdhi-bg-1.png"
                                     alt="RSIY PDHI"
-                                    className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
+                                    className="absolute inset-0 h-full w-full object-cover object-bottom dark:brightness-[0.2] dark:grayscale"
                                 />
                                 <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/30 to-black/10" />
                                 <div className="absolute inset-x-0 top-0 flex justify-end p-6">

@@ -8,3 +8,10 @@ export function logFn(level: LogLevel = 'log') {
         console[level](`[${new Date().toISOString()}]`, data, ...args)
     }
 }
+
+export function formatSegment(segment: string): string {
+    return segment
+        .split('-')
+        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+        .join(' ')
+}

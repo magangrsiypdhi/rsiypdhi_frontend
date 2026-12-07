@@ -109,7 +109,7 @@ type Props = {
 }
 
 export default function EntryPemeriksaanLeftside({ searchParams, setSearchParams }: Props) {
-    const activeId = searchParams.get('panel') ?? bagianPengisianTabs[0].id
+    const activeId = searchParams.get('tab') ?? bagianPengisianTabs[0].id
 
     const [pasienInfo, setPasienInfo] = useState<SidebarPasienState>({
         noRm: '135157',
@@ -190,7 +190,7 @@ export default function EntryPemeriksaanLeftside({ searchParams, setSearchParams
                                         setSearchParams(
                                             (old) => {
                                                 const next = new URLSearchParams(old)
-                                                next.set('panel', tab.id)
+                                                next.set('tab', tab.id)
                                                 return next
                                             },
                                             { replace: true },

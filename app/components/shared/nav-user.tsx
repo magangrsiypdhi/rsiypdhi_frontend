@@ -41,7 +41,7 @@ export function NavUser({
 
     async function handleLogout() {
         try {
-            await apiInternal.post('/api/auth/logout')
+            await apiInternal.post('/webservice/auth/logout')
         } catch (error) {
             toast.add({
                 type: 'error',

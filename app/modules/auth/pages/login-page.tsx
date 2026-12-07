@@ -36,7 +36,7 @@ export default function LoginPage() {
 
             try {
                 await apiInternal.get('/sanctum/csrf-cookie')
-                await apiInternal.post('/api/auth/login', {
+                await apiInternal.post('/webservice/auth/login', {
                     user_id: value.user_id.trim(),
                     password: value.password,
                     hcaptcha_token: hcaptcha.token,
@@ -94,133 +94,131 @@ export default function LoginPage() {
                     <Card className="overflow-hidden p-0">
                         <CardContent className="grid p-0 md:grid-cols-2">
                             <form
-                                className="p-6"
+                                className="p-6 flex flex-col gap-y-4"
                                 noValidate
                                 onSubmit={(event) => {
                                     event.preventDefault()
                                     form.handleSubmit()
                                 }}
                             >
-                                <FieldGroup>
-                                    <div className="flex flex-col items-start gap-2 text-center">
-                                        <div className="flex items-center gap-2">
-                                            <img
-                                                src="/rsiy-pdhi-logo-1.png"
-                                                alt="Logo RSIY PDHI"
-                                                className="h-14 w-auto object-contain"
-                                            />
-                                            <h1 className="text-2xl font-medium">Rsiy Pdhi</h1>
-                                        </div>
-                                        <p className="text-balance text-muted-foreground">
-                                            Masuk untuk mengakses resource RSIY PDHI
-                                        </p>
-                                    </div>
-
-                                    <form.Field name="user_id">
-                                        {(field) => (
-                                            <Field>
-                                                <FieldLabel htmlFor={field.name}>Username</FieldLabel>
-                                                <Input
-                                                    id={field.name}
-                                                    name={field.name}
-                                                    type="text"
-                                                    placeholder="user_id"
-                                                    autoComplete="username"
-                                                    value={field.state.value}
-                                                    onBlur={field.handleBlur}
-                                                    onChange={(event) => field.handleChange(event.target.value)}
-                                                    required
-                                                />
-                                            </Field>
-                                        )}
-                                    </form.Field>
-
-                                    <form.Field name="password">
-                                        {(field) => (
-                                            <Field>
-                                                <FieldLabel htmlFor={field.name}>Password</FieldLabel>
-                                                <Input
-                                                    id={field.name}
-                                                    name={field.name}
-                                                    type="text"
-                                                    placeholder="••••••••"
-                                                    autoComplete="current-password"
-                                                    value={field.state.value}
-                                                    onBlur={field.handleBlur}
-                                                    onChange={(event) => field.handleChange(event.target.value)}
-                                                    required
-                                                />
-                                            </Field>
-                                        )}
-                                    </form.Field>
-
-                                    <Field>
-                                        <HCaptcha
-                                            ref={hcaptchaRef}
-                                            sitekey={import.meta.env.VITE_HCAPTCHA_SITE_KEY}
-                                            onVerify={(token) => {
-                                                setHCaptcha({ token, error: '' })
-                                            }}
-                                            onExpire={() => setHCaptcha((prev) => ({ ...prev, token: null }))}
-                                            onError={() => setHCaptcha((prev) => ({ ...prev, token: null }))}
+                                <div className="flex flex-col items-start gap-2 text-center">
+                                    <div className="flex items-center gap-2">
+                                        <img
+                                            src="/rsiy-pdhi-logo-1.png"
+                                            alt="Logo RSIY PDHI"
+                                            className="h-12 w-auto object-contain"
                                         />
-                                        {hcaptcha.error && (
-                                            <FieldDescription role="alert" className="text-destructive">
-                                                {hcaptcha.error}
-                                            </FieldDescription>
-                                        )}
-                                    </Field>
-
-                                    {loginAttempt.toManyReqAttempt && (
-                                        <FieldDescription role="alert" className="text-destructive">
-                                            Terlalu banyak percobaan masuk. Silakan coba lagi dalam{' '}
-                                            {loginAttempt.reqAttemptRetry} detik.
-                                        </FieldDescription>
-                                    )}
-
-                                    {loginAttempt.isLocked && (
-                                        <FieldDescription role="alert" className="text-destructive">
-                                            Akun anda terkunci. Silakan hubungi administrator untuk membuka akses.
-                                        </FieldDescription>
-                                    )}
-
-                                    <Field>
-                                        <form.Subscribe selector={(state) => state.isSubmitting}>
-                                            {(isSubmitting) => (
-                                                <Button
-                                                    type="submit"
-                                                    disabled={
-                                                        isSubmitting ||
-                                                        loginAttempt.toManyReqAttempt ||
-                                                        loginAttempt.isLocked
-                                                    }
-                                                >
-                                                    {isSubmitting
-                                                        ? 'Memproses...'
-                                                        : loginAttempt.isLocked
-                                                          ? 'Akun Terkunci'
-                                                          : loginAttempt.toManyReqAttempt
-                                                            ? `Coba lagi dalam ${loginAttempt.reqAttemptRetry} detik`
-                                                            : 'Login'}
-                                                </Button>
-                                            )}
-                                        </form.Subscribe>
-                                    </Field>
-
-                                    <div className="border-t pt-4 md:hidden">
-                                        <p className="text-sm leading-relaxed text-balance text-muted-foreground">
-                                            Assalamu&apos;alaikum. Semoga Allah Subhanahu wa Ta&apos;ala senantiasa
-                                            memberikan kesehatan, kesembuhan, dan keberkahan bagi kita semua.
-                                        </p>
+                                        <h1 className="text-2xl font-medium">Rsiy Pdhi</h1>
                                     </div>
-                                </FieldGroup>
+                                    <p className="text-balance text-muted-foreground">
+                                        Masuk untuk mengakses SIMRS RSIY-PDHI
+                                    </p>
+                                </div>
+
+                                <form.Field name="user_id">
+                                    {(field) => (
+                                        <Field>
+                                            <FieldLabel htmlFor={field.name}>Username</FieldLabel>
+                                            <Input
+                                                id={field.name}
+                                                name={field.name}
+                                                type="text"
+                                                placeholder="user_id"
+                                                autoComplete="username"
+                                                value={field.state.value}
+                                                onBlur={field.handleBlur}
+                                                onChange={(event) => field.handleChange(event.target.value)}
+                                                required
+                                            />
+                                        </Field>
+                                    )}
+                                </form.Field>
+
+                                <form.Field name="password">
+                                    {(field) => (
+                                        <Field>
+                                            <FieldLabel htmlFor={field.name}>Password</FieldLabel>
+                                            <Input
+                                                id={field.name}
+                                                name={field.name}
+                                                type="text"
+                                                placeholder="••••••••"
+                                                autoComplete="current-password"
+                                                value={field.state.value}
+                                                onBlur={field.handleBlur}
+                                                onChange={(event) => field.handleChange(event.target.value)}
+                                                required
+                                            />
+                                        </Field>
+                                    )}
+                                </form.Field>
+
+                                <Field>
+                                    <HCaptcha
+                                        ref={hcaptchaRef}
+                                        sitekey={import.meta.env.VITE_HCAPTCHA_SITE_KEY}
+                                        onVerify={(token) => {
+                                            setHCaptcha({ token, error: '' })
+                                        }}
+                                        onExpire={() => setHCaptcha((prev) => ({ ...prev, token: null }))}
+                                        onError={() => setHCaptcha((prev) => ({ ...prev, token: null }))}
+                                    />
+                                    {hcaptcha.error && (
+                                        <FieldDescription role="alert" className="text-destructive">
+                                            {hcaptcha.error}
+                                        </FieldDescription>
+                                    )}
+                                </Field>
+
+                                {loginAttempt.toManyReqAttempt && (
+                                    <FieldDescription role="alert" className="text-destructive">
+                                        Terlalu banyak percobaan masuk. Silakan coba lagi dalam{' '}
+                                        {loginAttempt.reqAttemptRetry} detik.
+                                    </FieldDescription>
+                                )}
+
+                                {loginAttempt.isLocked && (
+                                    <FieldDescription role="alert" className="text-destructive">
+                                        Akun anda terkunci. Silakan hubungi administrator untuk membuka akses.
+                                    </FieldDescription>
+                                )}
+
+                                <Field>
+                                    <form.Subscribe selector={(state) => state.isSubmitting}>
+                                        {(isSubmitting) => (
+                                            <Button
+                                                type="submit"
+                                                disabled={
+                                                    isSubmitting ||
+                                                    loginAttempt.toManyReqAttempt ||
+                                                    loginAttempt.isLocked
+                                                }
+                                            >
+                                                {isSubmitting
+                                                    ? 'Memproses...'
+                                                    : loginAttempt.isLocked
+                                                      ? 'Akun Terkunci'
+                                                      : loginAttempt.toManyReqAttempt
+                                                        ? `Coba lagi dalam ${loginAttempt.reqAttemptRetry} detik`
+                                                        : 'Login'}
+                                            </Button>
+                                        )}
+                                    </form.Subscribe>
+                                </Field>
+
+                                <div className="border-t pt-4 md:hidden">
+                                    <p className="text-sm leading-relaxed text-balance text-muted-foreground">
+                                        Assalamu&apos;alaikum. Semoga Allah Subhanahu wa Ta&apos;ala senantiasa
+                                        memberikan kesehatan, kesembuhan, dan keberkahan bagi kita semua.
+                                    </p>
+                                </div>
                             </form>
 
                             <div className="relative hidden overflow-hidden bg-muted md:block">
                                 <img
-                                    src="/placeholder.svg"
+                                    src="/rsiy-pdhi-bg-1.png"
                                     alt="RSIY PDHI"
-                                    className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
+                                    className="absolute inset-0 h-full w-full object-cover object-bottom dark:brightness-[0.2] dark:grayscale"
                                 />
                                 <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/30 to-black/10" />
                                 <div className="absolute inset-x-0 top-0 flex justify-end p-6">
