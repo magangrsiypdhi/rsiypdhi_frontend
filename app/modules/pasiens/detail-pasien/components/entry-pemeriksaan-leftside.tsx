@@ -7,21 +7,23 @@ import {
     FolderOpen,
     HeartPulse,
     Pill,
+    Printer,
+    Save,
     Stethoscope,
     type LucideIcon,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useMemo } from 'react'
 import type { SetURLSearchParams } from 'react-router'
-import { Badge } from '~/components/ui/badge'
+import { Button } from '~/components/ui/button'
 import { Card } from '~/components/ui/card'
-import { Input } from '~/components/ui/input'
+import { Checkbox } from '~/components/ui/checkbox'
 import { Item, ItemContent, ItemMedia, ItemTitle } from '~/components/ui/item'
 import { Label } from '~/components/ui/label'
 import { ScrollArea } from '~/components/ui/scroll-area'
 import { cn } from '~/lib/utils'
 
-type BagianPengisianId =
-    | 'anamnesa-fisik'
+export type BagianPengisianId =
+    | 'anamnesa'
     | 'vital-sign'
     | 'permasalahan-medis'
     | 'diagnosa-prosedur'
@@ -31,150 +33,323 @@ type BagianPengisianId =
     | 'catatan-penting-status'
     | 'penunjang-histori'
 
+export type DiagnosaItem = {
+    id: string
+    kodeIcd10: string
+    nama: string
+    prioritas: 'Primer' | 'Sekunder' | 'Banding'
+}
+
+export type ProsedurItem = {
+    id: string
+    kodeIcd9: string
+    nama: string
+}
+
+export type MasalahMedisItem = {
+    id: string
+    masalah: string
+    sasaran: string
+}
+
+export type ResepItem = {
+    id: string
+    kodeObat: string
+    namaObat: string
+    jumlah: string
+    aturanPakai: string
+    catatan: string
+    isRacikan: boolean
+    detailRacikan?: string
+}
+
+export type TindakanItem = {
+    id: string
+    kodeTindakan: string
+    namaTindakan: string
+    mode: 'Reguler' | 'Cito'
+    keterangan: string
+}
+
+export type PemeriksaanUIState = {
+    // Identitas & Konteks
+    noRm: string
+    namaPasien: string
+    jenisLayanan: 'RAWAT JALAN' | 'RAWAT INAP'
+    poliId: string
+    namaPoli: string
+    tanggal: string
+    jam: string
+    isPrb: boolean
+    konsulLabel: string
+
+    // 1. Anamnesa & Pemeriksaan Fisik
+    keluhanUtama: string
+    rps: string
+    rpd: string
+    rpk: string
+    informasiLain: string
+    alergi: string
+    keadaanUmum: string
+    kesadaran: string
+    pfKepala: string
+    pfLeher: string
+    pfThorax: string
+    pfCor: string
+    pfPulmo: string
+    pfAbdomen: string
+    pfEkstremitas: string
+    pfStatusLokalis: string
+    pfStatusMental: string
+    pfPemLain: string
+
+    // 2. Vital Sign
+    tensi: string
+    nadi: string
+    resp: string
+    suhu: string
+    spo2: string
+    nyeri: string
+    bb: string
+    tb: string
+    lk: string
+
+    // 3. Permasalahan Medis
+    masalahList: MasalahMedisItem[]
+    tolakUkur: string
+
+    // 4. Diagnosa & Prosedur
+    diagnosaList: DiagnosaItem[]
+    prosedurList: ProsedurItem[]
+
+    // 5. Resep Obat
+    resepList: ResepItem[]
+    isIter: boolean
+    tglIter: string
+
+    // 6. Tata Laksana
+    preventif: string
+    promotif: string
+    rehabilitatif: string
+    kuratifTambahan: string
+    rencanaPenunjang: string
+    intervensiSpiritual: string
+    ketIntSpiritual: string
+    ketPulang: string
+    ketPulangDetail: string
+    edukasiKepada: 'pasien' | 'keluarga' | 'tidak'
+    namaKeluarga: string
+    hubunganKeluarga: string
+    alasanEdukasi: string
+    // Rehab Medis (KFR)
+    terapiFT: boolean
+    terapiOT: boolean
+    terapiTW: boolean
+    rehabAnjuran: string
+    rehabEvaluasi: string
+    rehabTindakan: string
+    rehabFrekuensi: string
+    rehabSuspekPenyakitKerja: 'Ya' | 'Tidak'
+
+    // 7. Tindakan Billing
+    tindakanList: TindakanItem[]
+
+    // 8. Catatan Penting & Status
+    catatanPenting: string
+    statusKasus: 'baru' | 'lama'
+    sifatPenyakit: 'akut' | 'kronis'
+    isPrmrj: boolean
+    kewaspadaan: string[]
+    tingkatPenularan: 'tidak-menular' | 'menular' | 'mudah-menular'
+    ruangIsolasi: 'ya' | 'tidak'
+    sendToCppt: boolean
+}
+
+export const initialPemeriksaanState: PemeriksaanUIState = {
+    noRm: '135157',
+    namaPasien: 'Pasien Tanpa Nama',
+    jenisLayanan: 'RAWAT JALAN',
+    poliId: 'PO01',
+    namaPoli: 'Poli Penyakit Dalam',
+    tanggal: '07/12/2026',
+    jam: '10:50',
+    isPrb: false,
+    konsulLabel: '',
+
+    keluhanUtama: '',
+    rps: '',
+    rpd: '',
+    rpk: '',
+    informasiLain: '',
+    alergi: '',
+    keadaanUmum: 'Baik',
+    kesadaran: 'Compos Mentis',
+    pfKepala: '',
+    pfLeher: '',
+    pfThorax: '',
+    pfCor: '',
+    pfPulmo: '',
+    pfAbdomen: '',
+    pfEkstremitas: '',
+    pfStatusLokalis: '',
+    pfStatusMental: '',
+    pfPemLain: '',
+
+    tensi: '',
+    nadi: '',
+    resp: '',
+    suhu: '',
+    spo2: '',
+    nyeri: '',
+    bb: '',
+    tb: '',
+    lk: '',
+
+    masalahList: [],
+    tolakUkur: '',
+
+    diagnosaList: [],
+    prosedurList: [],
+
+    resepList: [],
+    isIter: false,
+    tglIter: '',
+
+    preventif: '',
+    promotif: '',
+    rehabilitatif: '',
+    kuratifTambahan: '',
+    rencanaPenunjang: '',
+    intervensiSpiritual: '',
+    ketIntSpiritual: '',
+    ketPulang: '',
+    ketPulangDetail: '',
+    edukasiKepada: 'pasien',
+    namaKeluarga: '',
+    hubunganKeluarga: '',
+    alasanEdukasi: '',
+
+    terapiFT: false,
+    terapiOT: false,
+    terapiTW: false,
+    rehabAnjuran: '',
+    rehabEvaluasi: '',
+    rehabTindakan: '',
+    rehabFrekuensi: '',
+    rehabSuspekPenyakitKerja: 'Tidak',
+
+    tindakanList: [],
+
+    catatanPenting: '',
+    statusKasus: 'baru',
+    sifatPenyakit: 'akut',
+    isPrmrj: false,
+    kewaspadaan: [],
+    tingkatPenularan: 'tidak-menular',
+    ruangIsolasi: 'tidak',
+    sendToCppt: false,
+}
+
 type BagianPengisianItem = {
     id: BagianPengisianId
     label: string
-    ringkasan: string
     icon: LucideIcon
 }
 
-type SidebarPasienState = {
-    noRm: string
-    namaPasien: string
-    jenisLayanan: string
-    tanggal: string
-    jam: string
-}
-
-const bagianPengisianTabs: BagianPengisianItem[] = [
-    {
-        id: 'anamnesa-fisik',
-        label: 'Anamnesa & Fisik',
-        ringkasan: 'Kosong',
-        icon: ClipboardList,
-    },
-    {
-        id: 'vital-sign',
-        label: 'Vital Sign',
-        ringkasan: '0 parameter',
-        icon: HeartPulse,
-    },
-    {
-        id: 'permasalahan-medis',
-        label: 'Permasalahan Medis',
-        ringkasan: '0 item',
-        icon: AlertCircle,
-    },
-    {
-        id: 'diagnosa-prosedur',
-        label: 'Diagnosa & Prosedur',
-        ringkasan: '0 dx • 0 proc',
-        icon: Stethoscope,
-    },
-    {
-        id: 'resep-obat',
-        label: 'Resep Obat',
-        ringkasan: '0 obat',
-        icon: Pill,
-    },
-    {
-        id: 'tata-laksana',
-        label: 'Tata Laksana',
-        ringkasan: 'Kosong',
-        icon: FileCheck2,
-    },
-    {
-        id: 'tindakan-billing',
-        label: 'Tindakan Billing',
-        ringkasan: '0 tindakan',
-        icon: Activity,
-    },
-    {
-        id: 'catatan-penting-status',
-        label: 'Catatan Penting & Status',
-        ringkasan: 'AKUT',
-        icon: FileText,
-    },
-    {
-        id: 'penunjang-histori',
-        label: 'Penunjang & Histori',
-        ringkasan: 'Penunjang',
-        icon: FolderOpen,
-    },
+const VALID_BAGIAN_IDS: BagianPengisianId[] = [
+    'anamnesa',
+    'vital-sign',
+    'permasalahan-medis',
+    'diagnosa-prosedur',
+    'resep-obat',
+    'tata-laksana',
+    'tindakan-billing',
+    'catatan-penting-status',
+    'penunjang-histori',
 ]
+
+function resolveActiveTab(tabParam: string | null): BagianPengisianId {
+    if (!tabParam || tabParam === 'anamnesa-fisik') return 'anamnesa'
+    if (VALID_BAGIAN_IDS.includes(tabParam as BagianPengisianId)) {
+        return tabParam as BagianPengisianId
+    }
+    return 'anamnesa'
+}
 
 type Props = {
     searchParams: URLSearchParams
     setSearchParams: SetURLSearchParams
+    state: PemeriksaanUIState
+    onUpdate: <K extends keyof PemeriksaanUIState>(key: K, value: PemeriksaanUIState[K]) => void
+    onSimpan?: () => void
+    onCetakResume?: () => void
 }
 
-export default function EntryPemeriksaanLeftside({ searchParams, setSearchParams }: Props) {
-    const activeId = searchParams.get('tab') ?? bagianPengisianTabs[0].id
+export default function EntryPemeriksaanLeftside({
+    searchParams,
+    setSearchParams,
+    state,
+    onUpdate,
+    onSimpan,
+    onCetakResume,
+}: Props) {
+    const activeId = resolveActiveTab(searchParams.get('tab'))
+    const isPoliRehab = ['PO10', 'PO17', 'PO23', 'PO19'].includes(state.poliId)
 
-    const [pasienInfo, setPasienInfo] = useState<SidebarPasienState>({
-        noRm: '135157',
-        namaPasien: 'PASIEN',
-        jenisLayanan: 'RAWAT JALAN',
-        tanggal: '04/12/2026',
-        jam: '07:59',
-    })
+    const bagianPengisianTabs: BagianPengisianItem[] = useMemo(() => {
+        return [
+            {
+                id: 'anamnesa',
+                label: 'Anamnesa',
+                icon: ClipboardList,
+            },
+            {
+                id: 'vital-sign',
+                label: 'Vital Sign',
+                icon: HeartPulse,
+            },
+            {
+                id: 'permasalahan-medis',
+                label: 'Permasalahan Medis',
+                icon: AlertCircle,
+            },
+            {
+                id: 'diagnosa-prosedur',
+                label: 'Diagnosa & Prosedur',
+                icon: Stethoscope,
+            },
+            {
+                id: 'resep-obat',
+                label: 'Resep Obat',
+                icon: Pill,
+            },
+            {
+                id: 'tata-laksana',
+                label: isPoliRehab ? 'Tata Laksana KFR' : 'Tata Laksana',
+                icon: FileCheck2,
+            },
+            {
+                id: 'tindakan-billing',
+                label: 'Tindakan Billing',
+                icon: Activity,
+            },
+            {
+                id: 'catatan-penting-status',
+                label: 'Catatan Penting & Status',
+                icon: FileText,
+            },
+            {
+                id: 'penunjang-histori',
+                label: 'Penunjang & Histori',
+                icon: FolderOpen,
+            },
+        ]
+    }, [isPoliRehab])
 
     return (
         <div className="flex h-full flex-col gap-2">
-            {/* HEADER IDENTITAS PASIEN & TANGGAL/JAM */}
-            <Card className="gap-0 overflow-hidden py-0 shadow-none">
-                <div className="space-y-2 p-2">
-                    <div className="flex items-center justify-between gap-1.5">
-                        <div className="flex min-w-0 items-center gap-1.5">
-                            <span className="rounded bg-emerald-100/80 px-1.5 py-0.5 font-mono text-xs font-semibold text-emerald-800">
-                                {pasienInfo.noRm}
-                            </span>
-                            <span className="truncate text-xs font-semibold tracking-tight text-foreground">
-                                {pasienInfo.namaPasien}
-                            </span>
-                        </div>
-
-                        <Badge
-                            variant="outline"
-                            className="shrink-0 rounded-md border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700"
-                        >
-                            {pasienInfo.jenisLayanan}
-                        </Badge>
-                    </div>
-
-                    <div className="flex items-center gap-1.5 rounded-lg border p-1.5">
-                        <Label htmlFor="sidebar-tgl" className="shrink-0 text-xs text-muted-foreground">
-                            Tgl
-                        </Label>
-                        <Input
-                            id="sidebar-tgl"
-                            type="text"
-                            value={pasienInfo.tanggal}
-                            onChange={(e) => setPasienInfo((prev) => ({ ...prev, tanggal: e.target.value }))}
-                            className="h-7 min-w-0 flex-1 bg-background px-2 font-mono text-xs"
-                        />
-
-                        <Label htmlFor="sidebar-jam" className="shrink-0 text-xs text-muted-foreground">
-                            Jam
-                        </Label>
-                        <Input
-                            id="sidebar-jam"
-                            type="text"
-                            value={pasienInfo.jam}
-                            onChange={(e) => setPasienInfo((prev) => ({ ...prev, jam: e.target.value }))}
-                            className="h-7 w-16 shrink-0 bg-background px-2 font-mono text-xs"
-                        />
-                    </div>
-                </div>
-            </Card>
-
             {/* DAFTAR BAGIAN PENGISIAN & RINGKASAN */}
             <Card className="flex h-full min-h-0 flex-1 flex-col gap-0 overflow-hidden py-0 shadow-none">
-                <div className="flex items-center justify-between px-4 pt-4 pb-2 text-xs font-semibold text-foreground">
-                    <span>Bagian Pengisian</span>
-                    <span className="text-muted-foreground">Ringkasan</span>
-                </div>
-
                 <ScrollArea className="min-h-0 flex-1">
                     <div className="flex flex-col p-1.5">
                         {bagianPengisianTabs.map((tab) => {
@@ -206,18 +381,52 @@ export default function EntryPemeriksaanLeftside({ searchParams, setSearchParams
                                             <Icon className="size-3.5" />
                                         </ItemMedia>
                                         <ItemContent className="min-w-0">
-                                            <ItemTitle className="truncate text-sm tracking-tight leading-none font-normal">
+                                            <ItemTitle className="truncate text-sm leading-none font-normal tracking-tight">
                                                 {tab.label}
                                             </ItemTitle>
                                         </ItemContent>
                                     </div>
-
-                                    <span className="shrink-0 text-xs text-muted-foreground">{tab.ringkasan}</span>
                                 </Item>
                             )
                         })}
                     </div>
                 </ScrollArea>
+
+                {/* FOOTER AKSI GLOBAL */}
+                <div className="space-y-2 border-t bg-muted/20 p-2">
+                    <div className="flex items-center gap-2 px-1">
+                        <Checkbox
+                            id="send-cppt"
+                            checked={state.sendToCppt}
+                            onCheckedChange={(checked) => onUpdate('sendToCppt', Boolean(checked))}
+                        />
+                        <Label htmlFor="send-cppt" className="cursor-pointer text-xs font-normal text-muted-foreground">
+                            Kirim otomatis ke CPPT
+                        </Label>
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                        <Button
+                            type="button"
+                            size="sm"
+                            onClick={onSimpan}
+                            className="h-8 flex-1 gap-1.5 bg-teal-600 text-xs text-white hover:bg-teal-700"
+                        >
+                            <Save className="size-3.5" />
+                            Simpan & Selesai
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="icon"
+                            onClick={onCetakResume}
+                            title="Cetak Resume Medis"
+                            className="h-8 w-8 shrink-0"
+                        >
+                            <Printer className="size-3.5" />
+                        </Button>
+                    </div>
+                </div>
             </Card>
         </div>
     )
