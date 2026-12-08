@@ -6,7 +6,6 @@ import { Checkbox } from '~/components/ui/checkbox'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '~/components/ui/select'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '~/components/ui/tabs'
 import { Textarea } from '~/components/ui/textarea'
 import { logFn } from '~/lib/utils'
 import { dokterOptions, poliklinikOptions } from './consts'
@@ -21,10 +20,6 @@ type RujukInternalKeteranganState = {
     alasan: string
     tglSuratRujukan: string
 }
-
-type RiwayatTabOption = 'SKDP' | 'SKDP ONLINE' | 'SKDP RS' | 'RIWAYAT SEP' | 'RUJUKAN FKTP'
-
-const RIWAYAT_TABS: RiwayatTabOption[] = ['SKDP', 'SKDP ONLINE', 'SKDP RS', 'RIWAYAT SEP', 'RUJUKAN FKTP']
 
 const initialKeteranganPasien: KeteranganPasienState = {
     namaNoRm: 'NURCHOLISAH CHOIRIL BARIAH, NY/ 284948',
@@ -54,13 +49,11 @@ export default function SuratRujukInternalTab() {
     const [keteranganPasien, setKeteranganPasien] = useState<KeteranganPasienState>(initialKeteranganPasien)
     const [kontrol, setKontrol] = useState<KontrolState>(initialKontrol)
     const [keterangan, setKeterangan] = useState<RujukInternalKeteranganState>(initialKeterangan)
-    const [activeRiwayatTab, setActiveRiwayatTab] = useState<RiwayatTabOption>('SKDP')
 
     const handleRefresh = () => {
         setKeteranganPasien(initialKeteranganPasien)
         setKontrol(initialKontrol)
         setKeterangan(initialKeterangan)
-        setActiveRiwayatTab('SKDP')
     }
 
     const handleSimpan = () => {
@@ -68,7 +61,6 @@ export default function SuratRujukInternalTab() {
             keteranganPasien,
             kontrol,
             keterangan,
-            activeRiwayatTab,
         })
     }
 
@@ -142,7 +134,7 @@ export default function SuratRujukInternalTab() {
                 </CardContent>
             </Card>
 
-            {/* KONTEN BAWAH: KONTROL & KETERANGAN (KIRI) + RIWAYAT & AKSI (KANAN) */}
+            {/* KONTEN BAWAH: KONTROL & KETERANGAN (KIRI) + RUJUKAN FKTP & AKSI (KANAN) */}
             <div className="grid w-full grid-cols-1 gap-3 lg:grid-cols-2">
                 {/* KOLOM KIRI: KONTROL & KETERANGAN */}
                 <div className="flex min-w-0 flex-col gap-3">
@@ -368,52 +360,28 @@ export default function SuratRujukInternalTab() {
                     </Card>
                 </div>
 
-                {/* KOLOM KANAN: TAB RIWAYAT & TOMBOL AKSI */}
+                {/* KOLOM KANAN: DATA RUJUKAN FKTP & TOMBOL AKSI */}
                 <div className="flex min-w-0 flex-col gap-3">
                     <Card className="flex flex-1 flex-col justify-between gap-0 py-0 shadow-none">
                         <CardContent className="flex flex-1 flex-col justify-between gap-4 p-3">
-                            <Tabs
-                                value={activeRiwayatTab}
-                                onValueChange={(val) => setActiveRiwayatTab(val as RiwayatTabOption)}
-                                className="flex min-h-56 flex-col overflow-hidden rounded-lg border"
-                            >
-                                <TabsList
-                                    variant="line"
-                                    className="h-auto w-full flex-wrap justify-start rounded-none border-b bg-transparent"
-                                >
-                                    {RIWAYAT_TABS.map((tab) => (
-                                        <TabsTrigger
-                                            key={tab}
-                                            value={tab}
-                                            className="border-r px-3 py-1.5 text-[11px] font-medium shadow-none last:border-r-0 data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:underline data-[state=active]:underline-offset-4 data-[state=active]:shadow-none"
-                                        >
-                                            {tab}
-                                        </TabsTrigger>
-                                    ))}
-                                </TabsList>
-
-                                {RIWAYAT_TABS.map((tab) => (
-                                    <TabsContent
-                                        key={tab}
-                                        value={tab}
-                                        className="m-0 flex-1 space-y-1 p-3 text-xs text-muted-foreground"
-                                    >
-                                        <p className="font-medium text-foreground">Data {tab}</p>
-                                        <p>
-                                            {kontrol.poliklinik} · {kontrol.namaDokter} ({kontrol.tanggal} {kontrol.jam}
-                                            )
-                                        </p>
-                                        <p>Tgl Surat Rujukan: {keterangan.tglSuratRujukan || '-'}</p>
-                                        <p>Diagnosa: {keterangan.diagnosa || '-'}</p>
-                                        <p className="whitespace-pre-line">
-                                            Terapi: {keterangan.terapiDanTindakan || '-'}
-                                        </p>
-                                        <p className="whitespace-pre-line">
-                                            Alasan Masih Dirawat: {keterangan.alasan || '-'}
-                                        </p>
-                                    </TabsContent>
-                                ))}
-                            </Tabs>
+                            <div className="flex min-h-56 flex-1 flex-col space-y-1 rounded-lg border p-3 text-xs text-muted-foreground">
+                                <p className="font-medium text-foreground">Data RUJUKAN FKTP</p>
+                                <p>
+                                    {kontrol.poliklinik} · {kontrol.namaDokter} ({kontrol.tanggal} {kontrol.jam})
+                                </p>
+                                <p>Tgl Surat Rujukan: {keterangan.tglSuratRujukan || '-'}</p>
+                                <p>Diagnosa: {keterangan.diagnosa || '-'}</p>
+                                <p className="whitespace-pre-line">
+                                    Terapi dan Tindakan: {keterangan.terapiDanTindakan || '-'}
+                                </p>
+                                <p className="whitespace-pre-line">
+                                    Kondisi Khusus Pasien: {keterangan.kondisiKhususPasien || '-'}
+                                </p>
+                                <p className="whitespace-pre-line">
+                                    Rek. Rencana Tindak Lanjut: {keterangan.rekRencanaTindakLanjut || '-'}
+                                </p>
+                                <p className="whitespace-pre-line">Alasan: {keterangan.alasan || '-'}</p>
+                            </div>
 
                             <div className="space-y-3 border-t pt-3">
                                 <div className="grid grid-cols-2 gap-2">

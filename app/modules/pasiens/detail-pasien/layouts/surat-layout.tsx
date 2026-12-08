@@ -4,6 +4,10 @@ import { ScrollArea } from '~/components/ui/scroll-area'
 import { useReduceQueryParams } from '~/lib/use-reduce-query-params'
 import SuratLeftSide from '../components/surat-leftside'
 import FormSuratKeteranganSakitTab from '../tabs/surat/form-surat-keterangan-sakit-tab'
+import FormSuratKeteranganSehatTab from '../tabs/surat/form-surat-keterangan-sehat-tab'
+import HistorySkdpRs from '../tabs/surat/history-skdp-rs'
+import RiwayatSep from '../tabs/surat/riwayat-sep'
+import RujukanFktp from '../tabs/surat/rujukan-fktp'
 import SuratDischargePlanningTab from '../tabs/surat/surat-discharge-planning'
 import SuratKesehatanJiwaTab from '../tabs/surat/surat-kesehatan-jiwa'
 import FormSuratKeteranganEmergencyTab from '../tabs/surat/surat-keterangan-emergency'
@@ -12,10 +16,11 @@ import SuratPerintahMondokTab from '../tabs/surat/surat-perintah-mondok'
 import SuratRujukInternalTab from '../tabs/surat/surat-rujuk-internal'
 import SuratSkdpTab from '../tabs/surat/surat-skdp'
 import SuratSkdpOfflineTab from '../tabs/surat/surat-skdp-offline-tab'
+import SkdpOnline from '../tabs/surat/surat-skdp-online'
 
 const TabComponents = {
     'surat-keterangan-sakit': <FormSuratKeteranganSakitTab />,
-    'surat-keterangan-sehat': <FormSuratKeteranganSakitTab />,
+    'surat-keterangan-sehat': <FormSuratKeteranganSehatTab />,
     'surat-keterangan-emergency': <FormSuratKeteranganEmergencyTab />,
     skdp: <SuratSkdpTab />,
     'skdp-offline': <SuratSkdpOfflineTab />,
@@ -24,6 +29,12 @@ const TabComponents = {
     'surat-perintah-mondok': <SuratPerintahMondokTab />,
     'surat-rujuk-internal': <SuratRujukInternalTab />,
     'surat-pengantar-audiometri': <SuratPengantarAudiometriTab />,
+
+    'skdp-online': <SkdpOnline />,
+    'history-skdp-rs': <HistorySkdpRs />,
+    'riwayat-sep': <RiwayatSep />,
+    'rujukan-fktp': <RujukanFktp />,
+
     'not-found': <p>tab not found</p>,
 } as Record<string, ReactNode>
 
