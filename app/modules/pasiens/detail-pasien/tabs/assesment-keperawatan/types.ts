@@ -37,6 +37,7 @@ export type PengkajianKeperawatanState = {
     alergi: string
     informasiLain: string
     metodeAnamnesa: 'Auto Anamnesa' | 'Allo Anamnesa'
+    sumberAnamnesa: string
     alatBantu: 'Tidak' | 'Tongkat' | 'Kursi Roda'
     cacatAdl: 'Tidak' | 'Ada'
 }
@@ -99,23 +100,26 @@ export type TindakanDiagnosaState = {
     isOpen: boolean
     uraianTindakan: string
     catatanMasalah: string
-    kodeInput: string
+    isAddingDiagnosa: boolean
     diagnosisInput: string
     daftarDiagnosa: DiagnosaKepItem[]
 }
 
 export type PsikososialState = {
     isOpen: boolean
-    emosi: 'Tenang' | 'Cemas' | 'Takut' | 'Marah' | 'Sedih'
-    kecenderunganBunuhDiri: boolean
+    emosi: 'Tenang' | 'Cemas' | 'Takut' | 'Marah' | 'Sedih' | 'Kecenderungan Bunuh Diri'
     masalahPerilaku: boolean
+    masalahPerilakuKeterangan: string
     hubunganKeluargaBaik: boolean
     tempatTinggal: 'Sendiri' | 'Keluarga' | 'Lainnya'
+    tempatTinggalKeterangan: string
     bimbinganSpiritual: boolean
     bimbinganIbadah: boolean
     nilaiKebudayaanKhusus: boolean
+    nilaiKebudayaanKhususKeterangan: string
     statusEkonomi: 'Baik' | 'Cukup' | 'Kurang'
     riwayatGangguanJiwa: boolean
+    riwayatGangguanJiwaKeterangan: string
     riwayatKeluargaGangguanJiwa: boolean
 }
 
