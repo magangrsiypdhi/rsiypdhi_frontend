@@ -120,17 +120,17 @@ export default function CurrentUserDebug() {
 
     if (!open) {
         return (
-            <div className="fixed bottom-3 left-1/2 z-50 -translate-x-1/2">
+            <div className="fixed bottom-5 transition-all duration-300 left-1/2 z-50 -translate-x-1/2">
                 <Button
                     type="button"
                     variant="outline"
                     size="xs"
                     onClick={() => setOpen(true)}
-                    className="h-7 gap-1.5 border bg-background/95 rounded-full px-4 text-[11px] font-medium shadow-sm backdrop-blur"
+                    className={`w-20 hover:w-75 text-transparent hover:text-black h-7 overflow-hidden transition-all duration-300 gap-1.5 border bg-muted/30 rounded-full px-4 text-[11px] font-medium shadow-sm backdrop-blur`}
                 >
                     <UserCheck className="size-3.5 text-emerald-700" />
                     <span>current user debug</span>
-                    {user?.username && <span className="font-mono text-muted-foreground">({user.username})</span>}
+                    {user?.username && <span className="font-mono text-muted-foreground">{user.username}</span>}
                 </Button>
             </div>
         )
