@@ -96,9 +96,9 @@ function RekamMedisLayout() {
             />
 
             {/* Main Content */}
-            <Card ref={scrollAreaContainerRef} className="min-h-0 overflow-hidden py-0 shadow-none">
+            <Card ref={scrollAreaContainerRef} className="min-h-0 overflow-hidden py-0 shadow-none ring-0">
                 <ScrollArea className="h-full">
-                    <div className="p-2">
+                    <div className="p-px">
                         <AssesmentKeperawatanTab
                             scrollRoot={scrollRoot}
                             onActiveSectionChange={handleActiveSectionChange}
