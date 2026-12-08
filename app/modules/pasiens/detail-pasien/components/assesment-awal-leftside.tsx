@@ -33,15 +33,9 @@ const asesmenAwalTabs: AsesmenAwalTabItem[] = [
     },
     {
         id: 'risiko-jatuh-dewasa',
-        label: 'Risiko Jatuh',
+        label: 'Risiko Jatuh, Nyeri & Edukasi',
         icon: ShieldAlert,
         completed: true,
-    },
-    {
-        id: 'pengkajian-nyeri-kebutuhan-edukasi',
-        label: 'Pengkajian Nyeri',
-        icon: Activity,
-        completed: false,
     },
     {
         id: 'tindakan-diagnosa-keperawatan',

@@ -17,7 +17,7 @@ function isAsesmenAwalSectionId(value: string): value is AsesmenAwalSectionId {
     return (ASESMEN_AWAL_SECTION_IDS as readonly string[]).includes(value)
 }
 
-function RekamMedisLayout({ poliId = '' }: AssesmentAwalLayoutProps = {}) {
+function RekamMedisLayout({ poliId = 'z' }: AssesmentAwalLayoutProps = {}) {
     const { searchParams, setSearchParams } = useReduceQueryParams()
     const scrollAreaContainerRef = useRef<HTMLDivElement>(null)
     const [scrollRoot, setScrollRoot] = useState<Element | null>(null)

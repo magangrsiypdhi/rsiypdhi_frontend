@@ -49,6 +49,10 @@ export type RisikoJatuhState = {
 }
 
 export type SkriningGiziState = {
+    anakTampakKurus: boolean
+    anakPenurunanBeratBadan: boolean
+    anakDiareMuntah: boolean
+    anakKondisiBerisikoMalnutrisi: boolean
     terlihatKurus: boolean
     pakaianLonggar: boolean
     kehilanganBb: boolean

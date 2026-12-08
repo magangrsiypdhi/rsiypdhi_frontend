@@ -13,44 +13,29 @@ import {
     Sparkles,
     Stethoscope,
     Trash2,
-    User,
     UserCheck,
     X,
 } from 'lucide-react'
-import { useCallback, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { useOnInView } from 'react-intersection-observer'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
 import { Checkbox } from '~/components/ui/checkbox'
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from '~/components/ui/dialog'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import { Separator } from '~/components/ui/separator'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~/components/ui/table'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '~/components/ui/tabs'
+import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs'
 import { Textarea } from '~/components/ui/textarea'
 import { cn, logFn } from '~/lib/utils'
 import { FormAlergi } from '../../components/form-alergi'
-import {
-    ASESMEN_AWAL_SECTION_IDS,
-    SECTION_OBSERVER_THRESHOLDS,
-    flaccGroups,
-    nipsGroups,
-    wongBakerOptions,
-} from './consts'
+import { FormNyeri } from '../../components/form-nyeri'
+import { ASESMEN_AWAL_SECTION_IDS, SECTION_OBSERVER_THRESHOLDS, wongBakerOptions } from './consts'
 import type {
     AsesmenAwalSectionId,
     AsesmenLanjutanState,
     HeaderPasienState,
-    MetodeSkalaNyeri,
     NyeriEdukasiState,
     PengkajianKeperawatanState,
     PsikososialState,
@@ -115,6 +100,55 @@ function getHumptyDumptyEducation(isHighRisk: boolean): string {
     return `${supervision}\n${safeTransport}`
 }
 
+function getNutritionAssessment(
+    isAdult: boolean,
+    score: number,
+): {
+    status: string
+    conclusion: string
+    riskLevel: 'low' | 'medium' | 'high'
+} {
+    if (isAdult) {
+        return score >= 3
+            ? {
+                  status: 'Pasien berisiko malnutrisi',
+                  conclusion: 'Pasien bersisiko malnutrisi, rujuk ahli gizi untuk dilanjutkan assesmen gizi',
+                  riskLevel: 'high',
+              }
+            : {
+                  status: 'Pasien tidak berisiko malnutrisi',
+                  conclusion:
+                      'Pasien tidak beresiko malnutrisi, tidak dirujuk ahli gizi untuk dilanjutkan asesmen gizi',
+                  riskLevel: 'low',
+              }
+    }
+
+    if (score === 0) {
+        return {
+            status: 'Resiko Rendah',
+            conclusion:
+                'Tidak ada intervensi gizi yang diperlukan. Periksa berat badan secara teratur dan evaluasi risiko gizi setiap minggu (atau menurut kebijakan RS)',
+            riskLevel: 'low',
+        }
+    }
+
+    if (score < 4) {
+        return {
+            status: 'Resiko Sedang',
+            conclusion:
+                'Konsultasikan dg dokter untuk diagnosa lengkap, pertimbangkan intervensi gizi dg ahli gizi. periksa BB 2x seminggu & evaluasi risiko gizi tiap minggu. Bila perlu konsultasikan pada spesialis dokter untuk diagnosa lengkap',
+            riskLevel: 'medium',
+        }
+    }
+
+    return {
+        status: 'Resiko Tinggi',
+        conclusion:
+            'Konsultasikan kpd dokter dan ahli gizi untuk diagnosis lengkap, serta konsultasikan kpd ahli gizi untuk rekomendasi gizi individu & tindak lanjut',
+        riskLevel: 'high',
+    }
+}
+
 type AssesmentKeperawatanTabProps = {
     scrollRoot?: Element | null
     onActiveSectionChange?: (sectionId: AsesmenAwalSectionId) => void
@@ -170,7 +204,7 @@ function getCalculatedScore(state: NyeriEdukasiState): {
 export default function AssesmentKeperawatanTab({
     scrollRoot = null,
     onActiveSectionChange,
-    poliId = '',
+    poliId = 'HEMODIALISIS',
 }: AssesmentKeperawatanTabProps = {}) {
     const sectionEntriesRef = useRef(new Map<AsesmenAwalSectionId, IntersectionObserverEntry>())
 
@@ -207,7 +241,7 @@ export default function AssesmentKeperawatanTab({
     const [headerPasien, setHeaderPasien] = useState<HeaderPasienState>({
         namaPasien: 'Pasien Tanpa Nama',
         noRm: '135157',
-        umur: '12 Thn',
+        umur: '24 Thn',
         subJudul: 'Asesmen Awal Keperawatan · RJ',
         triase: 'Triase Standar',
         risikoTinggi: false,
@@ -241,6 +275,10 @@ export default function AssesmentKeperawatanTab({
     })
 
     const [skriningGizi, setSkriningGizi] = useState<SkriningGiziState>({
+        anakTampakKurus: false,
+        anakPenurunanBeratBadan: false,
+        anakDiareMuntah: false,
+        anakKondisiBerisikoMalnutrisi: false,
         terlihatKurus: false,
         pakaianLonggar: false,
         kehilanganBb: false,
@@ -324,7 +362,7 @@ export default function AssesmentKeperawatanTab({
     const umurPasienTahun = getPatientAgeInYears(headerPasien.umur)
     const isPasienDewasa = umurPasienTahun !== null && umurPasienTahun > 17
     const isPoliHemodialisis = ['HEMODIALIS', 'HEMODIALISIS'].includes(poliId.trim().toUpperCase())
-    const skorGizi = [
+    const skorGiziDewasa = [
         skriningGizi.terlihatKurus,
         skriningGizi.pakaianLonggar,
         skriningGizi.kehilanganBb,
@@ -332,6 +370,40 @@ export default function AssesmentKeperawatanTab({
         skriningGizi.lemahLelah,
         skriningGizi.penyakitPerubahanMakan,
     ].filter(Boolean).length
+    const skorGiziAnak =
+        (skriningGizi.anakTampakKurus ? 2 : 0) +
+        (skriningGizi.anakPenurunanBeratBadan ? 1 : 0) +
+        (skriningGizi.anakDiareMuntah ? 1 : 0) +
+        (skriningGizi.anakKondisiBerisikoMalnutrisi ? 1 : 0)
+    const skorGizi = isPasienDewasa ? skorGiziDewasa : skorGiziAnak
+    const hasilSkriningGizi = getNutritionAssessment(isPasienDewasa, skorGizi)
+    const pertanyaanGizi: Array<[keyof SkriningGiziState, string]> = isPasienDewasa
+        ? [
+              ['terlihatKurus', 'Apakah pasien terlihat kurus?'],
+              ['pakaianLonggar', 'Apakah pakaian terasa lebih longgar?'],
+              [
+                  'kehilanganBb',
+                  'Apakah akhir-akhir ini pasien kehilangan berat badan secara tidak sengaja (3-6 bulan terakhir)?',
+              ],
+              ['penurunanAsupan', 'Apakah asupan makan pasien menurun selama 1 minggu terakhir?'],
+              ['lemahLelah', 'Apakah pasien merasa lemah, lelah, atau tidak bertenaga?'],
+              [
+                  'penyakitPerubahanMakan',
+                  'Apakah pasien menderita penyakit yang mengakibatkan perubahan jumlah atau jenis makanan?',
+              ],
+          ]
+        : [
+              ['anakTampakKurus', 'Apakah pasien tampak kurus? (Skor 2)'],
+              ['anakPenurunanBeratBadan', 'Apakah terdapat penurunan berat badan selama satu bulan terakhir? (Skor 1)'],
+              [
+                  'anakDiareMuntah',
+                  'Apakah terdapat diare ≥ 5 kali/hari atau muntah > 3 kali/hari dalam seminggu terakhir? (Skor 1)',
+              ],
+              [
+                  'anakKondisiBerisikoMalnutrisi',
+                  'Apakah terdapat penyakit atau keadaan yang membuat pasien berisiko mengalami malnutrisi? (Skor 1)',
+              ],
+          ]
 
     const computedNyeri = getCalculatedScore(nyeriEdukasi)
 
@@ -456,14 +528,14 @@ export default function AssesmentKeperawatanTab({
     return (
         <div className="space-y-3 text-xs">
             {/* 0. HEADER IDENTITAS PASIEN & AKSI CEPAT */}
-            <Card className="gap-0 overflow-hidden bg-muted/30 py-0 shadow-none">
-                <CardContent className="flex flex-wrap items-center justify-between gap-2 p-2">
+            <Card className="gap-0 py-0 shadow-none">
+                <CardContent className="flex flex-wrap items-center justify-between gap-2 p-3">
                     <div className="flex min-w-0 items-center gap-2.5">
                         <div className="min-w-0 space-y-0.5">
                             <div className="flex flex-wrap items-center gap-1.5">
                                 <Badge
                                     variant="outline"
-                                    className="rounded-md border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700"
+                                    className="rounded-md px-2 py-0.5 text-[11px] font-medium text-emerald-700"
                                 >
                                     {headerPasien.triase}
                                 </Badge>
@@ -512,9 +584,8 @@ export default function AssesmentKeperawatanTab({
                                 }))
                             }
                             className={cn(
-                                'h-7 gap-1.5 bg-background px-2.5 text-xs font-medium',
-                                headerPasien.rekonsiliasiAktif &&
-                                    'border-emerald-500 bg-emerald-50/70 text-emerald-800',
+                                'h-7 gap-1.5 px-2.5 text-xs font-medium',
+                                headerPasien.rekonsiliasiAktif && 'border-emerald-600 font-semibold text-emerald-700',
                             )}
                         >
                             <Pill className="size-3.5 text-emerald-700" />
@@ -530,8 +601,8 @@ export default function AssesmentKeperawatanTab({
                 root={scrollRoot}
                 onIntersectionChange={handleSectionIntersection}
             >
-                <Card className="gap-0 overflow-hidden bg-muted/30 py-0 shadow-none">
-                    <CardHeader className="flex flex-col gap-2 px-2 py-2 sm:flex-row sm:items-start sm:justify-between">
+                <Card className="gap-0 py-0 shadow-none">
+                    <CardHeader className="flex flex-col gap-2 px-3 py-2.5 sm:flex-row sm:items-start sm:justify-between">
                         <div className="flex items-start gap-2.5">
                             <ClipboardCheck className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                             <div className="space-y-0.5">
@@ -552,15 +623,12 @@ export default function AssesmentKeperawatanTab({
                                             metodeAnamnesa: v as PengkajianKeperawatanState['metodeAnamnesa'],
                                         }))
                                     }
+                                    className="shrink-0"
                                 >
-                                    <TabsList className="h-8 border border-emerald-200/70 bg-emerald-50/40 p-1">
+                                    <TabsList variant="line">
                                         {(['Auto Anamnesa', 'Allo Anamnesa'] as const).map((metode) => (
-                                            <TabsTrigger
-                                                key={metode}
-                                                value={metode}
-                                                className="h-6 cursor-pointer px-2.5 text-xs"
-                                            >
-                                                {metode}
+                                            <TabsTrigger key={metode} value={metode}>
+                                                <span className="text-xs tracking-tight">{metode}</span>
                                             </TabsTrigger>
                                         ))}
                                     </TabsList>
@@ -571,16 +639,16 @@ export default function AssesmentKeperawatanTab({
                                 variant="outline"
                                 size="xs"
                                 onClick={handleTarikSubjektifTerakhir}
-                                className="h-6 shrink-0 border-emerald-200/80 bg-emerald-50/70 px-2.5 text-[11px] font-medium text-emerald-700 hover:bg-emerald-100/70"
+                                className="h-6 shrink-0 px-2.5 text-[11px] font-medium text-emerald-700"
                             >
                                 Subjektif Terakhir
                             </Button>
                         </div>
                     </CardHeader>
 
-                    <CardContent className="space-y-3 p-2 text-xs">
+                    <CardContent className="space-y-3 p-3 text-xs">
                         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-                            <div className="space-y-1.5 ">
+                            <div className="space-y-1.5">
                                 <Label htmlFor="keluhan-utama" className="text-xs font-semibold">
                                     Keluhan Utama <span className="text-red-500">*</span>
                                 </Label>
@@ -591,7 +659,7 @@ export default function AssesmentKeperawatanTab({
                                         setPengkajian((prev) => ({ ...prev, keluhanUtama: e.target.value }))
                                     }
                                     placeholder="Tuliskan keluhan utama pasien..."
-                                    className="min-h-20 resize-y bg-background text-xs"
+                                    className="min-h-20 resize-y text-xs"
                                 />
                             </div>
 
@@ -606,7 +674,7 @@ export default function AssesmentKeperawatanTab({
                                         setPengkajian((prev) => ({ ...prev, riwayatSekarang: e.target.value }))
                                     }
                                     placeholder="Tuliskan kronologi riwayat penyakit sekarang..."
-                                    className="min-h-20 resize-y bg-background text-xs"
+                                    className="min-h-20 resize-y text-xs"
                                 />
                             </div>
                         </div>
@@ -615,7 +683,7 @@ export default function AssesmentKeperawatanTab({
 
                         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                             {/* Riwayat Penyakit Dahulu */}
-                            <div className="space-y-2">
+                            <div className="space-y-2 rounded-lg border p-3">
                                 <div className="flex items-center justify-between gap-2">
                                     <span className="text-xs font-semibold text-foreground">
                                         Riwayat Penyakit Dahulu
@@ -652,14 +720,14 @@ export default function AssesmentKeperawatanTab({
                                 </div>
 
                                 {pengkajian.isAddingRpd && (
-                                    <div className="flex flex-wrap items-center gap-1.5 rounded-md">
+                                    <div className="flex flex-wrap items-center gap-1.5">
                                         <Input
                                             value={pengkajian.rpdPenyakit}
                                             onChange={(e) =>
                                                 setPengkajian((prev) => ({ ...prev, rpdPenyakit: e.target.value }))
                                             }
                                             placeholder="Nama penyakit..."
-                                            className="h-7 min-w-36 flex-1 border-emerald-300/80 bg-background text-xs"
+                                            className="h-7 min-w-36 flex-1 text-xs"
                                         />
                                         <Input
                                             value={pengkajian.rpdKeterangan}
@@ -667,13 +735,13 @@ export default function AssesmentKeperawatanTab({
                                                 setPengkajian((prev) => ({ ...prev, rpdKeterangan: e.target.value }))
                                             }
                                             placeholder="Keterangan..."
-                                            className="h-7 min-w-36 flex-1 bg-background text-xs"
+                                            className="h-7 min-w-36 flex-1 text-xs"
                                         />
                                         <Button
                                             type="button"
                                             size="xs"
                                             onClick={handleSimpanRpd}
-                                            className="h-7 bg-primary px-2.5 text-[11px] text-white hover:bg-emerald-800"
+                                            className="h-7 bg-emerald-700 px-2.5 text-[11px] text-white hover:bg-emerald-800"
                                         >
                                             Simpan
                                         </Button>
@@ -683,75 +751,71 @@ export default function AssesmentKeperawatanTab({
                                             size="icon-xs"
                                             onClick={() => setPengkajian((prev) => ({ ...prev, isAddingRpd: false }))}
                                             aria-label="Tutup form RPD"
-                                            className="size-7 bg-background"
+                                            className="size-7"
                                         >
                                             <X className="size-3.5" />
                                         </Button>
                                     </div>
                                 )}
 
-                                <div className="overflow-hidden rounded-md border border-emerald-200/70 bg-background">
-                                    <Table>
-                                        <TableHeader className="bg-emerald-50/60">
-                                            <TableRow className="hover:bg-transparent">
-                                                <TableHead className="h-8 px-3 text-xs font-semibold text-emerald-800">
-                                                    Penyakit
-                                                </TableHead>
-                                                <TableHead className="h-8 px-3 text-xs font-semibold text-emerald-800">
-                                                    Keterangan
-                                                </TableHead>
-                                                {pengkajian.rpdList.length > 0 && (
-                                                    <TableHead className="h-8 w-8 px-1" />
-                                                )}
-                                            </TableRow>
-                                        </TableHeader>
-                                        <TableBody>
-                                            {pengkajian.rpdList.length > 0 ? (
-                                                pengkajian.rpdList.map((item) => (
-                                                    <TableRow key={item.id}>
-                                                        <TableCell className="px-3 py-2 text-xs font-medium">
-                                                            {item.penyakit}
-                                                        </TableCell>
-                                                        <TableCell className="px-3 py-2 text-xs text-muted-foreground">
-                                                            {item.keterangan}
-                                                        </TableCell>
-                                                        <TableCell className="px-1 py-2">
-                                                            <Button
-                                                                type="button"
-                                                                variant="ghost"
-                                                                size="icon-xs"
-                                                                onClick={() =>
-                                                                    setPengkajian((prev) => ({
-                                                                        ...prev,
-                                                                        rpdList: prev.rpdList.filter(
-                                                                            (r) => r.id !== item.id,
-                                                                        ),
-                                                                    }))
-                                                                }
-                                                                aria-label="Hapus riwayat"
-                                                            >
-                                                                <Trash2 className="size-3.5 text-muted-foreground" />
-                                                            </Button>
-                                                        </TableCell>
-                                                    </TableRow>
-                                                ))
-                                            ) : (
-                                                <TableRow className="hover:bg-transparent">
-                                                    <TableCell
-                                                        colSpan={2}
-                                                        className="py-5 text-center text-xs text-muted-foreground"
-                                                    >
-                                                        Belum ada riwayat penyakit dahulu
+                                <Table>
+                                    <TableHeader>
+                                        <TableRow className="hover:bg-transparent">
+                                            <TableHead className="h-8 px-3 text-xs font-semibold text-foreground">
+                                                Penyakit
+                                            </TableHead>
+                                            <TableHead className="h-8 px-3 text-xs font-semibold text-foreground">
+                                                Keterangan
+                                            </TableHead>
+                                            {pengkajian.rpdList.length > 0 && <TableHead className="h-8 w-8 px-1" />}
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {pengkajian.rpdList.length > 0 ? (
+                                            pengkajian.rpdList.map((item) => (
+                                                <TableRow key={item.id}>
+                                                    <TableCell className="px-3 py-2 text-xs font-medium">
+                                                        {item.penyakit}
+                                                    </TableCell>
+                                                    <TableCell className="px-3 py-2 text-xs text-muted-foreground">
+                                                        {item.keterangan}
+                                                    </TableCell>
+                                                    <TableCell className="px-1 py-2">
+                                                        <Button
+                                                            type="button"
+                                                            variant="ghost"
+                                                            size="icon-xs"
+                                                            onClick={() =>
+                                                                setPengkajian((prev) => ({
+                                                                    ...prev,
+                                                                    rpdList: prev.rpdList.filter(
+                                                                        (r) => r.id !== item.id,
+                                                                    ),
+                                                                }))
+                                                            }
+                                                            aria-label="Hapus riwayat"
+                                                        >
+                                                            <Trash2 className="size-3.5 text-muted-foreground" />
+                                                        </Button>
                                                     </TableCell>
                                                 </TableRow>
-                                            )}
-                                        </TableBody>
-                                    </Table>
-                                </div>
+                                            ))
+                                        ) : (
+                                            <TableRow className="hover:bg-transparent">
+                                                <TableCell
+                                                    colSpan={2}
+                                                    className="py-5 text-center text-xs text-muted-foreground"
+                                                >
+                                                    Belum ada riwayat penyakit dahulu
+                                                </TableCell>
+                                            </TableRow>
+                                        )}
+                                    </TableBody>
+                                </Table>
                             </div>
 
                             {/* Riwayat Penyakit Keluarga */}
-                            <div className="space-y-2 ">
+                            <div className="space-y-2 rounded-lg border p-3">
                                 <div className="flex items-center justify-between gap-2">
                                     <span className="text-xs font-semibold text-foreground">
                                         Riwayat Penyakit Keluarga
@@ -788,14 +852,14 @@ export default function AssesmentKeperawatanTab({
                                 </div>
 
                                 {pengkajian.isAddingRpk && (
-                                    <div className="flex flex-wrap items-center gap-1.5 rounded-md border border-emerald-200/80 bg-emerald-50/40 p-2">
+                                    <div className="flex flex-wrap items-center gap-1.5">
                                         <Input
                                             value={pengkajian.rpkPenyakit}
                                             onChange={(e) =>
                                                 setPengkajian((prev) => ({ ...prev, rpkPenyakit: e.target.value }))
                                             }
                                             placeholder="Nama penyakit..."
-                                            className="h-7 min-w-36 flex-1 bg-background text-xs"
+                                            className="h-7 min-w-36 flex-1 text-xs"
                                         />
                                         <Input
                                             value={pengkajian.rpkKeterangan}
@@ -803,13 +867,13 @@ export default function AssesmentKeperawatanTab({
                                                 setPengkajian((prev) => ({ ...prev, rpkKeterangan: e.target.value }))
                                             }
                                             placeholder="Keterangan..."
-                                            className="h-7 min-w-36 flex-1 bg-background text-xs"
+                                            className="h-7 min-w-36 flex-1 text-xs"
                                         />
                                         <Button
                                             type="button"
                                             size="xs"
                                             onClick={handleSimpanRpk}
-                                            className="h-7 bg-primary px-2.5 text-[11px] text-white hover:bg-emerald-800"
+                                            className="h-7 bg-emerald-700 px-2.5 text-[11px] text-white hover:bg-emerald-800"
                                         >
                                             Simpan
                                         </Button>
@@ -819,80 +883,78 @@ export default function AssesmentKeperawatanTab({
                                             size="icon-xs"
                                             onClick={() => setPengkajian((prev) => ({ ...prev, isAddingRpk: false }))}
                                             aria-label="Tutup form RPK"
-                                            className="size-7 bg-background"
+                                            className="size-7"
                                         >
                                             <X className="size-3.5" />
                                         </Button>
                                     </div>
                                 )}
 
-                                <div className="overflow-hidden rounded-md border border-emerald-200/70 bg-background">
-                                    <Table>
-                                        <TableHeader className="bg-emerald-50/60">
-                                            <TableRow className="hover:bg-transparent">
-                                                <TableHead className="h-8 px-3 text-xs font-semibold text-emerald-800">
-                                                    Penyakit
-                                                </TableHead>
-                                                <TableHead className="h-8 px-3 text-xs font-semibold text-emerald-800">
-                                                    Keterangan
-                                                </TableHead>
-                                                {pengkajian.rpkList.length > 0 && (
-                                                    <TableHead className="h-8 w-8 px-1" />
-                                                )}
-                                            </TableRow>
-                                        </TableHeader>
-                                        <TableBody>
-                                            {pengkajian.rpkList.length > 0 ? (
-                                                pengkajian.rpkList.map((item) => (
-                                                    <TableRow key={item.id}>
-                                                        <TableCell className="px-3 py-2 text-xs font-medium">
-                                                            {item.penyakit}
-                                                        </TableCell>
-                                                        <TableCell className="px-3 py-2 text-xs text-muted-foreground">
-                                                            {item.keterangan}
-                                                        </TableCell>
-                                                        <TableCell className="px-1 py-2">
-                                                            <Button
-                                                                type="button"
-                                                                variant="ghost"
-                                                                size="icon-xs"
-                                                                onClick={() =>
-                                                                    setPengkajian((prev) => ({
-                                                                        ...prev,
-                                                                        rpkList: prev.rpkList.filter(
-                                                                            (r) => r.id !== item.id,
-                                                                        ),
-                                                                    }))
-                                                                }
-                                                                aria-label="Hapus riwayat keluarga"
-                                                            >
-                                                                <Trash2 className="size-3.5 text-muted-foreground" />
-                                                            </Button>
-                                                        </TableCell>
-                                                    </TableRow>
-                                                ))
-                                            ) : (
-                                                <TableRow className="hover:bg-transparent">
-                                                    <TableCell
-                                                        colSpan={2}
-                                                        className="py-5 text-center text-xs text-muted-foreground"
-                                                    >
-                                                        Belum ada riwayat penyakit keluarga
+                                <Table>
+                                    <TableHeader>
+                                        <TableRow className="hover:bg-transparent">
+                                            <TableHead className="h-8 px-3 text-xs font-semibold text-foreground">
+                                                Penyakit
+                                            </TableHead>
+                                            <TableHead className="h-8 px-3 text-xs font-semibold text-foreground">
+                                                Keterangan
+                                            </TableHead>
+                                            {pengkajian.rpkList.length > 0 && <TableHead className="h-8 w-8 px-1" />}
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {pengkajian.rpkList.length > 0 ? (
+                                            pengkajian.rpkList.map((item) => (
+                                                <TableRow key={item.id}>
+                                                    <TableCell className="px-3 py-2 text-xs font-medium">
+                                                        {item.penyakit}
+                                                    </TableCell>
+                                                    <TableCell className="px-3 py-2 text-xs text-muted-foreground">
+                                                        {item.keterangan}
+                                                    </TableCell>
+                                                    <TableCell className="px-1 py-2">
+                                                        <Button
+                                                            type="button"
+                                                            variant="ghost"
+                                                            size="icon-xs"
+                                                            onClick={() =>
+                                                                setPengkajian((prev) => ({
+                                                                    ...prev,
+                                                                    rpkList: prev.rpkList.filter(
+                                                                        (r) => r.id !== item.id,
+                                                                    ),
+                                                                }))
+                                                            }
+                                                            aria-label="Hapus riwayat keluarga"
+                                                        >
+                                                            <Trash2 className="size-3.5 text-muted-foreground" />
+                                                        </Button>
                                                     </TableCell>
                                                 </TableRow>
-                                            )}
-                                        </TableBody>
-                                    </Table>
-                                </div>
+                                            ))
+                                        ) : (
+                                            <TableRow className="hover:bg-transparent">
+                                                <TableCell
+                                                    colSpan={2}
+                                                    className="py-5 text-center text-xs text-muted-foreground"
+                                                >
+                                                    Belum ada riwayat penyakit keluarga
+                                                </TableCell>
+                                            </TableRow>
+                                        )}
+                                    </TableBody>
+                                </Table>
                             </div>
                         </div>
 
                         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-                            <FormAlergi
-                                value={pengkajian.alergi}
-                                onChange={(value) => setPengkajian((prev) => ({ ...prev, alergi: value }))}
-                            />
-                            <div className="space-y-1.5">
+                            <div className="rounded-lg border p-3">
+                                <FormAlergi
+                                    value={pengkajian.alergi}
+                                    onChange={(value) => setPengkajian((prev) => ({ ...prev, alergi: value }))}
+                                />
+                            </div>
+                            <div className="space-y-1.5 rounded-lg border p-3">
                                 <Label className="text-xs font-semibold">Informasi Lain</Label>
                                 <Textarea
                                     rows={3}
@@ -901,7 +963,7 @@ export default function AssesmentKeperawatanTab({
                                     onChange={(e) =>
                                         setPengkajian((prev) => ({ ...prev, informasiLain: e.target.value }))
                                     }
-                                    className="min-h-24 resize-y bg-background text-xs"
+                                    className="min-h-24 resize-y text-xs"
                                 />
                             </div>
                         </div>
@@ -910,7 +972,7 @@ export default function AssesmentKeperawatanTab({
 
                         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                             {/* Alat Bantu */}
-                            <div className="space-y-2 ">
+                            <div className="space-y-2 rounded-lg border p-3">
                                 <span className="block text-xs font-semibold text-foreground">Alat Bantu</span>
                                 <Tabs
                                     value={pengkajian.alatBantu}
@@ -920,15 +982,12 @@ export default function AssesmentKeperawatanTab({
                                             alatBantu: v as PengkajianKeperawatanState['alatBantu'],
                                         }))
                                     }
+                                    className="shrink-0"
                                 >
-                                    <TabsList className="grid h-8 w-full grid-cols-3 border border-emerald-200/70 bg-emerald-50/40 p-1">
+                                    <TabsList variant="line">
                                         {(['Tidak', 'Tongkat', 'Kursi Roda'] as const).map((item) => (
-                                            <TabsTrigger
-                                                key={item}
-                                                value={item}
-                                                className="h-6 cursor-pointer px-2.5 text-xs"
-                                            >
-                                                {item}
+                                            <TabsTrigger key={item} value={item}>
+                                                <span className="text-xs tracking-tight">{item}</span>
                                             </TabsTrigger>
                                         ))}
                                     </TabsList>
@@ -936,7 +995,7 @@ export default function AssesmentKeperawatanTab({
                             </div>
 
                             {/* Cacat Tubuh & Status Fungsional (ADL) */}
-                            <div className="space-y-2">
+                            <div className="space-y-2 rounded-lg border p-3">
                                 <span className="block text-xs font-semibold text-foreground">
                                     Cacat Tubuh &amp; Status Fungsional (ADL)
                                 </span>
@@ -949,15 +1008,12 @@ export default function AssesmentKeperawatanTab({
                                                 cacatAdl: v as PengkajianKeperawatanState['cacatAdl'],
                                             }))
                                         }
+                                        className="shrink-0"
                                     >
-                                        <TabsList className="h-8 border border-emerald-200/70 bg-emerald-50/40 p-1">
+                                        <TabsList variant="line">
                                             {(['Tidak', 'Ada'] as const).map((opsi) => (
-                                                <TabsTrigger
-                                                    key={opsi}
-                                                    value={opsi}
-                                                    className="h-6 cursor-pointer px-2.5 text-xs"
-                                                >
-                                                    {opsi}
+                                                <TabsTrigger key={opsi} value={opsi}>
+                                                    <span className="text-xs tracking-tight">{opsi}</span>
                                                 </TabsTrigger>
                                             ))}
                                         </TabsList>
@@ -967,7 +1023,7 @@ export default function AssesmentKeperawatanTab({
                                         type="button"
                                         variant="outline"
                                         size="xs"
-                                        className="h-7 border-emerald-200/80 bg-emerald-50/70 px-2.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100/70"
+                                        className="h-7 px-2.5 text-xs font-medium text-emerald-700"
                                     >
                                         Isi ADL
                                     </Button>
@@ -978,85 +1034,95 @@ export default function AssesmentKeperawatanTab({
                 </Card>
             </ObservedSection>
 
-            {/* 2. RISIKO JATUH DEWASA & SKRINING GIZI */}
+            {/* 2. RISIKO JATUH, NYERI, EDUKASI & SKRINING GIZI */}
             <ObservedSection
                 id="risiko-jatuh-dewasa"
                 root={scrollRoot}
                 onIntersectionChange={handleSectionIntersection}
             >
-                {isPoliHemodialisis ? (
-                    <Card className="gap-0 overflow-hidden bg-muted/30 py-0 shadow-none">
-                        <CardHeader className="px-2 py-2">
-                            <CardTitle className="text-sm font-semibold">Asesmen Hemodialisis</CardTitle>
-                        </CardHeader>
-                        <CardContent className="p-2">
-                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                                <Button type="button" variant="outline" className="h-auto min-h-10 whitespace-normal">
-                                    Pengkajian Nutrisi dan Risiko Jatuh HD
-                                </Button>
-                                <Button type="button" variant="outline" className="h-auto min-h-10 whitespace-normal">
-                                    Peresepan HD
-                                </Button>
-                            </div>
-                        </CardContent>
-                    </Card>
-                ) : (
-                    <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-                        {/* Risiko Jatuh  */}
-                        <Card className="flex min-w-0 flex-col gap-0 overflow-hidden bg-muted/30 py-0 shadow-none">
-                            <CardHeader className="flex flex-row items-start justify-between gap-2 px-2 py-2">
-                                <div className="flex items-start gap-2.5">
-                                    <ShieldAlert className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                                    <div className="space-y-0.5">
-                                        <CardTitle className="text-sm font-semibold">
-                                            {umurPasienTahun === null
-                                                ? 'Risiko Jatuh'
-                                                : isPasienDewasa
-                                                  ? 'Risiko Jatuh Dewasa'
-                                                  : 'Risiko Jatuh Anak · Humpty Dumpty'}
-                                        </CardTitle>
-                                    </div>
+                <div className={cn(isPoliHemodialisis ? 'grid grid-cols-1 gap-3 lg:grid-cols-2' : 'space-y-3')}>
+                    {isPoliHemodialisis && (
+                        <Card className="gap-0 py-0 shadow-none">
+                            <CardHeader className="px-3 py-2.5">
+                                <CardTitle className="text-sm font-semibold">Asesmen Hemodialisis</CardTitle>
+                            </CardHeader>
+                            <CardContent className="p-3">
+                                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        className="h-auto min-h-10 whitespace-normal text-xs font-medium"
+                                    >
+                                        Pengkajian Nutrisi dan Risiko Jatuh HD
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        className="h-auto min-h-10 whitespace-normal text-xs font-medium"
+                                    >
+                                        Peresepan HD
+                                    </Button>
                                 </div>
+                            </CardContent>
+                        </Card>
+                    )}
 
-                                <Badge
-                                    variant="outline"
-                                    className={cn(
-                                        'shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium',
-                                        umurPasienTahun === null
-                                            ? 'border-amber-200 bg-amber-50 text-amber-700'
+                    <div className={cn('grid grid-cols-1 gap-3', !isPoliHemodialisis && 'lg:grid-cols-2')}>
+                        {/* Risiko Jatuh + Keluhan Nyeri + Kebutuhan Edukasi */}
+                        {!isPoliHemodialisis && (
+                            <Card className="flex min-w-0 flex-col gap-0 py-0 shadow-none">
+                                <CardHeader className="flex flex-row items-start justify-between gap-2 px-3 py-2.5">
+                                    <div className="flex items-start gap-2.5">
+                                        <ShieldAlert className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                                        <div className="space-y-0.5">
+                                            <CardTitle className="text-sm font-semibold">
+                                                {umurPasienTahun === null
+                                                    ? 'Risiko Jatuh'
+                                                    : isPasienDewasa
+                                                      ? 'Risiko Jatuh Dewasa'
+                                                      : 'Risiko Jatuh Anak · Humpty Dumpty'}
+                                            </CardTitle>
+                                        </div>
+                                    </div>
+
+                                    <Badge
+                                        variant="outline"
+                                        className={cn(
+                                            'shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium',
+                                            umurPasienTahun === null
+                                                ? 'text-amber-700'
+                                                : isPasienDewasa
+                                                  ? isBerisikoJatuh
+                                                      ? 'text-red-700'
+                                                      : 'text-emerald-700'
+                                                  : risikoJatuh.humptyDumptyScore === ''
+                                                    ? 'text-amber-700'
+                                                    : risikoJatuh.humptyDumptyScore === '>=12'
+                                                      ? 'text-red-700'
+                                                      : 'text-emerald-700',
+                                        )}
+                                    >
+                                        {umurPasienTahun === null
+                                            ? 'Umur tidak tersedia'
                                             : isPasienDewasa
                                               ? isBerisikoJatuh
-                                                  ? 'border-red-200 bg-red-50 text-red-700'
-                                                  : 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                                  ? 'Berisiko'
+                                                  : 'Tidak Berisiko'
                                               : risikoJatuh.humptyDumptyScore === ''
-                                                ? 'border-amber-200 bg-amber-50 text-amber-700'
+                                                ? 'Belum dinilai'
                                                 : risikoJatuh.humptyDumptyScore === '>=12'
-                                                  ? 'border-red-200 bg-red-50 text-red-700'
-                                                  : 'border-emerald-200 bg-emerald-50 text-emerald-700',
-                                    )}
-                                >
-                                    {umurPasienTahun === null
-                                        ? 'Umur tidak tersedia'
-                                        : isPasienDewasa
-                                          ? isBerisikoJatuh
-                                              ? 'Berisiko'
-                                              : 'Tidak Berisiko'
-                                          : risikoJatuh.humptyDumptyScore === ''
-                                            ? 'Belum dinilai'
-                                            : risikoJatuh.humptyDumptyScore === '>=12'
-                                              ? 'Risiko Tinggi'
-                                              : 'Risiko Rendah'}
-                                </Badge>
-                            </CardHeader>
+                                                  ? 'Risiko Tinggi'
+                                                  : 'Risiko Rendah'}
+                                    </Badge>
+                                </CardHeader>
 
-                            <CardContent className="flex flex-1 flex-col justify-between gap-3 p-2">
-                                {umurPasienTahun === null ? (
-                                    <p className="text-xs text-muted-foreground">
-                                        Umur pasien belum tersedia. Risiko jatuh belum dapat ditampilkan.
-                                    </p>
-                                ) : isPasienDewasa ? (
-                                    <>
-                                        <div className="space-y-2.5">
+                                <CardContent className="flex flex-1 flex-col justify-between gap-3 p-3">
+                                    {umurPasienTahun === null ? (
+                                        <p className="text-xs text-muted-foreground">
+                                            Umur pasien belum tersedia. Risiko jatuh belum dapat ditampilkan.
+                                        </p>
+                                    ) : isPasienDewasa ? (
+                                        <div className="space-y-2.5 leading-relaxed">
                                             <div className="flex items-start gap-2">
                                                 <Checkbox
                                                     id="rj-penopang"
@@ -1093,125 +1159,183 @@ export default function AssesmentKeperawatanTab({
                                                 </Label>
                                             </div>
                                         </div>
-
-                                        <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-200/80 bg-emerald-50/40 p-3">
-                                            <div className="space-y-0.5">
-                                                <p className="font-semibold text-emerald-900">
-                                                    Kesimpulan Risiko Jatuh
-                                                </p>
-                                                <p className="text-[11px] text-emerald-800/80">
-                                                    {isBerisikoJatuh
-                                                        ? 'Ditemukan indikasi risiko jatuh, langkah pencegahan diaktifkan.'
-                                                        : 'Tidak ditemukan indikasi risiko jatuh saat pengkajian awal.'}
+                                    ) : (
+                                        <>
+                                            <div className="space-y-2">
+                                                <span className="text-xs font-semibold">Skor Humpty Dumpty</span>
+                                                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                                    <Button
+                                                        type="button"
+                                                        variant="outline"
+                                                        onClick={() => handleHumptyDumptyScoreChange('>=12')}
+                                                        className={cn(
+                                                            'h-auto justify-start whitespace-normal p-2.5 text-left text-xs',
+                                                            risikoJatuh.humptyDumptyScore === '>=12' &&
+                                                                'border-red-600 font-semibold text-red-700',
+                                                        )}
+                                                    >
+                                                        Skor ≥ 12 (Risiko Tinggi)
+                                                    </Button>
+                                                    <Button
+                                                        type="button"
+                                                        variant="outline"
+                                                        onClick={() => handleHumptyDumptyScoreChange('<12')}
+                                                        className={cn(
+                                                            'h-auto justify-start whitespace-normal p-2.5 text-left text-xs',
+                                                            risikoJatuh.humptyDumptyScore === '<12' &&
+                                                                'border-emerald-600 font-semibold text-emerald-700',
+                                                        )}
+                                                    >
+                                                        Skor &lt; 12 (Risiko Rendah)
+                                                    </Button>
+                                                </div>
+                                                <p className="text-[11px] text-muted-foreground">
+                                                    Risiko tinggi: skor ≥ 12 · Risiko rendah: skor &lt; 12
                                                 </p>
                                             </div>
-                                            <Badge
-                                                variant="outline"
-                                                className={cn(
-                                                    'shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium',
-                                                    isBerisikoJatuh
-                                                        ? 'border-red-200 bg-red-50 text-red-700'
-                                                        : 'border-emerald-200 bg-background text-emerald-700',
+                                            <div className="rounded-lg border p-3">
+                                                <p className="font-semibold text-foreground">
+                                                    Kesimpulan Risiko Jatuh Anak
+                                                </p>
+                                                {risikoJatuh.humptyDumptyScore === '' ? (
+                                                    <p className="mt-1 text-[11px] text-muted-foreground">
+                                                        Pilih kategori skor untuk menentukan langkah pencegahan.
+                                                    </p>
+                                                ) : (
+                                                    <p className="mt-1 whitespace-pre-line text-[11px] text-muted-foreground">
+                                                        {getHumptyDumptyEducation(
+                                                            risikoJatuh.humptyDumptyScore === '>=12',
+                                                        )}
+                                                    </p>
                                                 )}
-                                            >
-                                                {isBerisikoJatuh ? 'Berisiko' : 'Tidak Berisiko'}
-                                            </Badge>
+                                            </div>
+                                        </>
+                                    )}
+
+                                    {/* Bagian Keluhan Nyeri & Kebutuhan Edukasi Pasien & Keluarga */}
+                                    <div className="space-y-2.5 border-t pt-2.5">
+                                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                            <div className="space-y-1.5">
+                                                <div className="flex items-center justify-between gap-1.5">
+                                                    <span className="text-xs font-semibold text-foreground">
+                                                        Keluhan Nyeri
+                                                    </span>
+                                                    <Badge
+                                                        variant="outline"
+                                                        className="rounded-md px-1.5 py-0 text-[10px] font-medium text-emerald-700"
+                                                    >
+                                                        Skor {nyeriEdukasi.skorNyeri}
+                                                    </Badge>
+                                                </div>
+                                                <Tabs
+                                                    value={nyeriEdukasi.keluhanNyeri}
+                                                    onValueChange={handleKeluhanNyeriChange}
+                                                    className="shrink-0"
+                                                >
+                                                    <TabsList variant="line">
+                                                        <TabsTrigger value="Tidak Nyeri">
+                                                            <span className="text-xs tracking-tight">Tidak Nyeri</span>
+                                                        </TabsTrigger>
+                                                        <TabsTrigger
+                                                            value="Ada Nyeri"
+                                                            onClick={() =>
+                                                                setNyeriEdukasi((prev) => ({
+                                                                    ...prev,
+                                                                    keluhanNyeri: 'Ada Nyeri',
+                                                                    modalNyeriOpen: true,
+                                                                }))
+                                                            }
+                                                        >
+                                                            <span className="text-xs tracking-tight">Ada Nyeri</span>
+                                                        </TabsTrigger>
+                                                    </TabsList>
+                                                </Tabs>
+                                            </div>
+
+                                            <div className="space-y-1.5">
+                                                <span className="block text-xs font-semibold text-foreground">
+                                                    Kebutuhan Edukasi Pasien &amp; Keluarga
+                                                </span>
+                                                <Tabs
+                                                    value={nyeriEdukasi.kebutuhanEdukasi}
+                                                    onValueChange={(value) =>
+                                                        setNyeriEdukasi((prev) => ({
+                                                            ...prev,
+                                                            kebutuhanEdukasi:
+                                                                value === 'Ada Kebutuhan'
+                                                                    ? 'Ada Kebutuhan'
+                                                                    : 'Tidak Ada',
+                                                        }))
+                                                    }
+                                                    className="shrink-0"
+                                                >
+                                                    <TabsList variant="line">
+                                                        <TabsTrigger value="Tidak Ada">
+                                                            <span className="text-xs tracking-tight">Tidak Ada</span>
+                                                        </TabsTrigger>
+                                                        <TabsTrigger value="Ada Kebutuhan">
+                                                            <span className="text-xs tracking-tight">
+                                                                Ada Kebutuhan
+                                                            </span>
+                                                        </TabsTrigger>
+                                                    </TabsList>
+                                                </Tabs>
+                                            </div>
                                         </div>
-                                    </>
-                                ) : (
-                                    <>
-                                        <div className="space-y-2">
-                                            <span className="text-xs font-semibold">Skor Humpty Dumpty</span>
-                                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+
+                                        {nyeriEdukasi.keluhanNyeri === 'Ada Nyeri' && (
+                                            <div className="flex items-center justify-between gap-2 rounded-lg border p-3">
+                                                <span className="text-[11px] text-muted-foreground">
+                                                    Metode:{' '}
+                                                    <strong className="text-foreground">
+                                                        {nyeriEdukasi.metodeSkala}
+                                                    </strong>{' '}
+                                                    · Skor:{' '}
+                                                    <strong className="text-foreground">
+                                                        {nyeriEdukasi.skorNyeri}
+                                                    </strong>
+                                                </span>
                                                 <Button
                                                     type="button"
                                                     variant="outline"
-                                                    onClick={() => handleHumptyDumptyScoreChange('>=12')}
-                                                    className={cn(
-                                                        'h-auto justify-start whitespace-normal p-2.5 text-left text-xs',
-                                                        risikoJatuh.humptyDumptyScore === '>=12' &&
-                                                            'border-red-300 bg-red-50 text-red-700 hover:bg-red-50',
-                                                    )}
+                                                    size="xs"
+                                                    onClick={() =>
+                                                        setNyeriEdukasi((prev) => ({ ...prev, modalNyeriOpen: true }))
+                                                    }
+                                                    className="h-6 px-2 text-[11px] font-medium text-emerald-700"
                                                 >
-                                                    Skor ≥ 12 (Risiko Tinggi)
-                                                </Button>
-                                                <Button
-                                                    type="button"
-                                                    variant="outline"
-                                                    onClick={() => handleHumptyDumptyScoreChange('<12')}
-                                                    className={cn(
-                                                        'h-auto justify-start whitespace-normal p-2.5 text-left text-xs',
-                                                        risikoJatuh.humptyDumptyScore === '<12' &&
-                                                            'border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-50',
-                                                    )}
-                                                >
-                                                    Skor &lt; 12 (Risiko Rendah)
+                                                    Atur Skala Nyeri
                                                 </Button>
                                             </div>
-                                            <p className="text-[11px] text-muted-foreground">
-                                                Risiko tinggi: skor ≥ 12 · Risiko rendah: skor &lt; 12
-                                            </p>
-                                        </div>
-                                        <div className="rounded-lg border border-emerald-200/80 bg-emerald-50/40 p-3">
-                                            <p className="font-semibold text-emerald-900">
-                                                Kesimpulan Risiko Jatuh Anak
-                                            </p>
-                                            {risikoJatuh.humptyDumptyScore === '' ? (
-                                                <p className="mt-1 text-[11px] text-emerald-800/80">
-                                                    Pilih kategori skor untuk menentukan langkah pencegahan.
-                                                </p>
-                                            ) : (
-                                                <p className="mt-1 whitespace-pre-line text-[11px] text-emerald-800/80">
-                                                    {getHumptyDumptyEducation(risikoJatuh.humptyDumptyScore === '>=12')}
-                                                </p>
-                                            )}
-                                        </div>
-                                    </>
-                                )}
-                            </CardContent>
-                        </Card>
+                                        )}
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        )}
 
-                        {/* Skrining Gizi pada Dewasa */}
-                        <Card className="flex min-w-0 flex-col gap-0 overflow-hidden bg-muted/30 py-0 shadow-none">
-                            <CardHeader className="flex flex-row items-start justify-between gap-2 px-2 py-2">
+                        {/* Skrining Gizi */}
+                        <Card className="flex min-w-0 flex-col gap-0 py-0 shadow-none">
+                            <CardHeader className="flex flex-row items-start justify-between gap-2 px-3 py-2.5">
                                 <div className="flex items-start gap-2.5">
                                     <Stethoscope className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                                     <div className="space-y-0.5">
                                         <CardTitle className="text-sm font-semibold">
-                                            Skrining Gizi pada Dewasa
+                                            {isPasienDewasa ? 'Skrining Gizi pada Dewasa' : 'Skrining Gizi Anak'}
                                         </CardTitle>
                                     </div>
                                 </div>
 
                                 <Badge
                                     variant="outline"
-                                    className="shrink-0 rounded-md border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700"
+                                    className="shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium text-emerald-700"
                                 >
                                     Skor: {skorGizi}
                                 </Badge>
                             </CardHeader>
 
-                            <CardContent className="flex flex-1 flex-col gap-2.5 p-2">
-                                <div className="space-y-2">
-                                    {(
-                                        [
-                                            ['terlihatKurus', 'Apakah pasien terlihat kurus?'],
-                                            ['pakaianLonggar', 'Apakah pakaian anda terasa lebih longgar?'],
-                                            [
-                                                'kehilanganBb',
-                                                'Apakah akhir-akhir ini anda kehilangan berat badan secara tidak sengaja (3-6 bulan terakhir)?',
-                                            ],
-                                            [
-                                                'penurunanAsupan',
-                                                'Apakah anda mengalami penurunan asupan makan selama 1 minggu terakhir?',
-                                            ],
-                                            ['lemahLelah', 'Apakah anda merasakan lemah, lelah, tidak bertenaga?'],
-                                            [
-                                                'penyakitPerubahanMakan',
-                                                'Apakah anda menderita penyakit yang mengakibatkan adanya perubahan jumlah/jenis makanan yang anda makan?',
-                                            ],
-                                        ] as const
-                                    ).map(([key, text]) => (
+                            <CardContent className="flex flex-1 flex-col gap-3 p-3">
+                                <div className="space-y-2 leading-relaxed">
+                                    {pertanyaanGizi.map(([key, text]) => (
                                         <div key={key} className="flex items-start gap-2">
                                             <Checkbox
                                                 id={`gizi-${key}`}
@@ -1231,24 +1355,29 @@ export default function AssesmentKeperawatanTab({
                                     ))}
                                 </div>
 
-                                <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-200/80 bg-emerald-50/40 p-3">
+                                <div className="flex items-center justify-between gap-2 rounded-lg border p-3">
                                     <div className="space-y-0.5">
-                                        <p className="font-semibold text-emerald-900">
-                                            {skorGizi >= 2
-                                                ? 'Pasien berisiko malnutrisi'
-                                                : 'Pasien tidak berisiko malnutrisi'}
-                                        </p>
-                                        <p className="text-[11px] text-emerald-800/80">
-                                            {skorGizi >= 2
-                                                ? 'Disarankan rujuk ke ahli gizi untuk asesmen gizi lanjutan.'
-                                                : 'Pasien tidak beresiko malnutrisi, tidak dirujuk ahli gizi untuk dilanjutkan asesmen gizi'}
+                                        <p className="font-semibold text-foreground">{hasilSkriningGizi.status}</p>
+                                        <p className="text-[11px] text-muted-foreground">
+                                            {hasilSkriningGizi.conclusion}
                                         </p>
                                     </div>
                                     <Badge
                                         variant="outline"
-                                        className="shrink-0 rounded-md border-emerald-200 bg-background px-2 py-0.5 text-[11px] font-medium text-emerald-700"
+                                        className={cn(
+                                            'shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium',
+                                            hasilSkriningGizi.riskLevel === 'high'
+                                                ? 'text-red-700'
+                                                : hasilSkriningGizi.riskLevel === 'medium'
+                                                  ? 'text-amber-700'
+                                                  : 'text-emerald-700',
+                                        )}
                                     >
-                                        {skorGizi >= 2 ? 'Perlu Perhatian' : 'Aman'}
+                                        {hasilSkriningGizi.riskLevel === 'high'
+                                            ? 'Risiko Tinggi'
+                                            : hasilSkriningGizi.riskLevel === 'medium'
+                                              ? 'Risiko Sedang'
+                                              : 'Risiko Rendah'}
                                     </Badge>
                                 </div>
 
@@ -1284,323 +1413,15 @@ export default function AssesmentKeperawatanTab({
                             </CardContent>
                         </Card>
                     </div>
-                )}
-            </ObservedSection>
+                </div>
 
-            {/* 3. PENGKAJIAN NYERI & KEBUTUHAN EDUKASI */}
-            <ObservedSection
-                id="pengkajian-nyeri-kebutuhan-edukasi"
-                root={scrollRoot}
-                onIntersectionChange={handleSectionIntersection}
-            >
-                <Card className="gap-0 overflow-hidden bg-muted/30 py-0 shadow-none">
-                    <CardHeader className="flex flex-row items-start justify-between gap-2 px-2 py-2">
-                        <div className="space-y-0.5">
-                            <CardTitle className="text-sm font-semibold">
-                                Pengkajian Nyeri &amp; Kebutuhan Edukasi
-                            </CardTitle>
-                        </div>
-
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="xs"
-                            onClick={() =>
-                                setNyeriEdukasi((prev) => ({
-                                    ...prev,
-                                    tampilkanPanelNyeri: !prev.tampilkanPanelNyeri,
-                                }))
-                            }
-                            className="h-6 shrink-0 border-emerald-200/80 bg-emerald-50/70 px-2.5 text-[11px] font-medium text-emerald-700 hover:bg-emerald-100/70"
-                        >
-                            {nyeriEdukasi.tampilkanPanelNyeri ? 'Sembunyikan Nyeri' : 'Tampilkan Nyeri'}
-                        </Button>
-                    </CardHeader>
-
-                    <CardContent className="space-y-2.5 p-2 ">
-                        <div className="grid grid-cols-1 gap-3 rounded-lg border bg-muted/30 p-3 md:grid-cols-[1fr_auto_1fr] md:items-center">
-                            <div className="space-y-0">
-                                <span className="block font-semibold text-foreground">Keluhan Nyeri</span>
-                                <Tabs value={nyeriEdukasi.keluhanNyeri} onValueChange={handleKeluhanNyeriChange}>
-                                    <TabsList className="h-8 border border-emerald-200/70 bg-emerald-50/40 p-1">
-                                        <TabsTrigger value="Tidak Nyeri" className="h-6 cursor-pointer px-2.5 text-xs">
-                                            Tidak Nyeri
-                                        </TabsTrigger>
-                                        <TabsTrigger
-                                            value="Ada Nyeri"
-                                            onClick={() =>
-                                                setNyeriEdukasi((prev) => ({
-                                                    ...prev,
-                                                    keluhanNyeri: 'Ada Nyeri',
-                                                    modalNyeriOpen: true,
-                                                }))
-                                            }
-                                            className="h-6 cursor-pointer px-2.5 text-xs"
-                                        >
-                                            Ada Nyeri
-                                        </TabsTrigger>
-                                    </TabsList>
-                                </Tabs>
-                            </div>
-
-                            <Badge
-                                variant="outline"
-                                className="w-fit rounded-md border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700"
-                            >
-                                Skor {nyeriEdukasi.skorNyeri} · {nyeriEdukasi.keluhanNyeri}
-                            </Badge>
-
-                            <div className="space-y-1.5">
-                                <span className="block font-semibold text-foreground">
-                                    Kebutuhan Edukasi Pasien &amp; Keluarga
-                                </span>
-                                <Tabs
-                                    value={nyeriEdukasi.kebutuhanEdukasi}
-                                    onValueChange={(value) =>
-                                        setNyeriEdukasi((prev) => ({
-                                            ...prev,
-                                            kebutuhanEdukasi: value === 'Ada Kebutuhan' ? 'Ada Kebutuhan' : 'Tidak Ada',
-                                        }))
-                                    }
-                                >
-                                    <TabsList className="h-8 border border-emerald-200/70 bg-emerald-50/40 p-1">
-                                        <TabsTrigger value="Tidak Ada" className="h-6 cursor-pointer px-2.5 text-xs">
-                                            Tidak Ada
-                                        </TabsTrigger>
-                                        <TabsTrigger
-                                            value="Ada Kebutuhan"
-                                            className="h-6 cursor-pointer px-2.5 text-xs"
-                                        >
-                                            Ada Kebutuhan
-                                        </TabsTrigger>
-                                    </TabsList>
-                                </Tabs>
-                            </div>
-                        </div>
-
-                        {nyeriEdukasi.tampilkanPanelNyeri && (
-                            <div className="flex items-center justify-between gap-3 rounded-lg border bg-muted/30 p-3">
-                                <span className="text-xs text-muted-foreground">
-                                    Metode aktif:{' '}
-                                    <strong className="text-foreground">{nyeriEdukasi.metodeSkala}</strong> · Skor:{' '}
-                                    <strong className="text-foreground">{nyeriEdukasi.skorNyeri}</strong>
-                                </span>
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="xs"
-                                    onClick={() => setNyeriEdukasi((prev) => ({ ...prev, modalNyeriOpen: true }))}
-                                    className="h-7 border-emerald-200/80 bg-emerald-50/70 px-2.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100/70"
-                                >
-                                    Atur Skala Nyeri
-                                </Button>
-                            </div>
-                        )}
-                    </CardContent>
-                </Card>
-
-                {/* MODAL METODE SKALA NYERI (NUMERIC, WONG-BAKER, FLACC, NIPS) */}
-                <Dialog
-                    open={nyeriEdukasi.modalNyeriOpen}
-                    onOpenChange={(open) => setNyeriEdukasi((prev) => ({ ...prev, modalNyeriOpen: open }))}
-                >
-                    <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-4xl">
-                        <DialogHeader className="flex flex-row items-start justify-between gap-2 space-y-0 pr-6">
-                            <div className="space-y-0.5">
-                                <DialogTitle className="text-sm font-semibold">Metode Skala Nyeri</DialogTitle>
-                                <DialogDescription className="text-xs">
-                                    Pilih instrumen pengukuran nyeri yang sesuai dengan usia dan kondisi pasien
-                                </DialogDescription>
-                            </div>
-
-                            <Badge
-                                variant="outline"
-                                className="shrink-0 rounded-md border-amber-300 bg-amber-50/80 px-2.5 py-0.5 text-[11px] font-medium text-amber-700"
-                            >
-                                Skor {computedNyeri.score} · {computedNyeri.statusText}
-                            </Badge>
-                        </DialogHeader>
-
-                        <Tabs
-                            value={nyeriEdukasi.metodeSkala}
-                            onValueChange={(val) =>
-                                setNyeriEdukasi((prev) => ({
-                                    ...prev,
-                                    metodeSkala: val as MetodeSkalaNyeri,
-                                }))
-                            }
-                            className="space-y-3"
-                        >
-                            <TabsList className="grid w-full grid-cols-4 border border-emerald-200/70 bg-emerald-50/40">
-                                {(['Numeric', 'Wong-Baker', 'FLACC', 'NIPS'] as const).map((metode) => (
-                                    <TabsTrigger
-                                        key={metode}
-                                        value={metode}
-                                        className="cursor-pointer text-xs font-medium"
-                                    >
-                                        {metode}
-                                    </TabsTrigger>
-                                ))}
-                            </TabsList>
-
-                            {/* 1. NUMERIC */}
-                            <TabsContent value="Numeric" className="mt-0">
-                                <div className="flex items-center gap-3 rounded-lg border border-emerald-200/70 bg-muted/30 p-1">
-                                    <Input
-                                        type="number"
-                                        min={0}
-                                        max={10}
-                                        value={nyeriEdukasi.numericScore}
-                                        onChange={(e) =>
-                                            setNyeriEdukasi((prev) => ({
-                                                ...prev,
-                                                numericScore: e.target.value,
-                                            }))
-                                        }
-                                        placeholder="0 - 10"
-                                        className="h-8 w-24 border-emerald-300/80 bg-background text-xs"
-                                    />
-                                    <Label className="text-xs font-medium text-foreground">
-                                        Masukkan skor nyeri (0 hingga 10)
-                                    </Label>
-                                </div>
-                            </TabsContent>
-
-                            {/* 2. WONG-BAKER */}
-                            <TabsContent value="Wong-Baker" className="mt-0">
-                                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-6">
-                                    {wongBakerOptions.map((item) => {
-                                        const active = nyeriEdukasi.wongBakerScore === item.score
-                                        return (
-                                            <button
-                                                key={item.score}
-                                                type="button"
-                                                onClick={() =>
-                                                    setNyeriEdukasi((prev) => ({
-                                                        ...prev,
-                                                        wongBakerScore: item.score,
-                                                    }))
-                                                }
-                                                className={cn(
-                                                    'cursor-pointer rounded-md border px-2.5 py-2 text-center text-xs font-medium transition-colors',
-                                                    active
-                                                        ? 'bg-primary font-semibold text-white'
-                                                        : 'border-emerald-200/80 bg-background text-foreground hover:bg-emerald-50/50',
-                                                )}
-                                            >
-                                                {item.label}
-                                            </button>
-                                        )
-                                    })}
-                                </div>
-                            </TabsContent>
-
-                            {/* 3. FLACC */}
-                            <TabsContent value="FLACC" className="mt-0">
-                                <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                                    {flaccGroups.map((group) => (
-                                        <div
-                                            key={group.key}
-                                            className="space-y-2 rounded-lg border border-emerald-200/70 bg-muted/30 p-3"
-                                        >
-                                            <p className="text-xs font-semibold text-foreground">{group.title}</p>
-                                            <div className="space-y-1.5">
-                                                {group.options.map((opt) => {
-                                                    const active = nyeriEdukasi.flacc[group.key] === opt.value
-                                                    return (
-                                                        <button
-                                                            key={opt.value}
-                                                            type="button"
-                                                            onClick={() =>
-                                                                setNyeriEdukasi((prev) => ({
-                                                                    ...prev,
-                                                                    flacc: {
-                                                                        ...prev.flacc,
-                                                                        [group.key]: opt.value,
-                                                                    },
-                                                                }))
-                                                            }
-                                                            className={cn(
-                                                                'w-full cursor-pointer rounded-md border px-2.5 py-1.5 text-left text-xs transition-colors',
-                                                                active
-                                                                    ? 'bg-primary font-semibold text-white'
-                                                                    : 'border-emerald-200/70 bg-background text-foreground hover:bg-emerald-50/50',
-                                                            )}
-                                                        >
-                                                            {opt.label}
-                                                        </button>
-                                                    )
-                                                })}
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            </TabsContent>
-
-                            {/* 4. NIPS */}
-                            <TabsContent value="NIPS" className="mt-0">
-                                <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                                    {nipsGroups.map((group) => (
-                                        <div
-                                            key={group.key}
-                                            className="space-y-2 rounded-lg border border-emerald-200/70 bg-muted/30 p-3"
-                                        >
-                                            <p className="text-xs font-semibold text-foreground">{group.title}</p>
-                                            <div className="flex flex-wrap gap-1.5">
-                                                {group.options.map((opt) => {
-                                                    const active = nyeriEdukasi.nips[group.key] === opt.value
-                                                    return (
-                                                        <button
-                                                            key={opt.value}
-                                                            type="button"
-                                                            onClick={() =>
-                                                                setNyeriEdukasi((prev) => ({
-                                                                    ...prev,
-                                                                    nips: {
-                                                                        ...prev.nips,
-                                                                        [group.key]: opt.value,
-                                                                    },
-                                                                }))
-                                                            }
-                                                            className={cn(
-                                                                'cursor-pointer rounded-md border px-2.5 py-1.5 text-left text-xs transition-colors',
-                                                                active
-                                                                    ? 'bg-primary font-semibold text-white'
-                                                                    : 'border-emerald-200/70 bg-background text-foreground hover:bg-emerald-50/50',
-                                                            )}
-                                                        >
-                                                            {opt.label}
-                                                        </button>
-                                                    )
-                                                })}
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            </TabsContent>
-                        </Tabs>
-
-                        <DialogFooter>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="xs"
-                                onClick={() => setNyeriEdukasi((prev) => ({ ...prev, modalNyeriOpen: false }))}
-                                className="h-7 px-3 text-xs"
-                            >
-                                Tutup
-                            </Button>
-                            <Button
-                                type="button"
-                                size="xs"
-                                onClick={handleSimpanModalNyeri}
-                                className="h-7 bg-primary px-3 text-xs text-white hover:bg-emerald-800"
-                            >
-                                Terapkan Skor
-                            </Button>
-                        </DialogFooter>
-                    </DialogContent>
-                </Dialog>
+                {/* MODAL METODE SKALA NYERI */}
+                <FormNyeri
+                    nyeriEdukasi={nyeriEdukasi}
+                    setNyeriEdukasi={setNyeriEdukasi as ComponentProps<typeof FormNyeri>['setNyeriEdukasi']}
+                    computedNyeri={computedNyeri}
+                    onSimpan={handleSimpanModalNyeri}
+                />
             </ObservedSection>
 
             {/* 4. TINDAKAN KEPERAWATAN MANDIRI & DIAGNOSA KEPERAWATAN */}
@@ -1609,15 +1430,15 @@ export default function AssesmentKeperawatanTab({
                 root={scrollRoot}
                 onIntersectionChange={handleSectionIntersection}
             >
-                <Card className="gap-0 overflow-hidden bg-muted/30 py-0 shadow-none">
-                    <CardHeader className="flex flex-row items-center justify-between gap-2 px-2 py-2">
+                <Card className="gap-0 py-0 shadow-none">
+                    <CardHeader className="flex flex-row items-center justify-between gap-2 px-3 py-2.5">
                         <div className="flex items-center gap-2">
                             <CardTitle className="text-sm font-semibold">
                                 Tindakan Keperawatan Mandiri &amp; Diagnosa Keperawatan
                             </CardTitle>
                             <Badge
                                 variant="outline"
-                                className="rounded-md border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700"
+                                className="rounded-md px-2 py-0.5 text-[11px] font-medium text-emerald-700"
                             >
                                 {tindakanDiagnosa.daftarDiagnosa.length} Diagnosa
                             </Badge>
@@ -1638,8 +1459,15 @@ export default function AssesmentKeperawatanTab({
                     </CardHeader>
 
                     {tindakanDiagnosa.isOpen && (
-                        <CardContent className="grid grid-cols-1 gap-3 p-2 lg:grid-cols-2">
-                            <div className="space-y-2.5 ">
+                        <CardContent className="grid grid-cols-1 gap-3 p-3 lg:grid-cols-2">
+                            <div className="space-y-2.5 rounded-lg border p-3">
+                                <div className="flex items-center justify-between gap-2">
+                                    <span className="font-semibold text-foreground">Tindakan Keperawatan Mandiri</span>
+                                    <span className="text-[11px] text-muted-foreground">
+                                        Rencana tindakan mandiri perawat dan catatan masalah
+                                    </span>
+                                </div>
+
                                 <div className="space-y-1">
                                     <Label htmlFor="uraian-tindakan" className="text-xs font-medium">
                                         Uraian Tindakan Keperawatan Mandiri
@@ -1650,7 +1478,7 @@ export default function AssesmentKeperawatanTab({
                                         onChange={(e) =>
                                             setTindakanDiagnosa((prev) => ({ ...prev, uraianTindakan: e.target.value }))
                                         }
-                                        className="min-h-20 bg-background text-xs"
+                                        className="min-h-20 text-xs"
                                     />
                                 </div>
 
@@ -1665,14 +1493,17 @@ export default function AssesmentKeperawatanTab({
                                             setTindakanDiagnosa((prev) => ({ ...prev, catatanMasalah: e.target.value }))
                                         }
                                         placeholder="Catatan tambahan masalah keperawatan..."
-                                        className="h-8 bg-background text-xs"
+                                        className="h-8 text-xs"
                                     />
                                 </div>
                             </div>
 
-                            <div className="space-y-2.5 ">
+                            <div className="space-y-2.5 rounded-lg border p-3">
                                 <div className="flex items-center justify-between gap-2">
                                     <span className="font-semibold text-foreground">Diagnosa Keperawatan</span>
+                                    <span className="text-[11px] text-muted-foreground">
+                                        Pencarian master diagnosa keperawatan (SDKI)
+                                    </span>
                                 </div>
 
                                 <div className="flex flex-wrap items-end gap-2">
@@ -1686,7 +1517,7 @@ export default function AssesmentKeperawatanTab({
                                             onChange={(e) =>
                                                 setTindakanDiagnosa((prev) => ({ ...prev, kodeInput: e.target.value }))
                                             }
-                                            className="h-8 bg-background text-xs"
+                                            className="h-8 text-xs"
                                         />
                                     </div>
                                     <div className="min-w-44 flex-1 space-y-1">
@@ -1703,7 +1534,7 @@ export default function AssesmentKeperawatanTab({
                                                 }))
                                             }
                                             placeholder="Ketik nama atau kode diagnosa..."
-                                            className="h-8 bg-background text-xs"
+                                            className="h-8 text-xs"
                                         />
                                     </div>
                                     <Button
@@ -1711,49 +1542,47 @@ export default function AssesmentKeperawatanTab({
                                         variant="outline"
                                         size="xs"
                                         onClick={handleTambahDiagnosa}
-                                        className="h-8 border-emerald-200/80 bg-emerald-50/70 px-2.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100/70"
+                                        className="h-8 px-2.5 text-xs font-medium text-emerald-700"
                                     >
                                         + Tambah
                                     </Button>
                                 </div>
 
-                                <div className="overflow-hidden rounded-md border border-emerald-200/70 bg-background">
-                                    <Table>
-                                        <TableHeader className="bg-emerald-50/60">
-                                            <TableRow className="hover:bg-transparent">
-                                                <TableHead className="h-8 px-3 text-xs font-semibold text-emerald-800">
-                                                    Kode
-                                                </TableHead>
-                                                <TableHead className="h-8 px-3 text-xs font-semibold text-emerald-800">
-                                                    Diagnosis
-                                                </TableHead>
-                                            </TableRow>
-                                        </TableHeader>
-                                        <TableBody>
-                                            {tindakanDiagnosa.daftarDiagnosa.length > 0 ? (
-                                                tindakanDiagnosa.daftarDiagnosa.map((item) => (
-                                                    <TableRow key={item.id}>
-                                                        <TableCell className="px-3 py-2 font-mono text-xs">
-                                                            {item.kode}
-                                                        </TableCell>
-                                                        <TableCell className="px-3 py-2 text-xs">
-                                                            {item.diagnosis}
-                                                        </TableCell>
-                                                    </TableRow>
-                                                ))
-                                            ) : (
-                                                <TableRow className="hover:bg-transparent">
-                                                    <TableCell
-                                                        colSpan={2}
-                                                        className="py-5 text-center text-xs text-muted-foreground"
-                                                    >
-                                                        Belum ada diagnosa keperawatan yang dipilih
+                                <Table>
+                                    <TableHeader>
+                                        <TableRow className="hover:bg-transparent">
+                                            <TableHead className="h-8 px-3 text-xs font-semibold text-foreground">
+                                                Kode
+                                            </TableHead>
+                                            <TableHead className="h-8 px-3 text-xs font-semibold text-foreground">
+                                                Diagnosis
+                                            </TableHead>
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {tindakanDiagnosa.daftarDiagnosa.length > 0 ? (
+                                            tindakanDiagnosa.daftarDiagnosa.map((item) => (
+                                                <TableRow key={item.id}>
+                                                    <TableCell className="px-3 py-2 font-mono text-xs">
+                                                        {item.kode}
+                                                    </TableCell>
+                                                    <TableCell className="px-3 py-2 text-xs">
+                                                        {item.diagnosis}
                                                     </TableCell>
                                                 </TableRow>
-                                            )}
-                                        </TableBody>
-                                    </Table>
-                                </div>
+                                            ))
+                                        ) : (
+                                            <TableRow className="hover:bg-transparent">
+                                                <TableCell
+                                                    colSpan={2}
+                                                    className="py-5 text-center text-xs text-muted-foreground"
+                                                >
+                                                    Belum ada diagnosa keperawatan yang dipilih
+                                                </TableCell>
+                                            </TableRow>
+                                        )}
+                                    </TableBody>
+                                </Table>
                             </div>
                         </CardContent>
                     )}
@@ -1766,8 +1595,8 @@ export default function AssesmentKeperawatanTab({
                 root={scrollRoot}
                 onIntersectionChange={handleSectionIntersection}
             >
-                <Card className="gap-0 overflow-hidden bg-muted/30 py-0 shadow-none">
-                    <CardHeader className="flex flex-row items-center justify-between gap-2 px-2 py-2">
+                <Card className="gap-0 py-0 shadow-none">
+                    <CardHeader className="flex flex-row items-center justify-between gap-2 px-3 py-2.5">
                         <div className="flex flex-wrap items-center gap-2">
                             <Brain className="size-4 shrink-0 text-muted-foreground" />
                             <CardTitle className="text-sm font-semibold">
@@ -1775,7 +1604,7 @@ export default function AssesmentKeperawatanTab({
                             </CardTitle>
                             <Badge
                                 variant="outline"
-                                className="rounded-md border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700"
+                                className="rounded-md px-2 py-0.5 text-[11px] font-medium text-emerald-700"
                             >
                                 Emosi: {psikososial.emosi} · Ekonomi: {psikososial.statusEkonomi}
                             </Badge>
@@ -1796,8 +1625,15 @@ export default function AssesmentKeperawatanTab({
                     </CardHeader>
 
                     {psikososial.isOpen && (
-                        <CardContent className="grid grid-cols-1 gap-3 p-2 lg:grid-cols-2">
-                            <div className="space-y-3 ">
+                        <CardContent className="grid grid-cols-1 gap-3 p-3 lg:grid-cols-2">
+                            <div className="space-y-3 rounded-lg border p-3">
+                                <div className="flex items-center justify-between gap-2">
+                                    <span className="font-semibold text-foreground">Asesmen Psikologis</span>
+                                    <span className="text-[11px] text-muted-foreground">
+                                        Kondisi emosional dan risiko perilaku pasien
+                                    </span>
+                                </div>
+
                                 <div className="space-y-1.5">
                                     <span className="block text-xs font-medium">Status Emosional Saat Ini</span>
                                     <Tabs
@@ -1808,15 +1644,12 @@ export default function AssesmentKeperawatanTab({
                                                 emosi: v as PsikososialState['emosi'],
                                             }))
                                         }
+                                        className="shrink-0"
                                     >
-                                        <TabsList className="grid h-8 w-full grid-cols-5 border border-emerald-200/70 bg-emerald-50/40 p-1">
+                                        <TabsList variant="line">
                                             {(['Tenang', 'Cemas', 'Takut', 'Marah', 'Sedih'] as const).map((emosi) => (
-                                                <TabsTrigger
-                                                    key={emosi}
-                                                    value={emosi}
-                                                    className="h-6 cursor-pointer px-2 text-xs"
-                                                >
-                                                    {emosi}
+                                                <TabsTrigger key={emosi} value={emosi}>
+                                                    <span className="text-xs tracking-tight">{emosi}</span>
                                                 </TabsTrigger>
                                             ))}
                                         </TabsList>
@@ -1860,7 +1693,7 @@ export default function AssesmentKeperawatanTab({
                                 </div>
                             </div>
 
-                            <div className="space-y-3">
+                            <div className="space-y-3 rounded-lg border p-3">
                                 <div className="flex items-center justify-between gap-2">
                                     <span className="font-semibold text-foreground">
                                         Status Psikososial dan Ekonomi
@@ -1897,15 +1730,12 @@ export default function AssesmentKeperawatanTab({
                                                 tempatTinggal: v as PsikososialState['tempatTinggal'],
                                             }))
                                         }
+                                        className="shrink-0"
                                     >
-                                        <TabsList className="h-8 border border-emerald-200/70 bg-emerald-50/40 p-1">
+                                        <TabsList variant="line">
                                             {(['Sendiri', 'Keluarga', 'Lainnya'] as const).map((tempat) => (
-                                                <TabsTrigger
-                                                    key={tempat}
-                                                    value={tempat}
-                                                    className="h-6 cursor-pointer px-2.5 text-xs"
-                                                >
-                                                    {tempat}
+                                                <TabsTrigger key={tempat} value={tempat}>
+                                                    <span className="text-xs tracking-tight">{tempat}</span>
                                                 </TabsTrigger>
                                             ))}
                                         </TabsList>
@@ -1972,15 +1802,12 @@ export default function AssesmentKeperawatanTab({
                                                 statusEkonomi: v as PsikososialState['statusEkonomi'],
                                             }))
                                         }
+                                        className="shrink-0"
                                     >
-                                        <TabsList className="grid h-8 w-full grid-cols-3 border border-emerald-200/70 bg-emerald-50/40 p-1">
+                                        <TabsList variant="line">
                                             {(['Baik', 'Cukup', 'Kurang'] as const).map((ekonomi) => (
-                                                <TabsTrigger
-                                                    key={ekonomi}
-                                                    value={ekonomi}
-                                                    className="h-6 cursor-pointer px-2.5 text-xs"
-                                                >
-                                                    {ekonomi}
+                                                <TabsTrigger key={ekonomi} value={ekonomi}>
+                                                    <span className="text-xs tracking-tight">{ekonomi}</span>
                                                 </TabsTrigger>
                                             ))}
                                         </TabsList>
@@ -2034,8 +1861,8 @@ export default function AssesmentKeperawatanTab({
                 root={scrollRoot}
                 onIntersectionChange={handleSectionIntersection}
             >
-                <Card className="gap-0 overflow-hidden bg-muted/30 py-0 shadow-none">
-                    <CardHeader className="flex flex-row items-center justify-between gap-2 px-2 py-2">
+                <Card className="gap-0 py-0 shadow-none">
+                    <CardHeader className="flex flex-row items-center justify-between gap-2 px-3 py-2.5">
                         <div className="flex flex-wrap items-center gap-2">
                             <HeartHandshake className="size-4 shrink-0 text-muted-foreground" />
                             <CardTitle className="text-sm font-semibold">
@@ -2043,7 +1870,7 @@ export default function AssesmentKeperawatanTab({
                             </CardTitle>
                             <Badge
                                 variant="outline"
-                                className="rounded-md border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700"
+                                className="rounded-md px-2 py-0.5 text-[11px] font-medium text-emerald-700"
                             >
                                 Sholat: {spiritual.posisiSholat} · {spiritual.thoharohBerwudhu ? 'Berwudhu' : 'Tayamum'}
                             </Badge>
@@ -2064,10 +1891,13 @@ export default function AssesmentKeperawatanTab({
                     </CardHeader>
 
                     {spiritual.isOpen && (
-                        <CardContent className="grid grid-cols-1 gap-3 p-2 lg:grid-cols-2">
-                            <div className="space-y-3">
+                        <CardContent className="grid grid-cols-1 gap-3 p-3 lg:grid-cols-2">
+                            <div className="space-y-3 rounded-lg border p-3">
                                 <div className="flex items-center justify-between gap-2">
                                     <span className="font-semibold text-foreground">Pengkajian Spiritual</span>
+                                    <span className="text-[11px] text-muted-foreground">
+                                        Kemampuan ibadah dan diagnosis kebutuhan spiritual
+                                    </span>
                                 </div>
 
                                 <div className="space-y-2">
@@ -2124,15 +1954,12 @@ export default function AssesmentKeperawatanTab({
                                                 posisiSholat: v as SpiritualState['posisiSholat'],
                                             }))
                                         }
+                                        className="shrink-0"
                                     >
-                                        <TabsList className="grid h-8 w-full grid-cols-3 border border-emerald-200/70 bg-emerald-50/40 p-1">
+                                        <TabsList variant="line">
                                             {(['Berdiri', 'Duduk', 'Berbaring'] as const).map((posisi) => (
-                                                <TabsTrigger
-                                                    key={posisi}
-                                                    value={posisi}
-                                                    className="h-6 cursor-pointer px-2.5 text-xs"
-                                                >
-                                                    {posisi}
+                                                <TabsTrigger key={posisi} value={posisi}>
+                                                    <span className="text-xs tracking-tight">{posisi}</span>
                                                 </TabsTrigger>
                                             ))}
                                         </TabsList>
@@ -2142,7 +1969,6 @@ export default function AssesmentKeperawatanTab({
                                 <div className="space-y-1.5">
                                     <span className="block text-xs font-medium">Diagnosis Spiritual</span>
                                     <Tabs
-                                        orientation="vertical"
                                         value={spiritual.diagnosisSpiritual}
                                         onValueChange={(v) =>
                                             setSpiritual((prev) => ({
@@ -2150,17 +1976,14 @@ export default function AssesmentKeperawatanTab({
                                                 diagnosisSpiritual: v as SpiritualState['diagnosisSpiritual'],
                                             }))
                                         }
+                                        className="shrink-0"
                                     >
-                                        <TabsList className="w-full border border-emerald-200/70 bg-emerald-50/40 p-1">
+                                        <TabsList variant="line">
                                             {(
                                                 ['Bisa Melakukan Ibadah Standar', 'Perlu Bimbingan', 'Lainnya'] as const
                                             ).map((diag) => (
-                                                <TabsTrigger
-                                                    key={diag}
-                                                    value={diag}
-                                                    className="h-7 cursor-pointer px-2.5 text-xs data-active:bg-primary data-active:text-white"
-                                                >
-                                                    {diag}
+                                                <TabsTrigger key={diag} value={diag}>
+                                                    <span className="text-xs tracking-tight">{diag}</span>
                                                 </TabsTrigger>
                                             ))}
                                         </TabsList>
@@ -2168,7 +1991,7 @@ export default function AssesmentKeperawatanTab({
                                 </div>
                             </div>
 
-                            <div className="space-y-2.5">
+                            <div className="space-y-2.5 rounded-lg border p-3">
                                 <div className="flex items-center justify-between gap-2">
                                     <span className="font-semibold text-foreground">Asesmen Spiritual Tambahan</span>
                                     <span className="text-[11px] text-muted-foreground">
@@ -2217,8 +2040,8 @@ export default function AssesmentKeperawatanTab({
                 root={scrollRoot}
                 onIntersectionChange={handleSectionIntersection}
             >
-                <Card className="gap-0 overflow-hidden bg-muted/30 py-0 shadow-none">
-                    <CardHeader className="flex flex-row items-start justify-between gap-2 px-2 py-2">
+                <Card className="gap-0 py-0 shadow-none">
+                    <CardHeader className="flex flex-row items-start justify-between gap-2 px-3 py-2.5">
                         <div className="flex items-start gap-2.5">
                             <Sparkles className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                             <div className="space-y-0.5">
@@ -2230,14 +2053,14 @@ export default function AssesmentKeperawatanTab({
 
                         <Badge
                             variant="outline"
-                            className="shrink-0 rounded-md border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700"
+                            className="shrink-0 rounded-md px-2.5 py-0.5 text-[11px] font-medium text-emerald-700"
                         >
                             Primary Survey
                         </Badge>
                     </CardHeader>
 
-                    <CardContent className="space-y-3 p-2">
-                        <div className="space-y-1.5 3">
+                    <CardContent className="space-y-3 p-3">
+                        <div className="space-y-1.5">
                             <span className="block font-semibold text-foreground">
                                 Akses Formulir Sub-Asesmen Spesialis
                             </span>
@@ -2263,8 +2086,8 @@ export default function AssesmentKeperawatanTab({
                                                 }))
                                             }
                                             className={cn(
-                                                'h-8 justify-center gap-1.5 bg-background text-xs font-medium',
-                                                active && 'border-emerald-500 bg-emerald-50/70 text-emerald-800',
+                                                'h-8 justify-center gap-1.5 text-xs font-medium',
+                                                active && 'border-emerald-600 font-semibold text-emerald-700',
                                             )}
                                         >
                                             <Icon className="size-3.5 text-emerald-700" />
@@ -2291,7 +2114,7 @@ export default function AssesmentKeperawatanTab({
                                     setRisikoJatuh((prev) => ({ ...prev, langkahPencegahan: e.target.value }))
                                 }
                                 placeholder="Otomatis terisi saat risiko jatuh dipilih atau tulis manual langkah pencegahan..."
-                                className="min-h-16 bg-background text-xs"
+                                className="min-h-16 text-xs"
                             />
                         </div>
 
@@ -2307,7 +2130,7 @@ export default function AssesmentKeperawatanTab({
                                     type="button"
                                     variant="outline"
                                     size="xs"
-                                    className="h-7 bg-background px-3 text-xs font-medium"
+                                    className="h-7 px-3 text-xs font-medium"
                                 >
                                     Batal / Tutup
                                 </Button>
@@ -2315,7 +2138,7 @@ export default function AssesmentKeperawatanTab({
                                     type="button"
                                     size="xs"
                                     onClick={handleSimpanAsesmen}
-                                    className="h-7 gap-1.5 bg-primary px-3 text-xs font-medium text-white hover:bg-emerald-800"
+                                    className="h-7 gap-1.5 bg-emerald-700 px-3 text-xs font-medium text-white hover:bg-emerald-800"
                                 >
                                     <Save className="size-3.5" />
                                     Simpan Asesmen
