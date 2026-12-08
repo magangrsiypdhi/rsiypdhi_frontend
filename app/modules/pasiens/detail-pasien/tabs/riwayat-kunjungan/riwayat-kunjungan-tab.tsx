@@ -39,7 +39,7 @@ export function RiwayatKunjunganTab() {
     const data = onlyMine ? visits.filter((v) => v.isMyDoctor) : visits
 
     return (
-        <Card className="flex h-full flex-col gap-0 overflow-hidden py-0 shadow-none">
+        <Card className="flex h-full flex-col gap-0 overflow-hidden py-0 shadow-none border">
             {/* Header */}
             <CardHeader className="flex shrink-0 flex-row items-center justify-between gap-2 px-3 py-2">
                 <CardTitle className="flex items-center gap-1.5 text-sm font-medium">
@@ -114,7 +114,7 @@ export function RiwayatKunjunganTab() {
                                                 </Badge>
                                             </div>
 
-                                            <CollapsibleContent className="mt-3 rounded-md bg-[#f7f7f7] px-4 text-xs leading-relaxed text-foreground">
+                                            <CollapsibleContent className="mt-3 rounded-2xl bg-[#f7f7f7] px-4 text-xs leading-relaxed text-foreground border">
                                                 <div className="divide-y divide-border">
                                                     {/* Tombol + Icon Dokumen untuk membuka Dialog */}
                                                     {v.type === 'RI' && (

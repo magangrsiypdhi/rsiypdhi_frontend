@@ -43,12 +43,12 @@ function RekamMedisLayout() {
             <RekamMedisLeftside searchParams={searchParams} setSearchParams={setSearchParams} />
 
             {/* Main Content */}
-            <Card className="min-h-0 overflow-hidden py-0 shadow-none">
+            <Card className="min-h-0 overflow-hidden py-0 shadow-none ring-0">
                 {activeTab === 'riwayat-kunjungan' ? (
                     <RenderContentFromTab tab={activeTab} />
                 ) : (
                     <ScrollArea className="h-full">
-                        <div className="p-2">
+                        <div className="p-px">
                             <RenderContentFromTab tab={activeTab} />
                         </div>
                     </ScrollArea>

@@ -44,9 +44,9 @@ function RekamMedisLayout() {
             <SuratLeftSide searchParams={searchParams} setSearchParams={setSearchParams} />
 
             {/* Main Content */}
-            <Card className="min-h-0 overflow-hidden py-0 shadow-none">
+            <Card className="min-h-0 overflow-hidden py-0 shadow-none ring-0">
                 <ScrollArea className="h-full">
-                    <div className="p-2">
+                    <div className="p-px">
                         {TabComponents[activeTab as string]
                             ? TabComponents[activeTab as string]
                             : TabComponents['not-found']}

@@ -78,14 +78,14 @@ export default function SuratPerintahMondokTab() {
     return (
         <div className="flex w-full flex-col gap-3 text-xs">
             {/* HEADER FULL-WIDTH: KETERANGAN PASIEN */}
-            <Card className="w-full gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
-                <CardHeader className="flex flex-row items-center gap-2.5 px-2 py-2">
+            <Card className="w-full gap-0 py-0 shadow-none">
+                <CardHeader className="flex flex-row items-center gap-2.5 px-3 py-2.5">
                     <UserSquare2 className="size-4 shrink-0 text-muted-foreground" />
                     <CardTitle className="text-sm font-semibold">Keterangan Pasien</CardTitle>
                 </CardHeader>
 
-                <CardContent className="p-2">
-                    <div className="grid grid-cols-1 gap-2.5 rounded-lg border bg-muted/30 p-3 leading-relaxed sm:grid-cols-2 lg:grid-cols-4">
+                <CardContent className="p-3">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                         <div className="space-y-1">
                             <Label htmlFor="mondok-kp-nama-rm" className="text-xs font-medium text-foreground">
                                 Nama/ No. RM :
@@ -95,7 +95,7 @@ export default function SuratPerintahMondokTab() {
                                 type="text"
                                 value={keteranganPasien.namaNoRm}
                                 onChange={(e) => setKeteranganPasien((prev) => ({ ...prev, namaNoRm: e.target.value }))}
-                                className="h-8 bg-background text-xs font-medium"
+                                className="h-8 text-xs font-medium"
                             />
                         </div>
 
@@ -110,7 +110,7 @@ export default function SuratPerintahMondokTab() {
                                 onChange={(e) =>
                                     setKeteranganPasien((prev) => ({ ...prev, noKartuBpjs: e.target.value }))
                                 }
-                                className="h-8 bg-background font-mono text-xs"
+                                className="h-8 font-mono text-xs"
                             />
                         </div>
 
@@ -125,7 +125,7 @@ export default function SuratPerintahMondokTab() {
                                 onChange={(e) =>
                                     setKeteranganPasien((prev) => ({ ...prev, statusPasien: e.target.value }))
                                 }
-                                className="h-8 bg-background text-xs"
+                                className="h-8 text-xs"
                             />
                         </div>
 
@@ -138,7 +138,7 @@ export default function SuratPerintahMondokTab() {
                                 type="text"
                                 value={keteranganPasien.noSep}
                                 onChange={(e) => setKeteranganPasien((prev) => ({ ...prev, noSep: e.target.value }))}
-                                className="h-8 bg-background font-mono text-xs"
+                                className="h-8 font-mono text-xs"
                             />
                         </div>
                     </div>
@@ -149,202 +149,189 @@ export default function SuratPerintahMondokTab() {
             <div className="grid w-full grid-cols-1 gap-3 lg:grid-cols-2">
                 {/* KOLOM KIRI: SURAT KETERANGAN MONDOK & KETERANGAN */}
                 <div className="flex min-w-0 flex-col gap-3">
-                    <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
-                        <CardHeader className="flex flex-row items-center gap-2.5 px-2 py-2">
+                    <Card className="gap-0 py-0 shadow-none">
+                        <CardHeader className="flex flex-row items-center gap-2.5 px-3 py-2.5">
                             <BedDouble className="size-4 shrink-0 text-muted-foreground" />
                             <CardTitle className="text-sm font-semibold">Surat Keterangan Mondok</CardTitle>
                         </CardHeader>
 
-                        <CardContent className="p-2">
-                            <div className="space-y-2.5 rounded-lg border bg-muted/30 p-3 leading-relaxed">
-                                <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[115px_1fr]">
-                                    <Label htmlFor="mondok-dpjp" className="text-xs font-medium text-foreground">
-                                        DPJP :
-                                    </Label>
+                        <CardContent className="space-y-2.5 p-3">
+                            <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[115px_1fr]">
+                                <Label htmlFor="mondok-dpjp" className="text-xs font-medium text-foreground">
+                                    DPJP :
+                                </Label>
+                                <Select
+                                    value={mondok.dpjp}
+                                    onValueChange={(val) =>
+                                        setMondok((prev) => ({ ...prev, dpjp: (val as string) ?? '' }))
+                                    }
+                                >
+                                    <SelectTrigger id="mondok-dpjp" className="h-8 text-xs">
+                                        <SelectValue placeholder="Pilih DPJP" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {dokterOptions.map((dokter) => (
+                                            <SelectItem key={dokter} value={dokter} className="text-xs">
+                                                {dokter}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+
+                            <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[115px_1fr]">
+                                <Label htmlFor="mondok-kelas" className="text-xs font-medium text-foreground">
+                                    Kelas :
+                                </Label>
+                                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                     <Select
-                                        value={mondok.dpjp}
+                                        value={mondok.kelas}
                                         onValueChange={(val) =>
-                                            setMondok((prev) => ({ ...prev, dpjp: (val as string) ?? '' }))
+                                            setMondok((prev) => ({ ...prev, kelas: (val as string) ?? '' }))
                                         }
                                     >
-                                        <SelectTrigger id="mondok-dpjp" className="h-8 bg-background text-xs">
-                                            <SelectValue placeholder="Pilih DPJP" />
+                                        <SelectTrigger id="mondok-kelas" className="h-8 text-xs">
+                                            <SelectValue placeholder="Pilih kelas" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            {dokterOptions.map((dokter) => (
-                                                <SelectItem key={dokter} value={dokter} className="text-xs">
-                                                    {dokter}
+                                            {KELAS_OPTIONS.map((kelas) => (
+                                                <SelectItem key={kelas} value={kelas} className="text-xs">
+                                                    {kelas}
                                                 </SelectItem>
                                             ))}
                                         </SelectContent>
                                     </Select>
-                                </div>
 
-                                <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[115px_1fr]">
-                                    <Label htmlFor="mondok-kelas" className="text-xs font-medium text-foreground">
-                                        Kelas :
-                                    </Label>
-                                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                    <div className="flex items-center gap-2">
+                                        <Label
+                                            htmlFor="mondok-ruang"
+                                            className="shrink-0 text-xs font-medium text-foreground"
+                                        >
+                                            Ruang :
+                                        </Label>
                                         <Select
-                                            value={mondok.kelas}
+                                            value={mondok.ruang}
                                             onValueChange={(val) =>
-                                                setMondok((prev) => ({ ...prev, kelas: (val as string) ?? '' }))
+                                                setMondok((prev) => ({ ...prev, ruang: (val as string) ?? '' }))
                                             }
                                         >
-                                            <SelectTrigger id="mondok-kelas" className="h-8 bg-background text-xs">
-                                                <SelectValue placeholder="Pilih kelas" />
+                                            <SelectTrigger id="mondok-ruang" className="h-8 text-xs">
+                                                <SelectValue placeholder="Pilih ruang" />
                                             </SelectTrigger>
                                             <SelectContent>
-                                                {KELAS_OPTIONS.map((kelas) => (
-                                                    <SelectItem key={kelas} value={kelas} className="text-xs">
-                                                        {kelas}
+                                                {RUANG_OPTIONS.map((ruang) => (
+                                                    <SelectItem key={ruang} value={ruang} className="text-xs">
+                                                        {ruang}
                                                     </SelectItem>
                                                 ))}
                                             </SelectContent>
                                         </Select>
-
-                                        <div className="flex items-center gap-2">
-                                            <Label
-                                                htmlFor="mondok-ruang"
-                                                className="shrink-0 text-xs font-medium text-foreground"
-                                            >
-                                                Ruang :
-                                            </Label>
-                                            <Select
-                                                value={mondok.ruang}
-                                                onValueChange={(val) =>
-                                                    setMondok((prev) => ({ ...prev, ruang: (val as string) ?? '' }))
-                                                }
-                                            >
-                                                <SelectTrigger id="mondok-ruang" className="h-8 bg-background text-xs">
-                                                    <SelectValue placeholder="Pilih ruang" />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    {RUANG_OPTIONS.map((ruang) => (
-                                                        <SelectItem key={ruang} value={ruang} className="text-xs">
-                                                            {ruang}
-                                                        </SelectItem>
-                                                    ))}
-                                                </SelectContent>
-                                            </Select>
-                                        </div>
                                     </div>
                                 </div>
+                            </div>
 
-                                <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[115px_1fr]">
-                                    <Label
-                                        htmlFor="mondok-asal-rujukan"
-                                        className="text-xs font-medium text-foreground"
-                                    >
-                                        Asal Rujukan :
-                                    </Label>
-                                    <Input
-                                        id="mondok-asal-rujukan"
-                                        type="text"
-                                        value={mondok.asalRujukan}
-                                        onChange={(e) =>
-                                            setMondok((prev) => ({ ...prev, asalRujukan: e.target.value }))
-                                        }
-                                        placeholder="Masukkan asal rujukan..."
-                                        className="h-8 bg-background text-xs"
-                                    />
-                                </div>
+                            <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[115px_1fr]">
+                                <Label htmlFor="mondok-asal-rujukan" className="text-xs font-medium text-foreground">
+                                    Asal Rujukan :
+                                </Label>
+                                <Input
+                                    id="mondok-asal-rujukan"
+                                    type="text"
+                                    value={mondok.asalRujukan}
+                                    onChange={(e) => setMondok((prev) => ({ ...prev, asalRujukan: e.target.value }))}
+                                    placeholder="Masukkan asal rujukan..."
+                                    className="h-8 text-xs"
+                                />
                             </div>
                         </CardContent>
                     </Card>
 
-                    <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
-                        <CardHeader className="flex flex-row items-center gap-2.5 px-2 py-2">
+                    <Card className="gap-0 py-0 shadow-none">
+                        <CardHeader className="flex flex-row items-center gap-2.5 px-3 py-2.5">
                             <ClipboardList className="size-4 shrink-0 text-muted-foreground" />
                             <CardTitle className="text-sm font-semibold">Keterangan</CardTitle>
                         </CardHeader>
 
-                        <CardContent className="space-y-2.5 p-2">
-                            <div className="space-y-2.5 rounded-lg border bg-muted/30 p-3 leading-relaxed">
-                                <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-[115px_1fr]">
-                                    <Label
-                                        htmlFor="mondok-ket-diagnosa"
-                                        className="pt-1.5 text-xs font-medium text-foreground"
-                                    >
-                                        Diagnosa :
-                                    </Label>
-                                    <Textarea
-                                        id="mondok-ket-diagnosa"
-                                        value={keterangan.diagnosa}
-                                        onChange={(e) =>
-                                            setKeterangan((prev) => ({ ...prev, diagnosa: e.target.value }))
-                                        }
-                                        className="min-h-16 bg-background text-xs"
-                                    />
-                                </div>
+                        <CardContent className="space-y-2.5 p-3">
+                            <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-[115px_1fr]">
+                                <Label
+                                    htmlFor="mondok-ket-diagnosa"
+                                    className="pt-1.5 text-xs font-medium text-foreground"
+                                >
+                                    Diagnosa :
+                                </Label>
+                                <Textarea
+                                    id="mondok-ket-diagnosa"
+                                    value={keterangan.diagnosa}
+                                    onChange={(e) => setKeterangan((prev) => ({ ...prev, diagnosa: e.target.value }))}
+                                    className="min-h-16 text-xs"
+                                />
+                            </div>
 
-                                <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-[115px_1fr]">
-                                    <Label
-                                        htmlFor="mondok-ket-kondisi"
-                                        className="pt-1.5 text-xs font-medium text-foreground"
-                                    >
-                                        Kondisi Pasien :
-                                    </Label>
-                                    <Textarea
-                                        id="mondok-ket-kondisi"
-                                        value={keterangan.kondisiPasien}
-                                        onChange={(e) =>
-                                            setKeterangan((prev) => ({ ...prev, kondisiPasien: e.target.value }))
-                                        }
-                                        className="min-h-16 bg-background text-xs"
-                                    />
-                                </div>
+                            <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-[115px_1fr]">
+                                <Label
+                                    htmlFor="mondok-ket-kondisi"
+                                    className="pt-1.5 text-xs font-medium text-foreground"
+                                >
+                                    Kondisi Pasien :
+                                </Label>
+                                <Textarea
+                                    id="mondok-ket-kondisi"
+                                    value={keterangan.kondisiPasien}
+                                    onChange={(e) =>
+                                        setKeterangan((prev) => ({ ...prev, kondisiPasien: e.target.value }))
+                                    }
+                                    className="min-h-16 text-xs"
+                                />
+                            </div>
 
-                                <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-[115px_1fr]">
-                                    <Label
-                                        htmlFor="mondok-ket-indikasi"
-                                        className="pt-1.5 text-xs font-medium text-foreground"
-                                    >
-                                        Indikasi Mondok :
-                                    </Label>
-                                    <Textarea
-                                        id="mondok-ket-indikasi"
-                                        value={keterangan.indikasiMondok}
-                                        onChange={(e) =>
-                                            setKeterangan((prev) => ({ ...prev, indikasiMondok: e.target.value }))
-                                        }
-                                        className="min-h-16 bg-background text-xs"
-                                    />
-                                </div>
+                            <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-[115px_1fr]">
+                                <Label
+                                    htmlFor="mondok-ket-indikasi"
+                                    className="pt-1.5 text-xs font-medium text-foreground"
+                                >
+                                    Indikasi Mondok :
+                                </Label>
+                                <Textarea
+                                    id="mondok-ket-indikasi"
+                                    value={keterangan.indikasiMondok}
+                                    onChange={(e) =>
+                                        setKeterangan((prev) => ({ ...prev, indikasiMondok: e.target.value }))
+                                    }
+                                    className="min-h-16 text-xs"
+                                />
+                            </div>
 
-                                <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-[115px_1fr]">
-                                    <Label
-                                        htmlFor="mondok-ket-kronologi"
-                                        className="pt-1.5 text-xs font-medium text-foreground"
-                                    >
-                                        Kronologi KLL :
-                                    </Label>
-                                    <Textarea
-                                        id="mondok-ket-kronologi"
-                                        value={keterangan.kronologiKll}
-                                        onChange={(e) =>
-                                            setKeterangan((prev) => ({ ...prev, kronologiKll: e.target.value }))
-                                        }
-                                        className="min-h-16 bg-background text-xs"
-                                    />
-                                </div>
+                            <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-[115px_1fr]">
+                                <Label
+                                    htmlFor="mondok-ket-kronologi"
+                                    className="pt-1.5 text-xs font-medium text-foreground"
+                                >
+                                    Kronologi KLL :
+                                </Label>
+                                <Textarea
+                                    id="mondok-ket-kronologi"
+                                    value={keterangan.kronologiKll}
+                                    onChange={(e) =>
+                                        setKeterangan((prev) => ({ ...prev, kronologiKll: e.target.value }))
+                                    }
+                                    className="min-h-16 text-xs"
+                                />
+                            </div>
 
-                                <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-[115px_1fr]">
-                                    <Label
-                                        htmlFor="mondok-ket-obyektif"
-                                        className="pt-1.5 text-xs font-medium text-foreground"
-                                    >
-                                        Obyektif :
-                                    </Label>
-                                    <Textarea
-                                        id="mondok-ket-obyektif"
-                                        value={keterangan.obyektif}
-                                        onChange={(e) =>
-                                            setKeterangan((prev) => ({ ...prev, obyektif: e.target.value }))
-                                        }
-                                        className="min-h-16 bg-background text-xs"
-                                    />
-                                </div>
+                            <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-[115px_1fr]">
+                                <Label
+                                    htmlFor="mondok-ket-obyektif"
+                                    className="pt-1.5 text-xs font-medium text-foreground"
+                                >
+                                    Obyektif :
+                                </Label>
+                                <Textarea
+                                    id="mondok-ket-obyektif"
+                                    value={keterangan.obyektif}
+                                    onChange={(e) => setKeterangan((prev) => ({ ...prev, obyektif: e.target.value }))}
+                                    className="min-h-16 text-xs"
+                                />
                             </div>
                         </CardContent>
                     </Card>
@@ -352,38 +339,34 @@ export default function SuratPerintahMondokTab() {
 
                 {/* KOLOM KANAN: RINGKASAN & TOMBOL AKSI */}
                 <div className="flex min-w-0 flex-col gap-3">
-                    <Card className="flex flex-1 flex-col justify-between gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
-                        <CardContent className="flex flex-1 flex-col justify-between gap-3 p-2">
-                            <div className="min-h-44 space-y-1 rounded-lg border bg-muted/30 p-3 text-xs text-muted-foreground">
+                    <Card className="flex flex-1 flex-col justify-between gap-0 py-0 shadow-none">
+                        <CardContent className="flex flex-1 flex-col justify-between gap-4 p-3">
+                            <div className="min-h-44 space-y-1 rounded-lg border p-3 text-xs text-muted-foreground">
                                 <p className="font-medium text-foreground">
                                     Ringkasan Surat Perintah Mondok &amp; Keterangan
                                 </p>
-                                <p className="mt-1">DPJP: {mondok.dpjp || '-'}</p>
-                                <p className="mt-0.5">
+                                <p>DPJP: {mondok.dpjp || '-'}</p>
+                                <p>
                                     Kelas / Ruang: {mondok.kelas || '-'} · {mondok.ruang || '-'}
                                 </p>
-                                <p className="mt-0.5">Asal Rujukan: {mondok.asalRujukan || '-'}</p>
-                                <p className="mt-1">Diagnosa: {keterangan.diagnosa || '-'}</p>
-                                <p className="mt-0.5 whitespace-pre-line">
-                                    Kondisi Pasien: {keterangan.kondisiPasien || '-'}
-                                </p>
-                                <p className="mt-0.5 whitespace-pre-line">
+                                <p>Asal Rujukan: {mondok.asalRujukan || '-'}</p>
+                                <p>Diagnosa: {keterangan.diagnosa || '-'}</p>
+                                <p className="whitespace-pre-line">Kondisi Pasien: {keterangan.kondisiPasien || '-'}</p>
+                                <p className="whitespace-pre-line">
                                     Indikasi Mondok: {keterangan.indikasiMondok || '-'}
                                 </p>
-                                <p className="mt-0.5 whitespace-pre-line">
-                                    Kronologi KLL: {keterangan.kronologiKll || '-'}
-                                </p>
-                                <p className="mt-0.5 whitespace-pre-line">Obyektif: {keterangan.obyektif || '-'}</p>
+                                <p className="whitespace-pre-line">Kronologi KLL: {keterangan.kronologiKll || '-'}</p>
+                                <p className="whitespace-pre-line">Obyektif: {keterangan.obyektif || '-'}</p>
                             </div>
 
-                            <div className="space-y-2.5 rounded-lg border border-emerald-200/80 bg-emerald-50/40 p-3">
+                            <div className="space-y-3 border-t pt-3">
                                 <div className="grid grid-cols-2 gap-2">
                                     <Button
                                         type="button"
                                         variant="outline"
                                         size="xs"
                                         onClick={() => window.print()}
-                                        className="h-auto flex-col gap-1 bg-background py-2 text-[11px] font-medium"
+                                        className="h-auto flex-col gap-1 py-2 text-[11px] font-medium"
                                     >
                                         <Printer className="size-3.5 text-emerald-700" />
                                         <span>Cetak Surat</span>
@@ -394,7 +377,7 @@ export default function SuratPerintahMondokTab() {
                                         variant="outline"
                                         size="xs"
                                         onClick={() => window.print()}
-                                        className="h-auto flex-col gap-1 bg-background py-2 text-[11px] font-medium"
+                                        className="h-auto flex-col gap-1 py-2 text-[11px] font-medium"
                                     >
                                         <Printer className="size-3.5 text-emerald-700" />
                                         <span className="leading-tight">Cetak Surat Kontrol Rehab</span>
@@ -404,7 +387,7 @@ export default function SuratPerintahMondokTab() {
                                         type="button"
                                         variant="outline"
                                         size="xs"
-                                        className="h-auto flex-col gap-1 bg-background py-2 text-[11px] font-medium"
+                                        className="h-auto flex-col gap-1 py-2 text-[11px] font-medium"
                                     >
                                         <Trash2 className="size-3.5 text-red-600" />
                                         <span className="leading-tight">Hapus Pendaftaran</span>
@@ -414,7 +397,7 @@ export default function SuratPerintahMondokTab() {
                                         type="button"
                                         variant="outline"
                                         size="xs"
-                                        className="h-auto flex-col gap-1 bg-background py-2 text-[11px] font-medium"
+                                        className="h-auto flex-col gap-1 py-2 text-[11px] font-medium"
                                     >
                                         <FlaskConical className="size-3.5 text-emerald-700" />
                                         <span className="leading-tight">Tambahkan Pengantar Cek Lab</span>
@@ -425,7 +408,7 @@ export default function SuratPerintahMondokTab() {
                                         variant="outline"
                                         size="xs"
                                         onClick={handleRefresh}
-                                        className="col-span-2 h-auto flex-col gap-1 bg-background py-2 text-[11px] font-medium"
+                                        className="col-span-2 h-auto flex-col gap-1 py-2 text-[11px] font-medium"
                                     >
                                         <RefreshCw className="size-3.5 text-emerald-700" />
                                         <span>Refresh</span>
@@ -447,7 +430,7 @@ export default function SuratPerintahMondokTab() {
                                         type="button"
                                         variant="outline"
                                         size="xs"
-                                        className="h-8 bg-background px-4 text-xs font-medium"
+                                        className="h-8 px-4 text-xs font-medium"
                                     >
                                         Selesai
                                     </Button>
