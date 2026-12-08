@@ -15,36 +15,33 @@ import { SidebarInset, SidebarProvider, SidebarTrigger } from '~/components/ui/s
 import { getErrorOnCatch } from '~/lib/axios'
 import { requireCurrentUser, requireUserGroupIds } from '~/lib/guards'
 import type { User } from '~/lib/types'
-import { formatSegment, logFn } from '~/lib/utils'
-import type { Route } from './+types/dashboard-layout'
+import { formatSegment } from '~/lib/utils'
 
-// export async function clientLoader() {
-//     let currentUserData: User | null = null
+export async function clientLoader() {
+    let currentUserData: User | null = null
 
-//     try {
-//         currentUserData = await requireCurrentUser()
-//     } catch (err) {
-//         if (axios.isAxiosError(err)) {
-//             const errObject = getErrorOnCatch(err)
-//             if (errObject.status_code === 401) return redirect('/login')
-//         }
-//     }
+    try {
+        currentUserData = await requireCurrentUser()
+    } catch (err) {
+        if (axios.isAxiosError(err)) {
+            const errObject = getErrorOnCatch(err)
+            if (errObject.status_code === 401) return redirect('/login')
+        }
+    }
 
-//     if (currentUserData) {
-//         const { isExist } = requireUserGroupIds(currentUserData, ['dokter'])
-//         if (!isExist) throw data('unauthorized', 403)
+    if (currentUserData) {
+        const { isExist } = requireUserGroupIds(currentUserData, ['dokter'])
+        if (!isExist) throw data('unauthorized', 403)
 
-//         return { currentUserData }
-//     }
+        return { currentUserData }
+    }
 
-//     return redirect('/login')
-// }
+    return redirect('/login')
+}
 
-export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
+export default function DashboardLayout() {
     const location = useLocation()
     const locations = location.pathname.split('/').filter((path) => path !== '' && path !== 'dashboard')
-
-    // logFn()({ currentUserData: loaderData.currentUserData })
 
     return (
         <SidebarProvider>

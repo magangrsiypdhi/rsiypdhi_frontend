@@ -32,11 +32,12 @@ export type SuratLainnyaSubTabId =
     | 'surat-pengantar-spirometri'
     | 'surat-pengantar-treadmill'
 
+export type SkdpSubTabId = 'skdp' | 'skdp-offline' | 'skdp-online' | 'history-skdp-rs' | 'riwayat-sep' | 'rujukan-fktp'
+
 export type KunjunganTabId =
     | 'surat-keterangan-sakit'
     | 'surat-keterangan-sehat'
-    | 'surat-rujukan-kontrol'
-    | 'skdp'
+    | 'surat-rujukan'
     | 'surat-keterangan-emergency'
     | 'form-pesanan-pasien-prb'
     | 'surat-rujuk-internal'
@@ -45,7 +46,7 @@ export type KunjunganTabId =
     | 'lainnya'
     | 'konsultasi'
     | 'discharge-planning'
-    | 'skdp-offline'
+    | SkdpSubTabId
     | SuratLainnyaSubTabId
 
 export type KunjunganTabItem = {
@@ -70,8 +71,8 @@ export const kunjunganTabs: KunjunganTabItem[] = [
         completed: true,
     },
     {
-        id: 'surat-rujukan-kontrol',
-        label: 'Surat Rujukan & Kontrol',
+        id: 'surat-rujukan',
+        label: 'Surat Rujukan',
         icon: CalendarCheck,
         completed: false,
     },
@@ -79,6 +80,36 @@ export const kunjunganTabs: KunjunganTabItem[] = [
         id: 'skdp',
         label: 'SKDP',
         icon: CalendarPlus,
+        completed: false,
+    },
+    {
+        id: 'skdp-offline',
+        label: 'SKDP Offline',
+        icon: FileClock,
+        completed: false,
+    },
+    {
+        id: 'skdp-online',
+        label: 'SKDP Online',
+        icon: FileClock,
+        completed: false,
+    },
+    {
+        id: 'history-skdp-rs',
+        label: 'History SKDP',
+        icon: FileClock,
+        completed: false,
+    },
+    {
+        id: 'riwayat-sep',
+        label: 'Riwayat Sep',
+        icon: FileClock,
+        completed: false,
+    },
+    {
+        id: 'rujukan-fktp',
+        label: 'Rujukan FKTP',
+        icon: FileClock,
         completed: false,
     },
     {
@@ -121,12 +152,6 @@ export const kunjunganTabs: KunjunganTabItem[] = [
         id: 'discharge-planning',
         label: 'Discharge Planning',
         icon: ClipboardList,
-        completed: false,
-    },
-    {
-        id: 'skdp-offline',
-        label: 'SKDP Offline',
-        icon: FileClock,
         completed: false,
     },
     {
