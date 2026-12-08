@@ -6,24 +6,22 @@ import { cpptData } from './consts'
 
 export default function CpptTab() {
     return (
-        <Card className="gap-0 overflow-hidden py-0 shadow-none">
-            <CardHeader className="flex flex-row items-center gap-2.5 px-2 py-2">
+        <Card className="gap-0 py-0 shadow-none">
+            <CardHeader className="flex flex-row items-center gap-2.5 px-3 py-2.5">
                 <FileText className="size-4 shrink-0 text-muted-foreground" />
-                <CardTitle className="text-sm font-">Catatan Perkembangan Pasien Terintegrasi (CPPT)</CardTitle>
+                <CardTitle className="text-sm font-semibold">Catatan Perkembangan Pasien Terintegrasi (CPPT)</CardTitle>
             </CardHeader>
 
-            <CardContent className="space-y-2.5 p-2">
+            <CardContent className="space-y-3 p-3">
                 {cpptData.map((item) => (
-                    <div key={item.id} className="space-y-2 rounded-lg border bg-muted/30 p-3 text-xs leading-relaxed">
+                    <div key={item.id} className="space-y-2 rounded-lg border p-3 text-xs leading-relaxed">
                         <div className="flex items-center justify-between gap-2">
                             <div className="flex min-w-0 items-center gap-2">
                                 <Badge
-                                    variant="secondary"
+                                    variant="outline"
                                     className={cn(
                                         'h-5 shrink-0 rounded px-1.5 text-[10px] font-semibold tracking-wide',
-                                        item.role === 'DOKTER'
-                                            ? 'bg-emerald-100/90 text-emerald-700'
-                                            : 'bg-teal-100/80 text-teal-700',
+                                        item.role === 'DOKTER' ? 'text-emerald-700' : 'text-teal-700',
                                     )}
                                 >
                                     {item.role}

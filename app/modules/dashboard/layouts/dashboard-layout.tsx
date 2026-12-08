@@ -1,5 +1,6 @@
+import axios from 'axios'
 import { Fragment } from 'react'
-import { Link, Outlet, useLocation } from 'react-router'
+import { data, Link, Outlet, redirect, useLocation } from 'react-router'
 import { AppSidebar } from '~/components/shared/app-sidebar'
 import {
     Breadcrumb,
@@ -11,7 +12,10 @@ import {
 } from '~/components/ui/breadcrumb'
 import { Separator } from '~/components/ui/separator'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '~/components/ui/sidebar'
-import { formatSegment } from '~/lib/utils'
+import { getErrorOnCatch } from '~/lib/axios'
+import { requireCurrentUser, requireUserGroupIds } from '~/lib/guards'
+import type { User } from '~/lib/types'
+import { formatSegment, logFn } from '~/lib/utils'
 import type { Route } from './+types/dashboard-layout'
 
 // export async function clientLoader() {
