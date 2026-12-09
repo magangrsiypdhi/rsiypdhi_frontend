@@ -7,14 +7,13 @@ import { Label } from '~/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '~/components/ui/select'
 import { Textarea } from '~/components/ui/textarea'
 import { logFn } from '~/lib/utils'
-import { dokterOptions, poliklinikOptions } from './consts'
-import type { KeteranganPasienState, KontrolState } from './types'
+import { dokterOptions, poliklinikOptions } from '../consts'
+import type { KeteranganPasienState, KontrolState } from '../types'
 
-type KesehatanJiwaKeteranganState = {
+type AudiometriKeteranganState = {
     diagnosa: string
-    hasilPemeriksaan: string
-    keperluan: string
-    nomerSurat: string
+    terapi: string
+    alasanMasihDirawat: string
 }
 
 const initialKeteranganPasien: KeteranganPasienState = {
@@ -28,20 +27,19 @@ const initialKontrol: KontrolState = {
     poliklinik: 'KLINIK PENYAKIT DALAM',
     namaDokter: 'dr. ANDRI RAIS, SP.PD',
     tanggal: '12/07/2026',
-    jam: '09:21:03',
+    jam: '09:51:44',
 }
 
-const initialKeterangan: KesehatanJiwaKeteranganState = {
-    diagnosa: 'DMT2 uncontrolled (), HT sekunder (), OA genu S ()',
-    hasilPemeriksaan: '',
-    keperluan: '',
-    nomerSurat: '',
+const initialKeterangan: AudiometriKeteranganState = {
+    diagnosa: 'CKD st 3 (), gastritis kronis ()',
+    terapi: 'R/PRONEURON (metamizole 500mg + diazepam 2mg), Jumlah: 10\n   1x1, bila sakit tengkuk/pantat\n_______________________________',
+    alasanMasihDirawat: '1. Stabilisasi Penyakit\n2.\n3.',
 }
 
-export default function SuratKesehatanJiwaTab() {
+export default function PengantarAudiometri() {
     const [keteranganPasien, setKeteranganPasien] = useState<KeteranganPasienState>(initialKeteranganPasien)
     const [kontrol, setKontrol] = useState<KontrolState>(initialKontrol)
-    const [keterangan, setKeterangan] = useState<KesehatanJiwaKeteranganState>(initialKeterangan)
+    const [keterangan, setKeterangan] = useState<AudiometriKeteranganState>(initialKeterangan)
 
     const handleRefresh = () => {
         setKeteranganPasien(initialKeteranganPasien)
@@ -51,6 +49,8 @@ export default function SuratKesehatanJiwaTab() {
 
     const handleSimpan = () => {
         logFn()({
+            jenisSurat: 'Lainnya',
+            subJenisSurat: 'Surat Pengantar Audiometri',
             keteranganPasien,
             kontrol,
             keterangan,
@@ -70,9 +70,9 @@ export default function SuratKesehatanJiwaTab() {
                         </CardHeader>
 
                         <CardContent className="space-y-2.5 p-3">
-                            <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[125px_1fr]">
+                            <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[120px_1fr]">
                                 <Label
-                                    htmlFor="jiwa-kontrol-poliklinik"
+                                    htmlFor="audiometri-kontrol-poliklinik"
                                     className="text-xs font-medium text-foreground"
                                 >
                                     Poliklinik :
@@ -83,7 +83,7 @@ export default function SuratKesehatanJiwaTab() {
                                         setKontrol((prev) => ({ ...prev, poliklinik: val as string }))
                                     }
                                 >
-                                    <SelectTrigger id="jiwa-kontrol-poliklinik" className="h-8 text-xs">
+                                    <SelectTrigger id="audiometri-kontrol-poliklinik" className="h-8 text-xs">
                                         <SelectValue placeholder="Pilih poliklinik" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -96,8 +96,11 @@ export default function SuratKesehatanJiwaTab() {
                                 </Select>
                             </div>
 
-                            <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[125px_1fr]">
-                                <Label htmlFor="jiwa-kontrol-dokter" className="text-xs font-medium text-foreground">
+                            <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[120px_1fr]">
+                                <Label
+                                    htmlFor="audiometri-kontrol-dokter"
+                                    className="text-xs font-medium text-foreground"
+                                >
                                     Nama Dokter :
                                 </Label>
                                 <Select
@@ -106,7 +109,7 @@ export default function SuratKesehatanJiwaTab() {
                                         setKontrol((prev) => ({ ...prev, namaDokter: val as string }))
                                     }
                                 >
-                                    <SelectTrigger id="jiwa-kontrol-dokter" className="h-8 text-xs">
+                                    <SelectTrigger id="audiometri-kontrol-dokter" className="h-8 text-xs">
                                         <SelectValue placeholder="Pilih dokter" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -119,23 +122,29 @@ export default function SuratKesehatanJiwaTab() {
                                 </Select>
                             </div>
 
-                            <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[125px_1fr]">
-                                <Label htmlFor="jiwa-kontrol-tanggal" className="text-xs font-medium text-foreground">
+                            <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[120px_1fr]">
+                                <Label
+                                    htmlFor="audiometri-kontrol-tanggal"
+                                    className="text-xs font-medium text-foreground"
+                                >
                                     Tanggal :
                                 </Label>
                                 <div className="flex flex-wrap items-center gap-2">
                                     <Input
-                                        id="jiwa-kontrol-tanggal"
+                                        id="audiometri-kontrol-tanggal"
                                         type="text"
                                         value={kontrol.tanggal}
                                         onChange={(e) => setKontrol((prev) => ({ ...prev, tanggal: e.target.value }))}
                                         className="h-8 w-32 font-mono text-xs"
                                     />
-                                    <Label htmlFor="jiwa-kontrol-jam" className="text-xs font-medium text-foreground">
+                                    <Label
+                                        htmlFor="audiometri-kontrol-jam"
+                                        className="text-xs font-medium text-foreground"
+                                    >
                                         Jam :
                                     </Label>
                                     <Input
-                                        id="jiwa-kontrol-jam"
+                                        id="audiometri-kontrol-jam"
                                         type="text"
                                         value={kontrol.jam}
                                         onChange={(e) => setKontrol((prev) => ({ ...prev, jam: e.target.value }))}
@@ -161,64 +170,50 @@ export default function SuratKesehatanJiwaTab() {
                         </CardHeader>
 
                         <CardContent className="space-y-2.5 p-3">
-                            <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-[125px_1fr]">
+                            <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-[120px_1fr]">
                                 <Label
-                                    htmlFor="jiwa-ket-diagnosa"
+                                    htmlFor="audiometri-ket-diagnosa"
                                     className="pt-1.5 text-xs font-medium text-foreground"
                                 >
                                     Diagnosa :
                                 </Label>
                                 <Textarea
-                                    id="jiwa-ket-diagnosa"
+                                    id="audiometri-ket-diagnosa"
                                     value={keterangan.diagnosa}
                                     onChange={(e) => setKeterangan((prev) => ({ ...prev, diagnosa: e.target.value }))}
                                     className="min-h-16 text-xs"
                                 />
                             </div>
 
-                            <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-[125px_1fr]">
+                            <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-[120px_1fr]">
                                 <Label
-                                    htmlFor="jiwa-ket-hasil-pemeriksaan"
+                                    htmlFor="audiometri-ket-terapi"
                                     className="pt-1.5 text-xs font-medium text-foreground"
                                 >
-                                    Hasil Pemeriksaan :
+                                    Terapi :
                                 </Label>
                                 <Textarea
-                                    id="jiwa-ket-hasil-pemeriksaan"
-                                    value={keterangan.hasilPemeriksaan}
+                                    id="audiometri-ket-terapi"
+                                    value={keterangan.terapi}
+                                    onChange={(e) => setKeterangan((prev) => ({ ...prev, terapi: e.target.value }))}
+                                    className="min-h-20 font-mono text-xs"
+                                />
+                            </div>
+
+                            <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-[120px_1fr]">
+                                <Label
+                                    htmlFor="audiometri-ket-alasan-dirawat"
+                                    className="pt-1.5 text-xs font-medium text-foreground"
+                                >
+                                    Alasan Masih Dirawat :
+                                </Label>
+                                <Textarea
+                                    id="audiometri-ket-alasan-dirawat"
+                                    value={keterangan.alasanMasihDirawat}
                                     onChange={(e) =>
-                                        setKeterangan((prev) => ({ ...prev, hasilPemeriksaan: e.target.value }))
+                                        setKeterangan((prev) => ({ ...prev, alasanMasihDirawat: e.target.value }))
                                     }
-                                    className="min-h-16 text-xs"
-                                />
-                            </div>
-
-                            <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-[125px_1fr]">
-                                <Label
-                                    htmlFor="jiwa-ket-keperluan"
-                                    className="pt-1.5 text-xs font-medium text-foreground"
-                                >
-                                    Keperluan :
-                                </Label>
-                                <Textarea
-                                    id="jiwa-ket-keperluan"
-                                    value={keterangan.keperluan}
-                                    onChange={(e) => setKeterangan((prev) => ({ ...prev, keperluan: e.target.value }))}
-                                    className="min-h-16 text-xs"
-                                />
-                            </div>
-
-                            <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[125px_1fr]">
-                                <Label htmlFor="jiwa-ket-nomer-surat" className="text-xs font-medium text-foreground">
-                                    Nomer Surat :
-                                </Label>
-                                <Input
-                                    id="jiwa-ket-nomer-surat"
-                                    type="text"
-                                    value={keterangan.nomerSurat}
-                                    onChange={(e) => setKeterangan((prev) => ({ ...prev, nomerSurat: e.target.value }))}
-                                    placeholder="Masukkan nomor surat..."
-                                    className="h-8 font-mono text-xs"
+                                    className="min-h-20 text-xs"
                                 />
                             </div>
                         </CardContent>
@@ -230,16 +225,17 @@ export default function SuratKesehatanJiwaTab() {
                     <Card className="flex flex-1 flex-col justify-between gap-0 py-0 shadow-none">
                         <CardContent className="flex flex-1 flex-col justify-between gap-4 p-3">
                             <div className="min-h-44 space-y-1 rounded-lg border p-3 text-xs text-muted-foreground">
-                                <p className="font-medium text-foreground">Ringkasan Kesehatan Jiwa &amp; Keterangan</p>
+                                <p className="font-medium text-foreground">
+                                    Ringkasan Surat Pengantar Audiometri &amp; Keterangan
+                                </p>
                                 <p>
                                     {kontrol.poliklinik} · {kontrol.namaDokter} ({kontrol.tanggal} {kontrol.jam})
                                 </p>
                                 <p>Diagnosa: {keterangan.diagnosa || '-'}</p>
+                                <p className="whitespace-pre-line">Terapi: {keterangan.terapi || '-'}</p>
                                 <p className="whitespace-pre-line">
-                                    Hasil Pemeriksaan: {keterangan.hasilPemeriksaan || '-'}
+                                    Alasan Masih Dirawat: {keterangan.alasanMasihDirawat || '-'}
                                 </p>
-                                <p className="whitespace-pre-line">Keperluan: {keterangan.keperluan || '-'}</p>
-                                <p>Nomer Surat: {keterangan.nomerSurat || '-'}</p>
                             </div>
 
                             <div className="space-y-3 border-t pt-3">

@@ -5,7 +5,7 @@ import { Printer, Trash2 } from 'lucide-react'
 import { Button } from '~/components/ui/button'
 import { type DataTableFeatures } from './table-features'
 
-export type SuratSkdpItem = {
+export type SkdpItem = {
     id: string
     tanggalKontrol: string
     jamKontrol?: string
@@ -22,11 +22,11 @@ export type SuratSkdpItem = {
 }
 
 export type SuratSkdpColumnActions = {
-    onPrint?: (item: SuratSkdpItem) => void
-    onDelete?: (item: SuratSkdpItem) => void
+    onPrint?: (item: SkdpItem) => void
+    onDelete?: (item: SkdpItem) => void
 }
 
-const columnHelper = createColumnHelper<DataTableFeatures, SuratSkdpItem>()
+const columnHelper = createColumnHelper<DataTableFeatures, SkdpItem>()
 
 // Dasar semua sel: batalkan whitespace-nowrap dari TableCell,
 // dan patahkan kata panjang tanpa spasi.

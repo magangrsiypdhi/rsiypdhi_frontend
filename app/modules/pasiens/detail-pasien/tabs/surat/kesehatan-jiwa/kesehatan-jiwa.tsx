@@ -1,4 +1,4 @@
-import { CalendarClock, ClipboardList, FlaskConical, Printer, RefreshCw, Save, Trash2, UserSquare2 } from 'lucide-react'
+import { CalendarClock, ClipboardList, FlaskConical, Printer, RefreshCw, Save, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
@@ -7,21 +7,15 @@ import { Label } from '~/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '~/components/ui/select'
 import { Textarea } from '~/components/ui/textarea'
 import { logFn } from '~/lib/utils'
-import { dokterOptions, poliklinikOptions } from './consts'
-import type { KeteranganPasienState, KontrolState } from './types'
+import { dokterOptions, poliklinikOptions } from '../consts'
+import type { KeteranganPasienState, KontrolState } from '../types'
 
-type DischargePlanningKeteranganState = {
+type KesehatanJiwaKeteranganState = {
     diagnosa: string
-    terapi: string
-    plan: string
+    hasilPemeriksaan: string
+    keperluan: string
+    nomerSurat: string
 }
-
-const DIAGNOSA_CANDIDATES = [
-    'CKD st 3 (N18.3)',
-    'Gastritis kronis (K29.5)',
-    'Hipertensi esensial (I10)',
-    'Diabetes melitus tipe 2 (E11.9)',
-]
 
 const initialKeteranganPasien: KeteranganPasienState = {
     namaNoRm: 'CHOIRUL KURNIAWAN, TN/ 245074',
@@ -34,39 +28,29 @@ const initialKontrol: KontrolState = {
     poliklinik: 'KLINIK PENYAKIT DALAM',
     namaDokter: 'dr. ANDRI RAIS, SP.PD',
     tanggal: '12/07/2026',
-    jam: '09:51:44',
+    jam: '09:21:03',
 }
 
-const initialKeterangan: DischargePlanningKeteranganState = {
-    diagnosa: 'CKD st 3 (), gastritis kronis ()',
-    terapi: '',
-    plan: '',
+const initialKeterangan: KesehatanJiwaKeteranganState = {
+    diagnosa: 'DMT2 uncontrolled (), HT sekunder (), OA genu S ()',
+    hasilPemeriksaan: '',
+    keperluan: '',
+    nomerSurat: '',
 }
 
-export default function SuratDischargePlanningTab() {
+export default function KesehatanJiwa() {
     const [keteranganPasien, setKeteranganPasien] = useState<KeteranganPasienState>(initialKeteranganPasien)
     const [kontrol, setKontrol] = useState<KontrolState>(initialKontrol)
-    const [keterangan, setKeterangan] = useState<DischargePlanningKeteranganState>(initialKeterangan)
-    const [showPilihDiagnosa, setShowPilihDiagnosa] = useState(false)
-
-    const handlePilihDiagnosa = (item: string) => {
-        setKeterangan((prev) => ({
-            ...prev,
-            diagnosa: prev.diagnosa.trim() ? `${prev.diagnosa.trim()}, ${item}` : item,
-        }))
-        setShowPilihDiagnosa(false)
-    }
+    const [keterangan, setKeterangan] = useState<KesehatanJiwaKeteranganState>(initialKeterangan)
 
     const handleRefresh = () => {
         setKeteranganPasien(initialKeteranganPasien)
         setKontrol(initialKontrol)
         setKeterangan(initialKeterangan)
-        setShowPilihDiagnosa(false)
     }
 
     const handleSimpan = () => {
         logFn()({
-            jenisSurat: 'Discharge Planning',
             keteranganPasien,
             kontrol,
             keterangan,
@@ -86,8 +70,11 @@ export default function SuratDischargePlanningTab() {
                         </CardHeader>
 
                         <CardContent className="space-y-2.5 p-3">
-                            <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[105px_1fr]">
-                                <Label htmlFor="dp-kontrol-poliklinik" className="text-xs font-medium text-foreground">
+                            <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[125px_1fr]">
+                                <Label
+                                    htmlFor="jiwa-kontrol-poliklinik"
+                                    className="text-xs font-medium text-foreground"
+                                >
                                     Poliklinik :
                                 </Label>
                                 <Select
@@ -96,7 +83,7 @@ export default function SuratDischargePlanningTab() {
                                         setKontrol((prev) => ({ ...prev, poliklinik: val as string }))
                                     }
                                 >
-                                    <SelectTrigger id="dp-kontrol-poliklinik" className="h-8 text-xs">
+                                    <SelectTrigger id="jiwa-kontrol-poliklinik" className="h-8 text-xs">
                                         <SelectValue placeholder="Pilih poliklinik" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -109,8 +96,8 @@ export default function SuratDischargePlanningTab() {
                                 </Select>
                             </div>
 
-                            <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[105px_1fr]">
-                                <Label htmlFor="dp-kontrol-dokter" className="text-xs font-medium text-foreground">
+                            <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[125px_1fr]">
+                                <Label htmlFor="jiwa-kontrol-dokter" className="text-xs font-medium text-foreground">
                                     Nama Dokter :
                                 </Label>
                                 <Select
@@ -119,7 +106,7 @@ export default function SuratDischargePlanningTab() {
                                         setKontrol((prev) => ({ ...prev, namaDokter: val as string }))
                                     }
                                 >
-                                    <SelectTrigger id="dp-kontrol-dokter" className="h-8 text-xs">
+                                    <SelectTrigger id="jiwa-kontrol-dokter" className="h-8 text-xs">
                                         <SelectValue placeholder="Pilih dokter" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -132,23 +119,23 @@ export default function SuratDischargePlanningTab() {
                                 </Select>
                             </div>
 
-                            <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[105px_1fr]">
-                                <Label htmlFor="dp-kontrol-tanggal" className="text-xs font-medium text-foreground">
+                            <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[125px_1fr]">
+                                <Label htmlFor="jiwa-kontrol-tanggal" className="text-xs font-medium text-foreground">
                                     Tanggal :
                                 </Label>
                                 <div className="flex flex-wrap items-center gap-2">
                                     <Input
-                                        id="dp-kontrol-tanggal"
+                                        id="jiwa-kontrol-tanggal"
                                         type="text"
                                         value={kontrol.tanggal}
                                         onChange={(e) => setKontrol((prev) => ({ ...prev, tanggal: e.target.value }))}
                                         className="h-8 w-32 font-mono text-xs"
                                     />
-                                    <Label htmlFor="dp-kontrol-jam" className="text-xs font-medium text-foreground">
+                                    <Label htmlFor="jiwa-kontrol-jam" className="text-xs font-medium text-foreground">
                                         Jam :
                                     </Label>
                                     <Input
-                                        id="dp-kontrol-jam"
+                                        id="jiwa-kontrol-jam"
                                         type="text"
                                         value={kontrol.jam}
                                         onChange={(e) => setKontrol((prev) => ({ ...prev, jam: e.target.value }))}
@@ -174,71 +161,65 @@ export default function SuratDischargePlanningTab() {
                         </CardHeader>
 
                         <CardContent className="space-y-2.5 p-3">
-                            <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-[105px_1fr]">
-                                <Label htmlFor="dp-ket-diagnosa" className="pt-1.5 text-xs font-medium text-foreground">
+                            <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-[125px_1fr]">
+                                <Label
+                                    htmlFor="jiwa-ket-diagnosa"
+                                    className="pt-1.5 text-xs font-medium text-foreground"
+                                >
                                     Diagnosa :
                                 </Label>
                                 <Textarea
-                                    id="dp-ket-diagnosa"
+                                    id="jiwa-ket-diagnosa"
                                     value={keterangan.diagnosa}
                                     onChange={(e) => setKeterangan((prev) => ({ ...prev, diagnosa: e.target.value }))}
                                     className="min-h-16 text-xs"
                                 />
                             </div>
 
-                            <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-[105px_1fr]">
-                                <Label htmlFor="dp-ket-terapi" className="pt-1.5 text-xs font-medium text-foreground">
-                                    Terapi :
+                            <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-[125px_1fr]">
+                                <Label
+                                    htmlFor="jiwa-ket-hasil-pemeriksaan"
+                                    className="pt-1.5 text-xs font-medium text-foreground"
+                                >
+                                    Hasil Pemeriksaan :
                                 </Label>
                                 <Textarea
-                                    id="dp-ket-terapi"
-                                    value={keterangan.terapi}
-                                    onChange={(e) => setKeterangan((prev) => ({ ...prev, terapi: e.target.value }))}
+                                    id="jiwa-ket-hasil-pemeriksaan"
+                                    value={keterangan.hasilPemeriksaan}
+                                    onChange={(e) =>
+                                        setKeterangan((prev) => ({ ...prev, hasilPemeriksaan: e.target.value }))
+                                    }
                                     className="min-h-16 text-xs"
                                 />
                             </div>
 
-                            <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-[105px_1fr]">
-                                <div className="flex flex-col items-start gap-1.5 pt-1">
-                                    <Label htmlFor="dp-ket-plan" className="text-xs font-medium text-foreground">
-                                        Plan :
-                                    </Label>
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        size="xs"
-                                        onClick={() => setShowPilihDiagnosa((prev) => !prev)}
-                                        className="h-auto px-2 py-1 text-[11px] font-medium leading-tight"
-                                    >
-                                        Pilih Diagnosa
-                                    </Button>
-                                </div>
+                            <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-[125px_1fr]">
+                                <Label
+                                    htmlFor="jiwa-ket-keperluan"
+                                    className="pt-1.5 text-xs font-medium text-foreground"
+                                >
+                                    Keperluan :
+                                </Label>
+                                <Textarea
+                                    id="jiwa-ket-keperluan"
+                                    value={keterangan.keperluan}
+                                    onChange={(e) => setKeterangan((prev) => ({ ...prev, keperluan: e.target.value }))}
+                                    className="min-h-16 text-xs"
+                                />
+                            </div>
 
-                                <div className="space-y-1.5">
-                                    <Textarea
-                                        id="dp-ket-plan"
-                                        value={keterangan.plan}
-                                        onChange={(e) => setKeterangan((prev) => ({ ...prev, plan: e.target.value }))}
-                                        className="min-h-20 text-xs"
-                                    />
-
-                                    {showPilihDiagnosa && (
-                                        <div className="flex flex-wrap gap-1.5 rounded-md border p-2">
-                                            {DIAGNOSA_CANDIDATES.map((dx) => (
-                                                <Button
-                                                    key={dx}
-                                                    type="button"
-                                                    variant="outline"
-                                                    size="xs"
-                                                    onClick={() => handlePilihDiagnosa(dx)}
-                                                    className="h-6 px-2 text-[11px] font-normal"
-                                                >
-                                                    + {dx}
-                                                </Button>
-                                            ))}
-                                        </div>
-                                    )}
-                                </div>
+                            <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[125px_1fr]">
+                                <Label htmlFor="jiwa-ket-nomer-surat" className="text-xs font-medium text-foreground">
+                                    Nomer Surat :
+                                </Label>
+                                <Input
+                                    id="jiwa-ket-nomer-surat"
+                                    type="text"
+                                    value={keterangan.nomerSurat}
+                                    onChange={(e) => setKeterangan((prev) => ({ ...prev, nomerSurat: e.target.value }))}
+                                    placeholder="Masukkan nomor surat..."
+                                    className="h-8 font-mono text-xs"
+                                />
                             </div>
                         </CardContent>
                     </Card>
@@ -249,15 +230,16 @@ export default function SuratDischargePlanningTab() {
                     <Card className="flex flex-1 flex-col justify-between gap-0 py-0 shadow-none">
                         <CardContent className="flex flex-1 flex-col justify-between gap-4 p-3">
                             <div className="min-h-44 space-y-1 rounded-lg border p-3 text-xs text-muted-foreground">
-                                <p className="font-medium text-foreground">
-                                    Ringkasan Discharge Planning &amp; Keterangan
-                                </p>
+                                <p className="font-medium text-foreground">Ringkasan Kesehatan Jiwa &amp; Keterangan</p>
                                 <p>
                                     {kontrol.poliklinik} · {kontrol.namaDokter} ({kontrol.tanggal} {kontrol.jam})
                                 </p>
                                 <p>Diagnosa: {keterangan.diagnosa || '-'}</p>
-                                <p className="whitespace-pre-line">Terapi: {keterangan.terapi || '-'}</p>
-                                <p className="whitespace-pre-line">Plan: {keterangan.plan || '-'}</p>
+                                <p className="whitespace-pre-line">
+                                    Hasil Pemeriksaan: {keterangan.hasilPemeriksaan || '-'}
+                                </p>
+                                <p className="whitespace-pre-line">Keperluan: {keterangan.keperluan || '-'}</p>
+                                <p>Nomer Surat: {keterangan.nomerSurat || '-'}</p>
                             </div>
 
                             <div className="space-y-3 border-t pt-3">

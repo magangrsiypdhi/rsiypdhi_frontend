@@ -7,41 +7,34 @@ import { Label } from '~/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '~/components/ui/select'
 import { Textarea } from '~/components/ui/textarea'
 import { logFn } from '~/lib/utils'
-import { dokterOptions, poliklinikOptions } from './consts'
-import type { KeteranganPasienState, KontrolState } from './types'
-
-type SkdpKeteranganState = {
-    diagnosa: string
-    terapi: string
-    alasanMasihDirawat: string
-    tglSuratRujukan: string
-}
+import { dokterOptions, poliklinikOptions } from '../consts'
+import type { KeteranganPasienState, KeteranganState, KontrolState } from '../types'
 
 const initialKeteranganPasien: KeteranganPasienState = {
-    namaNoRm: 'NURCHOLISAH CHOIRIL BARIAH, NY/ 284948',
-    noKartuBpjs: '0000557345182',
+    namaNoRm: 'CHOIRUL KURNIAWAN, TN/ 245074',
+    noKartuBpjs: '',
     statusPasien: '',
-    noSep: '0179R0081226V003711',
+    noSep: '',
 }
 
 const initialKontrol: KontrolState = {
     poliklinik: 'KLINIK PENYAKIT DALAM',
     namaDokter: 'dr. ANDRI RAIS, SP.PD',
-    tanggal: '12/07/2026',
-    jam: '09:21:03',
+    tanggal: '12/03/2026',
+    jam: '13:11:23',
 }
 
-const initialKeterangan: SkdpKeteranganState = {
-    diagnosa: 'DMT2 uncontrolled (), HT sekunder (), OA genu S ()',
-    terapi: 'R/PIOGLITAZONE 30MG TABLET, Jumlah: 31\n   1x1,\n_______________________________',
-    alasanMasihDirawat: '1. Stabilisasi Penyakit\n2.\n3.',
-    tglSuratRujukan: '12/07/2026',
+const initialKeterangan: KeteranganState = {
+    diagnosa: 'test ()',
+    terapi: '',
+    tindakan: 'Tidak Ada Tindakan',
+    tglSuratRujukan: '12/03/2026',
 }
 
-export default function SuratSkdpTab() {
+export default function KeteranganEmergency() {
     const [keteranganPasien, setKeteranganPasien] = useState<KeteranganPasienState>(initialKeteranganPasien)
     const [kontrol, setKontrol] = useState<KontrolState>(initialKontrol)
-    const [keterangan, setKeterangan] = useState<SkdpKeteranganState>(initialKeterangan)
+    const [keterangan, setKeterangan] = useState<KeteranganState>(initialKeterangan)
 
     const handleRefresh = () => {
         setKeteranganPasien(initialKeteranganPasien)
@@ -51,7 +44,6 @@ export default function SuratSkdpTab() {
 
     const handleSimpan = () => {
         logFn()({
-            jenisSurat: 'SKDP',
             keteranganPasien,
             kontrol,
             keterangan,
@@ -60,75 +52,7 @@ export default function SuratSkdpTab() {
 
     return (
         <div className="flex w-full flex-col gap-3 text-xs">
-            {/* HEADER FULL-WIDTH: KETERANGAN PASIEN */}
-            <Card className="w-full gap-0 py-0 shadow-none">
-                <CardHeader className="flex flex-row items-center gap-2.5 px-3 py-2.5">
-                    <UserSquare2 className="size-4 shrink-0 text-muted-foreground" />
-                    <CardTitle className="text-sm font-semibold">Keterangan Pasien</CardTitle>
-                </CardHeader>
-
-                <CardContent className="p-3">
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                        <div className="space-y-1">
-                            <Label htmlFor="skdp-kp-nama-rm" className="text-xs font-medium text-foreground">
-                                Nama/ No. RM :
-                            </Label>
-                            <Input
-                                id="skdp-kp-nama-rm"
-                                type="text"
-                                value={keteranganPasien.namaNoRm}
-                                onChange={(e) => setKeteranganPasien((prev) => ({ ...prev, namaNoRm: e.target.value }))}
-                                className="h-8 text-xs font-medium"
-                            />
-                        </div>
-
-                        <div className="space-y-1">
-                            <Label htmlFor="skdp-kp-bpjs" className="text-xs font-medium text-foreground">
-                                No. Kartu BPJS :
-                            </Label>
-                            <Input
-                                id="skdp-kp-bpjs"
-                                type="text"
-                                value={keteranganPasien.noKartuBpjs}
-                                onChange={(e) =>
-                                    setKeteranganPasien((prev) => ({ ...prev, noKartuBpjs: e.target.value }))
-                                }
-                                className="h-8 font-mono text-xs"
-                            />
-                        </div>
-
-                        <div className="space-y-1">
-                            <Label htmlFor="skdp-kp-status" className="text-xs font-medium text-foreground">
-                                Status Pasien :
-                            </Label>
-                            <Input
-                                id="skdp-kp-status"
-                                type="text"
-                                value={keteranganPasien.statusPasien}
-                                onChange={(e) =>
-                                    setKeteranganPasien((prev) => ({ ...prev, statusPasien: e.target.value }))
-                                }
-                                className="h-8 text-xs"
-                            />
-                        </div>
-
-                        <div className="space-y-1">
-                            <Label htmlFor="skdp-kp-sep" className="text-xs font-medium text-foreground">
-                                NO SEP :
-                            </Label>
-                            <Input
-                                id="skdp-kp-sep"
-                                type="text"
-                                value={keteranganPasien.noSep}
-                                onChange={(e) => setKeteranganPasien((prev) => ({ ...prev, noSep: e.target.value }))}
-                                className="h-8 font-mono text-xs"
-                            />
-                        </div>
-                    </div>
-                </CardContent>
-            </Card>
-
-            {/* KONTEN BAWAH: KONTROL & KETERANGAN (KIRI) + RINGKASAN SKDP & AKSI (KANAN) */}
+            {/* KONTEN BAWAH: KONTROL & KETERANGAN (KIRI) + RINGKASAN & AKSI (KANAN) */}
             <div className="grid w-full grid-cols-1 gap-3 lg:grid-cols-2">
                 {/* KOLOM KIRI: KONTROL & KETERANGAN */}
                 <div className="flex min-w-0 flex-col gap-3">
@@ -139,9 +63,9 @@ export default function SuratSkdpTab() {
                         </CardHeader>
 
                         <CardContent className="space-y-2.5 p-3">
-                            <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[120px_1fr]">
+                            <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[105px_1fr]">
                                 <Label
-                                    htmlFor="skdp-kontrol-poliklinik"
+                                    htmlFor="emergency-kontrol-poliklinik"
                                     className="text-xs font-medium text-foreground"
                                 >
                                     Poliklinik :
@@ -152,7 +76,7 @@ export default function SuratSkdpTab() {
                                         setKontrol((prev) => ({ ...prev, poliklinik: val as string }))
                                     }
                                 >
-                                    <SelectTrigger id="skdp-kontrol-poliklinik" className="h-8 text-xs">
+                                    <SelectTrigger id="emergency-kontrol-poliklinik" className="h-8 text-xs">
                                         <SelectValue placeholder="Pilih poliklinik" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -165,8 +89,11 @@ export default function SuratSkdpTab() {
                                 </Select>
                             </div>
 
-                            <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[120px_1fr]">
-                                <Label htmlFor="skdp-kontrol-dokter" className="text-xs font-medium text-foreground">
+                            <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[105px_1fr]">
+                                <Label
+                                    htmlFor="emergency-kontrol-dokter"
+                                    className="text-xs font-medium text-foreground"
+                                >
                                     Nama Dokter :
                                 </Label>
                                 <Select
@@ -175,7 +102,7 @@ export default function SuratSkdpTab() {
                                         setKontrol((prev) => ({ ...prev, namaDokter: val as string }))
                                     }
                                 >
-                                    <SelectTrigger id="skdp-kontrol-dokter" className="h-8 text-xs">
+                                    <SelectTrigger id="emergency-kontrol-dokter" className="h-8 text-xs">
                                         <SelectValue placeholder="Pilih dokter" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -188,23 +115,29 @@ export default function SuratSkdpTab() {
                                 </Select>
                             </div>
 
-                            <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[120px_1fr]">
-                                <Label htmlFor="skdp-kontrol-tanggal" className="text-xs font-medium text-foreground">
+                            <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[105px_1fr]">
+                                <Label
+                                    htmlFor="emergency-kontrol-tanggal"
+                                    className="text-xs font-medium text-foreground"
+                                >
                                     Tanggal :
                                 </Label>
                                 <div className="flex flex-wrap items-center gap-2">
                                     <Input
-                                        id="skdp-kontrol-tanggal"
+                                        id="emergency-kontrol-tanggal"
                                         type="text"
                                         value={kontrol.tanggal}
                                         onChange={(e) => setKontrol((prev) => ({ ...prev, tanggal: e.target.value }))}
                                         className="h-8 w-32 font-mono text-xs"
                                     />
-                                    <Label htmlFor="skdp-kontrol-jam" className="text-xs font-medium text-foreground">
+                                    <Label
+                                        htmlFor="emergency-kontrol-jam"
+                                        className="text-xs font-medium text-foreground"
+                                    >
                                         Jam :
                                     </Label>
                                     <Input
-                                        id="skdp-kontrol-jam"
+                                        id="emergency-kontrol-jam"
                                         type="text"
                                         value={kontrol.jam}
                                         onChange={(e) => setKontrol((prev) => ({ ...prev, jam: e.target.value }))}
@@ -230,56 +163,60 @@ export default function SuratSkdpTab() {
                         </CardHeader>
 
                         <CardContent className="space-y-2.5 p-3">
-                            <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-[120px_1fr]">
+                            <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-[105px_1fr]">
                                 <Label
-                                    htmlFor="skdp-ket-diagnosa"
+                                    htmlFor="emergency-ket-diagnosa"
                                     className="pt-1.5 text-xs font-medium text-foreground"
                                 >
                                     Diagnosa :
                                 </Label>
                                 <Textarea
-                                    id="skdp-ket-diagnosa"
+                                    id="emergency-ket-diagnosa"
                                     value={keterangan.diagnosa}
                                     onChange={(e) => setKeterangan((prev) => ({ ...prev, diagnosa: e.target.value }))}
                                     className="min-h-16 text-xs"
                                 />
                             </div>
 
-                            <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-[120px_1fr]">
-                                <Label htmlFor="skdp-ket-terapi" className="pt-1.5 text-xs font-medium text-foreground">
+                            <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-[105px_1fr]">
+                                <Label
+                                    htmlFor="emergency-ket-terapi"
+                                    className="pt-1.5 text-xs font-medium text-foreground"
+                                >
                                     Terapi :
                                 </Label>
                                 <Textarea
-                                    id="skdp-ket-terapi"
+                                    id="emergency-ket-terapi"
                                     value={keterangan.terapi}
                                     onChange={(e) => setKeterangan((prev) => ({ ...prev, terapi: e.target.value }))}
-                                    className="min-h-20 font-mono text-xs"
+                                    className="min-h-16 text-xs"
                                 />
                             </div>
 
-                            <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-[120px_1fr]">
+                            <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-[105px_1fr]">
                                 <Label
-                                    htmlFor="skdp-ket-alasan-dirawat"
+                                    htmlFor="emergency-ket-tindakan"
                                     className="pt-1.5 text-xs font-medium text-foreground"
                                 >
-                                    Alasan Masih Dirawat :
+                                    Tindakan :
                                 </Label>
                                 <Textarea
-                                    id="skdp-ket-alasan-dirawat"
-                                    value={keterangan.alasanMasihDirawat}
-                                    onChange={(e) =>
-                                        setKeterangan((prev) => ({ ...prev, alasanMasihDirawat: e.target.value }))
-                                    }
-                                    className="min-h-20 text-xs"
+                                    id="emergency-ket-tindakan"
+                                    value={keterangan.tindakan}
+                                    onChange={(e) => setKeterangan((prev) => ({ ...prev, tindakan: e.target.value }))}
+                                    className="min-h-16 text-xs"
                                 />
                             </div>
 
                             <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
-                                <Label htmlFor="skdp-tgl-surat-rujukan" className="text-xs font-medium text-foreground">
+                                <Label
+                                    htmlFor="emergency-tgl-surat-rujukan"
+                                    className="text-xs font-medium text-foreground"
+                                >
                                     Tgl Surat Rujukan :
                                 </Label>
                                 <Input
-                                    id="skdp-tgl-surat-rujukan"
+                                    id="emergency-tgl-surat-rujukan"
                                     type="text"
                                     value={keterangan.tglSuratRujukan}
                                     onChange={(e) =>
@@ -292,21 +229,20 @@ export default function SuratSkdpTab() {
                     </Card>
                 </div>
 
-                {/* KOLOM KANAN: RINGKASAN DATA SKDP & TOMBOL AKSI */}
+                {/* KOLOM KANAN: RINGKASAN & TOMBOL AKSI */}
                 <div className="flex min-w-0 flex-col gap-3">
                     <Card className="flex flex-1 flex-col justify-between gap-0 py-0 shadow-none">
                         <CardContent className="flex flex-1 flex-col justify-between gap-4 p-3">
-                            <div className="flex min-h-56 flex-1 flex-col space-y-1 rounded-lg border p-3 text-xs text-muted-foreground">
-                                <p className="font-medium text-foreground">Data SKDP</p>
+                            <div className="min-h-44 space-y-1 rounded-lg border p-3 text-xs text-muted-foreground">
+                                <p className="font-medium text-foreground">
+                                    Ringkasan Surat Keterangan Emergency &amp; Keterangan
+                                </p>
                                 <p>
                                     {kontrol.poliklinik} · {kontrol.namaDokter} ({kontrol.tanggal} {kontrol.jam})
                                 </p>
-                                <p>Tgl Surat Rujukan: {keterangan.tglSuratRujukan || '-'}</p>
                                 <p>Diagnosa: {keterangan.diagnosa || '-'}</p>
-                                <p className="whitespace-pre-line">Terapi: {keterangan.terapi || '-'}</p>
-                                <p className="whitespace-pre-line">
-                                    Alasan Masih Dirawat: {keterangan.alasanMasihDirawat || '-'}
-                                </p>
+                                <p>Terapi: {keterangan.terapi || '-'}</p>
+                                <p>Tindakan: {keterangan.tindakan || '-'}</p>
                             </div>
 
                             <div className="space-y-3 border-t pt-3">
@@ -358,7 +294,7 @@ export default function SuratSkdpTab() {
                                         variant="outline"
                                         size="xs"
                                         onClick={handleRefresh}
-                                        className="col-span-2 h-auto flex-col gap-1 py-2 text-[11px] font-medium sm:col-span-1"
+                                        className="col-span-2 h-auto flex-col gap-1 py-2 text-[11px] font-medium"
                                     >
                                         <RefreshCw className="size-3.5 text-emerald-700" />
                                         <span>Refresh</span>

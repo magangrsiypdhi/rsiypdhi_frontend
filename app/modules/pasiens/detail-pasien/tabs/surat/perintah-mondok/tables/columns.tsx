@@ -5,7 +5,7 @@ import { Printer, Trash2 } from 'lucide-react'
 import { Button } from '~/components/ui/button'
 import { type DataTableFeatures } from './table-features'
 
-export type SuratPerintahMondokItem = {
+export type PerintahMondokItem = {
     id: string
     noSurat: string
     kodeSurat?: string
@@ -19,11 +19,11 @@ export type SuratPerintahMondokItem = {
 }
 
 export type SuratPerintahMondokColumnActions = {
-    onPrint?: (item: SuratPerintahMondokItem) => void
-    onDelete?: (item: SuratPerintahMondokItem) => void
+    onPrint?: (item: PerintahMondokItem) => void
+    onDelete?: (item: PerintahMondokItem) => void
 }
 
-const columnHelper = createColumnHelper<DataTableFeatures, SuratPerintahMondokItem>()
+const columnHelper = createColumnHelper<DataTableFeatures, PerintahMondokItem>()
 
 export function createColumns(actions?: SuratPerintahMondokColumnActions) {
     return columnHelper.columns([

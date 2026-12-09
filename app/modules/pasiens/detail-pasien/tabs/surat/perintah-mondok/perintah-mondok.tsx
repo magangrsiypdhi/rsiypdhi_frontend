@@ -11,11 +11,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '~
 import { Textarea } from '~/components/ui/textarea'
 import { logFn } from '~/lib/utils'
 import { dokterOptions, poliklinikOptions } from '../consts'
-import { createColumns, type SuratPerintahMondokItem } from './tables/columns'
+import { createColumns, type PerintahMondokItem } from './tables/columns'
 import { fetchData } from './tables/fetch-data'
 import { DataTable } from './tables/table'
 
-export type { SuratPerintahMondokItem }
+export type { PerintahMondokItem }
 
 export type MondokFormState = {
     tanggalRujukan: string
@@ -27,12 +27,12 @@ export type MondokFormState = {
     diagnosa: string
 }
 
-type SuratPerintahMondokProps = {
-    items?: SuratPerintahMondokItem[]
+type PerintahMondokProps = {
+    items?: PerintahMondokItem[]
     onRefresh?: () => void | Promise<void>
-    onSelectItem?: (item: SuratPerintahMondokItem) => void
-    onPrintItem?: (item: SuratPerintahMondokItem) => void
-    onDeleteItem?: (item: SuratPerintahMondokItem) => void
+    onSelectItem?: (item: PerintahMondokItem) => void
+    onPrintItem?: (item: PerintahMondokItem) => void
+    onDeleteItem?: (item: PerintahMondokItem) => void
     onCreateMondok?: (payload: MondokFormState) => void | Promise<void>
 }
 
@@ -46,12 +46,12 @@ const initialMondokForm: MondokFormState = {
     diagnosa: 'Pneumonia ()',
 }
 
-function FormBuatSuratPerintahMondok({
+function FormBuatPerintahMondok({
     onClose,
     onSubmitMondok,
 }: {
     onClose: () => void
-    onSubmitMondok?: SuratPerintahMondokProps['onCreateMondok']
+    onSubmitMondok?: PerintahMondokProps['onCreateMondok']
 }) {
     const [form, setForm] = useState<MondokFormState>(initialMondokForm)
 
@@ -285,14 +285,14 @@ function FormBuatSuratPerintahMondok({
     )
 }
 
-export default function SuratPerintahMondok({
+export default function PerintahMondok({
     items,
     onRefresh,
     onSelectItem,
     onPrintItem,
     onDeleteItem,
     onCreateMondok,
-}: SuratPerintahMondokProps = {}) {
+}: PerintahMondokProps = {}) {
     const [searchParams, setSearchParams] = useSearchParams()
     const [globalFilter, setGlobalFilter] = useState('')
     const [isRefreshing, setIsRefreshing] = useState(false)
@@ -338,7 +338,7 @@ export default function SuratPerintahMondok({
     }
 
     if (isNewSpm) {
-        return <FormBuatSuratPerintahMondok onClose={handleCloseNewSpm} onSubmitMondok={onCreateMondok} />
+        return <FormBuatPerintahMondok onClose={handleCloseNewSpm} onSubmitMondok={onCreateMondok} />
     }
 
     return (

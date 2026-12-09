@@ -11,11 +11,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '~
 import { Textarea } from '~/components/ui/textarea'
 import { logFn } from '~/lib/utils'
 import { dokterOptions, poliklinikOptions } from '../consts'
-import { createColumns, type SuratKematianItem } from './tables/columns'
+import { createColumns, type KematianItem } from './tables/columns'
 import { fetchData } from './tables/fetch-data'
 import { DataTable } from './tables/table'
 
-export type { SuratKematianItem }
+export type { KematianItem }
 
 export type KematianFormState = {
     noSurat: string
@@ -28,12 +28,12 @@ export type KematianFormState = {
     keterangan: string
 }
 
-type SuratKematianProps = {
-    items?: SuratKematianItem[]
+type KematianProps = {
+    items?: KematianItem[]
     onRefresh?: () => void | Promise<void>
-    onSelectItem?: (item: SuratKematianItem) => void
-    onPrintItem?: (item: SuratKematianItem) => void
-    onDeleteItem?: (item: SuratKematianItem) => void
+    onSelectItem?: (item: KematianItem) => void
+    onPrintItem?: (item: KematianItem) => void
+    onDeleteItem?: (item: KematianItem) => void
     onCreateKematian?: (payload: KematianFormState) => void | Promise<void>
 }
 
@@ -48,12 +48,12 @@ const initialKematianForm: KematianFormState = {
     keterangan: '',
 }
 
-function FormBuatSuratKematian({
+function FormBuatKematian({
     onClose,
     onSubmitKematian,
 }: {
     onClose: () => void
-    onSubmitKematian?: SuratKematianProps['onCreateKematian']
+    onSubmitKematian?: KematianProps['onCreateKematian']
 }) {
     const [form, setForm] = useState<KematianFormState>(initialKematianForm)
 
@@ -315,14 +315,14 @@ function FormBuatSuratKematian({
     )
 }
 
-export default function SuratKematian({
+export default function Kematian({
     items,
     onRefresh,
     onSelectItem,
     onPrintItem,
     onDeleteItem,
     onCreateKematian,
-}: SuratKematianProps = {}) {
+}: KematianProps = {}) {
     const [searchParams, setSearchParams] = useSearchParams()
     const [globalFilter, setGlobalFilter] = useState('')
     const [isRefreshing, setIsRefreshing] = useState(false)
@@ -368,7 +368,7 @@ export default function SuratKematian({
     }
 
     if (isNewSkm) {
-        return <FormBuatSuratKematian onClose={handleCloseNewSkm} onSubmitKematian={onCreateKematian} />
+        return <FormBuatKematian onClose={handleCloseNewSkm} onSubmitKematian={onCreateKematian} />
     }
 
     return (

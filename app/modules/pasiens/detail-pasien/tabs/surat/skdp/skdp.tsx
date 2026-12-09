@@ -22,18 +22,18 @@ import { Textarea } from '~/components/ui/textarea'
 import { logFn } from '~/lib/utils'
 import { dokterOptions, poliklinikOptions } from '../consts'
 import type { KontrolState } from '../types'
-import { createColumns, type SuratSkdpItem } from './tables/columns'
+import { createColumns, type SkdpItem } from './tables/columns'
 import { fetchData } from './tables/fetch-data'
 import { DataTable } from './tables/table'
 
-export type { SuratSkdpItem }
+export type { SkdpItem }
 
-type SuratSkdpProps = {
-    items?: SuratSkdpItem[]
+type SkdpProps = {
+    items?: SkdpItem[]
     onRefresh?: () => void | Promise<void>
-    onSelectItem?: (item: SuratSkdpItem) => void
-    onPrintItem?: (item: SuratSkdpItem) => void
-    onDeleteItem?: (item: SuratSkdpItem) => void
+    onSelectItem?: (item: SkdpItem) => void
+    onPrintItem?: (item: SkdpItem) => void
+    onDeleteItem?: (item: SkdpItem) => void
     onCreateSkdp?: (payload: { kontrol: KontrolState; keterangan: SkdpKeteranganState }) => void | Promise<void>
 }
 
@@ -58,13 +58,7 @@ const initialKeterangan: SkdpKeteranganState = {
     tglSuratRujukan: '12/07/2026',
 }
 
-function FormBuatSkdp({
-    onClose,
-    onSubmitSkdp,
-}: {
-    onClose: () => void
-    onSubmitSkdp?: SuratSkdpProps['onCreateSkdp']
-}) {
+function FormBuatSkdp({ onClose, onSubmitSkdp }: { onClose: () => void; onSubmitSkdp?: SkdpProps['onCreateSkdp'] }) {
     const [kontrol, setKontrol] = useState<KontrolState>(initialKontrol)
     const [keterangan, setKeterangan] = useState<SkdpKeteranganState>(initialKeterangan)
 
@@ -368,14 +362,14 @@ function FormBuatSkdp({
     )
 }
 
-export default function SuratSkdp({
+export default function Skdp({
     items,
     onRefresh,
     onSelectItem,
     onPrintItem,
     onDeleteItem,
     onCreateSkdp,
-}: SuratSkdpProps = {}) {
+}: SkdpProps = {}) {
     const [searchParams, setSearchParams] = useSearchParams()
     const [globalFilter, setGlobalFilter] = useState('')
     const [isRefreshing, setIsRefreshing] = useState(false)

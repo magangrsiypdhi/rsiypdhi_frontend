@@ -3,40 +3,40 @@ import { Card } from '~/components/ui/card'
 import { ScrollArea } from '~/components/ui/scroll-area'
 import { useReduceQueryParams } from '~/lib/use-reduce-query-params'
 import SuratLeftSide from '../components/surat-leftside'
-import FormSuratKeteranganSakitTab from '../tabs/surat/form-surat-keterangan-sakit-tab'
-import FormSuratKeteranganSehatTab from '../tabs/surat/form-surat-keterangan-sehat-tab'
+import DischargePlanning from '../tabs/surat/discharge-planning/discharge-planning'
 import HistorySkdpRs from '../tabs/surat/histori-skdp-rs/history-skdp-rs'
-import SuratKematian from '../tabs/surat/kematian/kematian'
-import SuratPerintahMondok from '../tabs/surat/perintah-mondok/perintah-mondok'
+import Kematian from '../tabs/surat/kematian/kematian'
+import KesehatanJiwa from '../tabs/surat/kesehatan-jiwa/kesehatan-jiwa'
+import KeteranganEmergency from '../tabs/surat/keterangan-emergency/keterangan-emergency'
+import KeteranganSakit from '../tabs/surat/keterangan-sakit/keterangan-sakit'
+import KeteranganSehat from '../tabs/surat/keterangan-sehat/keterangan-sehat'
+import PengantarAudiometri from '../tabs/surat/pengantar-audiometri/pengantar-audiometri'
+import PerintahMondok from '../tabs/surat/perintah-mondok/perintah-mondok'
 import RiwayatSep from '../tabs/surat/riwayat-sep/riwayat-sep'
+import RujukInternal from '../tabs/surat/rujuk-internal/rujuk-internal'
 import RujukanFktp from '../tabs/surat/rujukan-fktp/rujukan-fktp'
 import SkdpOffline from '../tabs/surat/skdp-offline/skdp-offline'
 import SkdpOnline from '../tabs/surat/skdp-online/skdp-online'
-import SuratSkdp from '../tabs/surat/skdp/skdp'
-import SuratDischargePlanningTab from '../tabs/surat/surat-discharge-planning'
-import SuratKesehatanJiwaTab from '../tabs/surat/surat-kesehatan-jiwa'
-import FormSuratKeteranganEmergencyTab from '../tabs/surat/surat-keterangan-emergency'
-import SuratPengantarAudiometriTab from '../tabs/surat/surat-pengantar-audiometri'
-import SuratRujukInternalTab from '../tabs/surat/surat-rujuk-internal'
+import Skdp from '../tabs/surat/skdp/skdp'
 
 const TabComponents = {
-    'surat-keterangan-sakit': <FormSuratKeteranganSakitTab />,
-    'surat-keterangan-sehat': <FormSuratKeteranganSehatTab />,
-    'surat-keterangan-emergency': <FormSuratKeteranganEmergencyTab />,
+    'surat-keterangan-sakit': <KeteranganSakit />,
+    'surat-keterangan-sehat': <KeteranganSehat />,
+    'surat-keterangan-emergency': <KeteranganEmergency />,
 
-    skdp: <SuratSkdp />,
+    skdp: <Skdp />,
     'skdp-offline': <SkdpOffline />,
     'skdp-online': <SkdpOnline />,
     'history-skdp-rs': <HistorySkdpRs />,
     'riwayat-sep': <RiwayatSep />,
     'rujukan-fktp': <RujukanFktp />,
 
-    'discharge-planning': <SuratDischargePlanningTab />,
-    'kesehatan-jiwa': <SuratKesehatanJiwaTab />,
-    'surat-perintah-mondok': <SuratPerintahMondok />,
-    'surat-rujuk-internal': <SuratRujukInternalTab />,
-    'surat-pengantar-audiometri': <SuratPengantarAudiometriTab />,
-    'surat-kematian': <SuratKematian />,
+    'discharge-planning': <DischargePlanning />,
+    'kesehatan-jiwa': <KesehatanJiwa />,
+    'surat-perintah-mondok': <PerintahMondok />,
+    'surat-rujuk-internal': <RujukInternal />,
+    'surat-pengantar-audiometri': <PengantarAudiometri />,
+    'surat-kematian': <Kematian />,
 
     'not-found': <p>tab not found</p>,
 } as Record<string, ReactNode>
