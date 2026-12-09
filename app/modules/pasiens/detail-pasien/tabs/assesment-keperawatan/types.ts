@@ -40,6 +40,7 @@ export type PengkajianKeperawatanState = {
     sumberAnamnesa: string
     alatBantu: 'Tidak' | 'Tongkat' | 'Kursi Roda'
     cacatAdl: 'Tidak' | 'Ada'
+    cacatAdlKeterangan: string
 }
 
 export type RisikoJatuhState = {
@@ -88,6 +89,7 @@ export type NyeriEdukasiState = {
     keluhanNyeri: 'Tidak Nyeri' | 'Ada Nyeri'
     skorNyeri: number
     kebutuhanEdukasi: 'Tidak Ada' | 'Ada Kebutuhan'
+    kebutuhanEdukasiKeterangan: string
     modalNyeriOpen: boolean
     metodeSkala: MetodeSkalaNyeri
     numericScore: string
@@ -130,6 +132,7 @@ export type SpiritualState = {
     thoharohBerwudhu: boolean
     posisiSholat: 'Berdiri' | 'Duduk' | 'Berbaring'
     diagnosisSpiritual: 'Bisa Melakukan Ibadah Standar' | 'Perlu Bimbingan' | 'Lainnya'
+    diagnosisSpiritualLainnya: string
     kondisiEmosionalBerat: boolean
     hambatanThoharoh: boolean
     hambatanIbadah: boolean

@@ -2,21 +2,13 @@ import { FileText, Plus, Save, Trash2, User } from 'lucide-react'
 import { useState } from 'react'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
 import { Checkbox } from '~/components/ui/checkbox'
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from '~/components/ui/dialog'
+import { Dialog, DialogContent } from '~/components/ui/dialog'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '~/components/ui/select'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~/components/ui/table'
-import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs'
+import { Table, TableBody, TableCell, TableRow } from '~/components/ui/table'
 import { cn } from '~/lib/utils'
 
 export type JenisHdOpsi = 'Inisiasi' | 'Akut' | 'Rutin'
@@ -113,6 +105,46 @@ const TEMPLATE_SASARAN_DEFAULT = [
 
 const AKSES_OPTIONS: AksesVaskularOpsi[] = ['AV SHUNT', 'SUBCLAVIA', 'HD CATH', 'JUGULARIS', 'FEMORAL']
 
+type ExclusiveCheckboxGroupProps<T extends string> = {
+    name: string
+    options: readonly T[]
+    value: T
+    onChange: (value: T) => void
+    className?: string
+}
+
+function ExclusiveCheckboxGroup<T extends string>({
+    name,
+    options,
+    value,
+    onChange,
+    className,
+}: ExclusiveCheckboxGroupProps<T>) {
+    return (
+        <div className={cn('flex w-auto shrink-0 items-center gap-1.5', className)}>
+            {options.map((option, index) => {
+                const id = `${name}-${index}`
+                return (
+                    <div key={option} className="flex items-center gap-1">
+                        <Checkbox
+                            id={id}
+                            checked={value === option}
+                            onCheckedChange={(checked) => {
+                                if (checked === true) {
+                                    onChange(option)
+                                }
+                            }}
+                        />
+                        <Label htmlFor={id} className="cursor-pointer text-[11px]">
+                            {option}
+                        </Label>
+                    </div>
+                )
+            })}
+        </div>
+    )
+}
+
 export function PeresepanHdModal({
     open,
     onOpenChange,
@@ -162,7 +194,7 @@ export function PeresepanHdModal({
             { id: 'ins-2', uraian: 'MONITOR TANDA-TANDA INFEKSI' },
             { id: 'ins-3', uraian: 'BATASI INTAKE CAIRAN' },
             { id: 'ins-4', uraian: 'EDUKASI PENCAPAIAN BB KERING' },
-            { id: 'ins-5', uraian: 'EDUKASI PERAWARAN AKSES VASKUNDER' },
+            { id: 'ins-5', uraian: 'EDUKASI PERAWARAN AKSES VASKULER' },
         ],
         sasaranInput: '',
         daftarSasaran: initialData?.daftarSasaran ?? [
@@ -216,82 +248,83 @@ export function PeresepanHdModal({
         onOpenChange(false)
     }
 
+    const cardHeaderClass = 'shrink-0 border-b px-2.5 py-1'
+    const cardTitleClass = 'text-xs font-semibold tracking-tight text-foreground'
+    const labelClass = 'text-[11px] font-medium text-foreground'
+    const inputClass =
+        'h-6 rounded-md px-2 text-xs font-medium text-foreground focus-visible:border-emerald-500 focus-visible:ring-0 disabled:cursor-not-allowed disabled:opacity-50'
+    const inputNumberClass = cn(inputClass, 'text-right tabular-nums')
+    const unitClass = 'text-[11px] text-muted-foreground'
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-h-[92vh] overflow-y-auto text-xs sm:max-w-6xl">
-               
-
+            <DialogContent className="flex h-[96dvh] max-h-[96dvh] flex-col gap-2 overflow-hidden p-2.5 font-sans text-xs antialiased sm:max-w-[96vw] xl:max-w-7xl">
                 {/* HEADER IDENTITAS PASIEN HD */}
-                <Card className="gap-0 py-0 shadow-none">
-                    <CardContent className="flex flex-wrap items-center justify-between gap-3 p-3">
-                        <div className="flex min-w-0 items-center gap-2.5">
-                            <User className="size-4 shrink-0 text-muted-foreground" />
-                            <div className="min-w-0 space-y-0.5">
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                    <span className="text-sm font-semibold text-foreground">{form.namaPasien}</span>
-                                    <span className="font-mono text-[11px] font-semibold text-emerald-700">
-                                        RM: {form.noRm}
-                                    </span>
-                                    <span className="text-[11px] text-muted-foreground">{form.umur}</span>
-                                    <Badge
-                                        variant="outline"
-                                        className="rounded-md px-2 py-0.5 text-[11px] font-medium text-emerald-700"
-                                    >
-                                        {form.dokter}
-                                    </Badge>
-                                </div>
-                                <p className="text-[11px] text-muted-foreground">
-                                    Tgl Lahir: {form.tglLahir} · Masuk: {form.tglJamMasuk}
-                                </p>
+                <Card className="shrink-0 gap-0 py-0 shadow-none">
+                    <CardContent className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 pr-8">
+                        <div className="flex min-w-0 items-center gap-2">
+                            <User className="size-3.5 shrink-0 text-muted-foreground" />
+                            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+                                <span className="text-xs font-semibold text-foreground">{form.namaPasien}</span>
+                                <span className="font-mono text-[11px] font-medium text-emerald-500">
+                                    RM: {form.noRm}
+                                </span>
+                                <span className="text-[11px] text-muted-foreground">{form.umur}</span>
+                                                               <span className="text-[11px] text-muted-foreground tabular-nums">
+                                Tgl Lahir: {form.tglLahir} · Masuk: {form.tglJamMasuk}
+                                </span>
+                                 <Badge
+                                    variant="outline"
+                                    className="rounded-md px-1.5 py-0 text-[11px] font-medium text-emerald-500"
+                                >
+                                    {form.dokter}
+                                </Badge>
                             </div>
                         </div>
 
-                        <div className="flex items-center gap-2">
-                            <Badge
-                                variant="outline"
-                                className="rounded-md px-2 py-0.5 text-[11px] font-medium text-emerald-700"
-                            >
-                                Mesin {form.noMesin} · {form.tipeDialsiser}
-                            </Badge>
-                        </div>
+                        <Badge
+                            variant="outline"
+                            className="shrink-0 rounded-md px-2 py-0 font-mono text-[11px] font-medium text-emerald-500"
+                        >
+                            Mesin {form.noMesin} · {form.tipeDialsiser}
+                        </Badge>
                     </CardContent>
                 </Card>
 
                 {/* GRID UTAMA 3 KOLOM */}
-                <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-                    {/* KOLOM 1: IDENTITAS HD, INSTRUKSI MEDIK, DATA HD PASIEN, TRANSFUSI */}
-                    <div className="space-y-3">
+                <div className="grid min-h-0 flex-1 grid-cols-1 gap-2 lg:grid-cols-3">
+                    {/* KOLOM 1 */}
+                    <div className="flex min-h-0 flex-col justify-between gap-2">
                         <Card className="gap-0 py-0 shadow-none">
-                            <CardHeader className="px-3 py-2.5">
-                                <CardTitle className="text-sm font-semibold">Informasi Mesin &amp; Dialiser</CardTitle>
+                            <CardHeader className={cardHeaderClass}>
+                                <CardTitle className={cardTitleClass}>Informasi Mesin &amp; Dialiser</CardTitle>
                             </CardHeader>
-                            <CardContent className="space-y-2 p-3">
-                                <div className="grid grid-cols-[100px_1fr] items-center gap-2">
-                                    <Label htmlFor="hd-ke" className="text-xs font-medium">
+                            <CardContent className="space-y-1.5 p-2">
+                                <div className="grid grid-cols-[95px_1fr] items-center gap-1.5">
+                                    <Label htmlFor="hd-ke" className={labelClass}>
                                         HD Ke
                                     </Label>
                                     <Input
                                         id="hd-ke"
                                         value={form.hdKe}
                                         onChange={(e) => setForm((prev) => ({ ...prev, hdKe: e.target.value }))}
-                                        className="h-7 text-xs"
+                                        className={cn(inputClass, 'font-mono')}
                                     />
                                 </div>
 
-                                <div className="grid grid-cols-[100px_1fr] items-center gap-2">
-                                    <Label htmlFor="no-mesin" className="text-xs font-medium">
+                                <div className="grid grid-cols-[95px_1fr] items-center gap-1.5">
+                                    <Label htmlFor="no-mesin" className={labelClass}>
                                         No. Mesin
                                     </Label>
                                     <Input
                                         id="no-mesin"
                                         value={form.noMesin}
                                         onChange={(e) => setForm((prev) => ({ ...prev, noMesin: e.target.value }))}
-                                        className="h-7 text-xs"
+                                        className={cn(inputClass, 'font-mono')}
                                     />
                                 </div>
 
-                                <div className="grid grid-cols-[100px_1fr] items-center gap-2">
-                                    <Label htmlFor="tipe-dialiser" className="text-xs font-medium">
+                                <div className="grid grid-cols-[95px_1fr] items-center gap-1.5">
+                                    <Label htmlFor="tipe-dialiser" className={labelClass}>
                                         Tipe Dialsiser
                                     </Label>
                                     <Input
@@ -300,98 +333,69 @@ export function PeresepanHdModal({
                                         onChange={(e) =>
                                             setForm((prev) => ({ ...prev, tipeDialsiser: e.target.value }))
                                         }
-                                        className="h-7 text-xs"
+                                        className={inputClass}
                                     />
                                 </div>
 
-                                <div className="grid grid-cols-[100px_1fr] items-center gap-2">
-                                    <Label htmlFor="lindungan" className="text-xs font-medium">
+                                <div className="grid grid-cols-[95px_1fr] items-center gap-1.5">
+                                    <Label htmlFor="lindungan" className={labelClass}>
                                         Lindungan
                                     </Label>
                                     <Input
                                         id="lindungan"
                                         value={form.lindungan}
                                         onChange={(e) => setForm((prev) => ({ ...prev, lindungan: e.target.value }))}
-                                        className="h-7 text-xs"
+                                        className={inputClass}
                                     />
                                 </div>
                             </CardContent>
                         </Card>
 
                         <Card className="gap-0 py-0 shadow-none">
-                            <CardHeader className="px-3 py-2.5">
-                                <CardTitle className="text-sm font-semibold">Instruksi Medik</CardTitle>
+                            <CardHeader className={cardHeaderClass}>
+                                <CardTitle className={cardTitleClass}>Instruksi Medik</CardTitle>
                             </CardHeader>
-                            <CardContent className="space-y-2.5 p-3">
-                                <div className="space-y-1.5">
-                                    <span className="block text-xs font-medium">Jenis HD</span>
-                                    <Tabs
+                            <CardContent className="space-y-1.5 p-2">
+                                <div className="flex items-center justify-between gap-1.5">
+                                    <span className={labelClass}>Jenis HD</span>
+                                    <ExclusiveCheckboxGroup
+                                        name="jenis-hd"
+                                        options={['Inisiasi', 'Akut', 'Rutin'] as const}
                                         value={form.jenisHd}
-                                        onValueChange={(v) =>
-                                            setForm((prev) => ({ ...prev, jenisHd: v as JenisHdOpsi }))
-                                        }
-                                        className="shrink-0"
-                                    >
-                                        <TabsList variant="line">
-                                            {(['Inisiasi', 'Akut', 'Rutin'] as const).map((jenis) => (
-                                                <TabsTrigger key={jenis} value={jenis}>
-                                                    <span className="text-xs tracking-tight">{jenis}</span>
-                                                </TabsTrigger>
-                                            ))}
-                                        </TabsList>
-                                    </Tabs>
+                                        onChange={(jenisHd) => setForm((prev) => ({ ...prev, jenisHd }))}
+                                    />
                                 </div>
 
-                                <div className="flex items-center justify-between gap-2">
-                                    <span className="text-xs font-medium">Pre OP</span>
-                                    <Tabs
+                                <div className="flex items-center justify-between gap-1.5">
+                                    <span className={labelClass}>Pre OP</span>
+                                    <ExclusiveCheckboxGroup
+                                        name="pre-op"
+                                        options={['Ya', 'Tidak'] as const}
                                         value={form.preOp}
-                                        onValueChange={(v) =>
-                                            setForm((prev) => ({ ...prev, preOp: v as 'Ya' | 'Tidak' }))
-                                        }
-                                        className="shrink-0"
-                                    >
-                                        <TabsList variant="line">
-                                            <TabsTrigger value="Ya">
-                                                <span className="text-xs tracking-tight">Ya</span>
-                                            </TabsTrigger>
-                                            <TabsTrigger value="Tidak">
-                                                <span className="text-xs tracking-tight">Tidak</span>
-                                            </TabsTrigger>
-                                        </TabsList>
-                                    </Tabs>
+                                        onChange={(preOp) => setForm((prev) => ({ ...prev, preOp }))}
+                                    />
                                 </div>
 
-                                <div className="flex items-center justify-between gap-2">
-                                    <span className="text-xs font-medium">SLED</span>
-                                    <Tabs
+                                <div className="flex items-center justify-between gap-1.5">
+                                    <span className={labelClass}>SLED</span>
+                                    <ExclusiveCheckboxGroup
+                                        name="sled"
+                                        options={['Ya', 'Tidak'] as const}
                                         value={form.sled}
-                                        onValueChange={(v) =>
-                                            setForm((prev) => ({ ...prev, sled: v as 'Ya' | 'Tidak' }))
-                                        }
-                                        className="shrink-0"
-                                    >
-                                        <TabsList variant="line">
-                                            <TabsTrigger value="Ya">
-                                                <span className="text-xs tracking-tight">Ya</span>
-                                            </TabsTrigger>
-                                            <TabsTrigger value="Tidak">
-                                                <span className="text-xs tracking-tight">Tidak</span>
-                                            </TabsTrigger>
-                                        </TabsList>
-                                    </Tabs>
+                                        onChange={(sled) => setForm((prev) => ({ ...prev, sled }))}
+                                    />
                                 </div>
                             </CardContent>
                         </Card>
 
                         <Card className="gap-0 py-0 shadow-none">
-                            <CardHeader className="px-3 py-2.5">
-                                <CardTitle className="text-sm font-semibold">Data HD Pasien</CardTitle>
+                            <CardHeader className={cardHeaderClass}>
+                                <CardTitle className={cardTitleClass}>Data HD Pasien</CardTitle>
                             </CardHeader>
-                            <CardContent className="p-3">
+                            <CardContent className="p-2">
                                 <div className="grid grid-cols-3 gap-2">
                                     <div className="space-y-1">
-                                        <Label htmlFor="bb-kering" className="text-[11px] font-medium">
+                                        <Label htmlFor="bb-kering" className={labelClass}>
                                             BB Kering
                                         </Label>
                                         <div className="flex items-center gap-1">
@@ -401,14 +405,14 @@ export function PeresepanHdModal({
                                                 onChange={(e) =>
                                                     setForm((prev) => ({ ...prev, bbKering: e.target.value }))
                                                 }
-                                                className="h-7 px-2 text-right text-xs"
+                                                className={cn(inputNumberClass, 'px-1.5')}
                                             />
-                                            <span className="text-[11px] text-muted-foreground">Kg</span>
+                                            <span className={unitClass}>Kg</span>
                                         </div>
                                     </div>
 
                                     <div className="space-y-1">
-                                        <Label htmlFor="bb-pre" className="text-[11px] font-medium">
+                                        <Label htmlFor="bb-pre" className={labelClass}>
                                             BB Pre HD
                                         </Label>
                                         <div className="flex items-center gap-1">
@@ -418,14 +422,14 @@ export function PeresepanHdModal({
                                                 onChange={(e) =>
                                                     setForm((prev) => ({ ...prev, bbPreHd: e.target.value }))
                                                 }
-                                                className="h-7 px-2 text-right text-xs"
+                                                className={cn(inputNumberClass, 'px-1.5')}
                                             />
-                                            <span className="text-[11px] text-muted-foreground">Kg</span>
+                                            <span className={unitClass}>Kg</span>
                                         </div>
                                     </div>
 
                                     <div className="space-y-1">
-                                        <Label htmlFor="bb-post" className="text-[11px] font-medium">
+                                        <Label htmlFor="bb-post" className={labelClass}>
                                             BB Post HD
                                         </Label>
                                         <div className="flex items-center gap-1">
@@ -435,10 +439,10 @@ export function PeresepanHdModal({
                                                 onChange={(e) =>
                                                     setForm((prev) => ({ ...prev, bbPostHd: e.target.value }))
                                                 }
-                                                placeholder="-"
-                                                className="h-7 px-2 text-right text-xs"
+                                                placeholder="0.0"
+                                                className={cn(inputNumberClass, 'px-1.5')}
                                             />
-                                            <span className="text-[11px] text-muted-foreground">Kg</span>
+                                            <span className={unitClass}>Kg</span>
                                         </div>
                                     </div>
                                 </div>
@@ -446,32 +450,24 @@ export function PeresepanHdModal({
                         </Card>
 
                         <Card className="gap-0 py-0 shadow-none">
-                            <CardHeader className="px-3 py-2.5">
-                                <CardTitle className="text-sm font-semibold">Transfusi</CardTitle>
+                            <CardHeader className={cardHeaderClass}>
+                                <CardTitle className={cardTitleClass}>Transfusi</CardTitle>
                             </CardHeader>
-                            <CardContent className="space-y-2 p-3">
-                                <div className="flex items-center justify-between gap-2">
-                                    <span className="text-xs font-medium">Transfusi Darah</span>
-                                    <Tabs
+                            <CardContent className="space-y-1.5 p-2">
+                                <div className="flex items-center justify-between gap-1.5">
+                                    <span className={labelClass}>Transfusi Darah</span>
+                                    <ExclusiveCheckboxGroup
+                                        name="transfusi-darah"
+                                        options={['Ya', 'Tidak'] as const}
                                         value={form.transfusiDarah}
-                                        onValueChange={(v) =>
-                                            setForm((prev) => ({ ...prev, transfusiDarah: v as 'Ya' | 'Tidak' }))
+                                        onChange={(transfusiDarah) =>
+                                            setForm((prev) => ({ ...prev, transfusiDarah }))
                                         }
-                                        className="shrink-0"
-                                    >
-                                        <TabsList variant="line">
-                                            <TabsTrigger value="Ya">
-                                                <span className="text-xs tracking-tight">Ya</span>
-                                            </TabsTrigger>
-                                            <TabsTrigger value="Tidak">
-                                                <span className="text-xs tracking-tight">Tidak</span>
-                                            </TabsTrigger>
-                                        </TabsList>
-                                    </Tabs>
+                                    />
                                 </div>
 
-                                <div className="grid grid-cols-[100px_1fr] items-center gap-2">
-                                    <Label htmlFor="jenis-darah" className="text-xs font-medium">
+                                <div className="grid grid-cols-[95px_1fr] items-center gap-1.5">
+                                    <Label htmlFor="jenis-darah" className={labelClass}>
                                         Jenis Darah
                                     </Label>
                                     <Input
@@ -479,12 +475,12 @@ export function PeresepanHdModal({
                                         disabled={form.transfusiDarah !== 'Ya'}
                                         value={form.jenisDarah}
                                         onChange={(e) => setForm((prev) => ({ ...prev, jenisDarah: e.target.value }))}
-                                        className="h-7 text-xs"
+                                        className={inputClass}
                                     />
                                 </div>
 
-                                <div className="grid grid-cols-[100px_1fr] items-center gap-2">
-                                    <Label htmlFor="gol-darah" className="text-xs font-medium">
+                                <div className="grid grid-cols-[95px_1fr] items-center gap-1.5">
+                                    <Label htmlFor="gol-darah" className={labelClass}>
                                         Golongan Darah
                                     </Label>
                                     <Input
@@ -493,12 +489,12 @@ export function PeresepanHdModal({
                                         onChange={(e) =>
                                             setForm((prev) => ({ ...prev, golonganDarah: e.target.value }))
                                         }
-                                        className="h-7 w-16 text-xs"
+                                        className={cn(inputClass, 'w-14 text-center font-semibold uppercase')}
                                     />
                                 </div>
 
-                                <div className="grid grid-cols-[100px_1fr] items-center gap-2">
-                                    <Label htmlFor="jml-kolf" className="text-xs font-medium">
+                                <div className="grid grid-cols-[95px_1fr] items-center gap-1.5">
+                                    <Label htmlFor="jml-kolf" className={labelClass}>
                                         Jumlah KOLF
                                     </Label>
                                     <Input
@@ -506,12 +502,12 @@ export function PeresepanHdModal({
                                         disabled={form.transfusiDarah !== 'Ya'}
                                         value={form.jumlahKolf}
                                         onChange={(e) => setForm((prev) => ({ ...prev, jumlahKolf: e.target.value }))}
-                                        className="h-7 text-xs"
+                                        className={inputNumberClass}
                                     />
                                 </div>
 
-                                <div className="grid grid-cols-[100px_1fr] items-center gap-2">
-                                    <Label htmlFor="jml-cc" className="text-xs font-medium">
+                                <div className="grid grid-cols-[95px_1fr] items-center gap-1.5">
+                                    <Label htmlFor="jml-cc" className={labelClass}>
                                         Jumlah CC
                                     </Label>
                                     <Input
@@ -519,12 +515,12 @@ export function PeresepanHdModal({
                                         disabled={form.transfusiDarah !== 'Ya'}
                                         value={form.jumlahCc}
                                         onChange={(e) => setForm((prev) => ({ ...prev, jumlahCc: e.target.value }))}
-                                        className="h-7 text-xs"
+                                        className={inputNumberClass}
                                     />
                                 </div>
 
-                                <div className="grid grid-cols-[100px_1fr] items-center gap-2">
-                                    <Label className="text-xs font-medium">Masalah</Label>
+                                <div className="grid grid-cols-[95px_1fr] items-center gap-1.5">
+                                    <Label className={labelClass}>Masalah</Label>
                                     <Select
                                         disabled={form.transfusiDarah !== 'Ya'}
                                         value={form.masalahTransfusi}
@@ -532,7 +528,7 @@ export function PeresepanHdModal({
                                             setForm((prev) => ({ ...prev, masalahTransfusi: v ?? '' }))
                                         }
                                     >
-                                        <SelectTrigger className="h-7 text-xs">
+                                        <SelectTrigger className="h-6 rounded-md px-2 text-xs font-medium">
                                             <SelectValue placeholder="Pilih masalah..." />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -552,20 +548,20 @@ export function PeresepanHdModal({
                         </Card>
                     </div>
 
-                    {/* KOLOM 2: HEPARINISASI, INSTRUKSI HD, SASARAN */}
-                    <div className="space-y-3">
-                        <Card className="gap-0 py-0 shadow-none">
-                            <CardHeader className="px-3 py-2.5">
-                                <CardTitle className="text-sm font-semibold">Heparinisasi</CardTitle>
+                    {/* KOLOM 2 */}
+                    <div className="flex min-h-0 flex-col gap-2">
+                        <Card className="shrink-0 gap-0 py-0 shadow-none">
+                            <CardHeader className={cardHeaderClass}>
+                                <CardTitle className={cardTitleClass}>Heparinisasi</CardTitle>
                             </CardHeader>
-                            <CardContent className="space-y-2 p-3">
-                                <div className="grid grid-cols-[115px_1fr] items-center gap-2">
-                                    <Label className="text-xs font-medium">Tipe Heparin</Label>
+                            <CardContent className="space-y-1.5 p-2">
+                                <div className="grid grid-cols-[115px_1fr] items-center gap-1.5">
+                                    <Label className={labelClass}>Tipe Heparin</Label>
                                     <Select
                                         value={form.tipeHeparin}
                                         onValueChange={(v) => setForm((prev) => ({ ...prev, tipeHeparin: v ?? '' }))}
                                     >
-                                        <SelectTrigger className="h-7 text-xs">
+                                        <SelectTrigger className="h-6 rounded-md px-2 text-xs font-medium">
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -582,8 +578,8 @@ export function PeresepanHdModal({
                                     </Select>
                                 </div>
 
-                                <div className="grid grid-cols-[115px_1fr] items-center gap-2">
-                                    <Label htmlFor="indikasi-free" className="text-xs font-medium">
+                                <div className="grid grid-cols-[115px_1fr] items-center gap-1.5">
+                                    <Label htmlFor="indikasi-free" className={labelClass}>
                                         Indikasi Free Heparin
                                     </Label>
                                     <Input
@@ -593,32 +589,22 @@ export function PeresepanHdModal({
                                         onChange={(e) =>
                                             setForm((prev) => ({ ...prev, indikasiFreeHeparin: e.target.value }))
                                         }
-                                        className="h-7 text-xs"
+                                        className={inputClass}
                                     />
                                 </div>
 
-                                <div className="flex items-center justify-between gap-2">
-                                    <span className="text-xs font-medium">Bilas NACL</span>
-                                    <Tabs
+                                <div className="flex items-center justify-between gap-1.5">
+                                    <span className={labelClass}>Bilas NACL</span>
+                                    <ExclusiveCheckboxGroup
+                                        name="bilas-nacl"
+                                        options={['Ya', 'Tidak'] as const}
                                         value={form.bilasNacl}
-                                        onValueChange={(v) =>
-                                            setForm((prev) => ({ ...prev, bilasNacl: v as 'Ya' | 'Tidak' }))
-                                        }
-                                        className="shrink-0"
-                                    >
-                                        <TabsList variant="line">
-                                            <TabsTrigger value="Ya">
-                                                <span className="text-xs tracking-tight">Ya</span>
-                                            </TabsTrigger>
-                                            <TabsTrigger value="Tidak">
-                                                <span className="text-xs tracking-tight">Tidak</span>
-                                            </TabsTrigger>
-                                        </TabsList>
-                                    </Tabs>
+                                        onChange={(bilasNacl) => setForm((prev) => ({ ...prev, bilasNacl }))}
+                                    />
                                 </div>
 
-                                <div className="grid grid-cols-[115px_1fr] items-center gap-2">
-                                    <Label htmlFor="dosis-sirkulasi" className="text-xs font-medium">
+                                <div className="grid grid-cols-[115px_1fr] items-center gap-1.5">
+                                    <Label htmlFor="dosis-sirkulasi" className={labelClass}>
                                         Dosis Sirkulasi
                                     </Label>
                                     <div className="flex items-center gap-1.5">
@@ -628,14 +614,14 @@ export function PeresepanHdModal({
                                             onChange={(e) =>
                                                 setForm((prev) => ({ ...prev, dosisSirkulasi: e.target.value }))
                                             }
-                                            className="h-7 text-right text-xs"
+                                            className={inputNumberClass}
                                         />
-                                        <span className="w-10 text-[11px] text-muted-foreground">ui</span>
+                                        <span className={cn(unitClass, 'w-9')}>ui</span>
                                     </div>
                                 </div>
 
-                                <div className="grid grid-cols-[115px_1fr] items-center gap-2">
-                                    <Label htmlFor="dosis-awal" className="text-xs font-medium">
+                                <div className="grid grid-cols-[115px_1fr] items-center gap-1.5">
+                                    <Label htmlFor="dosis-awal" className={labelClass}>
                                         Dosis Awal
                                     </Label>
                                     <div className="flex items-center gap-1.5">
@@ -645,37 +631,26 @@ export function PeresepanHdModal({
                                             onChange={(e) =>
                                                 setForm((prev) => ({ ...prev, dosisAwal: e.target.value }))
                                             }
-                                            className="h-7 text-right text-xs"
+                                            className={inputNumberClass}
                                         />
-                                        <span className="w-10 text-[11px] text-muted-foreground">ui</span>
+                                        <span className={cn(unitClass, 'w-9')}>ui</span>
                                     </div>
                                 </div>
 
-                                <div className="flex items-center justify-between gap-2">
-                                    <span className="text-xs font-medium">Tipe Maintenance</span>
-                                    <Tabs
+                                <div className="flex items-center justify-between gap-1.5">
+                                    <span className={labelClass}>Tipe Maintenance</span>
+                                    <ExclusiveCheckboxGroup
+                                        name="tipe-maintenance"
+                                        options={['Intermiten', 'Continous'] as const}
                                         value={form.tipeMaintenance}
-                                        onValueChange={(v) =>
-                                            setForm((prev) => ({
-                                                ...prev,
-                                                tipeMaintenance: v as 'Intermiten' | 'Continous',
-                                            }))
+                                        onChange={(tipeMaintenance) =>
+                                            setForm((prev) => ({ ...prev, tipeMaintenance }))
                                         }
-                                        className="shrink-0"
-                                    >
-                                        <TabsList variant="line">
-                                            <TabsTrigger value="Intermiten">
-                                                <span className="text-xs tracking-tight">Intermiten</span>
-                                            </TabsTrigger>
-                                            <TabsTrigger value="Continous">
-                                                <span className="text-xs tracking-tight">Continous</span>
-                                            </TabsTrigger>
-                                        </TabsList>
-                                    </Tabs>
+                                    />
                                 </div>
 
-                                <div className="grid grid-cols-[115px_1fr] items-center gap-2">
-                                    <Label htmlFor="dosis-maintenance" className="text-xs font-medium">
+                                <div className="grid grid-cols-[115px_1fr] items-center gap-1.5">
+                                    <Label htmlFor="dosis-maintenance" className={labelClass}>
                                         Dosis Maintenance
                                     </Label>
                                     <div className="flex items-center gap-1.5">
@@ -685,17 +660,19 @@ export function PeresepanHdModal({
                                             onChange={(e) =>
                                                 setForm((prev) => ({ ...prev, dosisMaintenance: e.target.value }))
                                             }
-                                            className="h-7 text-right text-xs"
+                                            className={inputNumberClass}
                                         />
-                                        <span className="w-10 text-[11px] text-muted-foreground">ui/jam</span>
+                                        <span className={cn(unitClass, 'w-9')}>ui/jam</span>
                                     </div>
                                 </div>
                             </CardContent>
                         </Card>
 
-                        <Card className="gap-0 py-0 shadow-none">
-                            <CardHeader className="flex flex-row items-center justify-between gap-2 px-3 py-2.5">
-                                <CardTitle className="text-sm font-semibold">Instruksi HD</CardTitle>
+                        <Card className="flex min-h-0 flex-1 flex-col gap-0 py-0 shadow-none">
+                            <CardHeader
+                                className={cn(cardHeaderClass, 'flex flex-row items-center justify-between gap-1.5')}
+                            >
+                                <CardTitle className={cardTitleClass}>Instruksi HD</CardTitle>
                                 <Button
                                     type="button"
                                     variant="outline"
@@ -709,13 +686,13 @@ export function PeresepanHdModal({
                                             })),
                                         }))
                                     }
-                                    className="h-6 px-2 text-[11px] font-medium text-emerald-700"
+                                    className="h-5 rounded-md px-2 text-[11px] font-medium text-emerald-500 hover:bg-muted/50"
                                 >
                                     Template Instruksi
                                 </Button>
                             </CardHeader>
-                            <CardContent className="space-y-2 p-3">
-                                <div className="flex items-center gap-1.5">
+                            <CardContent className="flex min-h-0 flex-1 flex-col gap-1.5 p-2">
+                                <div className="flex shrink-0 items-center gap-1.5">
                                     <Input
                                         value={form.instruksiInput}
                                         onChange={(e) =>
@@ -728,37 +705,29 @@ export function PeresepanHdModal({
                                             }
                                         }}
                                         placeholder="Ketik instruksi HD..."
-                                        className="h-7 flex-1 text-xs"
+                                        className={cn(inputClass, 'flex-1')}
                                     />
                                     <Button
                                         type="button"
                                         size="xs"
                                         onClick={() => handleTambahInstruksi()}
-                                        className="h-7 gap-1 bg-emerald-700 px-2.5 text-[11px] text-white hover:bg-emerald-800"
+                                        className="h-6 gap-1 rounded-md bg-emerald-500 px-2 text-xs font-medium text-white hover:bg-emerald-800"
                                     >
-                                        <Plus className="size-3" />
+                                        <Plus className="size-3.5" />
                                         Tambah
                                     </Button>
                                 </div>
 
-                                <div className="max-h-36 overflow-y-auto rounded-md border">
+                                <div className="min-h-0 flex-1 overflow-y-auto rounded-md border">
                                     <Table>
-                                        <TableHeader>
-                                            <TableRow className="hover:bg-transparent">
-                                                <TableHead className="h-7 px-2.5 text-xs font-semibold text-foreground">
-                                                    Instruksi HD
-                                                </TableHead>
-                                                <TableHead className="h-7 w-7 px-1" />
-                                            </TableRow>
-                                        </TableHeader>
                                         <TableBody>
                                             {form.daftarInstruksi.length > 0 ? (
                                                 form.daftarInstruksi.map((item) => (
                                                     <TableRow key={item.id}>
-                                                        <TableCell className="px-2.5 py-1.5 text-[11px] whitespace-normal">
+                                                        <TableCell className="px-2 py-1 text-[11px] leading-tight whitespace-normal text-foreground">
                                                             {item.uraian}
                                                         </TableCell>
-                                                        <TableCell className="px-1 py-1.5">
+                                                        <TableCell className="w-7 px-1 py-1 text-right">
                                                             <Button
                                                                 type="button"
                                                                 variant="ghost"
@@ -782,7 +751,7 @@ export function PeresepanHdModal({
                                                 <TableRow className="hover:bg-transparent">
                                                     <TableCell
                                                         colSpan={2}
-                                                        className="py-4 text-center text-xs text-muted-foreground"
+                                                        className="py-3 text-center text-[11px] text-muted-foreground"
                                                     >
                                                         Belum ada instruksi HD
                                                     </TableCell>
@@ -794,9 +763,11 @@ export function PeresepanHdModal({
                             </CardContent>
                         </Card>
 
-                        <Card className="gap-0 py-0 shadow-none">
-                            <CardHeader className="flex flex-row items-center justify-between gap-2 px-3 py-2.5">
-                                <CardTitle className="text-sm font-semibold">Sasaran</CardTitle>
+                        <Card className="flex min-h-0 flex-1 flex-col gap-0 py-0 shadow-none">
+                            <CardHeader
+                                className={cn(cardHeaderClass, 'flex flex-row items-center justify-between gap-1.5')}
+                            >
+                                <CardTitle className={cardTitleClass}>Sasaran</CardTitle>
                                 <Button
                                     type="button"
                                     variant="outline"
@@ -810,13 +781,13 @@ export function PeresepanHdModal({
                                             })),
                                         }))
                                     }
-                                    className="h-6 px-2 text-[11px] font-medium text-emerald-700"
+                                    className="h-5 rounded-md px-2 text-[11px] font-medium text-emerald-500 hover:bg-muted/50"
                                 >
                                     Template Sasaran
                                 </Button>
                             </CardHeader>
-                            <CardContent className="space-y-2 p-3">
-                                <div className="flex items-center gap-1.5">
+                            <CardContent className="flex min-h-0 flex-1 flex-col gap-1.5 p-2">
+                                <div className="flex shrink-0 items-center gap-1.5">
                                     <Input
                                         value={form.sasaranInput}
                                         onChange={(e) => setForm((prev) => ({ ...prev, sasaranInput: e.target.value }))}
@@ -827,37 +798,29 @@ export function PeresepanHdModal({
                                             }
                                         }}
                                         placeholder="Ketik sasaran terapi..."
-                                        className="h-7 flex-1 text-xs"
+                                        className={cn(inputClass, 'flex-1')}
                                     />
                                     <Button
                                         type="button"
                                         size="xs"
                                         onClick={() => handleTambahSasaran()}
-                                        className="h-7 gap-1 bg-emerald-700 px-2.5 text-[11px] text-white hover:bg-emerald-800"
+                                        className="h-6 gap-1 rounded-md bg-emerald-500 px-2 text-xs font-medium text-white hover:bg-emerald-800"
                                     >
-                                        <Plus className="size-3" />
+                                        <Plus className="size-3.5" />
                                         Tambah
                                     </Button>
                                 </div>
 
-                                <div className="max-h-32 overflow-y-auto rounded-md border">
+                                <div className="min-h-0 flex-1 overflow-y-auto rounded-md border">
                                     <Table>
-                                        <TableHeader>
-                                            <TableRow className="hover:bg-transparent">
-                                                <TableHead className="h-7 px-2.5 text-xs font-semibold text-foreground">
-                                                    Sasaran
-                                                </TableHead>
-                                                <TableHead className="h-7 w-7 px-1" />
-                                            </TableRow>
-                                        </TableHeader>
                                         <TableBody>
                                             {form.daftarSasaran.length > 0 ? (
                                                 form.daftarSasaran.map((item) => (
                                                     <TableRow key={item.id}>
-                                                        <TableCell className="px-2.5 py-1.5 text-[11px] whitespace-normal">
+                                                        <TableCell className="px-2 py-1 text-[11px] leading-tight whitespace-normal text-foreground">
                                                             {item.uraian}
                                                         </TableCell>
-                                                        <TableCell className="px-1 py-1.5">
+                                                        <TableCell className="w-7 px-1 py-1 text-right">
                                                             <Button
                                                                 type="button"
                                                                 variant="ghost"
@@ -881,7 +844,7 @@ export function PeresepanHdModal({
                                                 <TableRow className="hover:bg-transparent">
                                                     <TableCell
                                                         colSpan={2}
-                                                        className="py-4 text-center text-xs text-muted-foreground"
+                                                        className="py-3 text-center text-[11px] text-muted-foreground"
                                                     >
                                                         Belum ada sasaran terapi
                                                     </TableCell>
@@ -894,64 +857,54 @@ export function PeresepanHdModal({
                         </Card>
                     </div>
 
-                    {/* KOLOM 3: RESEP HD 1 & RESEP HD 2 */}
-                    <div className="space-y-3">
+                    {/* KOLOM 3: RESEP HD 1, RESEP HD 2 & AKSI */}
+                    <div className="flex min-h-0 flex-col justify-between gap-2">
                         <Card className="gap-0 py-0 shadow-none">
-                            <CardHeader className="px-3 py-2.5">
-                                <CardTitle className="text-sm font-semibold">Resep HD 1</CardTitle>
+                            <CardHeader className={cardHeaderClass}>
+                                <CardTitle className={cardTitleClass}>Resep HD 1</CardTitle>
                             </CardHeader>
-                            <CardContent className="space-y-2 p-3">
-                                <div className="flex items-center justify-between gap-2">
-                                    <span className="text-xs font-medium">Dialisat</span>
-                                    <Tabs
+                            <CardContent className="space-y-1.5 p-2">
+                                <div className="flex items-center justify-between gap-1.5">
+                                    <span className={labelClass}>Dialisat</span>
+                                    <ExclusiveCheckboxGroup
+                                        name="dialisat"
+                                        options={['Asetat', 'Bikarbonat'] as const}
                                         value={form.dialisat}
-                                        onValueChange={(v) =>
-                                            setForm((prev) => ({ ...prev, dialisat: v as DialisatOpsi }))
-                                        }
-                                        className="shrink-0"
-                                    >
-                                        <TabsList variant="line">
-                                            <TabsTrigger value="Asetat">
-                                                <span className="text-xs tracking-tight">Asetat</span>
-                                            </TabsTrigger>
-                                            <TabsTrigger value="Bikarbonat">
-                                                <span className="text-xs tracking-tight">Bikarbonat</span>
-                                            </TabsTrigger>
-                                        </TabsList>
-                                    </Tabs>
+                                        onChange={(dialisat) => setForm((prev) => ({ ...prev, dialisat }))}
+                                    />
                                 </div>
 
-                                <div className="grid grid-cols-[100px_1fr] items-center gap-2">
-                                    <Label htmlFor="conductivity" className="text-xs font-medium">
+                                <div className="grid grid-cols-[90px_1fr] items-center gap-1.5">
+                                    <Label htmlFor="conductivity" className={labelClass}>
                                         Conductivity
                                     </Label>
                                     <Input
                                         id="conductivity"
                                         value={form.conductivity}
                                         onChange={(e) => setForm((prev) => ({ ...prev, conductivity: e.target.value }))}
-                                        className="h-7 text-right text-xs"
+                                        className={inputNumberClass}
                                     />
                                 </div>
 
-                                <div className="grid grid-cols-[100px_1fr] items-center gap-2">
-                                    <Label htmlFor="temperatur" className="text-xs font-medium">
+                                <div className="grid grid-cols-[90px_1fr] items-center gap-1.5">
+                                    <Label htmlFor="temperatur" className={labelClass}>
                                         Temperatur
                                     </Label>
                                     <Input
                                         id="temperatur"
                                         value={form.temperatur}
                                         onChange={(e) => setForm((prev) => ({ ...prev, temperatur: e.target.value }))}
-                                        className="h-7 text-right text-xs"
+                                        className={inputNumberClass}
                                     />
                                 </div>
 
-                                <div className="grid grid-cols-[100px_1fr] items-center gap-2">
-                                    <Label className="text-xs font-medium">Profiling</Label>
+                                <div className="grid grid-cols-[90px_1fr] items-center gap-1.5">
+                                    <Label className={labelClass}>Profiling</Label>
                                     <Select
                                         value={form.profiling}
                                         onValueChange={(v) => setForm((prev) => ({ ...prev, profiling: v ?? '' }))}
                                     >
-                                        <SelectTrigger className="h-7 text-xs">
+                                        <SelectTrigger className="h-6 rounded-md px-2 text-xs font-medium">
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -971,8 +924,8 @@ export function PeresepanHdModal({
                                     </Select>
                                 </div>
 
-                                <div className="grid grid-cols-[100px_1fr] items-center gap-2">
-                                    <Label htmlFor="profiling-na" className="text-xs font-medium">
+                                <div className="grid grid-cols-[90px_1fr] items-center gap-1.5">
+                                    <Label htmlFor="profiling-na" className={labelClass}>
                                         Profiling NA
                                     </Label>
                                     <div className="flex items-center gap-1.5">
@@ -982,14 +935,14 @@ export function PeresepanHdModal({
                                             onChange={(e) =>
                                                 setForm((prev) => ({ ...prev, profilingNa: e.target.value }))
                                             }
-                                            className="h-7 text-right text-xs"
+                                            className={inputNumberClass}
                                         />
-                                        <span className="w-12 text-[11px] text-muted-foreground">mmol/ltr</span>
+                                        <span className={cn(unitClass, 'w-11')}>mmol/ltr</span>
                                     </div>
                                 </div>
 
-                                <div className="grid grid-cols-[100px_1fr] items-center gap-2">
-                                    <Label htmlFor="starting-na" className="text-xs font-medium">
+                                <div className="grid grid-cols-[90px_1fr] items-center gap-1.5">
+                                    <Label htmlFor="starting-na" className={labelClass}>
                                         Starting NA
                                     </Label>
                                     <div className="flex items-center gap-1.5">
@@ -999,21 +952,21 @@ export function PeresepanHdModal({
                                             onChange={(e) =>
                                                 setForm((prev) => ({ ...prev, startingNa: e.target.value }))
                                             }
-                                            className="h-7 text-right text-xs"
+                                            className={inputNumberClass}
                                         />
-                                        <span className="w-12 text-[11px] text-muted-foreground">mmol/ltr</span>
+                                        <span className={cn(unitClass, 'w-11')}>mmol/ltr</span>
                                     </div>
                                 </div>
                             </CardContent>
                         </Card>
 
                         <Card className="gap-0 py-0 shadow-none">
-                            <CardHeader className="px-3 py-2.5">
-                                <CardTitle className="text-sm font-semibold">Resep HD 2</CardTitle>
+                            <CardHeader className={cardHeaderClass}>
+                                <CardTitle className={cardTitleClass}>Resep HD 2</CardTitle>
                             </CardHeader>
-                            <CardContent className="space-y-2 p-3">
-                                <div className="grid grid-cols-[95px_1fr] items-center gap-2">
-                                    <Label htmlFor="lama-hd" className="text-xs font-medium">
+                            <CardContent className="space-y-1.5 p-2">
+                                <div className="grid grid-cols-[85px_1fr] items-center gap-1.5">
+                                    <Label htmlFor="lama-hd" className={labelClass}>
                                         Lama HD
                                     </Label>
                                     <div className="flex items-center gap-1.5">
@@ -1021,14 +974,14 @@ export function PeresepanHdModal({
                                             id="lama-hd"
                                             value={form.lamaHd}
                                             onChange={(e) => setForm((prev) => ({ ...prev, lamaHd: e.target.value }))}
-                                            className="h-7 text-right text-xs"
+                                            className={inputNumberClass}
                                         />
-                                        <span className="w-12 text-[11px] text-muted-foreground">jam</span>
+                                        <span className={cn(unitClass, 'w-10')}>jam</span>
                                     </div>
                                 </div>
 
-                                <div className="grid grid-cols-[95px_1fr] items-center gap-2">
-                                    <Label htmlFor="qd" className="text-xs font-medium">
+                                <div className="grid grid-cols-[85px_1fr] items-center gap-1.5">
+                                    <Label htmlFor="qd" className={labelClass}>
                                         Qd
                                     </Label>
                                     <div className="flex items-center gap-1.5">
@@ -1036,14 +989,14 @@ export function PeresepanHdModal({
                                             id="qd"
                                             value={form.qd}
                                             onChange={(e) => setForm((prev) => ({ ...prev, qd: e.target.value }))}
-                                            className="h-7 text-right text-xs"
+                                            className={inputNumberClass}
                                         />
-                                        <span className="w-12 text-[11px] text-muted-foreground">ml/mnt</span>
+                                        <span className={cn(unitClass, 'w-10')}>ml/mnt</span>
                                     </div>
                                 </div>
 
-                                <div className="grid grid-cols-[95px_1fr] items-center gap-2">
-                                    <Label htmlFor="qb" className="text-xs font-medium">
+                                <div className="grid grid-cols-[85px_1fr] items-center gap-1.5">
+                                    <Label htmlFor="qb" className={labelClass}>
                                         Qb
                                     </Label>
                                     <div className="flex items-center gap-1.5">
@@ -1051,14 +1004,14 @@ export function PeresepanHdModal({
                                             id="qb"
                                             value={form.qb}
                                             onChange={(e) => setForm((prev) => ({ ...prev, qb: e.target.value }))}
-                                            className="h-7 text-right text-xs"
+                                            className={inputNumberClass}
                                         />
-                                        <span className="w-12 text-[11px] text-muted-foreground">ml/mnt</span>
+                                        <span className={cn(unitClass, 'w-10')}>ml/mnt</span>
                                     </div>
                                 </div>
 
-                                <div className="grid grid-cols-[95px_1fr] items-center gap-2">
-                                    <Label htmlFor="uf-ideal" className="text-xs font-medium">
+                                <div className="grid grid-cols-[85px_1fr] items-center gap-1.5">
+                                    <Label htmlFor="uf-ideal" className={labelClass}>
                                         UF Ideal
                                     </Label>
                                     <div className="flex items-center gap-1.5">
@@ -1066,72 +1019,65 @@ export function PeresepanHdModal({
                                             id="uf-ideal"
                                             value={form.ufIdeal}
                                             onChange={(e) => setForm((prev) => ({ ...prev, ufIdeal: e.target.value }))}
-                                            className="h-7 text-right text-xs"
+                                            className={inputNumberClass}
                                         />
-                                        <span className="w-12 text-[11px] text-muted-foreground">ml</span>
+                                        <span className={cn(unitClass, 'w-10')}>ml</span>
                                     </div>
                                 </div>
 
-                                <div className="grid grid-cols-[95px_1fr] items-center gap-2">
-                                    <Label htmlFor="uf-goal" className="text-xs font-medium">
+                                <div className="grid grid-cols-[85px_1fr] items-center gap-1.5">
+                                    <Label htmlFor="uf-goal" className={labelClass}>
                                         UF Goal
                                     </Label>
                                     <div className="flex items-center gap-1.5">
-                                        <Tabs
+                                        <ExclusiveCheckboxGroup
+                                            name="uf-goal-type"
+                                            options={['SU', 'TMP'] as const}
                                             value={form.ufGoalTipe}
-                                            onValueChange={(v) =>
-                                                setForm((prev) => ({ ...prev, ufGoalTipe: v as 'SU' | 'TMP' }))
+                                            onChange={(ufGoalTipe) =>
+                                                setForm((prev) => ({ ...prev, ufGoalTipe }))
                                             }
-                                            className="shrink-0"
-                                        >
-                                            <TabsList variant="line">
-                                                <TabsTrigger value="SU">
-                                                    <span className="text-[11px] tracking-tight">SU</span>
-                                                </TabsTrigger>
-                                                <TabsTrigger value="TMP">
-                                                    <span className="text-[11px] tracking-tight">TMP</span>
-                                                </TabsTrigger>
-                                            </TabsList>
-                                        </Tabs>
+                                            className="gap-1"
+                                        />
                                         <Input
                                             id="uf-goal"
                                             value={form.ufGoalNilai}
                                             onChange={(e) =>
                                                 setForm((prev) => ({ ...prev, ufGoalNilai: e.target.value }))
                                             }
-                                            className="h-7 min-w-14 flex-1 text-right text-xs"
+                                            className={cn(inputNumberClass, 'min-w-12 flex-1 px-1.5')}
                                         />
-                                        <span className="text-[11px] text-muted-foreground">cc</span>
+                                        <span className={unitClass}>cc</span>
                                     </div>
                                 </div>
 
-                                <div className="grid grid-cols-[95px_1fr] items-center gap-2">
-                                    <Label htmlFor="uf-tercapai" className="text-xs font-medium">
+                                <div className="grid grid-cols-[85px_1fr] items-center gap-1.5">
+                                    <Label htmlFor="uf-tercapai" className={labelClass}>
                                         UF Tercapai
                                     </Label>
                                     <Input
                                         id="uf-tercapai"
                                         value={form.ufTercapai}
                                         onChange={(e) => setForm((prev) => ({ ...prev, ufTercapai: e.target.value }))}
-                                        className="h-7 text-right text-xs"
+                                        className={inputNumberClass}
                                     />
                                 </div>
 
-                                <div className="grid grid-cols-[95px_1fr] items-center gap-2">
-                                    <Label htmlFor="ktv" className="text-xs font-medium">
+                                <div className="grid grid-cols-[85px_1fr] items-center gap-1.5">
+                                    <Label htmlFor="ktv" className={labelClass}>
                                         KT/V
                                     </Label>
                                     <Input
                                         id="ktv"
                                         value={form.ktv}
                                         onChange={(e) => setForm((prev) => ({ ...prev, ktv: e.target.value }))}
-                                        className="h-7 text-right text-xs"
+                                        className={inputNumberClass}
                                     />
                                 </div>
 
-                                <div className="space-y-1.5 pt-1">
-                                    <span className="block text-xs font-medium">Akses</span>
-                                    <div className="grid grid-cols-2 gap-1.5">
+                                <div className="space-y-1">
+                                    <span className={cn(labelClass, 'block')}>Akses</span>
+                                    <div className="grid grid-cols-3 gap-1">
                                         {AKSES_OPTIONS.map((item) => {
                                             const active = form.akses === item
                                             return (
@@ -1140,9 +1086,9 @@ export function PeresepanHdModal({
                                                     type="button"
                                                     onClick={() => setForm((prev) => ({ ...prev, akses: item }))}
                                                     className={cn(
-                                                        'cursor-pointer rounded-md border px-2.5 py-1.5 text-left text-[11px] font-medium transition-colors',
+                                                        'cursor-pointer rounded-md border px-2 py-1 text-left text-[11px] font-medium transition-colors',
                                                         active
-                                                            ? 'border-emerald-700 bg-emerald-700 font-semibold text-white'
+                                                            ? 'border-emerald-500 bg-emerald-500 font-semibold text-white'
                                                             : 'text-foreground hover:bg-muted/50',
                                                     )}
                                                 >
@@ -1154,53 +1100,55 @@ export function PeresepanHdModal({
                                 </div>
                             </CardContent>
                         </Card>
+
+                        {/* PANEL AKSI 2 KOLOM */}
+                        <div className="grid shrink-0 grid-cols-2 gap-1.5">
+                            <label
+                                htmlFor="kirim-cppt"
+                                className="flex h-6 cursor-pointer items-center gap-1.5 rounded-md border px-2 text-xs font-medium text-foreground hover:bg-muted/50"
+                            >
+                                <Checkbox
+                                    id="kirim-cppt"
+                                    checked={form.kirimKeCppt}
+                                    onCheckedChange={(v) => setForm((prev) => ({ ...prev, kirimKeCppt: v === true }))}
+                                    className="cursor-pointer data-[state=checked]:border-emerald-500 data-[state=checked]:bg-emerald-500 "
+                                />
+                                <span>Kirim ke CPPT</span>
+                            </label>
+
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="xs"
+                                onClick={() => onCetakPengantar?.(form)}
+                                className="h-6 w-full justify-center gap-1.5 rounded-md px-2 text-xs font-medium text-emerald-500 hover:bg-muted/50"
+                            >
+                                <FileText className="size-3.5" />
+                                Cetak Pengantar HD
+                            </Button>
+
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="xs"
+                                onClick={() => onOpenChange(false)}
+                                className="h-6 w-full justify-center rounded-md px-2 text-xs font-medium"
+                            >
+                                Tutup
+                            </Button>
+
+                            <Button
+                                type="button"
+                                size="xs"
+                                onClick={handleSimpan}
+                                className="h-6 w-full justify-center gap-1.5 rounded-md bg-emerald-500 px-2 text-xs font-medium text-white hover:bg-emerald-800"
+                            >
+                                <Save className="size-3.5" />
+                                Simpan Peresepan
+                            </Button>
+                        </div>
                     </div>
                 </div>
-
-                <DialogFooter className="flex-wrap items-center justify-between gap-2 sm:justify-between">
-                    <div className="flex items-center gap-2">
-                        <Checkbox
-                            id="kirim-cppt"
-                            checked={form.kirimKeCppt}
-                            onCheckedChange={(v) => setForm((prev) => ({ ...prev, kirimKeCppt: v === true }))}
-                            className="cursor-pointer"
-                        />
-                        <Label htmlFor="kirim-cppt" className="cursor-pointer text-xs font-medium">
-                            Kirim ke CPPT
-                        </Label>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2">
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="xs"
-                            onClick={() => onCetakPengantar?.(form)}
-                            className="h-7 gap-1.5 px-3 text-xs font-medium text-emerald-700"
-                        >
-                            <FileText className="size-3.5" />
-                            Cetak Pengantar HD
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="xs"
-                            onClick={() => onOpenChange(false)}
-                            className="h-7 px-3 text-xs font-medium"
-                        >
-                            Tutup
-                        </Button>
-                        <Button
-                            type="button"
-                            size="xs"
-                            onClick={handleSimpan}
-                            className="h-7 gap-1.5 bg-emerald-700 px-3 text-xs font-medium text-white hover:bg-emerald-800"
-                        >
-                            <Save className="size-3.5" />
-                            Simpan Peresepan
-                        </Button>
-                    </div>
-                </DialogFooter>
             </DialogContent>
         </Dialog>
     )

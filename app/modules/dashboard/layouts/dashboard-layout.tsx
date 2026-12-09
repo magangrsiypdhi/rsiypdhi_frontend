@@ -17,27 +17,27 @@ import { requireCurrentUser, requireUserGroupIds } from '~/lib/guards'
 import type { User } from '~/lib/types'
 import { formatSegment } from '~/lib/utils'
 
-export async function clientLoader() {
-    let currentUserData: User | null = null
+// export async function clientLoader() {
+//     let currentUserData: User | null = null
 
-    try {
-        currentUserData = await requireCurrentUser()
-    } catch (err) {
-        if (axios.isAxiosError(err)) {
-            const errObject = getErrorOnCatch(err)
-            if (errObject.status_code === 401) return redirect('/login')
-        }
-    }
+//     try {
+//         currentUserData = await requireCurrentUser()
+//     } catch (err) {
+//         if (axios.isAxiosError(err)) {
+//             const errObject = getErrorOnCatch(err)
+//             if (errObject.status_code === 401) return redirect('/login')
+//         }
+//     }
 
-    if (currentUserData) {
-        const { isExist } = requireUserGroupIds(currentUserData, ['dokter'])
-        if (!isExist) throw data('unauthorized', 403)
+//     if (currentUserData) {
+//         const { isExist } = requireUserGroupIds(currentUserData, ['dokter'])
+//         if (!isExist) throw data('unauthorized', 403)
 
-        return { currentUserData }
-    }
+//         return { currentUserData }
+//     }
 
-    return redirect('/login')
-}
+//     return redirect('/login')
+// }
 
 export default function DashboardLayout() {
     const location = useLocation()

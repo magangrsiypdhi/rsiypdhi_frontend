@@ -2,11 +2,10 @@ import { Plus, Save, ShieldAlert, Stethoscope, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
 import {
     Dialog,
     DialogContent,
-    DialogDescription,
     DialogFooter,
     DialogHeader,
     DialogTitle,
@@ -167,52 +166,42 @@ export function PengkajianNutrisiResikoJatuhHdModal({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-h-[90vh] overflow-y-auto text-xs sm:max-w-5xl">
-                <DialogHeader className="flex flex-row items-start justify-between gap-2 space-y-0 pr-6">
-                    <div className="space-y-0.5">
-                        <DialogTitle className="text-sm font-semibold">
-                            Asesmen HD · Pengkajian Nutrisi &amp; Risiko Jatuh
-                        </DialogTitle>
-                        <DialogDescription className="text-xs">
-                            Skrining nutrisi, rencana intervensi keperawatan, dan penilaian risiko jatuh Morse Fall Scale
-                        </DialogDescription>
-                    </div>
+            <DialogContent className="flex h-[95dvh] max-h-[95dvh] flex-col gap-2.5 overflow-hidden p-3 text-xs sm:max-w-6xl sm:p-4">
+                <DialogHeader className="flex shrink-0 flex-row items-center justify-between gap-2 space-y-0 pr-7">
+                    <DialogTitle className="text-sm font-semibold">
+                        Asesmen HD · Pengkajian Nutrisi &amp; Risiko Jatuh
+                    </DialogTitle>
                     <Badge
                         variant="outline"
-                        className="shrink-0 rounded-md px-2.5 py-0.5 text-[11px] font-medium text-emerald-700"
+                        className="shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium text-emerald-500"
                     >
                         Hemodialisis
                     </Badge>
                 </DialogHeader>
 
-                <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+                <div className="grid min-h-0 flex-1 grid-cols-1 gap-2.5 lg:grid-cols-2">
                     {/* KOLOM KIRI: PENGKAJIAN NUTRISI & INTERVENSI KEPERAWATAN */}
-                    <div className="space-y-3">
-                        <Card className="gap-0 py-0 shadow-none">
-                            <CardHeader className="flex flex-row items-start justify-between gap-2 px-3 py-2.5">
-                                <div className="flex items-start gap-2.5">
-                                    <Stethoscope className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                                    <div className="space-y-0.5">
-                                        <CardTitle className="text-sm font-semibold">Pengkajian Nutrisi</CardTitle>
-                                        <CardDescription className="text-xs">
-                                            Skrining malnutrisi pasien hemodialisis (MST)
-                                        </CardDescription>
-                                    </div>
+                    <div className="flex min-h-0 flex-col gap-2.5">
+                        <Card className="shrink-0 gap-0 py-0 shadow-none">
+                            <CardHeader className="flex flex-row items-center justify-between gap-2 border-b px-3 py-1.5">
+                                <div className="flex items-center gap-2">
+                                    <Stethoscope className="size-3.5 shrink-0 text-muted-foreground" />
+                                    <CardTitle className="text-xs font-semibold">Pengkajian Nutrisi</CardTitle>
                                 </div>
                                 <Badge
                                     variant="outline"
                                     className={cn(
-                                        'shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium',
-                                        nutrisi.skor >= 2 ? 'text-amber-700' : 'text-emerald-700',
+                                        'shrink-0 rounded-md px-2 py-0 text-[11px] font-medium',
+                                        nutrisi.skor >= 2 ? 'text-amber-700' : 'text-emerald-500',
                                     )}
                                 >
                                     Skor: {nutrisi.skor}
                                 </Badge>
                             </CardHeader>
 
-                            <CardContent className="space-y-3 p-3">
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <span className="max-w-60 text-xs font-medium text-foreground">
+                            <CardContent className="space-y-2 p-2.5">
+                                <div className="flex items-center justify-between gap-2">
+                                    <span className="text-xs leading-tight font-medium text-foreground">
                                         a. Adakah perubahan berat badan signifikan dalam 3 bulan terakhir
                                     </span>
                                     <Tabs
@@ -222,22 +211,22 @@ export function PengkajianNutrisiResikoJatuhHdModal({
                                         }
                                         className="shrink-0"
                                     >
-                                        <TabsList variant="line">
-                                            <TabsTrigger value="Ya">
-                                                <span className="text-xs tracking-tight">Ya</span>
+                                        <TabsList variant="line" className="h-7">
+                                            <TabsTrigger value="Ya" className="h-6 px-2 text-xs">
+                                                Ya
                                             </TabsTrigger>
-                                            <TabsTrigger value="Tidak">
-                                                <span className="text-xs tracking-tight">Tidak</span>
+                                            <TabsTrigger value="Tidak" className="h-6 px-2 text-xs">
+                                                Tidak
                                             </TabsTrigger>
                                         </TabsList>
                                     </Tabs>
                                 </div>
 
-                                <div className="space-y-1.5">
+                                <div className="space-y-1">
                                     <span className="block text-xs font-medium text-foreground">
                                         b. Jumlah penurunan berat badan
                                     </span>
-                                    <div className="grid grid-cols-2 gap-1.5">
+                                    <div className="grid grid-cols-4 gap-1.5">
                                         {PENURUNAN_BB_OPTIONS.map((opsi) => {
                                             const active =
                                                 form.perubahanBb === 'Ya' && form.jumlahPenurunanBb === opsi.value
@@ -250,9 +239,9 @@ export function PengkajianNutrisiResikoJatuhHdModal({
                                                         setForm((prev) => ({ ...prev, jumlahPenurunanBb: opsi.value }))
                                                     }
                                                     className={cn(
-                                                        'cursor-pointer rounded-md border px-2.5 py-1.5 text-left text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+                                                        'cursor-pointer rounded-md border px-2 py-1 text-center text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50',
                                                         active
-                                                            ? 'border-emerald-700 bg-emerald-700 font-semibold text-white'
+                                                            ? 'border-emerald-500 bg-emerald-500 font-semibold text-white'
                                                             : 'text-foreground hover:bg-muted/50',
                                                     )}
                                                 >
@@ -263,8 +252,8 @@ export function PengkajianNutrisiResikoJatuhHdModal({
                                     </div>
                                 </div>
 
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <span className="max-w-60 text-xs font-medium text-foreground">
+                                <div className="flex items-center justify-between gap-2">
+                                    <span className="text-xs leading-tight font-medium text-foreground">
                                         c. Intake makanan kurang karena tidak ada nafsu makan
                                     </span>
                                     <Tabs
@@ -274,27 +263,31 @@ export function PengkajianNutrisiResikoJatuhHdModal({
                                         }
                                         className="shrink-0"
                                     >
-                                        <TabsList variant="line">
-                                            <TabsTrigger value="Ya">
-                                                <span className="text-xs tracking-tight">Ya</span>
+                                        <TabsList variant="line" className="h-7">
+                                            <TabsTrigger value="Ya" className="h-6 px-2 text-xs">
+                                                Ya
                                             </TabsTrigger>
-                                            <TabsTrigger value="Tidak">
-                                                <span className="text-xs tracking-tight">Tidak</span>
+                                            <TabsTrigger value="Tidak" className="h-6 px-2 text-xs">
+                                                Tidak
                                             </TabsTrigger>
                                         </TabsList>
                                     </Tabs>
                                 </div>
 
-                                <div className="flex items-center justify-between gap-2 rounded-lg border p-3">
-                                    <div className="space-y-0.5">
-                                        <p className="font-semibold text-foreground">Skor nutrisi : {nutrisi.skor}</p>
-                                        <p className="text-[11px] text-muted-foreground">{nutrisi.status}</p>
+                                <div className="flex items-center justify-between gap-2 rounded-md border bg-muted/20 px-2.5 py-1.5">
+                                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                                        <span className="font-semibold text-foreground">
+                                            Skor nutrisi : {nutrisi.skor}
+                                        </span>
+                                        <span className="text-[11px] text-muted-foreground">
+                                            ({nutrisi.status})
+                                        </span>
                                     </div>
                                     <Badge
                                         variant="outline"
                                         className={cn(
-                                            'shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium',
-                                            nutrisi.skor >= 2 ? 'text-amber-700' : 'text-emerald-700',
+                                            'shrink-0 rounded-md px-2 py-0 text-[11px] font-medium',
+                                            nutrisi.skor >= 2 ? 'text-amber-700' : 'text-emerald-500',
                                         )}
                                     >
                                         {nutrisi.skor >= 2 ? 'Konsul Gizi' : 'Normal'}
@@ -303,16 +296,13 @@ export function PengkajianNutrisiResikoJatuhHdModal({
                             </CardContent>
                         </Card>
 
-                        <Card className="gap-0 py-0 shadow-none">
-                            <CardHeader className="px-3 py-2.5">
-                                <CardTitle className="text-sm font-semibold">Isi Intervensi Keperawatan</CardTitle>
-                                <CardDescription className="text-xs">
-                                    Daftar tindakan keperawatan hemodialisis
-                                </CardDescription>
+                        <Card className="flex min-h-0 flex-1 flex-col gap-0 py-0 shadow-none">
+                            <CardHeader className="shrink-0 border-b px-3 py-1.5">
+                                <CardTitle className="text-xs font-semibold">Isi Intervensi Keperawatan</CardTitle>
                             </CardHeader>
 
-                            <CardContent className="space-y-2.5 p-3">
-                                <div className="flex items-center gap-1.5">
+                            <CardContent className="flex min-h-0 flex-1 flex-col gap-2 p-2.5">
+                                <div className="flex shrink-0 items-center gap-1.5">
                                     <Input
                                         value={form.intervensiInput}
                                         onChange={(e) =>
@@ -325,37 +315,37 @@ export function PengkajianNutrisiResikoJatuhHdModal({
                                             }
                                         }}
                                         placeholder="Ketik intervensi keperawatan..."
-                                        className="h-8 flex-1 text-xs"
+                                        className="h-7 flex-1 text-xs"
                                     />
                                     <Button
                                         type="button"
                                         size="xs"
                                         onClick={handleTambahIntervensi}
-                                        className="h-8 gap-1 bg-emerald-700 px-2.5 text-xs font-medium text-white hover:bg-emerald-800"
+                                        className="h-7 gap-1 bg-emerald-500 px-2.5 text-xs font-medium text-white hover:bg-emerald-800"
                                     >
                                         <Plus className="size-3.5" />
                                         Tambah
                                     </Button>
                                 </div>
 
-                                <div className="max-h-48 overflow-y-auto rounded-md border">
+                                <div className="min-h-0 flex-1 overflow-y-auto rounded-md border">
                                     <Table>
-                                        <TableHeader>
+                                        <TableHeader className="sticky top-0 z-10 bg-background">
                                             <TableRow className="hover:bg-transparent">
-                                                <TableHead className="h-8 px-3 text-xs font-semibold text-foreground">
+                                                <TableHead className="h-7 px-2.5 text-xs font-semibold text-foreground">
                                                     Intervensi
                                                 </TableHead>
-                                                <TableHead className="h-8 w-8 px-1" />
+                                                <TableHead className="h-7 w-8 px-1" />
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>
                                             {form.daftarIntervensi.length > 0 ? (
                                                 form.daftarIntervensi.map((item) => (
                                                     <TableRow key={item.id}>
-                                                        <TableCell className="px-3 py-2 text-xs whitespace-normal">
+                                                        <TableCell className="px-2.5 py-1.5 text-xs leading-snug whitespace-normal">
                                                             {item.uraian}
                                                         </TableCell>
-                                                        <TableCell className="px-1 py-2">
+                                                        <TableCell className="px-1 py-1.5">
                                                             <Button
                                                                 type="button"
                                                                 variant="ghost"
@@ -379,7 +369,7 @@ export function PengkajianNutrisiResikoJatuhHdModal({
                                                 <TableRow className="hover:bg-transparent">
                                                     <TableCell
                                                         colSpan={2}
-                                                        className="py-5 text-center text-xs text-muted-foreground"
+                                                        className="py-4 text-center text-xs text-muted-foreground"
                                                     >
                                                         Belum ada intervensi keperawatan
                                                     </TableCell>
@@ -393,36 +383,31 @@ export function PengkajianNutrisiResikoJatuhHdModal({
                     </div>
 
                     {/* KOLOM KANAN: RESIKO JATUH ASESMEN HD */}
-                    <Card className="flex flex-col gap-0 py-0 shadow-none">
-                        <CardHeader className="flex flex-row items-start justify-between gap-2 px-3 py-2.5">
-                            <div className="flex items-start gap-2.5">
-                                <ShieldAlert className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                                <div className="space-y-0.5">
-                                    <CardTitle className="text-sm font-semibold">Resiko Jatuh Asesmen HD</CardTitle>
-                                    <CardDescription className="text-xs">
-                                        Penilaian skala risiko jatuh pasien hemodialisis
-                                    </CardDescription>
-                                </div>
+                    <Card className="flex min-h-0 flex-col gap-0 py-0 shadow-none">
+                        <CardHeader className="flex shrink-0 flex-row items-center justify-between gap-2 border-b px-3 py-1.5">
+                            <div className="flex items-center gap-2">
+                                <ShieldAlert className="size-3.5 shrink-0 text-muted-foreground" />
+                                <CardTitle className="text-xs font-semibold">Resiko Jatuh Asesmen HD</CardTitle>
                             </div>
                             <Badge
                                 variant="outline"
                                 className={cn(
-                                    'shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium',
+                                    'shrink-0 rounded-md px-2 py-0 text-[11px] font-medium',
                                     risikoJatuh.kategori === 'Risiko Tinggi'
                                         ? 'text-red-700'
                                         : risikoJatuh.kategori === 'Risiko Sedang'
                                           ? 'text-amber-700'
-                                          : 'text-emerald-700',
+                                          : 'text-emerald-500',
                                 )}
                             >
                                 Hasil : {risikoJatuh.skor} · {risikoJatuh.kategori}
                             </Badge>
                         </CardHeader>
 
-                        <CardContent className="flex flex-1 flex-col justify-between gap-3 p-3">
-                            <div className="space-y-3">
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <span className="max-w-56 text-xs font-medium text-foreground">
+                        <CardContent className="flex min-h-0 flex-1 flex-col justify-between gap-2 p-2.5">
+                            <div className="space-y-2">
+                                <div className="flex items-center justify-between gap-2">
+                                    <span className="text-xs leading-tight font-medium text-foreground">
                                         a. Riwayat jatuh yang baru atau dalam bulan terakhir
                                     </span>
                                     <Tabs
@@ -432,19 +417,19 @@ export function PengkajianNutrisiResikoJatuhHdModal({
                                         }
                                         className="shrink-0"
                                     >
-                                        <TabsList variant="line">
-                                            <TabsTrigger value="Ya">
-                                                <span className="text-xs tracking-tight">Ya</span>
+                                        <TabsList variant="line" className="h-7">
+                                            <TabsTrigger value="Ya" className="h-6 px-2 text-xs">
+                                                Ya
                                             </TabsTrigger>
-                                            <TabsTrigger value="Tidak">
-                                                <span className="text-xs tracking-tight">Tidak</span>
+                                            <TabsTrigger value="Tidak" className="h-6 px-2 text-xs">
+                                                Tidak
                                             </TabsTrigger>
                                         </TabsList>
                                     </Tabs>
                                 </div>
 
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <span className="max-w-56 text-xs font-medium text-foreground">
+                                <div className="flex items-center justify-between gap-2">
+                                    <span className="text-xs leading-tight font-medium text-foreground">
                                         b. Diagnosis medis sekunder &gt; 2
                                     </span>
                                     <Tabs
@@ -454,22 +439,22 @@ export function PengkajianNutrisiResikoJatuhHdModal({
                                         }
                                         className="shrink-0"
                                     >
-                                        <TabsList variant="line">
-                                            <TabsTrigger value="Ya">
-                                                <span className="text-xs tracking-tight">Ya</span>
+                                        <TabsList variant="line" className="h-7">
+                                            <TabsTrigger value="Ya" className="h-6 px-2 text-xs">
+                                                Ya
                                             </TabsTrigger>
-                                            <TabsTrigger value="Tidak">
-                                                <span className="text-xs tracking-tight">Tidak</span>
+                                            <TabsTrigger value="Tidak" className="h-6 px-2 text-xs">
+                                                Tidak
                                             </TabsTrigger>
                                         </TabsList>
                                     </Tabs>
                                 </div>
 
-                                <div className="space-y-1.5">
+                                <div className="space-y-1">
                                     <span className="block text-xs font-medium text-foreground">
                                         c. Alat bantu jalan
                                     </span>
-                                    <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
+                                    <div className="grid grid-cols-3 gap-1.5">
                                         {ALAT_BANTU_OPTIONS.map((opsi) => {
                                             const active = form.alatBantuJalan === opsi.value
                                             return (
@@ -480,9 +465,9 @@ export function PengkajianNutrisiResikoJatuhHdModal({
                                                         setForm((prev) => ({ ...prev, alatBantuJalan: opsi.value }))
                                                     }
                                                     className={cn(
-                                                        'cursor-pointer rounded-md border px-2.5 py-1.5 text-left text-xs font-medium transition-colors',
+                                                        'cursor-pointer rounded-md border px-2 py-1 text-left text-xs font-medium transition-colors',
                                                         active
-                                                            ? 'border-emerald-700 bg-emerald-700 font-semibold text-white'
+                                                            ? 'border-emerald-500 bg-emerald-500 font-semibold text-white'
                                                             : 'text-foreground hover:bg-muted/50',
                                                     )}
                                                 >
@@ -493,8 +478,8 @@ export function PengkajianNutrisiResikoJatuhHdModal({
                                     </div>
                                 </div>
 
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <span className="max-w-56 text-xs font-medium text-foreground">
+                                <div className="flex items-center justify-between gap-2">
+                                    <span className="text-xs leading-tight font-medium text-foreground">
                                         d. Memakai terapi heparin lock/iv
                                     </span>
                                     <Tabs
@@ -504,22 +489,22 @@ export function PengkajianNutrisiResikoJatuhHdModal({
                                         }
                                         className="shrink-0"
                                     >
-                                        <TabsList variant="line">
-                                            <TabsTrigger value="Ya">
-                                                <span className="text-xs tracking-tight">Ya</span>
+                                        <TabsList variant="line" className="h-7">
+                                            <TabsTrigger value="Ya" className="h-6 px-2 text-xs">
+                                                Ya
                                             </TabsTrigger>
-                                            <TabsTrigger value="Tidak">
-                                                <span className="text-xs tracking-tight">Tidak</span>
+                                            <TabsTrigger value="Tidak" className="h-6 px-2 text-xs">
+                                                Tidak
                                             </TabsTrigger>
                                         </TabsList>
                                     </Tabs>
                                 </div>
 
-                                <div className="space-y-1.5">
+                                <div className="space-y-1">
                                     <span className="block text-xs font-medium text-foreground">
                                         e. Cara berjalan/berpindah
                                     </span>
-                                    <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
+                                    <div className="grid grid-cols-3 gap-1.5">
                                         {CARA_BERJALAN_OPTIONS.map((opsi) => {
                                             const active = form.caraBerjalan === opsi.value
                                             return (
@@ -530,9 +515,9 @@ export function PengkajianNutrisiResikoJatuhHdModal({
                                                         setForm((prev) => ({ ...prev, caraBerjalan: opsi.value }))
                                                     }
                                                     className={cn(
-                                                        'cursor-pointer rounded-md border px-2.5 py-1.5 text-left text-xs font-medium transition-colors',
+                                                        'cursor-pointer rounded-md border px-2 py-1 text-left text-xs font-medium transition-colors',
                                                         active
-                                                            ? 'border-emerald-700 bg-emerald-700 font-semibold text-white'
+                                                            ? 'border-emerald-500 bg-emerald-500 font-semibold text-white'
                                                             : 'text-foreground hover:bg-muted/50',
                                                     )}
                                                 >
@@ -543,9 +528,9 @@ export function PengkajianNutrisiResikoJatuhHdModal({
                                     </div>
                                 </div>
 
-                                <div className="space-y-1.5">
+                                <div className="space-y-1">
                                     <span className="block text-xs font-medium text-foreground">f. Status mental</span>
-                                    <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                                    <div className="grid grid-cols-2 gap-1.5">
                                         {STATUS_MENTAL_OPTIONS.map((opsi) => {
                                             const active = form.statusMental === opsi.value
                                             return (
@@ -556,9 +541,9 @@ export function PengkajianNutrisiResikoJatuhHdModal({
                                                         setForm((prev) => ({ ...prev, statusMental: opsi.value }))
                                                     }
                                                     className={cn(
-                                                        'cursor-pointer rounded-md border px-2.5 py-1.5 text-left text-xs font-medium transition-colors',
+                                                        'cursor-pointer rounded-md border px-2 py-1 text-left text-xs font-medium transition-colors',
                                                         active
-                                                            ? 'border-emerald-700 bg-emerald-700 font-semibold text-white'
+                                                            ? 'border-emerald-500 bg-emerald-500 font-semibold text-white'
                                                             : 'text-foreground hover:bg-muted/50',
                                                     )}
                                                 >
@@ -570,22 +555,22 @@ export function PengkajianNutrisiResikoJatuhHdModal({
                                 </div>
                             </div>
 
-                            <div className="flex items-center justify-between gap-2 rounded-lg border p-3">
-                                <div className="space-y-0.5">
-                                    <p className="font-semibold text-foreground">Hasil : {risikoJatuh.skor}</p>
-                                    <p className="text-[11px] text-muted-foreground">
-                                        Kategori penilaian risiko jatuh pasien HD
-                                    </p>
+                            <div className="flex shrink-0 items-center justify-between gap-2 rounded-md border bg-muted/20 px-2.5 py-1.5">
+                                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                                    <span className="font-semibold text-foreground">Hasil : {risikoJatuh.skor}</span>
+                                    <span className="text-[11px] text-muted-foreground">
+                                        (Kategori penilaian risiko jatuh pasien HD)
+                                    </span>
                                 </div>
                                 <Badge
                                     variant="outline"
                                     className={cn(
-                                        'shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium',
+                                        'shrink-0 rounded-md px-2 py-0 text-[11px] font-medium',
                                         risikoJatuh.kategori === 'Risiko Tinggi'
                                             ? 'text-red-700'
                                             : risikoJatuh.kategori === 'Risiko Sedang'
                                               ? 'text-amber-700'
-                                              : 'text-emerald-700',
+                                              : 'text-emerald-500',
                                     )}
                                 >
                                     {risikoJatuh.kategori}
@@ -595,7 +580,7 @@ export function PengkajianNutrisiResikoJatuhHdModal({
                     </Card>
                 </div>
 
-                <DialogFooter>
+                <DialogFooter className="shrink-0">
                     <Button
                         type="button"
                         variant="outline"
@@ -609,7 +594,7 @@ export function PengkajianNutrisiResikoJatuhHdModal({
                         type="button"
                         size="xs"
                         onClick={handleSimpan}
-                        className="h-7 gap-1.5 bg-emerald-700 px-3 text-xs font-medium text-white hover:bg-emerald-800"
+                        className="h-7 gap-1.5 bg-emerald-500 px-3 text-xs font-medium text-white hover:bg-emerald-800"
                     >
                         <Save className="size-3.5" />
                         Simpan Pengkajian HD
