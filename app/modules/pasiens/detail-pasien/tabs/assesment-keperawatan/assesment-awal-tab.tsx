@@ -565,10 +565,7 @@ function AssesmentKeperawatanTabComponent({
                                             }
                                         }}
                                     />
-                                    <Label
-                                        htmlFor={id}
-                                        className="cursor-pointer text-xs font-normal tracking-tight"
-                                    >
+                                    <Label htmlFor={id} className="cursor-pointer text-xs font-normal tracking-tight">
                                         {value}
                                     </Label>
                                 </div>
@@ -587,8 +584,7 @@ function AssesmentKeperawatanTabComponent({
                             onValueChange={(value) =>
                                 setNyeriEdukasi((prev) => ({
                                     ...prev,
-                                    kebutuhanEdukasi:
-                                        value === 'Ada Kebutuhan' ? 'Ada Kebutuhan' : 'Tidak Ada',
+                                    kebutuhanEdukasi: value === 'Ada Kebutuhan' ? 'Ada Kebutuhan' : 'Tidak Ada',
                                 }))
                             }
                             className="flex flex-wrap items-center gap-3"
@@ -1467,8 +1463,11 @@ function AssesmentKeperawatanTabComponent({
                                             }
                                             className="cursor-pointer"
                                         />
-                                        <Label htmlFor="gizi-khusus" className="cursor-pointer text-xs font-normal text-red-500">
-                                             Pasien Kondisi Khusus 
+                                        <Label
+                                            htmlFor="gizi-khusus"
+                                            className="cursor-pointer text-xs font-normal text-red-500"
+                                        >
+                                            Pasien Kondisi Khusus
                                         </Label>
                                     </div>
 
