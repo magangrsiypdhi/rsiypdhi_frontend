@@ -5,6 +5,7 @@ import {
     CalendarClock,
     CalendarDays,
     ClipboardList,
+    FileCheck2,
     FileText,
     ShieldCheck,
     Stethoscope,
@@ -18,6 +19,8 @@ import { Button } from '~/components/ui/button'
 import { ButtonGroup, ButtonGroupText } from '~/components/ui/button-group'
 import { Card, CardContent } from '~/components/ui/card'
 import { Field, FieldContent, FieldGroup, FieldLabel } from '~/components/ui/field'
+
+// tambah keterangan pasien -> kartu bpjs, status pasien, no SEP
 
 const patient = {
     name: 'Yanto Saputra, NN',
@@ -38,6 +41,7 @@ const visit = {
     category: 'Umum',
     unit: 'Poliklinik',
     transactionNo: 'TRX-261201-004',
+    noSep: '0179R0081226V003711',
     date: '1 Des 2026',
     doctor: 'dr. Andi Wijaya, Sp.PD',
 }
@@ -54,8 +58,8 @@ function InfoField({
     return (
         <Field orientation="horizontal" className="gap-1.5 whitespace-nowrap">
             <FieldLabel className="flex-none! gap-1 text-xs font-normal text-muted-foreground">
-                <Icon className="size-3" />
-                {label}:
+                <Icon className="size-3 text-black/80" />
+                <span className="text-black/80">{label}</span>:
             </FieldLabel>
             <FieldContent className="flex-none flex-row items-center gap-1.5 text-xs font-medium">
                 {children}
@@ -101,7 +105,7 @@ export function PatientBanner() {
                 </div>
 
                 {/* Identitas */}
-                <div className="flex min-w-0 flex-[1.5] flex-col gap-1.5 xl:max-w-140">
+                <div className="flex min-w-0 flex-[1.5] flex-col gap-1.5 xl:max-w-180">
                     <div className="flex flex-wrap items-center gap-2">
                         <h2 className="text-sm font-semibold">
                             {patient.name} ({patient.rmNumber})
@@ -121,7 +125,7 @@ export function PatientBanner() {
                         </ButtonGroup>
                     </div>
 
-                    <FieldGroup className="grid grid-cols-2 gap-x-4 gap-y-1 xl:grid-cols-3">
+                    <FieldGroup className="grid grid-cols-2 gap-x-8 gap-y-1 xl:grid-cols-3">
                         <InfoField icon={User} label="No. RM">
                             {patient.rmNumber}
                         </InfoField>
@@ -132,20 +136,16 @@ export function PatientBanner() {
                             {patient.gender}
                         </InfoField>
                         <InfoField icon={ShieldCheck} label="Penjamin">
-                            {patient.insurance}
+                            {patient.insurance} - <span className="font-mono">0001260979209</span>
                         </InfoField>
                         <InfoField icon={CalendarDays} label="Tgl Lahir">
                             {patient.birthDate}
                         </InfoField>
                         <InfoField icon={AlertCircle} label="Alergi">
                             {patient.allergies.join(', ')}
-                            <Button
-                                size="xs"
-                                variant="ghost"
-                                className="h-4 bg-red-50 px-1.5 text-[10px] text-red-600 hover:bg-red-100 hover:text-red-700"
-                            >
-                                + Tambah
-                            </Button>
+                        </InfoField>
+                        <InfoField icon={FileCheck2} label="No. SEP">
+                            <span className="font-mono">{visit.noSep}</span>
                         </InfoField>
                     </FieldGroup>
                 </div>

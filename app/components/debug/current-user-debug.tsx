@@ -1,12 +1,11 @@
-import { useQuery } from '@tanstack/react-query'
-import { ChevronDown, ChevronRight, FolderTree, KeyRound, ShieldCheck, UserCheck, X } from 'lucide-react'
-import { useState } from 'react'
-import { Button } from '~/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
+import { ChevronRight, FolderTree, Pin, ShieldCheck, UserRound, X } from 'lucide-react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { ScrollArea } from '~/components/ui/scroll-area'
-import { apiInternal, getErrorOnCatch } from '~/lib/axios'
-import type { User } from '~/lib/types'
+import { useFetchInternalUser } from '~/hooks/use-fetch-internal-user'
 import { cn } from '~/lib/utils'
+
+// File logo ditaruh di folder public/
+const LOGO_SRC = '/rsiy-pdhi-logo-1.png'
 
 export type DashboardRsMenu = {
     group_id: string | null
@@ -27,267 +26,251 @@ export type DashboardRsMenu = {
     children: DashboardRsMenu[]
 }
 
+type Section = 'profile' | 'groups' | 'menus'
+
 function MenuTreeNode({ menu, depth = 0 }: { menu: DashboardRsMenu; depth?: number }) {
     const hasChildren = Boolean(menu.children?.length)
     const [expanded, setExpanded] = useState(depth === 0)
+    const status = menu.menu_active_status
+    const isActive = status === '1' || status?.toLowerCase() === 'aktif'
 
     return (
-        <div className={cn(depth > 0 && 'ml-3 border-l pl-2')}>
-            <div
+        <div className={cn(depth > 0 && 'ml-3 border-l border-emerald-600/20 pl-2')}>
+            <button
+                type="button"
                 onClick={() => hasChildren && setExpanded((prev) => !prev)}
+                aria-expanded={hasChildren ? expanded : undefined}
                 className={cn(
-                    'flex items-center justify-between gap-2 rounded px-1.5 py-1 text-[11px]',
-                    hasChildren ? 'cursor-pointer hover:bg-muted/70' : 'hover:bg-muted/40',
+                    'flex w-full items-center justify-between gap-2 rounded-md px-1.5 py-1 text-left text-[11px] hover:bg-emerald-500/10',
+                    hasChildren ? 'cursor-pointer' : 'cursor-default',
                 )}
             >
-                <div className="flex min-w-0 items-center gap-1.5">
-                    {hasChildren ? (
-                        expanded ? (
-                            <ChevronDown className="size-3 shrink-0 text-muted-foreground" />
-                        ) : (
-                            <ChevronRight className="size-3 shrink-0 text-muted-foreground" />
-                        )
-                    ) : (
-                        <span className="inline-block size-3 shrink-0" />
-                    )}
-                    <span className="truncate font-medium text-foreground">{menu.menu_name}</span>
+                <span className="flex min-w-0 items-center gap-1.5">
+                    <ChevronRight
+                        className={cn(
+                            'size-3 shrink-0 text-emerald-700 transition-transform',
+                            expanded && 'rotate-90',
+                            !hasChildren && 'invisible',
+                        )}
+                    />
+                    <span className="truncate font-medium">{menu.menu_name}</span>
                     <span className="shrink-0 font-mono text-[10px] text-muted-foreground">#{menu.menu_id}</span>
-                </div>
-
-                <div className="flex shrink-0 items-center gap-1.5">
-                    {menu.menu_active_status && (
-                        <span
-                            className={cn(
-                                'rounded px-1.5 py-0.5 text-[10px] font-medium',
-                                menu.menu_active_status === '1' || menu.menu_active_status.toLowerCase() === 'aktif'
-                                    ? 'bg-emerald-500/15 text-emerald-700'
-                                    : 'bg-muted text-muted-foreground',
-                            )}
-                        >
-                            {menu.menu_active_status}
-                        </span>
-                    )}
+                </span>
+                <span className="flex shrink-0 items-center gap-1.5">
                     {menu.menu_url && (
                         <span className="max-w-28 truncate font-mono text-[10px] text-muted-foreground">
                             {menu.menu_url}
                         </span>
                     )}
-                </div>
-            </div>
+                    {status && (
+                        <span
+                            className={cn(
+                                'rounded-full px-1.5 py-0.5 text-[10px] font-medium',
+                                isActive
+                                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                                    : 'bg-muted text-muted-foreground',
+                            )}
+                        >
+                            {status}
+                        </span>
+                    )}
+                </span>
+            </button>
 
-            {hasChildren && expanded && (
-                <div className="mt-0.5 flex flex-col gap-0.5">
-                    {menu.children.map((child) => (
-                        <MenuTreeNode key={child.menu_id} menu={child} depth={depth + 1} />
-                    ))}
-                </div>
-            )}
+            {hasChildren &&
+                expanded &&
+                menu.children.map((child) => <MenuTreeNode key={child.menu_id} menu={child} depth={depth + 1} />)}
+        </div>
+    )
+}
+
+function Field({ label, children }: { label: string; children: ReactNode }) {
+    return (
+        <div className="min-w-0 border-b border-border/60 pb-1.5">
+            <dt className="text-[10px] text-muted-foreground">{label}</dt>
+            <dd className="mt-0.5 wrap-break-word font-mono text-xs font-medium">{children}</dd>
         </div>
     )
 }
 
 export default function CurrentUserDebug() {
     const {
-        data: menus = [],
-        isLoading: isMenusLoading,
-        isError: isMenusError,
-    } = useQuery({
-        queryKey: ['dashboard-layout-sidebar'],
-        queryFn: async () => {
-            try {
-                const response = await apiInternal.get('/webservice/dashboard/layout/menu-items?formatter=tree')
-                return (response.data ?? []) as DashboardRsMenu[]
-            } catch (err) {
-                throw getErrorOnCatch(err)
-            }
+        internalUser: { userData: user },
+        dashboardLayoutSidebar: {
+            menuData: menus = [],
+            isMenuDataLoading: isMenusLoading,
+            isMenuDataErr: isMenusError,
         },
-    })
-
-    const { data: user } = useQuery({
-        queryKey: ['current-user'],
-        queryFn: async () => {
-            try {
-                const response = await apiInternal.get('/webservice/auth/current-user')
-                return (response.data ?? null) as User | null
-            } catch {
-                return null
-            }
-        },
-    })
+    } = useFetchInternalUser()
 
     const [open, setOpen] = useState(false)
-    const [activeSection, setActiveSection] = useState<'profile' | 'groups' | 'menus'>('profile')
+    const [pinned, setPinned] = useState(false)
+    const [section, setSection] = useState<Section>('profile')
+    const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
-    if (!open) {
+    useEffect(() => () => clearTimeout(closeTimer.current), [])
+
+    function show() {
+        clearTimeout(closeTimer.current)
+        setOpen(true)
+    }
+
+    function close() {
+        clearTimeout(closeTimer.current)
+        setPinned(false)
+        setOpen(false)
+    }
+
+    const tabs = [
+        { id: 'profile', label: 'Profil', icon: UserRound },
+        { id: 'groups', label: `Grup (${user?.groups?.length ?? 0})`, icon: ShieldCheck },
+        { id: 'menus', label: `Menu (${menus.length})`, icon: FolderTree },
+    ] as const
+
+    function renderContent() {
+        if (section === 'menus') {
+            if (isMenusLoading) return <p className="text-muted-foreground">Memuat data menu RS...</p>
+            if (isMenusError) return <p className="text-destructive">Gagal memuat data menu RS.</p>
+            if (!menus.length) return <p className="text-muted-foreground">Data menu RS kosong.</p>
+            return menus.map((menu) => <MenuTreeNode key={menu.menu_id} menu={menu} />)
+        }
+
+        if (!user) return <p className="text-muted-foreground">Data user belum tersedia.</p>
+
+        if (section === 'profile') {
+            return (
+                <dl className="grid grid-cols-1 gap-x-5 gap-y-2.5 sm:grid-cols-2">
+                    <Field label="ID / User ID">
+                        {user.id} / {user.user_id}
+                    </Field>
+                    <Field label="Nama / Username">
+                        {user.user_name} ({user.username})
+                    </Field>
+                    <Field label="Group ID / User rule">
+                        {user.group_id || '-'} / {user.user_rule || '-'}
+                    </Field>
+                    <Field label="Status login / Lock">
+                        {user.login_status} / {user.lock_status}
+                    </Field>
+                    <Field label="Default poli / Bangsal">
+                        {user.default_poli || '-'} / {user.default_bangsal || '-'}
+                    </Field>
+                    <Field label="Dokter ID / Perawat ID / NIK">
+                        {user.dr_id || '-'} / {user.perawat_id || '-'} / {user.nik_karyawan || '-'}
+                    </Field>
+                    <Field label="Login terakhir">{user.last_login ?? '-'}</Field>
+                    <Field label="Ganti password / Tanggal password">
+                        {user.change_password} / {user.password_date ?? '-'}
+                    </Field>
+                </dl>
+            )
+        }
+
+        if (!user.groups?.length) return <p className="text-muted-foreground">User tidak memiliki grup terdaftar.</p>
+
         return (
-            <div className="fixed bottom-5 transition-all duration-300 left-1/2 z-50 -translate-x-1/2">
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="xs"
-                    onClick={() => setOpen(true)}
-                    className={`w-20 hover:w-75 text-transparent hover:text-black h-7 overflow-hidden transition-all duration-300 gap-1.5 border bg-muted/30 rounded-full px-4 text-[11px] font-medium shadow-sm backdrop-blur`}
-                >
-                    <UserCheck className="size-3.5 text-emerald-700" />
-                    <span>current user debug</span>
-                    {user?.username && <span className="font-mono text-muted-foreground">{user.username}</span>}
-                </Button>
+            <div className="flex flex-col gap-2">
+                {user.groups.map((group) => (
+                    <div key={group.id} className="rounded-lg bg-emerald-500/5 p-2.5">
+                        <div className="flex justify-between gap-2">
+                            <span className="font-semibold">{group.name}</span>
+                            <span className="font-mono text-[10px] text-muted-foreground">ID: {group.id}</span>
+                        </div>
+                        <p className="mt-0.5 text-muted-foreground">{group.description || '-'}</p>
+                        <p className="mt-1 font-mono text-[10px] text-muted-foreground">
+                            Modi: {group.modiby ?? '-'} ({group.modidate ?? '-'})
+                        </p>
+                    </div>
+                ))}
             </div>
         )
     }
 
     return (
-        <div className="fixed bottom-3 left-1/2 z-50 w-[min(94vw,680px)] -translate-x-1/2">
-            <Card className="gap-0 overflow-hidden border bg-background/98 py-0 shadow-lg backdrop-blur">
-                <CardHeader className="flex flex-row items-center justify-between gap-2 border-b px-3 py-2">
-                    <div className="flex min-w-0 items-center gap-2">
-                        <UserCheck className="size-4 shrink-0 text-emerald-700" />
-                        <CardTitle className="truncate text-xs font-semibold">
-                            Current User Debug {user ? `- ${user.user_name} (${user.username})` : '- Tidak ada user'}
-                        </CardTitle>
-                    </div>
+        <div
+            onPointerEnter={(e) => e.pointerType === 'mouse' && show()}
+            onPointerLeave={(e) => {
+                // jangan tutup saat di-pin atau sedang drag scrollbar
+                if (e.pointerType !== 'mouse' || pinned || e.buttons > 0) return
+                closeTimer.current = setTimeout(() => setOpen(false), 200)
+            }}
+            onKeyDown={(e) => e.key === 'Escape' && close()}
+            className={cn(
+                'fixed bottom-4 left-1/2 z-50 -translate-x-1/2 overflow-hidden border bg-background shadow-xl shadow-emerald-950/10',
+                'transition-[width,height,border-radius] duration-300 ease-out motion-reduce:transition-none',
+                open ? 'h-88 w-[min(94vw,680px)] rounded-2xl' : 'size-12 rounded-3xl border-emerald-600/40',
+            )}
+        >
+            {!open && (
+                <button
+                    type="button"
+                    onClick={show}
+                    aria-label="Buka current user debug"
+                    className="absolute inset-0 z-10 flex items-center justify-center bg-white"
+                >
+                    <img src={LOGO_SRC} alt="" className="size-9 object-contain" />
+                </button>
+            )}
 
-                    <div className="flex items-center gap-1">
-                        <Button
-                            type="button"
-                            variant={activeSection === 'profile' ? 'secondary' : 'ghost'}
-                            size="xs"
-                            onClick={() => setActiveSection('profile')}
-                            className="h-6 px-2 text-[11px]"
-                        >
-                            Profil
-                        </Button>
-                        <Button
-                            type="button"
-                            variant={activeSection === 'groups' ? 'secondary' : 'ghost'}
-                            size="xs"
-                            onClick={() => setActiveSection('groups')}
-                            className="h-6 gap-1 px-2 text-[11px]"
-                        >
-                            <ShieldCheck className="size-3" />
-                            <span>Groups ({user?.groups?.length ?? 0})</span>
-                        </Button>
-                        <Button
-                            type="button"
-                            variant={activeSection === 'menus' ? 'secondary' : 'ghost'}
-                            size="xs"
-                            onClick={() => setActiveSection('menus')}
-                            className="h-6 gap-1 px-2 text-[11px]"
-                        >
-                            <FolderTree className="size-3" />
-                            <span>Menus ({menus.length})</span>
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon-xs"
-                            onClick={() => setOpen(false)}
-                            className="size-6"
-                            aria-label="Tutup debug panel"
-                        >
-                            <X className="size-3.5" />
-                        </Button>
+            <div
+                className={cn(
+                    'absolute bottom-0 left-1/2 flex h-88 w-[min(94vw,680px)] -translate-x-1/2 flex-col transition-opacity duration-300',
+                    open ? 'opacity-100 delay-100' : 'invisible opacity-0',
+                )}
+            >
+                <header className="flex items-center gap-3 bg-emerald-800 px-3 py-2.5 text-white">
+                    <img
+                        src={LOGO_SRC}
+                        alt="Logo RSIY PDHI"
+                        className="size-10 rounded-full bg-white object-contain p-1"
+                    />
+                    <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold">{user?.user_name ?? 'Tidak ada user'}</p>
+                        <p className="truncate text-[11px] text-emerald-100">
+                            {user?.username ? `@${user.username}` : 'Current user debug'}
+                        </p>
                     </div>
-                </CardHeader>
+                    <button
+                        type="button"
+                        onClick={() => setPinned((prev) => !prev)}
+                        aria-pressed={pinned}
+                        aria-label="Pin panel"
+                        className={cn('rounded-md p-1.5 hover:bg-white/15', pinned && 'bg-white/25')}
+                    >
+                        <Pin className="size-3.5" />
+                    </button>
+                    <button
+                        type="button"
+                        onClick={close}
+                        aria-label="Tutup panel"
+                        className="rounded-md p-1.5 hover:bg-white/15"
+                    >
+                        <X className="size-3.5" />
+                    </button>
+                </header>
 
-                <CardContent className="p-0">
-                    <ScrollArea className="h-64 p-3 text-xs">
-                        {activeSection === 'menus' ? (
-                            isMenusLoading ? (
-                                <p className="text-muted-foreground">Memuat data menu RS...</p>
-                            ) : isMenusError ? (
-                                <p className="text-destructive">Gagal memuat data menu RS.</p>
-                            ) : menus.length === 0 ? (
-                                <p className="text-muted-foreground">Data menu RS kosong.</p>
-                            ) : (
-                                <div className="flex flex-col gap-1">
-                                    {menus.map((menu) => (
-                                        <MenuTreeNode key={menu.menu_id} menu={menu} />
-                                    ))}
-                                </div>
-                            )
-                        ) : !user ? (
-                            <div className="flex h-full items-center justify-center text-muted-foreground">
-                                Data <code className="mx-1 font-mono">user</code> belum tersedia.
-                            </div>
-                        ) : activeSection === 'profile' ? (
-                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                                <div className="rounded border bg-muted/30 p-2">
-                                    <span className="text-[10px] text-muted-foreground">ID / User ID</span>
-                                    <p className="font-mono font-medium">
-                                        {user.id} / {user.user_id}
-                                    </p>
-                                </div>
-                                <div className="rounded border bg-muted/30 p-2">
-                                    <span className="text-[10px] text-muted-foreground">User Name / Username</span>
-                                    <p className="font-medium">
-                                        {user.user_name}{' '}
-                                        <span className="font-mono text-muted-foreground">({user.username})</span>
-                                    </p>
-                                </div>
-                                <div className="rounded border bg-muted/30 p-2">
-                                    <span className="text-[10px] text-muted-foreground">Group ID / User Rule</span>
-                                    <p className="font-mono">
-                                        {user.group_id || '-'} · {user.user_rule || '-'}
-                                    </p>
-                                </div>
-                                <div className="rounded border bg-muted/30 p-2">
-                                    <span className="text-[10px] text-muted-foreground">Login / Lock Status</span>
-                                    <p className="font-mono">
-                                        {user.login_status} · Lock: {user.lock_status}
-                                    </p>
-                                </div>
-                                <div className="rounded border bg-muted/30 p-2">
-                                    <span className="text-[10px] text-muted-foreground">Default Poli / Bangsal</span>
-                                    <p className="font-mono">
-                                        {user.default_poli || '-'} / {user.default_bangsal || '-'}
-                                    </p>
-                                </div>
-                                <div className="rounded border bg-muted/30 p-2">
-                                    <span className="text-[10px] text-muted-foreground">
-                                        Dokter ID / Perawat ID / NIK
-                                    </span>
-                                    <p className="font-mono">
-                                        dr: {user.dr_id || '-'} · pw: {user.perawat_id || '-'} · nik:{' '}
-                                        {user.nik_karyawan || '-'}
-                                    </p>
-                                </div>
-                                <div className="rounded border bg-muted/30 p-2">
-                                    <span className="text-[10px] text-muted-foreground">Last Login</span>
-                                    <p className="font-mono">{user.last_login ?? '-'}</p>
-                                </div>
-                                <div className="rounded border bg-muted/30 p-2">
-                                    <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
-                                        <KeyRound className="size-3" /> Change Password / Password Date
-                                    </span>
-                                    <p className="font-mono">
-                                        {user.change_password} · {user.password_date ?? '-'}
-                                    </p>
-                                </div>
-                            </div>
-                        ) : (user.groups?.length ?? 0) === 0 ? (
-                            <p className="text-muted-foreground">User tidak memiliki grup terdaftar.</p>
-                        ) : (
-                            <div className="flex flex-col gap-2">
-                                {user.groups.map((group) => (
-                                    <div key={group.id} className="rounded border bg-muted/30 p-2">
-                                        <div className="flex items-center justify-between gap-2">
-                                            <span className="font-semibold text-foreground">{group.name}</span>
-                                            <span className="font-mono text-[10px] text-muted-foreground">
-                                                ID: {group.id}
-                                            </span>
-                                        </div>
-                                        <p className="mt-0.5 text-muted-foreground">{group.description || '-'}</p>
-                                        <p className="mt-1 font-mono text-[10px] text-muted-foreground">
-                                            Modi: {group.modiby ?? '-'} ({group.modidate ?? '-'})
-                                        </p>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                    </ScrollArea>
-                </CardContent>
-            </Card>
+                <nav className="flex gap-1 border-b px-2 py-1.5">
+                    {tabs.map(({ id, label, icon: Icon }) => (
+                        <button
+                            key={id}
+                            type="button"
+                            onClick={() => setSection(id)}
+                            aria-pressed={section === id}
+                            className={cn(
+                                'flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium',
+                                section === id ? 'bg-emerald-700 text-white' : 'text-muted-foreground hover:bg-muted',
+                            )}
+                        >
+                            <Icon className="size-3" />
+                            {label}
+                        </button>
+                    ))}
+                </nav>
+
+                <ScrollArea className="min-h-0 flex-1">
+                    <div className="p-3 text-xs">{renderContent()}</div>
+                </ScrollArea>
+            </div>
         </div>
     )
 }

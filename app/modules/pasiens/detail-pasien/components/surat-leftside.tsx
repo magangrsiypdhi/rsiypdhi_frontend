@@ -85,7 +85,7 @@ export const kunjunganTabs: KunjunganTabItem[] = [
     {
         id: 'skdp-offline',
         label: 'SKDP Offline',
-        icon: FileClock,
+        icon: CalendarPlus,
         completed: false,
     },
     {
