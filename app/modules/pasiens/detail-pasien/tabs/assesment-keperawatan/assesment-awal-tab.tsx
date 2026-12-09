@@ -634,7 +634,7 @@ export default function AssesmentKeperawatanTab({
                                             type="button"
                                             size="xs"
                                             onClick={handleSimpanRpd}
-                                            className="h-7 bg-emerald-700 px-2.5 text-[11px] text-white hover:bg-emerald-800"
+                                            className="h-7 px-2.5 text-[11px] text-white"
                                         >
                                             Simpan
                                         </Button>
@@ -766,7 +766,7 @@ export default function AssesmentKeperawatanTab({
                                             type="button"
                                             size="xs"
                                             onClick={handleSimpanRpk}
-                                            className="h-7 bg-emerald-700 px-2.5 text-[11px] text-white hover:bg-emerald-800"
+                                            className="h-7 px-2.5 text-[11px] text-white"
                                         >
                                             Simpan
                                         </Button>
@@ -909,7 +909,7 @@ export default function AssesmentKeperawatanTab({
                                             type="button"
                                             size="xs"
                                             onClick={handleSimpanAlergi}
-                                            className="h-7 bg-emerald-700 px-2.5 text-[11px] text-white hover:bg-emerald-800"
+                                            className="h-7 px-2.5 text-[11px] text-white"
                                         >
                                             Simpan
                                         </Button>
@@ -1474,7 +1474,7 @@ export default function AssesmentKeperawatanTab({
                                                 className={cn(
                                                     'cursor-pointer rounded-md border px-2.5 py-2 text-center text-xs font-medium transition-colors',
                                                     active
-                                                        ? 'border-emerald-700 bg-emerald-700 font-semibold text-white'
+                                                        ? 'border-emerald-700 font-semibold text-white'
                                                         : 'text-foreground hover:bg-muted/50',
                                                 )}
                                             >
@@ -1510,7 +1510,7 @@ export default function AssesmentKeperawatanTab({
                                                             className={cn(
                                                                 'w-full cursor-pointer rounded-md border px-2.5 py-1.5 text-left text-xs transition-colors',
                                                                 active
-                                                                    ? 'border-emerald-700 bg-emerald-700 font-semibold text-white'
+                                                                    ? 'border-emerald-700 font-semibold text-white'
                                                                     : 'text-foreground hover:bg-muted/50',
                                                             )}
                                                         >
@@ -1549,7 +1549,7 @@ export default function AssesmentKeperawatanTab({
                                                             className={cn(
                                                                 'cursor-pointer rounded-md border px-2.5 py-1.5 text-left text-xs transition-colors',
                                                                 active
-                                                                    ? 'border-emerald-700 bg-emerald-700 font-semibold text-white'
+                                                                    ? 'border-emerald-700 font-semibold text-white'
                                                                     : 'text-foreground hover:bg-muted/50',
                                                             )}
                                                         >
@@ -1578,7 +1578,7 @@ export default function AssesmentKeperawatanTab({
                                 type="button"
                                 size="xs"
                                 onClick={handleSimpanModalNyeri}
-                                className="h-7 bg-emerald-700 px-3 text-xs text-white hover:bg-emerald-800"
+                                className="h-7 px-3 text-xs text-white"
                             >
                                 Terapkan Skor
                             </Button>
@@ -2304,7 +2304,7 @@ export default function AssesmentKeperawatanTab({
                                     type="button"
                                     size="xs"
                                     onClick={handleSimpanAsesmen}
-                                    className="h-7 gap-1.5 bg-emerald-700 px-3 text-xs font-medium text-white hover:bg-emerald-800"
+                                    className="h-7 gap-1.5 px-3 text-xs font-medium text-white"
                                 >
                                     <Save className="size-3.5" />
                                     Simpan Asesmen

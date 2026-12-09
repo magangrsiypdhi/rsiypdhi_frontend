@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/com
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import { Separator } from '~/components/ui/separator'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '~/components/ui/tabs'
+import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs'
 import { Textarea } from '~/components/ui/textarea'
 import { cn, logFn } from '~/lib/utils'
 
@@ -66,11 +66,7 @@ function formatTanggalIndo(isoDate: string): string {
     return `${day}/${month}/${year}`
 }
 
-export default function SuratKeteranganSehatTab({
-    initialData,
-    onClose,
-    onSaved,
-}: SuratKeteranganSehatModalProps = {}) {
+export default function KeteranganSehat({ initialData, onClose, onSaved }: SuratKeteranganSehatModalProps = {}) {
     const [formData, setFormData] = useState<SuratKeteranganSehatData>({
         ...DEFAULT_SURAT_DATA,
         ...initialData,

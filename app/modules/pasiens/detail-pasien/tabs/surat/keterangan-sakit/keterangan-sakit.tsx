@@ -8,7 +8,7 @@ import { Label } from '~/components/ui/label'
 import { Separator } from '~/components/ui/separator'
 import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs'
 import { Textarea } from '~/components/ui/textarea'
-import { cn, logFn } from '~/lib/utils'
+import { logFn } from '~/lib/utils'
 
 export type JenisKelaminSuratSakit = 'Laki-laki' | 'Perempuan'
 
@@ -77,7 +77,7 @@ function hitungDurasiHari(startIso: string, endIso: string): number {
     return days > 0 ? days : 1
 }
 
-export default function SuratKeteranganSakitTab({ initialData, onClose, onSaved }: SuratKeteranganSakitProps = {}) {
+export default function KeteranganSakit({ initialData, onClose, onSaved }: SuratKeteranganSakitProps = {}) {
     const [formData, setFormData] = useState<SuratKeteranganSakitData>({
         ...DEFAULT_SURAT_SAKIT_DATA,
         ...initialData,
