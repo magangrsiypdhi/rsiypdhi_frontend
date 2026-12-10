@@ -20,6 +20,7 @@ import { Separator } from '~/components/ui/separator'
 import { cn } from '~/lib/utils'
 import SideRays from './components/SideRays'
 import { Button } from './components/ui/button'
+import { Badge } from './components/ui/badge'
 
 type FilterTab = 'belum' | 'sudah' | 'mutasi' | 'semua'
 
@@ -590,15 +591,15 @@ function LandingPage() {
 
             {/* Hero */}
             <section className="relative z-10 mx-auto flex max-w-2xl flex-col items-center px-6 pt-6 pb-8 text-center md:pt-8">
-                <span className="mb-3 rounded-full border border-teal-200/90 bg-teal-50/90 px-3 py-1 text-xs font-medium text-teal-700">
+                <Badge variant="outline" className="mb-3">
                     Sistem Informasi Manajemen Rumah Sakit
-                </span>
+                </Badge>
 
-                <h1 className="text-3xl font-bold tracking-tighter text-primary text-balance text-neutral-900 sm:text-5xl">
+                <h1 className="text-2xl font-semibold tracking-tighter text-balance text-emerald-800 sm:text-4xl">
                     SIMRS RSIY PDHI
                 </h1>
 
-                <p className="mt-3 max-w-md text-sm leading-relaxed text-neutral-600">
+                <p className="mt-3 max-w-md text-sm leading-relaxed tracking-tighter text-neutral-600">
                     Akses terpadu pelayanan klinis, antrean, dan rekam medis RSIY PDHI dalam satu tampilan kerja.
                 </p>
 
