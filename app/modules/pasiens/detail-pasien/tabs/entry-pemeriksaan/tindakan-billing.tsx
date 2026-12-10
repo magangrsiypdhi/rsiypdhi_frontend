@@ -10,8 +10,7 @@ import type { PemeriksaanUIState } from './types'
 
 export default function TindakanBillingTab() {
     const [state, setState] = useState<PemeriksaanUIState>(HARDCODED_PEMERIKSAAN_STATE)
-    const [inputKodeTindakan, setInputKodeTindakan] = useState('')
-    const [inputNamaTindakan, setInputNamaTindakan] = useState('')
+    const [inputKodeNamaTindakan, setInputKodeNamaTindakan] = useState('')
     const [inputModeTindakan, setInputModeTindakan] = useState<'Reguler' | 'Cito'>('Reguler')
     const [inputNoteTindakan, setInputNoteTindakan] = useState('')
 
@@ -20,40 +19,38 @@ export default function TindakanBillingTab() {
     }
 
     const handleTambahTindakan = () => {
-        if (!inputNamaTindakan.trim()) return
+        const separatorIndex = inputKodeNamaTindakan.indexOf(' - ')
+        const kodeTindakan =
+            separatorIndex === -1 ? '' : inputKodeNamaTindakan.slice(0, separatorIndex).trim()
+        const namaTindakan =
+            separatorIndex === -1
+                ? inputKodeNamaTindakan.trim()
+                : inputKodeNamaTindakan.slice(separatorIndex + 3).trim()
+        if (!namaTindakan) return
+
         onUpdate('tindakanList', [
             ...state.tindakanList,
             {
                 id: crypto.randomUUID(),
-                kodeTindakan: inputKodeTindakan.trim() || 'TND001',
-                namaTindakan: inputNamaTindakan.trim(),
+                kodeTindakan: kodeTindakan || 'TND001',
+                namaTindakan,
                 mode: inputModeTindakan,
                 keterangan: inputNoteTindakan.trim(),
             },
         ])
-        setInputKodeTindakan('')
-        setInputNamaTindakan('')
+        setInputKodeNamaTindakan('')
         setInputNoteTindakan('')
     }
 
     return (
         <div className="space-y-4">
             <div className="grid grid-cols-1 gap-2 rounded-lg border bg-muted/20 p-3 md:grid-cols-12">
-                <div className="space-y-1 md:col-span-2">
-                    <Label className="text-xs">Kode</Label>
+                <div className="space-y-1 md:col-span-6">
+                    <Label className="text-xs">Kode / Nama Tindakan Poliklinik</Label>
                     <Input
-                        placeholder="B10001"
-                        value={inputKodeTindakan}
-                        onChange={(e) => setInputKodeTindakan(e.target.value)}
-                        className="h-8 bg-background font-mono text-xs"
-                    />
-                </div>
-                <div className="space-y-1 md:col-span-4">
-                    <Label className="text-xs">Nama Tindakan Poliklinik</Label>
-                    <Input
-                        placeholder="Cari tindakan (misal: Konsultasi Dokter, Nebulizer)..."
-                        value={inputNamaTindakan}
-                        onChange={(e) => setInputNamaTindakan(e.target.value)}
+                        placeholder="B10001 - Konsultasi Dokter (atau nama saja)"
+                        value={inputKodeNamaTindakan}
+                        onChange={(e) => setInputKodeNamaTindakan(e.target.value)}
                         className="h-8 bg-background text-xs"
                     />
                 </div>

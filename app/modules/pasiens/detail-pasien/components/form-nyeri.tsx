@@ -142,13 +142,16 @@ interface FormNyeriProps {
         statusText: string
     }
     onSimpan: () => void
+    onClose: () => void
 }
 
-export function FormNyeri({ nyeriEdukasi, setNyeriEdukasi, computedNyeri, onSimpan }: FormNyeriProps) {
+export function FormNyeri({ nyeriEdukasi, setNyeriEdukasi, computedNyeri, onSimpan, onClose }: FormNyeriProps) {
     return (
         <Dialog
             open={nyeriEdukasi.modalNyeriOpen}
-            onOpenChange={(open) => setNyeriEdukasi((prev) => ({ ...prev, modalNyeriOpen: open }))}
+            onOpenChange={(open) => {
+                if (!open) onClose()
+            }}
         >
             <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-4xl">
                 <DialogHeader className="flex flex-row items-start justify-between gap-2 space-y-0 pr-6">
@@ -327,7 +330,7 @@ export function FormNyeri({ nyeriEdukasi, setNyeriEdukasi, computedNyeri, onSimp
                         type="button"
                         variant="outline"
                         size="xs"
-                        onClick={() => setNyeriEdukasi((prev) => ({ ...prev, modalNyeriOpen: false }))}
+                        onClick={onClose}
                         className="h-7 px-3 text-xs"
                     >
                         Tutup
