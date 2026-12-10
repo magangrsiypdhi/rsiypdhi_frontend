@@ -2,10 +2,11 @@ import HCaptcha from '@hcaptcha/react-hcaptcha'
 import { useForm } from '@tanstack/react-form'
 import axios from 'axios'
 import { useRef, useState } from 'react'
-import { data, useLoaderData, useNavigate, type ClientLoaderFunctionArgs } from 'react-router'
+import { data, useNavigate } from 'react-router'
+import SideRays from '~/components/SideRays'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent } from '~/components/ui/card'
-import { Field, FieldDescription, FieldGroup, FieldLabel } from '~/components/ui/field'
+import { Field, FieldDescription, FieldLabel } from '~/components/ui/field'
 import { Input } from '~/components/ui/input'
 import { toast } from '~/components/ui/toast'
 import { apiInternal, getErrorOnCatch, type ApiErrorResponse } from '~/lib/axios'
@@ -29,17 +30,19 @@ export async function clientLoader() {
     } catch (error) {
         if (axios.isAxiosError<ApiErrorResponse>(error)) {
             if (error.response) {
-                throw data(error.response.data.message ? error.response.data.message : 'Something went wrong', {
-                    status: error.response.data.status_code ? error.response.data.status_code : 500,
+                throw data(error.response.data.message || 'Something went wrong', {
+                    status: error.response.data.status_code || 500,
                 })
             }
         }
 
         if (error instanceof HttpException) {
-            throw data(error.message ? error.message : 'Something went wrong', {
-                status: error.status_code ? error.status_code : 500,
+            throw data(error.message || 'Something went wrong', {
+                status: error.status_code || 500,
             })
         }
+
+        throw error
     }
 }
 
@@ -47,7 +50,11 @@ export default function GantiPasswordPage({ loaderData }: Route.ComponentProps) 
     const user = loaderData?.currentUser as User
     const navigate = useNavigate()
     const hcaptchaRef = useRef<HCaptcha>(null)
-    const [hcaptcha, setHCaptcha] = useState<{ token: string | null; error: string }>({
+
+    const [hcaptcha, setHCaptcha] = useState<{
+        token: string | null
+        error: string
+    }>({
         token: null,
         error: '',
     })
@@ -59,7 +66,10 @@ export default function GantiPasswordPage({ loaderData }: Route.ComponentProps) 
         },
         onSubmit: async ({ value }) => {
             if (!hcaptcha.token) {
-                setHCaptcha((prev) => ({ ...prev, error: 'Silakan selesaikan verifikasi hCaptcha terlebih dahulu.' }))
+                setHCaptcha((prev) => ({
+                    ...prev,
+                    error: 'Silakan selesaikan verifikasi hCaptcha terlebih dahulu.',
+                }))
                 return
             }
 
@@ -89,10 +99,14 @@ export default function GantiPasswordPage({ loaderData }: Route.ComponentProps) 
                 form.reset()
                 hcaptchaRef.current?.resetCaptcha()
                 setHCaptcha({ token: null, error: '' })
+
                 window.location.href = '/login'
             } catch (error) {
                 hcaptchaRef.current?.resetCaptcha()
-                setHCaptcha((prev) => ({ ...prev, token: null }))
+                setHCaptcha((prev) => ({
+                    ...prev,
+                    token: null,
+                }))
 
                 const getErrorData = getErrorOnCatch(error)
 
@@ -110,13 +124,39 @@ export default function GantiPasswordPage({ loaderData }: Route.ComponentProps) 
     })
 
     return (
-        <div className="flex min-h-svh flex-col items-center justify-center p-6 md:p-10">
-            <div className="w-full max-w-sm md:max-w-4xl">
+        <div className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden bg-slate-50 p-6 md:p-10">
+            {/* Background Effect - Light Mode */}
+            <div className="pointer-events-none absolute inset-0 z-0">
+                <SideRays
+                    rayColor1="#F59E0B"
+                    rayColor2="#38BDF8"
+                    origin="left"
+                    speed={2.5}
+                    intensity={1.8}
+                    spread={2}
+                    density={5}
+                    followMouse
+                    blend={0.6}
+                    sharpness={0.5}
+                    tilt={0}
+                    falloff={1.6}
+                    glow={0.8}
+                    saturation={1.1}
+                    dust={0}
+                    mouseInfluence={0.5}
+                    intro
+                    lightMode={true}
+                    opacity={0.85}
+                />
+            </div>
+
+            {/* Konten Utama Ganti Password */}
+            <div className="relative z-10 w-full max-w-sm md:max-w-4xl">
                 <div className="flex flex-col gap-6">
-                    <Card className="overflow-hidden p-0">
+                    <Card className="overflow-hidden border-slate-200/80 bg-white/90 p-0 backdrop-blur-md">
                         <CardContent className="grid p-0 md:grid-cols-2">
                             <form
-                                className="p-6 flex flex-col gap-y-4"
+                                className="flex flex-col gap-y-4 p-6"
                                 noValidate
                                 onSubmit={(event) => {
                                     event.preventDefault()
@@ -128,12 +168,13 @@ export default function GantiPasswordPage({ loaderData }: Route.ComponentProps) 
                                         <img
                                             src="/rsiy-pdhi-logo-1.png"
                                             alt="Logo RSIY PDHI"
-                                            className="h-12 w-auto object-contain"
+                                            className="h-10 w-auto object-contain"
                                         />
-                                        <h1 className="text-2xl font-medium">Rsiy Pdhi</h1>
+                                        <h1 className="text-xl font-medium">SIMRS Rsiy Pdhi</h1>
                                     </div>
+
                                     <p className="text-balance text-muted-foreground">
-                                        Masuk untuk mengakses SIMRS RSIY-PDHI
+                                        Ubah password akun SIMRS RSIY-PDHI Anda
                                     </p>
                                 </div>
 
@@ -154,10 +195,11 @@ export default function GantiPasswordPage({ loaderData }: Route.ComponentProps) 
                                     {(field) => (
                                         <Field>
                                             <FieldLabel htmlFor={field.name}>Password Baru</FieldLabel>
+
                                             <Input
                                                 id={field.name}
                                                 name={field.name}
-                                                type="text"
+                                                type="password"
                                                 placeholder="••••••••"
                                                 autoComplete="new-password"
                                                 value={field.state.value}
@@ -166,6 +208,7 @@ export default function GantiPasswordPage({ loaderData }: Route.ComponentProps) 
                                                 minLength={8}
                                                 required
                                             />
+
                                             <FieldDescription>
                                                 Password yang pernah digunakan tidak dapat dipakai kembali.
                                             </FieldDescription>
@@ -177,10 +220,11 @@ export default function GantiPasswordPage({ loaderData }: Route.ComponentProps) 
                                     {(field) => (
                                         <Field>
                                             <FieldLabel htmlFor={field.name}>Konfirmasi Password</FieldLabel>
+
                                             <Input
                                                 id={field.name}
                                                 name={field.name}
-                                                type="text"
+                                                type="password"
                                                 placeholder="••••••••"
                                                 autoComplete="new-password"
                                                 value={field.state.value}
@@ -200,9 +244,20 @@ export default function GantiPasswordPage({ loaderData }: Route.ComponentProps) 
                                         onVerify={(token) => {
                                             setHCaptcha({ token, error: '' })
                                         }}
-                                        onExpire={() => setHCaptcha((prev) => ({ ...prev, token: null }))}
-                                        onError={() => setHCaptcha((prev) => ({ ...prev, token: null }))}
+                                        onExpire={() =>
+                                            setHCaptcha((prev) => ({
+                                                ...prev,
+                                                token: null,
+                                            }))
+                                        }
+                                        onError={() =>
+                                            setHCaptcha((prev) => ({
+                                                ...prev,
+                                                token: null,
+                                            }))
+                                        }
                                     />
+
                                     {hcaptcha.error && (
                                         <FieldDescription role="alert" className="text-destructive">
                                             {hcaptcha.error}
@@ -228,13 +283,16 @@ export default function GantiPasswordPage({ loaderData }: Route.ComponentProps) 
                                 </div>
                             </form>
 
+                            {/* Right Side - Background Image */}
                             <div className="relative hidden overflow-hidden bg-muted md:block">
                                 <img
                                     src="/rsiy-pdhi-bg-1.png"
                                     alt="RSIY PDHI"
                                     className="absolute inset-0 h-full w-full object-cover object-bottom dark:brightness-[0.2] dark:grayscale"
                                 />
+
                                 <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/30 to-black/10" />
+
                                 <div className="absolute inset-x-0 top-0 flex justify-end p-6">
                                     <span
                                         className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white/80 backdrop-blur-sm"
@@ -243,6 +301,7 @@ export default function GantiPasswordPage({ loaderData }: Route.ComponentProps) 
                                         Versi {appVersion}
                                     </span>
                                 </div>
+
                                 <div className="absolute inset-x-0 bottom-0 p-8 text-white">
                                     <p className="text-sm leading-relaxed text-balance">
                                         Assalamu&apos;alaikum. Semoga Allah Subhanahu wa Ta&apos;ala senantiasa

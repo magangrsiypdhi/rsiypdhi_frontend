@@ -95,7 +95,7 @@ export function DataTable() {
         <div className="flex min-h-0 flex-1 flex-col gap-2.5">
             {/* filter bar */}
             <Tabs defaultValue="belum3" className="shrink-0">
-                <TabsList>
+                <TabsList className="ring ring-black/10">
                     {filterTabs.map((tab) => {
                         return (
                             <TabsTrigger

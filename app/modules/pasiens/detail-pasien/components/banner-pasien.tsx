@@ -85,7 +85,7 @@ export function PatientBanner() {
         .join('')
 
     return (
-        <Card className="gap-0 bg-muted/30 py-2 shadow-none">
+        <Card className="gap-0 py-2 shadow-none">
             <CardContent className="flex flex-col justify-between px-3 lg:flex-row lg:items-center">
                 {/* Avatar + BB/TB */}
                 <div className="flex shrink-0 flex-col items-center gap-1">
