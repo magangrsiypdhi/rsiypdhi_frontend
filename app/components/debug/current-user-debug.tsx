@@ -53,7 +53,7 @@ export type DashboardRsMenu = {
     children: DashboardRsMenu[]
 }
 
-type Section = 'profile' | 'groups' | 'menus' | 'routes' | 'logs'
+type Section = 'menus' | 'routes' | 'groups' | 'profile' | 'logs'
 type LogFilter = 'all' | LogLevel
 
 type AppRouteItem = {
@@ -240,7 +240,7 @@ export default function CurrentUserDebug() {
     const logs = useDebugLogs()
 
     const [open, setOpen] = useState(false)
-    const [section, setSection] = useState<Section>('profile')
+    const [section, setSection] = useState<Section>('routes')
     const [routeQuery, setRouteQuery] = useState('')
     const [sampleRmId, setSampleRmId] = useState('RM-000001')
     const [copiedPath, setCopiedPath] = useState<string | null>(null)
@@ -288,10 +288,10 @@ export default function CurrentUserDebug() {
     }
 
     const tabs = [
-        { id: 'profile', label: 'Profil', icon: UserRound },
+        { id: 'routes', label: `Routes (${APP_ROUTES.length})`, icon: RouteIcon },
         { id: 'groups', label: `Grup (${user?.groups?.length ?? 0})`, icon: ShieldCheck },
         { id: 'menus', label: `Menu (${menus.length})`, icon: FolderTree },
-        { id: 'routes', label: `Routes (${APP_ROUTES.length})`, icon: RouteIcon },
+        { id: 'profile', label: 'Profil', icon: UserRound },
         { id: 'logs', label: `Logs (${logs.length})`, icon: Terminal },
     ] as const
 
