@@ -1,4 +1,17 @@
-import { AlertCircle, Briefcase, Building2, CalendarClock, CalendarDays, ClipboardList, FileCheck2, FileText, ShieldCheck, Stethoscope, User, Users } from 'lucide-react'
+import {
+    AlertCircle,
+    Briefcase,
+    Building2,
+    CalendarClock,
+    CalendarDays,
+    ClipboardList,
+    FileCheck2,
+    FileText,
+    ShieldCheck,
+    Stethoscope,
+    User,
+    Users,
+} from 'lucide-react'
 
 import { Avatar, AvatarFallback, AvatarImage } from '~/components/ui/avatar'
 import { Badge } from '~/components/ui/badge'
@@ -33,14 +46,24 @@ const visit = {
     doctor: 'dr. Andi Wijaya, Sp.PD',
 }
 
-function InfoField({ icon: Icon, label, children }: { icon: React.ComponentType<{ className?: string }>; label: string; children: React.ReactNode }) {
+function InfoField({
+    icon: Icon,
+    label,
+    children,
+}: {
+    icon: React.ComponentType<{ className?: string }>
+    label: string
+    children: React.ReactNode
+}) {
     return (
         <Field orientation="horizontal" className="gap-1.5 whitespace-nowrap">
             <FieldLabel className="flex-none! gap-1 text-xs font-normal text-muted-foreground">
                 <Icon className="size-3 text-black/80" />
                 <span className="text-black/80">{label}</span>:
             </FieldLabel>
-            <FieldContent className="flex-none flex-row items-center gap-1.5 text-xs font-medium">{children}</FieldContent>
+            <FieldContent className="flex-none flex-row items-center gap-1.5 text-xs font-medium">
+                {children}
+            </FieldContent>
         </Field>
     )
 }
@@ -71,7 +94,7 @@ export function PatientBanner() {
                             <AvatarImage src={patient.avatarUrl} alt={patient.name} />
                             <AvatarFallback className="text-xs">{initials}</AvatarFallback>
                         </Avatar>
-                        <Badge className="absolute -bottom-1.5 left-1/2 h-4 -translate-x-1/2 bg-emerald-500 px-1.5 text-[10px] text-white hover:bg-emerald-500">
+                        <Badge className="absolute -bottom-1.5 left-1/2 h-4 -translate-x-1/2 px-1.5 text-[10px] text-white hover">
                             {patient.religion}
                         </Badge>
                     </div>
@@ -88,7 +111,7 @@ export function PatientBanner() {
                             {patient.name} ({patient.rmNumber})
                         </h2>
                         <ButtonGroup>
-                            <Button size="xs" className="h-6 bg-emerald-500 px-2 text-xs text-white hover:bg-emerald-600">
+                            <Button size="xs" className="h-6 px-2 text-xs text-white hover:bg-emerald-600">
                                 <FileText className="size-3" />
                                 Detail SEP
                             </Button>
@@ -127,20 +150,29 @@ export function PatientBanner() {
                 {/* Kunjungan + Jadwal Operasi */}
                 <div className="flex shrink-0 flex-col gap-1.5">
                     <div className="flex gap-1">
-                        <Badge variant="outline" className="h-5 border-sky-200 bg-sky-50 px-1.5 text-[10px] text-sky-700">
+                        <Badge
+                            variant="outline"
+                            className="h-5 border-sky-200 bg-sky-50 px-1.5 text-[10px] text-sky-700"
+                        >
                             <Stethoscope className="size-3" />
                             {visit.type}
                         </Badge>
-                        <Badge variant="outline" className="h-5 border-emerald-200 bg-emerald-50 px-1.5 text-[10px] text-emerald-700">
+                        <Badge
+                            variant="outline"
+                            className="h-5 border-emerald-200 bg-emerald-50 px-1.5 text-[10px] text-emerald-700"
+                        >
                             <ShieldCheck className="size-3" />
                             {visit.category}
                         </Badge>
-                        <Badge variant="outline" className="h-5 border-orange-200 bg-orange-50 px-1.5 text-[10px] text-orange-700">
+                        <Badge
+                            variant="outline"
+                            className="h-5 border-orange-200 bg-orange-50 px-1.5 text-[10px] text-orange-700"
+                        >
                             <Building2 className="size-3" />
                             {visit.unit}
                         </Badge>
                     </div>
-                    <Button size="xs" className="h-6 w-full bg-emerald-500 text-xs text-white hover:bg-emerald-600">
+                    <Button size="xs" className="h-6 w-full text-xs text-white hover:bg-emerald-600">
                         <CalendarClock className="size-3" />
                         Jadwal Operasi
                     </Button>
