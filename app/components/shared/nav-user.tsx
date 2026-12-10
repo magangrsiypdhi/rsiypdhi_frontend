@@ -9,7 +9,22 @@ import {
     DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu'
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '~/components/ui/sidebar'
-import { ChevronsUpDownIcon, SparklesIcon, BadgeCheckIcon, CreditCardIcon, BellIcon, LogOutIcon } from 'lucide-react'
+import { toast } from '~/components/ui/toast'
+import { getErrorOnCatch, apiInternal } from '~/lib/axios'
+import { ChevronsUpDownIcon, KeyRoundIcon, LogOutIcon } from 'lucide-react'
+import { Link, useNavigate } from 'react-router'
+
+function getInitials(name: string): string {
+    return (
+        name
+            .split(' ')
+            .filter(Boolean)
+            .slice(0, 2)
+            .map((part) => part[0])
+            .join('')
+            .toUpperCase() || 'U'
+    )
+}
 
 export function NavUser({
     user,
@@ -21,67 +36,68 @@ export function NavUser({
     }
 }) {
     const { isMobile } = useSidebar()
+    const navigate = useNavigate()
+    const initials = getInitials(user.name)
+
+    async function handleLogout() {
+        try {
+            await apiInternal.post('/webservice/auth/logout')
+        } catch (error) {
+            toast.add({
+                type: 'error',
+                description: getErrorOnCatch(error).message,
+            })
+        } finally {
+            navigate('/login')
+        }
+    }
+
     return (
         <SidebarMenu>
             <SidebarMenuItem>
                 <DropdownMenu>
                     <DropdownMenuTrigger render={<SidebarMenuButton size="lg" className="aria-expanded:bg-muted" />}>
                         <Avatar>
-                            <AvatarImage src={user.avatar} alt={user.name} />
-                            <AvatarFallback>CN</AvatarFallback>
+                            {user.avatar ? <AvatarImage src={user.avatar} alt={user.name} /> : null}
+                            <AvatarFallback>{initials}</AvatarFallback>
                         </Avatar>
-                        <div className="grid flex-1 text-left text-sm leading-tight">
-                            <span className="truncate font-medium">{user.name}</span>
-                            <span className="truncate text-xs">{user.email}</span>
+                        <div className="grid flex-1 text-left text-[12px] leading-tight">
+                            <span className="truncate text-[12px] font-medium text-black">{user.name}</span>
+                            <span className="truncate text-[12px] text-black">{user.email}</span>
                         </div>
-                        <ChevronsUpDownIcon className="ml-auto size-4" />
+                        <ChevronsUpDownIcon className="ml-auto size-4 text-black" />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
-                        className="w-fit"
+                        className="min-w-56 rounded-lg"
                         side={isMobile ? 'bottom' : 'right'}
                         align="end"
                         sideOffset={4}
                     >
                         <DropdownMenuGroup>
                             <DropdownMenuLabel className="p-0 font-normal">
-                                <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
+                                <div className="flex items-center gap-2 px-1 py-1.5 text-left text-[12px]">
                                     <Avatar>
-                                        <AvatarImage src={user.avatar} alt={user.name} />
-                                        <AvatarFallback>CN</AvatarFallback>
+                                        {user.avatar ? <AvatarImage src={user.avatar} alt={user.name} /> : null}
+                                        <AvatarFallback>{initials}</AvatarFallback>
                                     </Avatar>
-                                    <div className="grid flex-1 text-left text-sm leading-tight">
-                                        <span className="truncate font-medium">{user.name}</span>
-                                        <span className="truncate text-xs">{user.email}</span>
+                                    <div className="grid flex-1 text-left text-[12px] leading-tight">
+                                        <span className="truncate text-[12px] font-medium text-black">{user.name}</span>
+                                        <span className="truncate text-[12px] text-black">{user.email}</span>
                                     </div>
                                 </div>
                             </DropdownMenuLabel>
                         </DropdownMenuGroup>
                         <DropdownMenuSeparator />
                         <DropdownMenuGroup>
-                            <DropdownMenuItem>
-                                <SparklesIcon />
-                                Upgrade to Pro
+                            <DropdownMenuItem render={<Link to="/ganti-password" />}>
+                                <KeyRoundIcon className="text-black" />
+                                Ganti Password
                             </DropdownMenuItem>
                         </DropdownMenuGroup>
                         <DropdownMenuSeparator />
-                        <DropdownMenuGroup>
-                            <DropdownMenuItem>
-                                <BadgeCheckIcon />
-                                Account
-                            </DropdownMenuItem>
-                            <DropdownMenuItem>
-                                <CreditCardIcon />
-                                Billing
-                            </DropdownMenuItem>
-                            <DropdownMenuItem>
-                                <BellIcon />
-                                Notifications
-                            </DropdownMenuItem>
-                        </DropdownMenuGroup>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem>
-                            <LogOutIcon />
-                            Log out
+                        <DropdownMenuItem variant="destructive" onClick={handleLogout}>
+                            <LogOutIcon className="text-black" />
+                            Keluar
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>

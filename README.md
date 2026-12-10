@@ -6,7 +6,7 @@ A modern, production-ready template for building full-stack React applications u
 
 ## Features
 
-- 🚀 Server-side rendering
+- 🚀 Single Page App (SPA) with client-side loaders
 - ⚡️ Hot Module Replacement (HMR)
 - 📦 Asset bundling and optimization
 - 🔄 Data loading and mutations
@@ -74,8 +74,8 @@ Make sure to deploy the output of `npm run build`
 ├── package.json
 ├── package-lock.json (or pnpm-lock.yaml, or bun.lockb)
 ├── build/
-│   ├── client/    # Static assets
-│   └── server/    # Server-side code
+│   ├── client/    # index.html + static assets
+│   └── server/    # SPA server entry (serves build/client/index.html)
 ```
 
 ## Styling
