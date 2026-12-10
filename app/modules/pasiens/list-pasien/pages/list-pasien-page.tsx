@@ -1,62 +1,14 @@
-import { useQuery } from '@tanstack/react-query'
 import { format } from 'date-fns'
 import { id } from 'date-fns/locale'
-import {
-    ArrowRightLeft,
-    BadgeCheck,
-    CalendarDays,
-    CheckCircle2,
-    Clock,
-    FileCheck2,
-    Hospital,
-    Stethoscope,
-    Users,
-    type LucideIcon,
-} from 'lucide-react'
-import { useState } from 'react'
+import { BadgeCheck, CalendarDays, FileCheck2, Hospital, Stethoscope } from 'lucide-react'
 import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '~/components/ui/item'
-import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs'
-import { apiInternal } from '~/lib/axios'
-import { useReduceQueryParams } from '~/lib/use-reduce-query-params'
-import { columns } from '../components/tables/columns'
-import { fetchData } from '../components/tables/fetch-data'
 import { DataTable } from '../components/tables/table'
 
-type FilterTabId = 'belum' | 'sudah' | 'mutasi' | 'semua'
-type FilterTabItem = {
-    id: FilterTabId
-    label: string
-    count: number
-    icon: LucideIcon
-}
-
 function ListPasienPage() {
-    const { searchParams, setSearchParams, parsedQueryParamsUrl } = useReduceQueryParams()
-    const [globalFilter, setGlobalFilter] = useState('')
-
-    const {
-        data: pasienData,
-        isLoading,
-        isError,
-    } = useQuery({
-        queryFn: async () => {
-            await apiInternal.get(`/webservice/rawat-jalan/pasien/list${parsedQueryParamsUrl || ''}`)
-            return fetchData()
-        },
-        queryKey: ['list-pasien', searchParams.get('periksa')],
-    })
-
-    const filterTabs: FilterTabItem[] = [
-        { id: 'belum', label: 'Belum Diperiksa', count: 16, icon: Clock },
-        { id: 'sudah', label: 'Sudah Diperiksa', count: 4, icon: CheckCircle2 },
-        { id: 'mutasi', label: 'Pasien Mutasi Ranap', count: 0, icon: ArrowRightLeft },
-        { id: 'semua', label: 'Semua', count: 20, icon: Users },
-    ]
-
     return (
-        <div className="p-3 w-full flex flex-col gap-3">
+        <div className="flex min-h-0 w-full flex-1 flex-col gap-2 p-3">
             {/* header */}
-            <div className="w-full flex justify-between gap-x-24">
+            <div className="flex w-full shrink-0 justify-between gap-x-24">
                 {/* Kiri: Info Dokter, Poliklinik, & Tanggal Kunjungan */}
                 <div className="flex flex-2 items-center gap-x-2">
                     <Item variant="muted" size="xs" className="border border-border">
@@ -111,42 +63,8 @@ function ListPasienPage() {
                 </div>
             </div>
 
-            {/* filter bar */}
-            <Tabs defaultValue="belum3">
-                <TabsList>
-                    {filterTabs.map((tab) => {
-                        return (
-                            <TabsTrigger
-                                onClick={() => {
-                                    setSearchParams((old) => ({
-                                        ...Object.fromEntries(old),
-                                        periksa: tab.id,
-                                    }))
-                                }}
-                                key={tab.id}
-                                value={tab.id}
-                            >
-                                <tab.icon className="size-4" />
-                                {tab.label}
-                            </TabsTrigger>
-                        )
-                    })}
-                </TabsList>
-            </Tabs>
-
             {/* main */}
-            <div>
-                {isLoading && <p>Loading...</p>}
-                {!isLoading && isError && <p>Error</p>}
-                {pasienData && !isLoading && !isError && (
-                    <DataTable
-                        globalFilter={globalFilter}
-                        setGlobalFilter={setGlobalFilter}
-                        columns={columns}
-                        data={pasienData}
-                    />
-                )}
-            </div>
+            <DataTable />
         </div>
     )
 }

@@ -1,137 +1,163 @@
-'use client'
-
 import {
     ArrowLeft,
     CalendarClock,
     ClipboardList,
+    FileText,
     FlaskConical,
-    Plus,
     Printer,
     RefreshCw,
     Save,
     Trash2,
 } from 'lucide-react'
-import { useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { useState, type ReactNode } from 'react'
+import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
+import DatePicker from '~/components/ui/date-picker'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
+import { ScrollArea } from '~/components/ui/scroll-area'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '~/components/ui/select'
+import { Separator } from '~/components/ui/separator'
 import { Textarea } from '~/components/ui/textarea'
-import { logFn } from '~/lib/utils'
+import { useReduceQueryParams } from '~/lib/use-reduce-query-params'
+import { cn, formatTanggal, logFn } from '~/lib/utils'
 import { dokterOptions, poliklinikOptions } from '../consts'
-import type { KontrolState } from '../types'
-import { createColumns, type SkdpOfflineItem } from './tables/columns'
-import { fetchData } from './tables/fetch-data'
-import { DataTable } from './tables/table'
+import type { KeteranganPasienState, KontrolState } from '../types'
+import { SkdpOfflineTable } from './tables/table'
 
-export type { SkdpOfflineItem }
-
-type SkdpOfflineProps = {
-    items?: SkdpOfflineItem[]
-    onRefresh?: () => void | Promise<void>
-    onSelectItem?: (item: SkdpOfflineItem) => void
-    onPrintItem?: (item: SkdpOfflineItem) => void
-    onDeleteItem?: (item: SkdpOfflineItem) => void
-    onCreateSkdpOffline?: (payload: {
-        kontrol: KontrolState
-        keterangan: SkdpOfflineKeteranganState
-    }) => void | Promise<void>
-}
-
-type SkdpOfflineKeteranganState = {
+type BuatSkdpOfflineKeteranganState = {
     diagnosa: string
     terapi: string
     alasanMasihDirawat: string
     tglSuratRujukan: string
 }
 
+const initialPasien: KeteranganPasienState = {
+    namaNoRm: 'CHOIRUL KURNIAWAN, TN/ 245074',
+    noKartuBpjs: '',
+    statusPasien: '',
+    noSep: '',
+}
+
 const initialKontrol: KontrolState = {
     poliklinik: 'KLINIK PENYAKIT DALAM',
     namaDokter: 'dr. ANDRI RAIS, SP.PD',
-    tanggal: '12/07/2026',
-    jam: '09:21:03',
+    tanggal: '2026-12-10',
+    jam: '08:45:00',
 }
 
-const initialKeterangan: SkdpOfflineKeteranganState = {
-    diagnosa: 'DMT2 uncontrolled (), HT sekunder (), OA genu S ()',
-    terapi: 'R/PIOGLITAZONE 30MG TABLET, Jumlah: 31\n   1x1,\n_______________________________',
-    alasanMasihDirawat: '1. Stabilisasi Penyakit\n2.\n3.',
-    tglSuratRujukan: '12/07/2026',
+const initialKeterangan: BuatSkdpOfflineKeteranganState = {
+    diagnosa: 'Hipertensi esensial, Diabetes melitus tipe 2 tanpa komplikasi',
+    terapi: 'AMLODIPINE 5MG TAB Jumlah: 30, 1x1 pagi\nMETFORMIN HCL 500MG TAB Jumlah: 60, 2x1',
+    alasanMasihDirawat: '1. Kontrol rutin tekanan darah & gula darah\n2.\n3.',
+    tglSuratRujukan: '2026-12-10',
 }
 
-function FormBuatSkdpOffline({
-    onClose,
-    onSubmitSkdpOffline,
-}: {
-    onClose: () => void
-    onSubmitSkdpOffline?: SkdpOfflineProps['onCreateSkdpOffline']
-}) {
+function Info({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
+    return (
+        <div>
+            <span className="text-[11px] text-muted-foreground">{label}: </span>
+            <span className={cn('font-medium', className)}>{children}</span>
+        </div>
+    )
+}
+
+function FormBuatSkdpOffline({ onBack }: { onBack: () => void }) {
+    const [pasien] = useState<KeteranganPasienState>(initialPasien)
     const [kontrol, setKontrol] = useState<KontrolState>(initialKontrol)
-    const [keterangan, setKeterangan] = useState<SkdpOfflineKeteranganState>(initialKeterangan)
+    const [keterangan, setKeterangan] = useState<BuatSkdpOfflineKeteranganState>(initialKeterangan)
+    const [pesan, setPesan] = useState<string | null>(null)
 
-    const handleRefreshForm = () => {
+    const handleRefresh = () => {
         setKontrol(initialKontrol)
         setKeterangan(initialKeterangan)
-        logFn()({ action: 'reset_form_skdp_offline' })
+        setPesan('Formulir SKDP Offline dikembalikan ke nilai awal.')
     }
 
-    const handleSimpan = async () => {
-        const payload = { kontrol, keterangan }
-        logFn()({ action: 'save_skdp_offline', ...payload })
-        await onSubmitSkdpOffline?.(payload)
-        onClose()
+    const handleSimpan = () => {
+        logFn()({ action: 'simpan_skdp_offline', pasien, kontrol, keterangan })
+        setPesan('Surat SKDP Offline berhasil disimpan.')
     }
+
+    const actions = [
+        {
+            label: 'Simpan',
+            icon: Save,
+            iconClass: 'text-emerald-700',
+            onClick: handleSimpan,
+        },
+        {
+            label: 'Cetak Surat',
+            icon: Printer,
+            iconClass: 'text-emerald-700',
+            onClick: () => {
+                setPesan('Menyiapkan cetakan surat SKDP Offline...')
+                window.print()
+            },
+        },
+        {
+            label: 'Cetak Surat Rehab',
+            icon: Printer,
+            iconClass: 'text-emerald-700',
+            onClick: () => {
+                setPesan('Menyiapkan cetakan surat kontrol rehab...')
+                window.print()
+            },
+        },
+        {
+            label: 'Pengantar Cek Lab',
+            icon: FlaskConical,
+            iconClass: 'text-emerald-700',
+            onClick: () => setPesan('Pengantar cek lab ditambahkan.'),
+        },
+        {
+            label: 'Refresh',
+            icon: RefreshCw,
+            iconClass: 'text-muted-foreground',
+            onClick: handleRefresh,
+        },
+        {
+            label: 'Hapus Pendaftaran',
+            icon: Trash2,
+            iconClass: 'text-red-600',
+            className: 'border-red-200 font-semibold text-red-700 hover:bg-red-50 hover:text-red-800',
+            onClick: () => setPesan('Permintaan hapus pendaftaran dicatat.'),
+        },
+    ]
 
     return (
-        <div className="flex flex-col gap-y-3 text-xs">
-            {/* Header Form */}
-            <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                    <h2 className="text-sm font-semibold tracking-tight text-neutral-800">Buat SKDP Offline</h2>
-                    <p className="text-xs text-neutral-500">Lengkapi data kontrol dan keterangan SKDP offline baru</p>
+        <ScrollArea className="min-h-0 flex-1">
+            <div className="flex flex-col gap-3 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-muted/30 px-3 py-2.5">
+                    <div>
+                        <h2 className="text-sm font-semibold text-foreground">Buat SKDP Offline</h2>
+                        <p className="text-[11px] text-muted-foreground">
+                            Lengkapi data kontrol internal tanpa pengiriman BPJS
+                        </p>
+                    </div>
+                    <Button type="button" variant="outline" size="xs" onClick={onBack} className="h-8 gap-1.5 px-3">
+                        <ArrowLeft className="size-3.5" />
+                        <span>Kembali ke Daftar</span>
+                    </Button>
                 </div>
 
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={onClose}
-                    className="h-8 rounded-md border-neutral-200 bg-white px-2.5 text-xs font-medium text-neutral-700 shadow-none hover:bg-neutral-100/80"
-                >
-                    <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
-                    Kembali ke Daftar
-                </Button>
-            </div>
+                <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
+                    <div className="space-y-3 rounded-xl border bg-muted/30 p-3 lg:col-span-6">
+                        <div className="flex items-center gap-1.5 font-semibold">
+                            <CalendarClock className="size-3.5 text-muted-foreground" />
+                            <span>Kontrol</span>
+                        </div>
 
-            <div className="grid w-full grid-cols-1 items-start gap-3 lg:grid-cols-12">
-                {/* KOLOM KIRI (8/12): KONTROL & KETERANGAN */}
-                <div className="flex min-w-0 flex-col gap-3 lg:col-span-8">
-                    <Card className="gap-0 border-neutral-200 py-0 shadow-none">
-                        <CardHeader className="flex flex-row items-center gap-2 px-3.5 py-2.5">
-                            <CalendarClock className="size-4 shrink-0 text-neutral-700" />
-                            <CardTitle className="text-xs font-semibold text-neutral-800">Kontrol</CardTitle>
-                        </CardHeader>
-
-                        <CardContent className="space-y-2.5 p-3.5">
-                            <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[135px_1fr]">
-                                <Label
-                                    htmlFor="skdp-offline-kontrol-poliklinik"
-                                    className="text-xs font-medium text-neutral-700"
-                                >
-                                    Poliklinik :
+                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                            <div className="flex flex-col gap-1">
+                                <Label htmlFor="skdp-off-poliklinik" className="text-xs font-medium">
+                                    Poliklinik
                                 </Label>
                                 <Select
                                     value={kontrol.poliklinik}
-                                    onValueChange={(val) =>
-                                        setKontrol((prev) => ({ ...prev, poliklinik: String(val ?? '') }))
-                                    }
+                                    onValueChange={(val) => val && setKontrol((prev) => ({ ...prev, poliklinik: val }))}
                                 >
-                                    <SelectTrigger
-                                        id="skdp-offline-kontrol-poliklinik"
-                                        className="h-8 border-neutral-200 bg-white text-xs shadow-none"
-                                    >
+                                    <SelectTrigger id="skdp-off-poliklinik" className="h-8 w-full text-xs">
                                         <SelectValue placeholder="Pilih poliklinik" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -144,23 +170,15 @@ function FormBuatSkdpOffline({
                                 </Select>
                             </div>
 
-                            <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[135px_1fr]">
-                                <Label
-                                    htmlFor="skdp-offline-kontrol-dokter"
-                                    className="text-xs font-medium text-neutral-700"
-                                >
-                                    Nama Dokter :
+                            <div className="flex flex-col gap-1">
+                                <Label htmlFor="skdp-off-dokter" className="text-xs font-medium">
+                                    Nama Dokter
                                 </Label>
                                 <Select
                                     value={kontrol.namaDokter}
-                                    onValueChange={(val) =>
-                                        setKontrol((prev) => ({ ...prev, namaDokter: String(val ?? '') }))
-                                    }
+                                    onValueChange={(val) => val && setKontrol((prev) => ({ ...prev, namaDokter: val }))}
                                 >
-                                    <SelectTrigger
-                                        id="skdp-offline-kontrol-dokter"
-                                        className="h-8 border-neutral-200 bg-white text-xs shadow-none"
-                                    >
+                                    <SelectTrigger id="skdp-off-dokter" className="h-8 w-full text-xs">
                                         <SelectValue placeholder="Pilih dokter" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -172,314 +190,193 @@ function FormBuatSkdpOffline({
                                     </SelectContent>
                                 </Select>
                             </div>
+                        </div>
 
-                            <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[135px_1fr]">
-                                <Label
-                                    htmlFor="skdp-offline-kontrol-tanggal"
-                                    className="text-xs font-medium text-neutral-700"
-                                >
-                                    Tanggal :
-                                </Label>
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <Input
-                                        id="skdp-offline-kontrol-tanggal"
-                                        type="text"
-                                        value={kontrol.tanggal}
-                                        onChange={(e) => setKontrol((prev) => ({ ...prev, tanggal: e.target.value }))}
-                                        className="h-8 w-32 border-neutral-200 bg-white font-mono text-xs tabular-nums shadow-none"
-                                    />
-                                    <Label
-                                        htmlFor="skdp-offline-kontrol-jam"
-                                        className="text-xs font-medium text-neutral-700"
-                                    >
-                                        Jam :
-                                    </Label>
-                                    <Input
-                                        id="skdp-offline-kontrol-jam"
-                                        type="text"
-                                        value={kontrol.jam}
-                                        onChange={(e) => setKontrol((prev) => ({ ...prev, jam: e.target.value }))}
-                                        className="h-8 w-24 border-neutral-200 bg-white font-mono text-xs tabular-nums shadow-none"
-                                    />
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        size="xs"
-                                        onClick={() => logFn()({ action: 'lihat_jadwal_kontrol_offline', kontrol })}
-                                        className="h-8 border-neutral-200 bg-white px-2.5 text-xs font-medium text-neutral-700 shadow-none hover:bg-neutral-100/80"
-                                    >
-                                        Lihat Jadwal
-                                    </Button>
-                                </div>
-                            </div>
-                        </CardContent>
-                    </Card>
-
-                    <Card className="gap-0 border-neutral-200 py-0 shadow-none">
-                        <CardHeader className="flex flex-row items-center gap-2 px-3.5 py-2.5">
-                            <ClipboardList className="size-4 shrink-0 text-neutral-700" />
-                            <CardTitle className="text-xs font-semibold text-neutral-800">Keterangan</CardTitle>
-                        </CardHeader>
-
-                        <CardContent className="space-y-2.5 p-3.5">
-                            <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-[135px_1fr]">
-                                <Label
-                                    htmlFor="skdp-offline-ket-diagnosa"
-                                    className="pt-1.5 text-xs font-medium text-neutral-700"
-                                >
-                                    Diagnosa :
-                                </Label>
-                                <Textarea
-                                    id="skdp-offline-ket-diagnosa"
-                                    value={keterangan.diagnosa}
-                                    onChange={(e) => setKeterangan((prev) => ({ ...prev, diagnosa: e.target.value }))}
-                                    className="min-h-16 border-neutral-200 bg-white text-xs shadow-none"
+                        <div className="flex flex-col gap-1">
+                            <Label htmlFor="skdp-off-tanggal" className="text-xs font-medium">
+                                Tanggal &amp; Jam Kontrol
+                            </Label>
+                            <div className="flex flex-wrap items-center gap-2">
+                                <DatePicker
+                                    id="skdp-off-tanggal"
+                                    value={kontrol.tanggal}
+                                    onChange={(tanggal) => setKontrol((prev) => ({ ...prev, tanggal }))}
+                                    className="w-36"
                                 />
-                            </div>
-
-                            <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-[135px_1fr]">
-                                <Label
-                                    htmlFor="skdp-offline-ket-terapi"
-                                    className="pt-1.5 text-xs font-medium text-neutral-700"
-                                >
-                                    Terapi :
-                                </Label>
-                                <Textarea
-                                    id="skdp-offline-ket-terapi"
-                                    value={keterangan.terapi}
-                                    onChange={(e) => setKeterangan((prev) => ({ ...prev, terapi: e.target.value }))}
-                                    className="min-h-20 border-neutral-200 bg-white font-mono text-xs shadow-none"
+                                <Input
+                                    id="skdp-off-jam"
+                                    type="text"
+                                    value={kontrol.jam}
+                                    onChange={(e) => setKontrol((prev) => ({ ...prev, jam: e.target.value }))}
+                                    className="h-8 w-24 font-mono text-xs"
                                 />
-                            </div>
-
-                            <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-[135px_1fr]">
-                                <Label
-                                    htmlFor="skdp-offline-ket-alasan-dirawat"
-                                    className="pt-1.5 text-xs font-medium text-neutral-700"
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="xs"
+                                    className="h-8 px-2.5 text-xs font-medium"
                                 >
-                                    Alasan Masih Dirawat :
+                                    Lihat Jadwal
+                                </Button>
+                            </div>
+                        </div>
+
+                        <Separator />
+
+                        <div className="flex items-center gap-1.5 font-semibold">
+                            <ClipboardList className="size-3.5 text-muted-foreground" />
+                            <span>Keterangan</span>
+                        </div>
+
+                        <div className="flex flex-col gap-1">
+                            <Label htmlFor="skdp-off-diagnosa" className="text-xs font-medium">
+                                Diagnosa
+                            </Label>
+                            <Textarea
+                                id="skdp-off-diagnosa"
+                                value={keterangan.diagnosa}
+                                onChange={(e) => setKeterangan((prev) => ({ ...prev, diagnosa: e.target.value }))}
+                                rows={2}
+                                className="min-h-14 resize-y text-xs leading-relaxed"
+                            />
+                        </div>
+
+                        <div className="flex flex-col gap-1">
+                            <Label htmlFor="skdp-off-terapi" className="text-xs font-medium">
+                                Terapi
+                            </Label>
+                            <Textarea
+                                id="skdp-off-terapi"
+                                value={keterangan.terapi}
+                                onChange={(e) => setKeterangan((prev) => ({ ...prev, terapi: e.target.value }))}
+                                rows={3}
+                                className="min-h-20 resize-y font-mono text-xs"
+                            />
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                            <div className="flex flex-col gap-1">
+                                <Label htmlFor="skdp-off-alasan" className="text-xs font-medium">
+                                    Alasan Masih Dirawat
                                 </Label>
                                 <Textarea
-                                    id="skdp-offline-ket-alasan-dirawat"
+                                    id="skdp-off-alasan"
                                     value={keterangan.alasanMasihDirawat}
                                     onChange={(e) =>
                                         setKeterangan((prev) => ({ ...prev, alasanMasihDirawat: e.target.value }))
                                     }
-                                    className="min-h-20 border-neutral-200 bg-white text-xs shadow-none"
+                                    rows={3}
+                                    className="min-h-20 resize-y text-xs leading-relaxed"
                                 />
                             </div>
 
-                            <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
-                                <Label
-                                    htmlFor="skdp-offline-tgl-surat-rujukan"
-                                    className="text-xs font-medium text-neutral-700"
-                                >
-                                    Tgl Surat Rujukan :
+                            <div className="flex flex-col gap-1">
+                                <Label htmlFor="skdp-off-tgl-rujukan" className="text-xs font-medium">
+                                    Tgl Surat Rujukan
                                 </Label>
-                                <Input
-                                    id="skdp-offline-tgl-surat-rujukan"
-                                    type="text"
+                                <DatePicker
+                                    id="skdp-off-tgl-rujukan"
                                     value={keterangan.tglSuratRujukan}
-                                    onChange={(e) =>
-                                        setKeterangan((prev) => ({ ...prev, tglSuratRujukan: e.target.value }))
+                                    onChange={(tglSuratRujukan) =>
+                                        setKeterangan((prev) => ({ ...prev, tglSuratRujukan }))
                                     }
-                                    className="h-8 w-36 border-neutral-200 bg-white font-mono text-xs tabular-nums shadow-none"
+                                    className="w-full"
                                 />
                             </div>
-                        </CardContent>
-                    </Card>
-                </div>
+                        </div>
+                    </div>
 
-                {/* KOLOM KANAN (4/12): TOMBOL AKSI */}
-                <div className="flex min-w-0 flex-col gap-3 lg:col-span-4">
-                    <Card className="gap-0 border-neutral-200 bg-white py-0 shadow-none">
-                        <CardContent className="space-y-3 p-3.5">
-                            <div className="grid grid-cols-2 gap-2">
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="xs"
-                                    onClick={() => window.print()}
-                                    className="h-auto flex-col gap-1 border-neutral-200 bg-white py-2.5 text-[11px] font-medium text-neutral-700 shadow-none hover:bg-neutral-100/80"
-                                >
-                                    <Printer className="size-3.5 text-emerald-700" />
-                                    <span>Cetak Surat</span>
-                                </Button>
-
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="xs"
-                                    onClick={() => window.print()}
-                                    className="h-auto flex-col gap-1 border-neutral-200 bg-white py-2.5 text-[11px] font-medium text-neutral-700 shadow-none hover:bg-neutral-100/80"
-                                >
-                                    <Printer className="size-3.5 text-emerald-700" />
-                                    <span className="leading-tight">Cetak Surat Rehab</span>
-                                </Button>
-
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="xs"
-                                    onClick={() => logFn()({ action: 'hapus_pendaftaran_skdp_offline' })}
-                                    className="h-auto flex-col gap-1 border-neutral-200 bg-white py-2.5 text-[11px] font-medium text-neutral-700 shadow-none hover:bg-neutral-100/80"
-                                >
-                                    <Trash2 className="size-3.5 text-rose-600" />
-                                    <span className="leading-tight">Hapus Pendaftaran</span>
-                                </Button>
-
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="xs"
-                                    onClick={() => logFn()({ action: 'tambah_pengantar_cek_lab_offline' })}
-                                    className="h-auto flex-col gap-1 border-neutral-200 bg-white py-2.5 text-[11px] font-medium text-neutral-700 shadow-none hover:bg-neutral-100/80"
-                                >
-                                    <FlaskConical className="size-3.5 text-emerald-700" />
-                                    <span className="leading-tight">Pengantar Cek Lab</span>
-                                </Button>
-
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="xs"
-                                    onClick={handleRefreshForm}
-                                    className="col-span-2 h-auto flex-col gap-1 border-neutral-200 bg-white py-2.5 text-[11px] font-medium text-neutral-700 shadow-none hover:bg-neutral-100/80"
-                                >
-                                    <RefreshCw className="size-3.5 text-emerald-700" />
-                                    <span>Refresh</span>
-                                </Button>
+                    <div className="flex flex-col justify-between gap-3 lg:col-span-6">
+                        <div className="flex-1 space-y-3 rounded-xl border bg-muted/30 p-4">
+                            <div className="flex items-center justify-between pb-2.5">
+                                <div className="flex items-center gap-2">
+                                    <FileText className="size-4 text-emerald-700" />
+                                    <div>
+                                        <p className="text-xs font-semibold">Pratinjau SKDP Offline</p>
+                                        <p className="text-[11px] text-muted-foreground">
+                                            {kontrol.poliklinik} ·{' '}
+                                            {kontrol.tanggal ? formatTanggal(kontrol.tanggal) : '-'} {kontrol.jam}
+                                        </p>
+                                    </div>
+                                </div>
+                                <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
+                                    {pasien.namaNoRm}
+                                </Badge>
                             </div>
 
-                            <div className="flex items-center justify-end gap-2 border-t border-neutral-200/80 pt-3">
+                            <div className="space-y-2 rounded-md border bg-background p-3">
+                                <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                                    <Info label="Poliklinik">{kontrol.poliklinik || '-'}</Info>
+                                    <Info label="Dokter">{kontrol.namaDokter || '-'}</Info>
+                                    <Info label="Jadwal">
+                                        {kontrol.tanggal ? formatTanggal(kontrol.tanggal) : '-'} · {kontrol.jam || '-'}
+                                    </Info>
+                                    <Info label="Tgl Rujukan">
+                                        {keterangan.tglSuratRujukan ? formatTanggal(keterangan.tglSuratRujukan) : '-'}
+                                    </Info>
+                                </div>
+                            </div>
+
+                            <div className="space-y-2 rounded-md border bg-background p-3">
+                                <div>
+                                    <p className="text-[11px] font-semibold text-muted-foreground">Diagnosa</p>
+                                    <p className="mt-0.5 whitespace-pre-line">{keterangan.diagnosa || '-'}</p>
+                                </div>
+                                <Separator />
+                                <div>
+                                    <p className="text-[11px] font-semibold text-muted-foreground">Terapi</p>
+                                    <p className="mt-0.5 font-mono text-[11px] whitespace-pre-line">
+                                        {keterangan.terapi || '-'}
+                                    </p>
+                                </div>
+                                <Separator />
+                                <div>
+                                    <p className="text-[11px] font-semibold text-muted-foreground">
+                                        Alasan Masih Dirawat
+                                    </p>
+                                    <p className="mt-0.5 whitespace-pre-line">{keterangan.alasanMasihDirawat || '-'}</p>
+                                </div>
+                            </div>
+
+                            {pesan && <p className="text-[11px] font-medium text-emerald-700">{pesan}</p>}
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                            {actions.map(({ label, icon: Icon, iconClass, className, onClick }) => (
                                 <Button
+                                    key={label}
                                     type="button"
                                     variant="outline"
-                                    size="xs"
-                                    onClick={onClose}
-                                    className="h-8 border-neutral-200 bg-white px-3.5 text-xs font-medium text-neutral-700 shadow-none hover:bg-neutral-100/80"
+                                    onClick={onClick}
+                                    className={cn('h-14 flex-col gap-1 bg-muted/30 text-xs font-medium', className)}
                                 >
-                                    Selesai
+                                    <Icon className={cn('size-4', iconClass)} />
+                                    <span className="text-center leading-tight">{label}</span>
                                 </Button>
-
-                                <Button
-                                    type="button"
-                                    size="xs"
-                                    onClick={handleSimpan}
-                                    className="h-8 gap-1.5 px-4 text-xs font-medium text-white shadow-none"
-                                >
-                                    <Save className="size-3.5" />
-                                    Simpan
-                                </Button>
-                            </div>
-                        </CardContent>
-                    </Card>
+                            ))}
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
+        </ScrollArea>
     )
 }
 
-export default function SkdpOffline({
-    items,
-    onRefresh,
-    onSelectItem,
-    onPrintItem,
-    onDeleteItem,
-    onCreateSkdpOffline,
-}: SkdpOfflineProps = {}) {
-    const [searchParams, setSearchParams] = useSearchParams()
-    const [globalFilter, setGlobalFilter] = useState('')
-    const [isRefreshing, setIsRefreshing] = useState(false)
+export default function SkdpOffline() {
+    const { searchParams, setSearchParams } = useReduceQueryParams()
+    const isNewSkdp = searchParams.get('new-skdp') === 'true'
 
-    const isNewSkdpOffline = searchParams.get('new-skdp-offline') === 'true'
-    const data = items ?? fetchData()
-
-    const columns = useMemo(
-        () =>
-            createColumns({
-                onPrint: onPrintItem,
-                onDelete: onDeleteItem,
-            }),
-        [onPrintItem, onDeleteItem],
-    )
-
-    function handleOpenNewSkdpOffline() {
-        setSearchParams((prev) => {
-            const next = new URLSearchParams(prev)
-            next.set('new-skdp-offline', 'true')
+    const handleBack = () => {
+        setSearchParams((old) => {
+            const next = Object.fromEntries(old)
+            delete next['new-skdp']
             return next
         })
     }
 
-    function handleCloseNewSkdpOffline() {
-        setSearchParams((prev) => {
-            const next = new URLSearchParams(prev)
-            next.delete('new-skdp-offline')
-            return next
-        })
+    if (isNewSkdp) {
+        return <FormBuatSkdpOffline onBack={handleBack} />
     }
 
-    async function handleRefresh() {
-        logFn()({ action: 'refresh_skdp_offline', totalItems: data.length })
-        if (!onRefresh) return
-
-        setIsRefreshing(true)
-        try {
-            await onRefresh()
-        } finally {
-            setIsRefreshing(false)
-        }
-    }
-
-    if (isNewSkdpOffline) {
-        return <FormBuatSkdpOffline onClose={handleCloseNewSkdpOffline} onSubmitSkdpOffline={onCreateSkdpOffline} />
-    }
-
-    return (
-        <div className="flex flex-col gap-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                    <h2 className="text-sm font-semibold tracking-tight text-neutral-800">SKDP Offline</h2>
-                    <p className="text-xs text-neutral-500">Daftar surat kontrol internal tanpa pengiriman BPJS</p>
-                </div>
-
-                <div className="flex items-center gap-2">
-                    <Button
-                        type="button"
-                        size="sm"
-                        onClick={handleOpenNewSkdpOffline}
-                        className="h-8 rounded-md px-2.5 text-xs font-medium text-white shadow-none"
-                    >
-                        <Plus className="mr-1.5 h-3.5 w-3.5" />
-                        Buat SKDP
-                    </Button>
-
-                    {onRefresh && (
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            disabled={isRefreshing}
-                            onClick={handleRefresh}
-                            className="h-8 rounded-md border-neutral-200 bg-white px-2.5 text-xs font-medium text-neutral-700 shadow-none hover:bg-neutral-100/80 disabled:opacity-40"
-                        >
-                            <RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-                            {isRefreshing ? 'Memuat...' : 'Refresh'}
-                        </Button>
-                    )}
-                </div>
-            </div>
-
-            <div>
-                <DataTable
-                    columns={columns}
-                    data={data}
-                    globalFilter={globalFilter}
-                    setGlobalFilter={setGlobalFilter}
-                    onRowDoubleClick={onSelectItem}
-                />
-            </div>
-        </div>
-    )
+    return <SkdpOfflineTable />
 }

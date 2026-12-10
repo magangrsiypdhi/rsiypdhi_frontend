@@ -13,33 +13,15 @@ import { ScrollArea } from '~/components/ui/scroll-area'
 import { cn } from '~/lib/utils'
 
 import { Activity, FileText, Pill, Receipt, Stethoscope } from 'lucide-react'
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '~/components/ui/dialog'
-import {
-    catatanPentingData,
-    diagnosisData,
-    eResepData,
-    kunjunganData,
-    legend,
-    prosedurData,
-    sepData,
-    stripe,
-    tindakanMedisData,
-    visits,
-} from './consts'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '~/components/ui/dialog'
+import { catatanPentingData, diagnosisData, eResepData, kunjunganData, legend, prosedurData, sepData, stripe, tindakanMedisData, visits } from './consts'
 
 export function RiwayatKunjunganTab() {
     const [onlyMine, setOnlyMine] = useState(false)
     const data = onlyMine ? visits.filter((v) => v.isMyDoctor) : visits
 
     return (
-        <Card className="flex h-full flex-col gap-0 overflow-hidden py-0 shadow-none border">
+        <Card className="flex h-full flex-col gap-0 overflow-hidden py-0 shadow-none border bg-muted/30">
             {/* Header */}
             <CardHeader className="flex shrink-0 flex-row items-center justify-between gap-2 px-3 py-2">
                 <CardTitle className="flex items-center gap-1.5 text-sm font-medium">
@@ -48,12 +30,7 @@ export function RiwayatKunjunganTab() {
                 </CardTitle>
 
                 <Field orientation="horizontal" className="w-auto items-center gap-1.5">
-                    <Checkbox
-                        id="dokter-saya"
-                        checked={onlyMine}
-                        onCheckedChange={(v) => setOnlyMine(v === true)}
-                        className="cursor-pointer"
-                    />
+                    <Checkbox id="dokter-saya" checked={onlyMine} onCheckedChange={(v) => setOnlyMine(v === true)} className="cursor-pointer" />
                     <FieldLabel htmlFor="dokter-saya" className="w-auto cursor-pointer select-none text-xs font-normal">
                         Dokter Saya
                     </FieldLabel>
@@ -98,18 +75,11 @@ export function RiwayatKunjunganTab() {
                                                     <span className="text-sm mb-1 text-muted-foreground underline underline-offset-2">
                                                         {format(new Date(v.visitedAt), 'yyyy-MM-dd HH:mm')}
                                                     </span>
-                                                    <ItemTitle className="font-semibold text-foreground">
-                                                        {v.unit}
-                                                    </ItemTitle>
-                                                    <ItemDescription className="text-muted-foreground">
-                                                        {v.doctor}
-                                                    </ItemDescription>
+                                                    <ItemTitle className="font-semibold text-foreground">{v.unit}</ItemTitle>
+                                                    <ItemDescription className="text-muted-foreground">{v.doctor}</ItemDescription>
                                                 </div>
 
-                                                <Badge
-                                                    variant="outline"
-                                                    className="h-5 rounded-full border-emerald-200 bg-emerald-50 px-2 text-xs font-medium text-emerald-700"
-                                                >
+                                                <Badge variant="outline" className="h-5 rounded-full border-emerald-200 bg-emerald-50 px-2 text-xs font-medium text-emerald-700">
                                                     {v.number.split('-')[0]}
                                                 </Badge>
                                             </div>
@@ -118,10 +88,7 @@ export function RiwayatKunjunganTab() {
                                                 <div className="divide-y divide-border">
                                                     {/* Tombol + Icon Dokumen untuk membuka Dialog */}
                                                     {v.type === 'RI' && (
-                                                        <div
-                                                            className="flex items-center justify-between py-3"
-                                                            onClick={(e) => e.stopPropagation()}
-                                                        >
+                                                        <div className="flex items-center justify-between py-3" onClick={(e) => e.stopPropagation()}>
                                                             <Dialog>
                                                                 <DialogTrigger
                                                                     render={
@@ -139,25 +106,15 @@ export function RiwayatKunjunganTab() {
                                                                     <span>Lihat Dokumen</span>
                                                                 </DialogTrigger>
 
-                                                                <DialogContent
-                                                                    onClick={(e) => e.stopPropagation()}
-                                                                    className="max-h-[85vh] overflow-y-auto sm:max-w-5xl"
-                                                                >
+                                                                <DialogContent onClick={(e) => e.stopPropagation()} className="max-h-[85vh] overflow-y-auto sm:max-w-5xl">
                                                                     <DialogHeader className="border-b pb-3 text-left">
                                                                         <div className="flex items-center gap-2">
-                                                                            <Badge className="bg-emerald-600 text-white hover:bg-emerald-600">
-                                                                                Rawat Inap
-                                                                            </Badge>
-                                                                            <span className="font-mono text-xs text-muted-foreground">
-                                                                                RI-20260718-0005
-                                                                            </span>
+                                                                            <Badge className="bg-emerald-600 text-white hover:bg-emerald-600">Rawat Inap</Badge>
+                                                                            <span className="font-mono text-xs text-muted-foreground">RI-20260718-0005</span>
                                                                         </div>
-                                                                        <DialogTitle className="pt-1 text-base">
-                                                                            Resume Medis Rawat Inap
-                                                                        </DialogTitle>
+                                                                        <DialogTitle className="pt-1 text-base">Resume Medis Rawat Inap</DialogTitle>
                                                                         <DialogDescription className="text-xs">
-                                                                            Bangsal Cempaka 3B • DPJP: dr. Hendra
-                                                                            Wijaya, Sp.PD
+                                                                            Bangsal Cempaka 3B • DPJP: dr. Hendra Wijaya, Sp.PD
                                                                         </DialogDescription>
                                                                     </DialogHeader>
 
@@ -165,42 +122,24 @@ export function RiwayatKunjunganTab() {
                                                                         {/* Card Informasi Masuk, Keluar & Ruang */}
                                                                         <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
                                                                             <CardHeader className="px-2 py-2">
-                                                                                <CardTitle className="text-sm font-semibold">
-                                                                                    Informasi Rawat &amp; Ruang
-                                                                                </CardTitle>
+                                                                                <CardTitle className="text-sm font-semibold">Informasi Rawat &amp; Ruang</CardTitle>
                                                                             </CardHeader>
                                                                             <CardContent className="grid grid-cols-2 gap-3 px-3 pb-3 pt-1 sm:grid-cols-3">
                                                                                 <div>
-                                                                                    <p className="text-muted-foreground">
-                                                                                        Tanggal Masuk
-                                                                                    </p>
-                                                                                    <p className="font-medium text-foreground">
-                                                                                        2026-07-18 14:30
-                                                                                    </p>
+                                                                                    <p className="text-muted-foreground">Tanggal Masuk</p>
+                                                                                    <p className="font-medium text-foreground">2026-07-18 14:30</p>
                                                                                 </div>
                                                                                 <div>
-                                                                                    <p className="text-muted-foreground">
-                                                                                        Tanggal Keluar
-                                                                                    </p>
-                                                                                    <p className="font-medium text-foreground">
-                                                                                        2026-07-21 10:00
-                                                                                    </p>
+                                                                                    <p className="text-muted-foreground">Tanggal Keluar</p>
+                                                                                    <p className="font-medium text-foreground">2026-07-21 10:00</p>
                                                                                 </div>
                                                                                 <div>
-                                                                                    <p className="text-muted-foreground">
-                                                                                        Keadaan Pulang
-                                                                                    </p>
-                                                                                    <p className="font-medium text-emerald-700">
-                                                                                        Membaik
-                                                                                    </p>
+                                                                                    <p className="text-muted-foreground">Keadaan Pulang</p>
+                                                                                    <p className="font-medium text-emerald-700">Membaik</p>
                                                                                 </div>
                                                                                 <div className="col-span-2 sm:col-span-3">
-                                                                                    <p className="text-muted-foreground">
-                                                                                        Ruang / Kamar
-                                                                                    </p>
-                                                                                    <p className="font-medium text-foreground">
-                                                                                        Bangsal Cempaka 3B No. 04
-                                                                                    </p>
+                                                                                    <p className="text-muted-foreground">Ruang / Kamar</p>
+                                                                                    <p className="font-medium text-foreground">Bangsal Cempaka 3B No. 04</p>
                                                                                 </div>
                                                                             </CardContent>
                                                                         </Card>
@@ -208,16 +147,11 @@ export function RiwayatKunjunganTab() {
                                                                         {/* Card Ringkasan Perjalanan Penyakit */}
                                                                         <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
                                                                             <CardHeader className="px-2 py-2">
-                                                                                <CardTitle className="text-sm font-semibold">
-                                                                                    Ringkasan Perjalanan Penyakit
-                                                                                </CardTitle>
+                                                                                <CardTitle className="text-sm font-semibold">Ringkasan Perjalanan Penyakit</CardTitle>
                                                                             </CardHeader>
                                                                             <CardContent className="px-3 pb-3 pt-1 text-muted-foreground">
-                                                                                Pasien masuk dengan keluhan nyeri ulu
-                                                                                hati hebat, mual, dan tidak dapat masuk
-                                                                                asupan oral sejak 3 hari lalu. Kondisi
-                                                                                membaik setelah terapi cairan, PPI
-                                                                                intravena, dan edukasi diet lambung.
+                                                                                Pasien masuk dengan keluhan nyeri ulu hati hebat, mual, dan tidak dapat masuk asupan oral sejak 3
+                                                                                hari lalu. Kondisi membaik setelah terapi cairan, PPI intravena, dan edukasi diet lambung.
                                                                             </CardContent>
                                                                         </Card>
 
@@ -225,9 +159,7 @@ export function RiwayatKunjunganTab() {
                                                                         <div className="grid gap-2.5 sm:grid-cols-2">
                                                                             <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
                                                                                 <CardHeader className="px-2 py-2">
-                                                                                    <CardTitle className="text-sm font-semibold">
-                                                                                        Diagnosa Masuk
-                                                                                    </CardTitle>
+                                                                                    <CardTitle className="text-sm font-semibold">Diagnosa Masuk</CardTitle>
                                                                                 </CardHeader>
                                                                                 <CardContent className="px-3 pb-3 pt-1 text-muted-foreground">
                                                                                     K29.1 Other acute gastritis
@@ -236,21 +168,12 @@ export function RiwayatKunjunganTab() {
 
                                                                             <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
                                                                                 <CardHeader className="px-2 py-2">
-                                                                                    <CardTitle className="text-sm font-semibold">
-                                                                                        Diagnosa Akhir
-                                                                                    </CardTitle>
+                                                                                    <CardTitle className="text-sm font-semibold">Diagnosa Akhir</CardTitle>
                                                                                 </CardHeader>
                                                                                 <CardContent className="px-3 pb-3 pt-1">
                                                                                     <ul className="list-disc space-y-0.5 pl-4 text-muted-foreground">
-                                                                                        <li>
-                                                                                            K30 Functional dyspepsia
-                                                                                            (Primary)
-                                                                                        </li>
-                                                                                        <li>
-                                                                                            K21.9 Gastro-esophageal
-                                                                                            reflux disease without
-                                                                                            esophagitis (Secondary)
-                                                                                        </li>
+                                                                                        <li>K30 Functional dyspepsia (Primary)</li>
+                                                                                        <li>K21.9 Gastro-esophageal reflux disease without esophagitis (Secondary)</li>
                                                                                     </ul>
                                                                                 </CardContent>
                                                                             </Card>
@@ -259,35 +182,23 @@ export function RiwayatKunjunganTab() {
                                                                         {/* Card Pemeriksaan Fisik */}
                                                                         <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
                                                                             <CardHeader className="px-2 py-2">
-                                                                                <CardTitle className="text-sm font-semibold">
-                                                                                    Pemeriksaan Fisik
-                                                                                </CardTitle>
+                                                                                <CardTitle className="text-sm font-semibold">Pemeriksaan Fisik</CardTitle>
                                                                             </CardHeader>
                                                                             <CardContent className="px-3 pb-3 pt-1 text-muted-foreground">
-                                                                                TD: 128/82 mmHg | Nadi: 84 x/mnt | Suhu:
-                                                                                36.7 °C | RR: 18 x/mnt | SpO2: 99% |
-                                                                                Nyeri tekan epigastrium (+).
+                                                                                TD: 128/82 mmHg | Nadi: 84 x/mnt | Suhu: 36.7 °C | RR: 18 x/mnt | SpO2: 99% | Nyeri tekan
+                                                                                epigastrium (+).
                                                                             </CardContent>
                                                                         </Card>
 
                                                                         {/* Card Hasil Penunjang */}
                                                                         <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
                                                                             <CardHeader className="px-2 py-2">
-                                                                                <CardTitle className="text-sm font-semibold">
-                                                                                    Hasil Penunjang (Lab / Radiologi)
-                                                                                </CardTitle>
+                                                                                <CardTitle className="text-sm font-semibold">Hasil Penunjang (Lab / Radiologi)</CardTitle>
                                                                             </CardHeader>
                                                                             <CardContent className="px-3 pb-3 pt-1">
                                                                                 <ul className="list-disc space-y-0.5 pl-4 text-muted-foreground">
-                                                                                    <li>
-                                                                                        Darah Lengkap: Hb 13.8 g/dL,
-                                                                                        Leukosit 7.400/uL, Trombosit
-                                                                                        265.000/uL
-                                                                                    </li>
-                                                                                    <li>
-                                                                                        EKG 12 Lead: Sinus rhythm, HR 82
-                                                                                        bpm, normal axis
-                                                                                    </li>
+                                                                                    <li>Darah Lengkap: Hb 13.8 g/dL, Leukosit 7.400/uL, Trombosit 265.000/uL</li>
+                                                                                    <li>EKG 12 Lead: Sinus rhythm, HR 82 bpm, normal axis</li>
                                                                                 </ul>
                                                                             </CardContent>
                                                                         </Card>
@@ -296,47 +207,26 @@ export function RiwayatKunjunganTab() {
                                                                         <div className="grid gap-2.5 sm:grid-cols-2">
                                                                             <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
                                                                                 <CardHeader className="px-2 py-2">
-                                                                                    <CardTitle className="text-sm font-semibold">
-                                                                                        Tindakan &amp; Prosedur
-                                                                                    </CardTitle>
+                                                                                    <CardTitle className="text-sm font-semibold">Tindakan &amp; Prosedur</CardTitle>
                                                                                 </CardHeader>
                                                                                 <CardContent className="px-3 pb-3 pt-1">
                                                                                     <ul className="list-disc space-y-0.5 pl-4 text-muted-foreground">
-                                                                                        <li>
-                                                                                            Pemeriksaan Dokter Spesialis
-                                                                                            Penyakit Dalam (TND-001)
-                                                                                        </li>
-                                                                                        <li>
-                                                                                            Pemeriksaan EKG 12 Lead
-                                                                                            (TND-014)
-                                                                                        </li>
-                                                                                        <li>
-                                                                                            [89.52] Electrocardiogram
-                                                                                        </li>
+                                                                                        <li>Pemeriksaan Dokter Spesialis Penyakit Dalam (TND-001)</li>
+                                                                                        <li>Pemeriksaan EKG 12 Lead (TND-014)</li>
+                                                                                        <li>[89.52] Electrocardiogram</li>
                                                                                     </ul>
                                                                                 </CardContent>
                                                                             </Card>
 
                                                                             <Card className="gap-0 overflow-hidden bg-muted/20 py-0 shadow-none">
                                                                                 <CardHeader className="px-2 py-2">
-                                                                                    <CardTitle className="text-sm font-semibold">
-                                                                                        Terapi / Obat Pulang
-                                                                                    </CardTitle>
+                                                                                    <CardTitle className="text-sm font-semibold">Terapi / Obat Pulang</CardTitle>
                                                                                 </CardHeader>
                                                                                 <CardContent className="px-3 pb-3 pt-1">
                                                                                     <ul className="list-disc space-y-0.5 pl-4 text-muted-foreground">
-                                                                                        <li>
-                                                                                            R/ Omeprazole 20 mg Caps No.
-                                                                                            XX — S 2 dd 1 caps
-                                                                                        </li>
-                                                                                        <li>
-                                                                                            R/ Sucralfate Suspensi 100
-                                                                                            mL Fls No. I — S 3 dd 1 Cth
-                                                                                        </li>
-                                                                                        <li>
-                                                                                            R/ Domperidone 10 mg Tab No.
-                                                                                            XV — S 3 dd 1 tab
-                                                                                        </li>
+                                                                                        <li>R/ Omeprazole 20 mg Caps No. XX — S 2 dd 1 caps</li>
+                                                                                        <li>R/ Sucralfate Suspensi 100 mL Fls No. I — S 3 dd 1 Cth</li>
+                                                                                        <li>R/ Domperidone 10 mg Tab No. XV — S 3 dd 1 tab</li>
                                                                                     </ul>
                                                                                 </CardContent>
                                                                             </Card>
@@ -346,16 +236,12 @@ export function RiwayatKunjunganTab() {
                                                                         <Card className="gap-0 overflow-hidden border-yellow-200 bg-yellow-50/60 py-0 shadow-none">
                                                                             <CardHeader className="px-2 py-2">
                                                                                 <CardTitle className="text-sm font-semibold text-yellow-950">
-                                                                                    Instruksi Pulang &amp; Catatan
-                                                                                    Penting
+                                                                                    Instruksi Pulang &amp; Catatan Penting
                                                                                 </CardTitle>
                                                                             </CardHeader>
                                                                             <CardContent className="px-3 pb-3 pt-1 text-yellow-950">
-                                                                                Alergi Amoxicillin (ruam kulit &amp;
-                                                                                gatal). Hindari obat golongan NSAID
-                                                                                tanpa proteksi lambung, makan porsi
-                                                                                kecil tapi sering, dan kontrol poli
-                                                                                sesuai jadwal.
+                                                                                Alergi Amoxicillin (ruam kulit &amp; gatal). Hindari obat golongan NSAID tanpa proteksi lambung,
+                                                                                makan porsi kecil tapi sering, dan kontrol poli sesuai jadwal.
                                                                             </CardContent>
                                                                         </Card>
                                                                     </div>
@@ -373,20 +259,16 @@ export function RiwayatKunjunganTab() {
 
                                                         <div className="space-y-1.5">
                                                             <p>
-                                                                <span className="font-semibold">S:</span>{' '}
-                                                                {kunjunganData.soap.s}
+                                                                <span className="font-semibold">S:</span> {kunjunganData.soap.s}
                                                             </p>
                                                             <p>
-                                                                <span className="font-semibold">O:</span>{' '}
-                                                                {kunjunganData.soap.o}
+                                                                <span className="font-semibold">O:</span> {kunjunganData.soap.o}
                                                             </p>
                                                             <p>
-                                                                <span className="font-semibold">A:</span>{' '}
-                                                                {kunjunganData.soap.a}
+                                                                <span className="font-semibold">A:</span> {kunjunganData.soap.a}
                                                             </p>
                                                             <p>
-                                                                <span className="font-semibold">P:</span>{' '}
-                                                                {kunjunganData.soap.p}
+                                                                <span className="font-semibold">P:</span> {kunjunganData.soap.p}
                                                             </p>
                                                         </div>
                                                     </section>
@@ -439,9 +321,7 @@ export function RiwayatKunjunganTab() {
                                                                     <p className="text-[11px] text-muted-foreground">
                                                                         {t.petugas} • {t.waktu}
                                                                     </p>
-                                                                    <p className="text-muted-foreground">
-                                                                        {t.keterangan}
-                                                                    </p>
+                                                                    <p className="text-muted-foreground">{t.keterangan}</p>
                                                                 </div>
                                                             ))}
                                                         </div>
@@ -457,9 +337,7 @@ export function RiwayatKunjunganTab() {
                                                             {eResepData.map((rx) => (
                                                                 <div key={rx.id}>
                                                                     <p className="font-medium">{rx.resep}</p>
-                                                                    <p className="pl-3 text-muted-foreground">
-                                                                        {rx.signa}
-                                                                    </p>
+                                                                    <p className="pl-3 text-muted-foreground">{rx.signa}</p>
                                                                 </div>
                                                             ))}
                                                         </div>
@@ -473,28 +351,19 @@ export function RiwayatKunjunganTab() {
                                                         </div>
                                                         <div className="space-y-1.5">
                                                             <p>
-                                                                <span className="font-medium">
-                                                                    Anjuran Rehabilitasi:
-                                                                </span>{' '}
-                                                                {kunjunganData.catatanTambahan.anjuranRehabilitasi}
+                                                                <span className="font-medium">Anjuran Rehabilitasi:</span> {kunjunganData.catatanTambahan.anjuranRehabilitasi}
                                                             </p>
                                                             <p>
-                                                                <span className="font-medium">Evaluasi:</span>{' '}
-                                                                {kunjunganData.catatanTambahan.evaluasi}
+                                                                <span className="font-medium">Evaluasi:</span> {kunjunganData.catatanTambahan.evaluasi}
                                                             </p>
                                                             <p>
-                                                                <span className="font-medium">Suspek PAK:</span>{' '}
-                                                                {kunjunganData.catatanTambahan.suspekPak}
+                                                                <span className="font-medium">Suspek PAK:</span> {kunjunganData.catatanTambahan.suspekPak}
                                                             </p>
                                                             <p>
-                                                                <span className="font-medium">Frekuensi Siklus:</span>{' '}
-                                                                {kunjunganData.catatanTambahan.frekuensiSiklus}
+                                                                <span className="font-medium">Frekuensi Siklus:</span> {kunjunganData.catatanTambahan.frekuensiSiklus}
                                                             </p>
                                                             <p>
-                                                                <span className="font-medium">
-                                                                    Tindakan Rehabilitasi:
-                                                                </span>{' '}
-                                                                {kunjunganData.catatanTambahan.tindakanRehabilitasi}
+                                                                <span className="font-medium">Tindakan Rehabilitasi:</span> {kunjunganData.catatanTambahan.tindakanRehabilitasi}
                                                             </p>
                                                         </div>
                                                     </section>
@@ -506,13 +375,9 @@ export function RiwayatKunjunganTab() {
                                                             <h4 className="font-semibold">SEP &amp; Tarif</h4>
                                                         </div>
                                                         <div className="space-y-1.5">
-                                                            <p className="font-mono text-[11px]">
-                                                                No. SEP: {sepData.nomor}
-                                                            </p>
+                                                            <p className="font-mono text-[11px]">No. SEP: {sepData.nomor}</p>
                                                             <p>Tarif RS: {sepData.tarifRs}</p>
-                                                            <p className="font-semibold text-red-600">
-                                                                Tarif INA-CBG: {sepData.tarifInaCbg}
-                                                            </p>
+                                                            <p className="font-semibold text-red-600">Tarif INA-CBG: {sepData.tarifInaCbg}</p>
                                                         </div>
                                                     </section>
                                                 </div>
@@ -525,11 +390,7 @@ export function RiwayatKunjunganTab() {
                         </Fragment>
                     ))}
 
-                    {data.length === 0 && (
-                        <p className="px-3 py-6 text-center text-xs text-muted-foreground">
-                            Belum ada kunjungan dari dokter Anda.
-                        </p>
-                    )}
+                    {data.length === 0 && <p className="px-3 py-6 text-center text-xs text-muted-foreground">Belum ada kunjungan dari dokter Anda.</p>}
                 </ItemGroup>
             </ScrollArea>
         </Card>

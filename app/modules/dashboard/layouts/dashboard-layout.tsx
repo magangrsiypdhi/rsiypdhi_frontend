@@ -17,41 +17,39 @@ import { requireCurrentUser, requireUserGroupIds } from '~/lib/guards'
 import type { User } from '~/lib/types'
 import { formatSegment } from '~/lib/utils'
 
-export async function clientLoader() {
-    let currentUserData: User | null = null
+// export async function clientLoader() {
+//     let currentUserData: User | null = null
 
-    try {
-        currentUserData = await requireCurrentUser()
-    } catch (err) {
-        if (axios.isAxiosError(err)) {
-            const errObject = getErrorOnCatch(err)
-            if (errObject.status_code === 401) return redirect('/login')
-        }
-    }
+//     try {
+//         currentUserData = await requireCurrentUser()
+//     } catch (err) {
+//         if (axios.isAxiosError(err)) {
+//             const errObject = getErrorOnCatch(err)
+//             if (errObject.status_code === 401) return redirect('/login')
+//         }
+//     }
 
-    if (currentUserData) {
-        const { isExist } = requireUserGroupIds(currentUserData, ['dokter'])
-        if (!isExist) throw data('unauthorized', 403)
+//     if (!currentUserData) return redirect('/login')
 
-        return { currentUserData }
-    }
+//     const { isExist } = requireUserGroupIds(currentUserData, ['dokter'])
+//     if (!isExist) throw data('unauthorized', 403)
 
-    return redirect('/login')
-}
+//     return { currentUserData }
+// }
 
 export default function DashboardLayout() {
-    const location = useLocation()
-    const locations = location.pathname.split('/').filter((path) => path !== '' && path !== 'dashboard')
+    const { pathname } = useLocation()
+    const segments = pathname.split('/').filter((path) => path !== '' && path !== 'dashboard')
 
     return (
-        <SidebarProvider>
-            <AppSidebar />
+        <SidebarProvider className="h-svh overflow-hidden">
+            <AppSidebar variant="inset" />
 
-            <SidebarInset className="max-h-[calc(100vh-14px)] overflow-y-scroll shadow-none! border! border-border">
-                <header className="flex h-11 shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+            <SidebarInset className="min-h-0 overflow-hidden shadow-none! border">
+                <header className="flex h-12 shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
                     <div className="flex items-center gap-2 px-4">
                         <SidebarTrigger className="-ml-1" />
-                        <Separator orientation="vertical" className="mr-2 data-vertical:h-4 data-vertical:self-auto" />
+                        <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
                         <Breadcrumb>
                             <BreadcrumbList>
                                 <BreadcrumbItem className="hidden md:block">
@@ -63,29 +61,27 @@ export default function DashboardLayout() {
                                     </BreadcrumbLink>
                                 </BreadcrumbItem>
 
-                                {locations.map((location, index) => {
-                                    const isLast = index === locations.length - 1
+                                {segments.map((segment, index) => {
+                                    const isLast = index === segments.length - 1
 
                                     return (
-                                        <Fragment key={`${location}-${index}`}>
+                                        <Fragment key={`${segment}-${index}`}>
                                             <BreadcrumbSeparator className="hidden md:block" />
                                             <BreadcrumbItem className={isLast ? undefined : 'hidden md:block'}>
                                                 {isLast ? (
                                                     <BreadcrumbPage className="text-[13.5px] tracking-tighter">
-                                                        {formatSegment(location)}
+                                                        {formatSegment(segment)}
                                                     </BreadcrumbPage>
                                                 ) : (
                                                     <BreadcrumbLink
                                                         className="text-[13.5px] tracking-tighter"
                                                         render={
                                                             <Link
-                                                                to={`/dashboard/${locations
-                                                                    .slice(0, index + 1)
-                                                                    .join('/')}`}
+                                                                to={`/dashboard/${segments.slice(0, index + 1).join('/')}`}
                                                             />
                                                         }
                                                     >
-                                                        {formatSegment(location)}
+                                                        {formatSegment(segment)}
                                                     </BreadcrumbLink>
                                                 )}
                                             </BreadcrumbItem>
@@ -97,8 +93,7 @@ export default function DashboardLayout() {
                     </div>
                 </header>
 
-                {/* Scrollable Content */}
-                <main className="min-h-0 flex-1 overflow-y-auto">
+                <main className="flex min-h-0 flex-1 flex-col">
                     <Outlet />
                 </main>
             </SidebarInset>

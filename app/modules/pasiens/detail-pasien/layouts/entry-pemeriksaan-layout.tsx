@@ -2,11 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Card } from '~/components/ui/card'
 import { ScrollArea } from '~/components/ui/scroll-area'
 import { useReduceQueryParams } from '~/lib/use-reduce-query-params'
-import EntryPemeriksaanLeftside, {
-    initialPemeriksaanState,
-    type BagianPengisianId,
-    type PemeriksaanUIState,
-} from '../components/entry-pemeriksaan-leftside'
+import EntryPemeriksaanLeftside, { initialPemeriksaanState, type BagianPengisianId, type PemeriksaanUIState } from '../components/entry-pemeriksaan-leftside'
 import AnamnesaTab from '../tabs/entry-pemeriksaan/anamnesa-tab'
 import CatatanPentingStatusTab from '../tabs/entry-pemeriksaan/catatan-penting-status-tab'
 import DiagnosaProsedurTab from '../tabs/entry-pemeriksaan/diagnosa-procedure-tab'
@@ -94,7 +90,7 @@ function RekamMedisLayout() {
     }, [pemeriksaanState])
 
     return (
-        <div className="grid h-full min-h-0 grid-cols-[300px_minmax(0,1fr)] gap-x-3">
+        <div className="grid h-full min-h-0 grid-cols-[260px_minmax(0,1fr)] gap-x-3">
             {/* Sidebar */}
             <EntryPemeriksaanLeftside
                 searchParams={searchParams}

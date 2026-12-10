@@ -63,7 +63,7 @@ export default function RekamMedisLeftside({ searchParams, setSearchParams }: Pr
     const activeId = searchParams.get('tab') ?? kunjunganTabs[0].id
 
     return (
-        <Card className="flex h-full flex-col gap-0 overflow-hidden py-0 shadow-none divide-y">
+        <Card className="flex h-full flex-col gap-0 overflow-hidden py-0 shadow-none divide-y bg-muted/30">
             <ScrollArea className="min-h-0 flex-1">
                 <div className="flex flex-col p-1.5">
                     {kunjunganTabs
@@ -96,9 +96,7 @@ export default function RekamMedisLeftside({ searchParams, setSearchParams }: Pr
                                         <Icon className="size-3.5" />
                                     </ItemMedia>
                                     <ItemContent className="min-w-0">
-                                        <ItemTitle className="truncate text-sm tracking-tight leading-none font-normal">
-                                            {tab.label}
-                                        </ItemTitle>
+                                        <ItemTitle className="truncate text-sm tracking-tight leading-none font-normal">{tab.label}</ItemTitle>
                                     </ItemContent>
                                 </Item>
                             )

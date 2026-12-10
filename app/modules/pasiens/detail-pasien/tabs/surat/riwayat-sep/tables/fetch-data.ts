@@ -1,6 +1,6 @@
 import type { RiwayatSepItem } from './columns'
 
-export function fetchData(): RiwayatSepItem[] {
+export function fetchRiwayatSepData(): RiwayatSepItem[] {
     return [
         {
             id: 'sep-1',

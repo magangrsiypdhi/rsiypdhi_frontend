@@ -1,23 +1,20 @@
-'use client'
-
-import { ArrowLeft, ClipboardList, FileHeart, Plus, Printer, RefreshCw, Save, Trash2 } from 'lucide-react'
-import { useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { ArrowLeft, ClipboardList, FileHeart, FileText, Printer, RefreshCw, Save, Trash2, X } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
+import DatePicker from '~/components/ui/date-picker'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
+import { ScrollArea } from '~/components/ui/scroll-area'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '~/components/ui/select'
+import { Separator } from '~/components/ui/separator'
 import { Textarea } from '~/components/ui/textarea'
-import { logFn } from '~/lib/utils'
+import { useReduceQueryParams } from '~/lib/use-reduce-query-params'
+import { cn, formatTanggal, logFn } from '~/lib/utils'
 import { dokterOptions, poliklinikOptions } from '../consts'
-import { createColumns, type KematianItem } from './tables/columns'
-import { fetchData } from './tables/fetch-data'
-import { DataTable } from './tables/table'
+import { SuratKematianTable } from './tables/table'
 
-export type { KematianItem }
-
-export type KematianFormState = {
+type SuratKematianFormState = {
     noSurat: string
     mulaiRawat: string
     unitRawat: string
@@ -28,125 +25,145 @@ export type KematianFormState = {
     keterangan: string
 }
 
-type KematianProps = {
-    items?: KematianItem[]
-    onRefresh?: () => void | Promise<void>
-    onSelectItem?: (item: KematianItem) => void
-    onPrintItem?: (item: KematianItem) => void
-    onDeleteItem?: (item: KematianItem) => void
-    onCreateKematian?: (payload: KematianFormState) => void | Promise<void>
-}
-
-const initialKematianForm: KematianFormState = {
+const INITIAL_SKM_FORM: SuratKematianFormState = {
     noSurat: 'SKM-2026/12/000017',
     mulaiRawat: '2026-12-09',
-    unitRawat: poliklinikOptions[0] ?? 'KLINIK PENYAKIT DALAM',
-    dokter: dokterOptions[0] ?? 'dr. ANDRI RAIS, SP.PD',
+    unitRawat: 'KLINIK PENYAKIT DALAM',
+    dokter: 'dr. ANDRI RAIS, SP.PD',
     tanggalMeninggal: '2026-12-09',
     jamMeninggal: '09:13',
     penyebabKematian: '',
     keterangan: '',
 }
 
-function FormBuatKematian({
-    onClose,
-    onSubmitKematian,
-}: {
-    onClose: () => void
-    onSubmitKematian?: KematianProps['onCreateKematian']
-}) {
-    const [form, setForm] = useState<KematianFormState>(initialKematianForm)
+function Info({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
+    return (
+        <div>
+            <span className="text-[11px] text-muted-foreground">{label}: </span>
+            <span className={cn('font-medium', className)}>{children}</span>
+        </div>
+    )
+}
 
-    const handleRefreshForm = () => {
-        setForm(initialKematianForm)
-        logFn()({ action: 'reset_form_surat_kematian' })
+function FormBuatSuratKematian({ onBack }: { onBack: () => void }) {
+    const [form, setForm] = useState<SuratKematianFormState>(INITIAL_SKM_FORM)
+    const [pesan, setPesan] = useState<string | null>(null)
+
+    const unitItems =
+        form.unitRawat && !poliklinikOptions.includes(form.unitRawat)
+            ? [form.unitRawat, ...poliklinikOptions]
+            : poliklinikOptions
+
+    const dokterItems =
+        form.dokter && !dokterOptions.includes(form.dokter) ? [form.dokter, ...dokterOptions] : dokterOptions
+
+    const handleRefresh = () => {
+        setForm(INITIAL_SKM_FORM)
+        setPesan('Formulir Surat Kematian dikembalikan ke nilai awal.')
     }
 
-    const handleSimpan = async () => {
-        logFn()({ action: 'save_surat_kematian', ...form })
-        await onSubmitKematian?.(form)
-        onClose()
+    const handleSimpan = () => {
+        logFn()({ action: 'simpan_surat_kematian', data: form })
+        setPesan('Surat Kematian berhasil disimpan.')
     }
+
+    const handleHapusSurat = () => {
+        setForm((prev) => ({ ...prev, penyebabKematian: '', keterangan: '' }))
+        setPesan('Penyebab kematian dan keterangan dikosongkan.')
+    }
+
+    const handleCetak = () => {
+        logFn()({ action: 'cetak_surat_kematian', data: form })
+        setPesan('Menyiapkan cetakan Surat Kematian...')
+        window.print()
+    }
+
+    const topActions = [
+        {
+            label: 'Cetak Surat',
+            icon: Printer,
+            iconClass: 'text-emerald-700',
+            onClick: handleCetak,
+        },
+        {
+            label: 'Hapus Surat',
+            icon: Trash2,
+            iconClass: 'text-red-600',
+            onClick: handleHapusSurat,
+        },
+        {
+            label: 'Refresh',
+            icon: RefreshCw,
+            iconClass: 'text-emerald-700',
+            className: 'col-span-2',
+            onClick: handleRefresh,
+        },
+    ]
 
     return (
-        <div className="flex flex-col gap-y-3 text-xs">
-            {/* Header Form */}
-            <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                    <h2 className="text-sm font-semibold tracking-tight text-neutral-800">Buat Surat Kematian</h2>
-                    <p className="text-xs text-neutral-500">
-                        Lengkapi data perawatan, dokter pemeriksa, dan waktu meninggal pasien
-                    </p>
+        <ScrollArea className="min-h-0 flex-1">
+            <div className="flex flex-col gap-3 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-muted/30 px-3 py-2.5">
+                    <div>
+                        <h2 className="text-sm font-semibold text-foreground">Buat Surat Kematian</h2>
+                        <p className="text-[11px] text-muted-foreground">
+                            Lengkapi data perawatan, dokter pemeriksa, dan waktu meninggal pasien
+                        </p>
+                    </div>
+                    <Button type="button" variant="outline" size="xs" onClick={onBack} className="h-8 gap-1.5 px-3">
+                        <ArrowLeft className="size-3.5" />
+                        <span>Kembali ke Daftar</span>
+                    </Button>
                 </div>
 
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={onClose}
-                    className="h-8 rounded-md border-neutral-200 px-2.5 text-xs font-medium text-neutral-700 shadow-none hover:bg-neutral-100/80"
-                >
-                    <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
-                    Kembali ke Daftar
-                </Button>
-            </div>
+                <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
+                    <div className="space-y-3 rounded-xl border bg-muted/30 p-3 lg:col-span-6">
+                        <div className="flex items-center gap-1.5 font-semibold">
+                            <FileHeart className="size-3.5 text-muted-foreground" />
+                            <span>Data Perawatan &amp; Waktu Meninggal</span>
+                        </div>
 
-            <div className="grid w-full grid-cols-1 items-start gap-3 lg:grid-cols-12">
-                {/* KOLOM KIRI (8/12): DATA PERAWATAN & KEMATIAN */}
-                <div className="flex min-w-0 flex-col gap-3 lg:col-span-8">
-                    <Card className="gap-0 border-neutral-200 py-0 shadow-none">
-                        <CardHeader className="flex flex-row items-center gap-2 px-3.5 py-2.5">
-                            <FileHeart className="size-4 shrink-0 text-neutral-700" />
-                            <CardTitle className="text-xs font-semibold text-neutral-800">
-                                Data Perawatan & Waktu Meninggal
-                            </CardTitle>
-                        </CardHeader>
-
-                        <CardContent className="space-y-2.5 p-3.5">
-                            <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[145px_1fr]">
-                                <Label htmlFor="skm-no-surat" className="text-xs font-medium text-neutral-700">
-                                    No. Surat :
+                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                            <div className="flex flex-col gap-1">
+                                <Label htmlFor="skm-no-surat" className="text-xs font-medium">
+                                    No. Surat
                                 </Label>
                                 <Input
                                     id="skm-no-surat"
                                     type="text"
                                     value={form.noSurat}
                                     onChange={(e) => setForm((prev) => ({ ...prev, noSurat: e.target.value }))}
-                                    className="h-8 w-56 border-neutral-200 font-mono text-xs tabular-nums shadow-none"
+                                    className="h-8 font-mono text-xs"
                                 />
                             </div>
 
-                            <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[145px_1fr]">
-                                <Label htmlFor="skm-mulai-rawat" className="text-xs font-medium text-neutral-700">
-                                    Mulai Rawat :
+                            <div className="flex flex-col gap-1">
+                                <Label htmlFor="skm-mulai-rawat" className="text-xs font-medium">
+                                    Mulai Rawat
                                 </Label>
-                                <Input
+                                <DatePicker
                                     id="skm-mulai-rawat"
-                                    type="text"
                                     value={form.mulaiRawat}
-                                    onChange={(e) => setForm((prev) => ({ ...prev, mulaiRawat: e.target.value }))}
-                                    className="h-8 w-44 border-neutral-200 font-mono text-xs tabular-nums shadow-none"
+                                    onChange={(mulaiRawat) => setForm((prev) => ({ ...prev, mulaiRawat }))}
+                                    className="w-full"
                                 />
                             </div>
+                        </div>
 
-                            <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[145px_1fr]">
-                                <Label htmlFor="skm-unit-rawat" className="text-xs font-medium text-neutral-700">
-                                    Unit Rawat :
+                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                            <div className="flex flex-col gap-1">
+                                <Label htmlFor="skm-unit-rawat" className="text-xs font-medium">
+                                    Unit Rawat
                                 </Label>
                                 <Select
                                     value={form.unitRawat}
-                                    onValueChange={(val) =>
-                                        setForm((prev) => ({ ...prev, unitRawat: String(val ?? '') }))
-                                    }
+                                    onValueChange={(val) => val && setForm((prev) => ({ ...prev, unitRawat: val }))}
                                 >
-                                    <SelectTrigger
-                                        id="skm-unit-rawat"
-                                        className="h-8 border-neutral-200 text-xs shadow-none"
-                                    >
+                                    <SelectTrigger id="skm-unit-rawat" className="h-8 w-full text-xs">
                                         <SelectValue placeholder="Pilih unit rawat" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        {poliklinikOptions.map((unit) => (
+                                        {unitItems.map((unit) => (
                                             <SelectItem key={unit} value={unit} className="text-xs">
                                                 {unit}
                                             </SelectItem>
@@ -155,22 +172,19 @@ function FormBuatKematian({
                                 </Select>
                             </div>
 
-                            <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[145px_1fr]">
-                                <Label htmlFor="skm-dokter" className="text-xs font-medium text-neutral-700">
-                                    Dokter :
+                            <div className="flex flex-col gap-1">
+                                <Label htmlFor="skm-dokter" className="text-xs font-medium">
+                                    Dokter
                                 </Label>
                                 <Select
                                     value={form.dokter}
-                                    onValueChange={(val) => setForm((prev) => ({ ...prev, dokter: String(val ?? '') }))}
+                                    onValueChange={(val) => val && setForm((prev) => ({ ...prev, dokter: val }))}
                                 >
-                                    <SelectTrigger
-                                        id="skm-dokter"
-                                        className="h-8 border-neutral-200 text-xs shadow-none"
-                                    >
-                                        <SelectValue placeholder="Pilih dokter" />
+                                    <SelectTrigger id="skm-dokter" className="h-8 w-full text-xs">
+                                        <SelectValue placeholder="Pilih dokter pemeriksa" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        {dokterOptions.map((dokter) => (
+                                        {dokterItems.map((dokter) => (
                                             <SelectItem key={dokter} value={dokter} className="text-xs">
                                                 {dokter}
                                             </SelectItem>
@@ -178,245 +192,171 @@ function FormBuatKematian({
                                     </SelectContent>
                                 </Select>
                             </div>
+                        </div>
 
-                            <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[145px_1fr]">
-                                <Label htmlFor="skm-tgl-meninggal" className="text-xs font-medium text-neutral-700">
-                                    Tanggal Meninggal :
+                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                            <div className="flex flex-col gap-1">
+                                <Label htmlFor="skm-tgl-meninggal" className="text-xs font-medium">
+                                    Tanggal Meninggal
                                 </Label>
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <Input
-                                        id="skm-tgl-meninggal"
-                                        type="text"
-                                        value={form.tanggalMeninggal}
-                                        onChange={(e) =>
-                                            setForm((prev) => ({ ...prev, tanggalMeninggal: e.target.value }))
-                                        }
-                                        className="h-8 w-32 border-neutral-200 font-mono text-xs tabular-nums shadow-none"
-                                    />
-                                    <Label htmlFor="skm-jam-meninggal" className="text-xs font-medium text-neutral-700">
-                                        Jam :
-                                    </Label>
-                                    <Input
-                                        id="skm-jam-meninggal"
-                                        type="text"
-                                        value={form.jamMeninggal}
-                                        onChange={(e) => setForm((prev) => ({ ...prev, jamMeninggal: e.target.value }))}
-                                        className="h-8 w-24 border-neutral-200 font-mono text-xs tabular-nums shadow-none"
-                                    />
+                                <DatePicker
+                                    id="skm-tgl-meninggal"
+                                    value={form.tanggalMeninggal}
+                                    onChange={(tanggalMeninggal) => setForm((prev) => ({ ...prev, tanggalMeninggal }))}
+                                    className="w-full"
+                                />
+                            </div>
+
+                            <div className="flex flex-col gap-1">
+                                <Label htmlFor="skm-jam-meninggal" className="text-xs font-medium">
+                                    Jam
+                                </Label>
+                                <Input
+                                    id="skm-jam-meninggal"
+                                    type="text"
+                                    value={form.jamMeninggal}
+                                    onChange={(e) => setForm((prev) => ({ ...prev, jamMeninggal: e.target.value }))}
+                                    className="h-8 font-mono text-xs"
+                                />
+                            </div>
+                        </div>
+
+                        <Separator />
+
+                        <div className="flex items-center gap-1.5 font-semibold">
+                            <ClipboardList className="size-3.5 text-muted-foreground" />
+                            <span>Penyebab &amp; Keterangan</span>
+                        </div>
+
+                        <div className="flex flex-col gap-1">
+                            <Label htmlFor="skm-penyebab" className="text-xs font-medium">
+                                Penyebab Kematian
+                            </Label>
+                            <Textarea
+                                id="skm-penyebab"
+                                value={form.penyebabKematian}
+                                onChange={(e) => setForm((prev) => ({ ...prev, penyebabKematian: e.target.value }))}
+                                placeholder="Tuliskan penyebab kematian pasien..."
+                                rows={3}
+                                className="min-h-16 resize-y text-xs leading-relaxed"
+                            />
+                        </div>
+
+                        <div className="flex flex-col gap-1">
+                            <Label htmlFor="skm-keterangan" className="text-xs font-medium">
+                                Keterangan
+                            </Label>
+                            <Textarea
+                                id="skm-keterangan"
+                                value={form.keterangan}
+                                onChange={(e) => setForm((prev) => ({ ...prev, keterangan: e.target.value }))}
+                                placeholder="Tuliskan catatan atau keterangan tambahan..."
+                                rows={3}
+                                className="min-h-16 resize-y text-xs leading-relaxed"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="flex flex-col justify-between gap-3 lg:col-span-6">
+                        <div className="flex-1 space-y-3 rounded-xl border bg-muted/30 p-4">
+                            <div className="flex items-center justify-between pb-1">
+                                <div className="flex items-center gap-2">
+                                    <FileText className="size-4 text-emerald-700" />
+                                    <p className="text-xs font-semibold">Ringkasan Surat Kematian</p>
                                 </div>
-                            </div>
-                        </CardContent>
-                    </Card>
-
-                    <Card className="gap-0 border-neutral-200 py-0 shadow-none">
-                        <CardHeader className="flex flex-row items-center gap-2 px-3.5 py-2.5">
-                            <ClipboardList className="size-4 shrink-0 text-neutral-700" />
-                            <CardTitle className="text-xs font-semibold text-neutral-800">
-                                Penyebab & Keterangan
-                            </CardTitle>
-                        </CardHeader>
-
-                        <CardContent className="space-y-2.5 p-3.5">
-                            <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-[145px_1fr]">
-                                <Label
-                                    htmlFor="skm-penyebab-kematian"
-                                    className="pt-1.5 text-xs font-medium text-neutral-700"
-                                >
-                                    Penyebab Kematian :
-                                </Label>
-                                <Textarea
-                                    id="skm-penyebab-kematian"
-                                    value={form.penyebabKematian}
-                                    onChange={(e) => setForm((prev) => ({ ...prev, penyebabKematian: e.target.value }))}
-                                    className="min-h-16 border-neutral-200 text-xs shadow-none"
-                                />
+                                <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
+                                    {form.noSurat || 'SKM'}
+                                </Badge>
                             </div>
 
-                            <div className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-[145px_1fr]">
-                                <Label htmlFor="skm-keterangan" className="pt-1.5 text-xs font-medium text-neutral-700">
-                                    Keterangan :
-                                </Label>
-                                <Textarea
-                                    id="skm-keterangan"
-                                    value={form.keterangan}
-                                    onChange={(e) => setForm((prev) => ({ ...prev, keterangan: e.target.value }))}
-                                    className="min-h-16 border-neutral-200 text-xs shadow-none"
-                                />
+                            <div className="space-y-2 rounded-md border bg-background p-3">
+                                <Info label="No. Surat" className="font-mono">
+                                    {form.noSurat || '-'}
+                                </Info>
+                                <Info label="Mulai Rawat">
+                                    {form.mulaiRawat ? formatTanggal(form.mulaiRawat) : '-'}
+                                </Info>
+                                <Info label="Unit Rawat">{form.unitRawat || '-'}</Info>
+                                <Info label="Dokter">{form.dokter || '-'}</Info>
+                                <Separator />
+                                <Info label="Waktu Meninggal" className="font-mono">
+                                    {form.tanggalMeninggal ? formatTanggal(form.tanggalMeninggal) : '-'} ·{' '}
+                                    {form.jamMeninggal || '-'}
+                                </Info>
+                                <Info label="Penyebab Kematian" className="whitespace-pre-line">
+                                    {form.penyebabKematian || '-'}
+                                </Info>
+                                <Info label="Keterangan" className="whitespace-pre-line">
+                                    {form.keterangan || '-'}
+                                </Info>
                             </div>
-                        </CardContent>
-                    </Card>
-                </div>
 
-                {/* KOLOM KANAN (4/12): TOMBOL AKSI */}
-                <div className="flex min-w-0 flex-col gap-3 lg:col-span-4">
-                    <Card className="gap-0 border-neutral-200 py-0 shadow-none">
-                        <CardContent className="space-y-3 p-3.5">
-                            <div className="grid grid-cols-2 gap-2">
+                            {pesan && <p className="text-[11px] font-medium text-emerald-700">{pesan}</p>}
+
+                            <div className="grid grid-cols-2 gap-2 pt-1">
+                                {topActions.map(({ label, icon: Icon, iconClass, className, onClick }) => (
+                                    <Button
+                                        key={label}
+                                        type="button"
+                                        variant="outline"
+                                        onClick={onClick}
+                                        className={cn(
+                                            'h-14 flex-col gap-1 bg-background text-xs font-medium',
+                                            className,
+                                        )}
+                                    >
+                                        <Icon className={cn('size-4', iconClass)} />
+                                        <span>{label}</span>
+                                    </Button>
+                                ))}
+                            </div>
+
+                            <Separator />
+
+                            <div className="flex items-center justify-end gap-2">
                                 <Button
                                     type="button"
                                     variant="outline"
                                     size="xs"
-                                    onClick={() => window.print()}
-                                    className="h-auto flex-col gap-1 border-neutral-200 py-2.5 text-[11px] font-medium text-neutral-700 shadow-none hover:bg-neutral-100/80"
+                                    onClick={onBack}
+                                    className="h-8 gap-1 px-3 text-xs font-medium"
                                 >
-                                    <Printer className="size-3.5 text-emerald-700" />
-                                    <span>Cetak Surat</span>
+                                    <X className="size-3.5 text-muted-foreground" />
+                                    <span>Selesai</span>
                                 </Button>
-
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="xs"
-                                    onClick={() => logFn()({ action: 'hapus_surat_kematian' })}
-                                    className="h-auto flex-col gap-1 border-neutral-200 py-2.5 text-[11px] font-medium text-neutral-700 shadow-none hover:bg-neutral-100/80"
-                                >
-                                    <Trash2 className="size-3.5 text-rose-600" />
-                                    <span className="leading-tight">Hapus Surat</span>
-                                </Button>
-
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="xs"
-                                    onClick={handleRefreshForm}
-                                    className="col-span-2 h-auto flex-col gap-1 border-neutral-200 py-2.5 text-[11px] font-medium text-neutral-700 shadow-none hover:bg-neutral-100/80"
-                                >
-                                    <RefreshCw className="size-3.5 text-emerald-700" />
-                                    <span>Refresh</span>
-                                </Button>
-                            </div>
-
-                            <div className="flex items-center justify-end gap-2 border-t border-neutral-200/80 pt-3">
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="xs"
-                                    onClick={onClose}
-                                    className="h-8 border-neutral-200 px-3.5 text-xs font-medium text-neutral-700 shadow-none hover:bg-neutral-100/80"
-                                >
-                                    Selesai
-                                </Button>
-
                                 <Button
                                     type="button"
                                     size="xs"
                                     onClick={handleSimpan}
-                                    className="h-8 gap-1.5 px-4 text-xs font-medium text-white shadow-none"
+                                    className="h-8 gap-1.5 px-4 text-xs font-medium text-white"
                                 >
                                     <Save className="size-3.5" />
-                                    Simpan
+                                    <span>Simpan</span>
                                 </Button>
                             </div>
-                        </CardContent>
-                    </Card>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
+        </ScrollArea>
     )
 }
 
-export default function Kematian({
-    items,
-    onRefresh,
-    onSelectItem,
-    onPrintItem,
-    onDeleteItem,
-    onCreateKematian,
-}: KematianProps = {}) {
-    const [searchParams, setSearchParams] = useSearchParams()
-    const [globalFilter, setGlobalFilter] = useState('')
-    const [isRefreshing, setIsRefreshing] = useState(false)
+export default function SuratKematian() {
+    const { searchParams, setSearchParams } = useReduceQueryParams()
+    const isNewSkm = searchParams.get('new-skm') === 'true'
 
-    const isNewSkm = searchParams.get('new_skm') === 'true'
-    const data = items ?? fetchData()
-
-    const columns = useMemo(
-        () =>
-            createColumns({
-                onPrint: onPrintItem,
-                onDelete: onDeleteItem,
-            }),
-        [onPrintItem, onDeleteItem],
-    )
-
-    function handleOpenNewSkm() {
-        setSearchParams((prev) => {
-            const next = new URLSearchParams(prev)
-            next.set('new_skm', 'true')
+    const handleBack = () => {
+        setSearchParams((old) => {
+            const next = Object.fromEntries(old)
+            delete next['new-skm']
             return next
         })
-    }
-
-    function handleCloseNewSkm() {
-        setSearchParams((prev) => {
-            const next = new URLSearchParams(prev)
-            next.delete('new_skm')
-            return next
-        })
-    }
-
-    async function handleRefresh() {
-        logFn()({ action: 'refresh_surat_kematian', totalItems: data.length })
-        if (!onRefresh) return
-
-        setIsRefreshing(true)
-        try {
-            await onRefresh()
-        } finally {
-            setIsRefreshing(false)
-        }
     }
 
     if (isNewSkm) {
-        return <FormBuatKematian onClose={handleCloseNewSkm} onSubmitKematian={onCreateKematian} />
+        return <FormBuatSuratKematian onBack={handleBack} />
     }
 
-    return (
-        <div className="flex flex-col gap-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                    <h2 className="text-sm font-semibold tracking-tight text-neutral-800">Surat Kematian</h2>
-                    <p className="text-xs text-neutral-500">
-                        Daftar surat kematian, unit rawat, dokter pemeriksa, dan waktu meninggal
-                    </p>
-                </div>
-
-                <div className="flex items-center gap-2">
-                    <Button
-                        type="button"
-                        size="sm"
-                        onClick={handleOpenNewSkm}
-                        className="h-8 rounded-md px-2.5 text-xs font-medium text-white shadow-none"
-                    >
-                        <Plus className="mr-1.5 h-3.5 w-3.5" />
-                        Buat Surat Kematian
-                    </Button>
-
-                    {onRefresh && (
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            disabled={isRefreshing}
-                            onClick={handleRefresh}
-                            className="h-8 rounded-md border-neutral-200 px-2.5 text-xs font-medium text-neutral-700 shadow-none hover:bg-neutral-100/80 disabled:opacity-40"
-                        >
-                            <RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-                            {isRefreshing ? 'Memuat...' : 'Refresh'}
-                        </Button>
-                    )}
-                </div>
-            </div>
-
-            <div>
-                <DataTable
-                    columns={columns}
-                    data={data}
-                    globalFilter={globalFilter}
-                    setGlobalFilter={setGlobalFilter}
-                    onRowDoubleClick={onSelectItem}
-                />
-            </div>
-        </div>
-    )
+    return <SuratKematianTable />
 }

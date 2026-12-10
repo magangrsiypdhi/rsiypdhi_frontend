@@ -1,9 +1,9 @@
-import type { SuratKontrol } from './columns'
+import type { SkdpOnlineItem } from './columns'
 
-export function fetchData(): SuratKontrol[] {
+export function fetchSkdpOnlineData(): SkdpOnlineItem[] {
     return [
         {
-            id: '728ed52f',
+            id: 'skdp-on-1',
             noSurat: '0179R0081226V003711',
             jenisPelayanan: 'Rawat Jalan',
             jenisKontrol: 'Kontrol',
@@ -15,7 +15,7 @@ export function fetchData(): SuratKontrol[] {
             statusTerbit: 'Terbit',
         },
         {
-            id: 'a19bc43d',
+            id: 'skdp-on-2',
             noSurat: '0179R0081226V004192',
             jenisPelayanan: 'Rawat Jalan',
             jenisKontrol: 'Kontrol',
@@ -27,7 +27,7 @@ export function fetchData(): SuratKontrol[] {
             statusTerbit: 'Terbit',
         },
         {
-            id: 'b82de71a',
+            id: 'skdp-on-3',
             noSurat: '0179R0081226V004885',
             jenisPelayanan: 'Rawat Jalan',
             jenisKontrol: 'Rujukan Internal',
@@ -39,7 +39,7 @@ export function fetchData(): SuratKontrol[] {
             statusTerbit: 'Terbit',
         },
         {
-            id: 'c93fa52e',
+            id: 'skdp-on-4',
             noSurat: '0179R0081226V005304',
             jenisPelayanan: 'Rawat Jalan',
             jenisKontrol: 'Kontrol',
@@ -51,7 +51,7 @@ export function fetchData(): SuratKontrol[] {
             statusTerbit: 'Selesai',
         },
         {
-            id: 'd14eb83f',
+            id: 'skdp-on-5',
             noSurat: '0179R0081226V005910',
             jenisPelayanan: 'Rawat Jalan',
             jenisKontrol: 'Kontrol',
@@ -63,7 +63,7 @@ export function fetchData(): SuratKontrol[] {
             statusTerbit: 'Terbit',
         },
         {
-            id: 'e25fc94a',
+            id: 'skdp-on-6',
             noSurat: '0179R0081226V006114',
             jenisPelayanan: 'Rawat Jalan',
             jenisKontrol: 'Kontrol',
@@ -75,7 +75,7 @@ export function fetchData(): SuratKontrol[] {
             statusTerbit: 'Terbit',
         },
         {
-            id: 'f36ad05b',
+            id: 'skdp-on-7',
             noSurat: '0179R0081226V006428',
             jenisPelayanan: 'Rawat Jalan',
             jenisKontrol: 'Rujukan Internal',
@@ -87,7 +87,7 @@ export function fetchData(): SuratKontrol[] {
             statusTerbit: 'Selesai',
         },
         {
-            id: 'g47be16c',
+            id: 'skdp-on-8',
             noSurat: '0179R0081226V006890',
             jenisPelayanan: 'Rawat Jalan',
             jenisKontrol: 'Kontrol',
@@ -99,7 +99,7 @@ export function fetchData(): SuratKontrol[] {
             statusTerbit: 'Terbit',
         },
         {
-            id: 'h58cf27d',
+            id: 'skdp-on-9',
             noSurat: '0179R0081226V007105',
             jenisPelayanan: 'Rawat Jalan',
             jenisKontrol: 'Kontrol',
@@ -111,7 +111,7 @@ export function fetchData(): SuratKontrol[] {
             statusTerbit: 'Terbit',
         },
         {
-            id: 'i69da38e',
+            id: 'skdp-on-10',
             noSurat: '0179R0081226V007412',
             jenisPelayanan: 'Rawat Jalan',
             jenisKontrol: 'Rujukan Internal',

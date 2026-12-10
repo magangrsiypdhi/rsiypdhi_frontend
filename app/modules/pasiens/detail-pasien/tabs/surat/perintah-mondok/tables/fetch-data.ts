@@ -1,13 +1,13 @@
 import type { SuratPerintahMondokItem } from './columns'
 
-export function fetchData(): SuratPerintahMondokItem[] {
+export function fetchSuratPerintahMondokData(): SuratPerintahMondokItem[] {
     return [
         {
             id: 'spm-1',
             noSurat: '1601',
             kodeSurat: 'SPM',
             tanggalRujukan: 'Jumat, 04 Desember 2026',
-            rujukan: '',
+            rujukan: '-',
             ruang: 'dr. Aisyah Nur Syifa, Sp.P',
             kondisiPasien: 'lemas, E2V1M4',
             indikasiMondok: 'gangguan pernapasan',
@@ -23,8 +23,8 @@ export function fetchData(): SuratPerintahMondokItem[] {
             ruang: 'Bangsal Melati / Kelas II',
             kondisiPasien: 'compos mentis, sesak ringan',
             indikasiMondok: 'observasi dan terapi intravena',
-            kronologis: 'Keluhan demam dan batuk sejak 3 hari lalu.',
-            diagnosa: 'CAP dd Bronkitis akut',
+            kronologis: 'Keluhan sesak napas dan batuk sejak 2 hari lalu',
+            diagnosa: 'Asma bronkiale eksaserbasi ringan ()',
         },
     ]
 }

@@ -1,148 +1,162 @@
 import { FlaskConical, Microscope, ScanLine } from 'lucide-react'
+import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
+import { ScrollArea } from '~/components/ui/scroll-area'
+import { Separator } from '~/components/ui/separator'
 import { laboratoriumData, penunjangLainData, radiologiData } from './consts'
 
 export default function LabRadiologiTab() {
     return (
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-            {/* KOLOM 1: LABORATORIUM */}
-            <Card className="flex min-w-0 flex-col gap-0 py-0 shadow-none">
-                <CardHeader className="flex flex-row items-center justify-between gap-2 px-3 py-2.5">
-                    <div className="flex items-center gap-2.5">
-                        <FlaskConical className="size-4 shrink-0 text-muted-foreground" />
-                        <CardTitle className="text-sm font-semibold">Laboratorium</CardTitle>
-                    </div>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="xs"
-                        className="h-6 px-2 text-[11px] font-medium text-emerald-700"
-                    >
-                        Cetak Hasil Lab
-                    </Button>
-                </CardHeader>
-
-                <CardContent className="min-h-0 flex-1 p-3">
-                    <div className="rounded-lg border">
-                        <div className="space-y-4 p-3 text-xs leading-relaxed">
-                            {laboratoriumData.map((item, index) => (
-                                <div key={item.id} className="space-y-1">
-                                    <p className="font-semibold text-foreground">
-                                        {index + 1}. {item.nama}
-                                    </p>
-                                    <ul className="list-disc space-y-0.5 pl-4 text-muted-foreground">
-                                        <li>
-                                            <span className="text-foreground">HASIL :</span>
-                                            <div className="mt-0.5 space-y-0.5 text-muted-foreground">
-                                                {item.hasilLines.map((line) => (
-                                                    <p key={line}>{line}</p>
-                                                ))}
-                                            </div>
-                                        </li>
-                                        <li>
-                                            Dokter : <span className="text-foreground">{item.dokter}</span>
-                                        </li>
-                                        <li>
-                                            Waktu : <span className="text-foreground">{item.waktu}</span>
-                                        </li>
-                                    </ul>
-                                </div>
-                            ))}
+        <ScrollArea className="min-h-0 flex-1">
+            <div className="grid grid-cols-1 gap-3 text-xs lg:grid-cols-3">
+                {/* KOLOM 1: LABORATORIUM */}
+                <div className="flex min-w-0 flex-col gap-3 rounded-xl border bg-muted/30 p-3">
+                    <div className="flex items-center justify-between gap-2 pb-1">
+                        <div className="flex items-center gap-2">
+                            <FlaskConical className="size-4 shrink-0 text-emerald-700" />
+                            <span className="text-sm font-semibold">Laboratorium</span>
+                            <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
+                                {laboratoriumData.length}
+                            </Badge>
                         </div>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="xs"
+                            onClick={() => window.print()}
+                            className="h-7 bg-background px-2.5 text-[11px] font-medium text-emerald-700"
+                        >
+                            Cetak Hasil Lab
+                        </Button>
                     </div>
-                </CardContent>
-            </Card>
 
-            {/* KOLOM 2: RADIOLOGI */}
-            <Card className="flex min-w-0 flex-col gap-0 py-0 shadow-none">
-                <CardHeader className="flex flex-row items-center justify-between gap-2 px-3 py-2.5">
-                    <div className="flex items-center gap-2.5">
-                        <ScanLine className="size-4 shrink-0 text-muted-foreground" />
-                        <CardTitle className="text-sm font-semibold">Radiologi</CardTitle>
+                    <div className="space-y-3 rounded-md border bg-background p-3 leading-relaxed">
+                        {laboratoriumData.map((item, index) => (
+                            <div key={item.id} className="space-y-1.5">
+                                {index > 0 && <Separator className="my-2.5" />}
+                                <p className="font-semibold text-foreground">
+                                    {index + 1}. {item.nama}
+                                </p>
+                                <div className="space-y-1 text-[11px] text-muted-foreground">
+                                    <div>
+                                        <span className="font-semibold text-foreground">HASIL: </span>
+                                        <div className="mt-0.5 space-y-0.5 font-mono text-[11px] text-foreground">
+                                            {item.hasilLines.map((line) => (
+                                                <p key={line}>{line}</p>
+                                            ))}
+                                        </div>
+                                    </div>
+                                    <div className="grid grid-cols-1 gap-1 pt-0.5 sm:grid-cols-2">
+                                        <p>
+                                            Dokter: <span className="font-medium text-foreground">{item.dokter}</span>
+                                        </p>
+                                        <p>
+                                            Waktu: <span className="font-medium text-foreground">{item.waktu}</span>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
                     </div>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="xs"
-                        className="h-6 px-2 text-[11px] font-medium text-emerald-700"
-                    >
-                        Lihat PACS
-                    </Button>
-                </CardHeader>
+                </div>
 
-                <CardContent className="min-h-0 flex-1 p-3">
-                    <div className="space-y-3 rounded-lg border p-3 text-xs leading-relaxed">
+                {/* KOLOM 2: RADIOLOGI */}
+                <div className="flex min-w-0 flex-col gap-3 rounded-xl border bg-muted/30 p-3">
+                    <div className="flex items-center justify-between gap-2 pb-1">
+                        <div className="flex items-center gap-2">
+                            <ScanLine className="size-4 shrink-0 text-emerald-700" />
+                            <span className="text-sm font-semibold">Radiologi</span>
+                            <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
+                                {radiologiData.length}
+                            </Badge>
+                        </div>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="xs"
+                            className="h-7 bg-background px-2.5 text-[11px] font-medium text-emerald-700"
+                        >
+                            Lihat PACS
+                        </Button>
+                    </div>
+
+                    <div className="space-y-3 rounded-md border bg-background p-3 leading-relaxed">
                         {radiologiData.map((item, index) => (
-                            <div key={item.id} className="space-y-1">
+                            <div key={item.id} className="space-y-1.5">
+                                {index > 0 && <Separator className="my-2.5" />}
                                 <p className="font-semibold text-foreground">
                                     {index + 1}. {item.nama}
                                 </p>
-                                <ul className="list-disc space-y-0.5 pl-4 text-muted-foreground">
-                                    <li>
-                                        <span className="text-foreground">HASIL :</span>
-                                        <p className="mt-0.5 text-muted-foreground">{item.hasil}</p>
-                                    </li>
-                                    <li>
-                                        Dokter : <span className="text-foreground">{item.dokter}</span>
-                                    </li>
-                                    <li>
-                                        Radiografer : <span className="text-foreground">{item.radiografer}</span>
-                                    </li>
-                                    <li>
-                                        Waktu : <span className="text-foreground">{item.waktu}</span>
-                                    </li>
-                                </ul>
+                                <div className="space-y-1 text-[11px] text-muted-foreground">
+                                    <div>
+                                        <span className="font-semibold text-foreground">HASIL: </span>
+                                        <p className="mt-0.5 whitespace-pre-line text-foreground">{item.hasil}</p>
+                                    </div>
+                                    <p>
+                                        Dokter: <span className="font-medium text-foreground">{item.dokter}</span>
+                                    </p>
+                                    <p>
+                                        Radiografer:{' '}
+                                        <span className="font-medium text-foreground">{item.radiografer}</span>
+                                    </p>
+                                    <p>
+                                        Waktu: <span className="font-medium text-foreground">{item.waktu}</span>
+                                    </p>
+                                </div>
                             </div>
                         ))}
                     </div>
-                </CardContent>
-            </Card>
+                </div>
 
-            {/* KOLOM 3: PENUNJANG LAIN */}
-            <Card className="flex min-w-0 flex-col gap-0 py-0 shadow-none">
-                <CardHeader className="flex flex-row items-center justify-between gap-2 px-3 py-2.5">
-                    <div className="flex items-center gap-2.5">
-                        <Microscope className="size-4 shrink-0 text-muted-foreground" />
-                        <CardTitle className="text-sm font-semibold">Penunjang Lain</CardTitle>
+                {/* KOLOM 3: PENUNJANG LAIN */}
+                <div className="flex min-w-0 flex-col gap-3 rounded-xl border bg-muted/30 p-3">
+                    <div className="flex items-center justify-between gap-2 pb-1">
+                        <div className="flex items-center gap-2">
+                            <Microscope className="size-4 shrink-0 text-emerald-700" />
+                            <span className="text-sm font-semibold">Penunjang Lain</span>
+                            <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
+                                {penunjangLainData.length}
+                            </Badge>
+                        </div>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="xs"
+                            className="h-7 bg-background px-2.5 text-[11px] font-medium text-foreground"
+                        >
+                            Riwayat Penunjang
+                        </Button>
                     </div>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="xs"
-                        className="h-6 px-2 text-[11px] font-medium text-foreground"
-                    >
-                        Riwayat Penunjang
-                    </Button>
-                </CardHeader>
 
-                <CardContent className="min-h-0 flex-1 p-3">
-                    <div className="space-y-3 rounded-lg border p-3 text-xs leading-relaxed">
+                    <div className="space-y-3 rounded-md border bg-background p-3 leading-relaxed">
                         {penunjangLainData.map((item, index) => (
-                            <div key={item.id} className="space-y-1">
+                            <div key={item.id} className="space-y-1.5">
+                                {index > 0 && <Separator className="my-2.5" />}
                                 <p className="font-semibold text-foreground">
                                     {index + 1}. {item.nama}
                                 </p>
-                                <ul className="list-disc space-y-0.5 pl-4 text-muted-foreground">
-                                    <li>
-                                        <span className="text-foreground">KESIMPULAN :</span>
-                                        <p className="mt-0.5 text-muted-foreground">{item.kesimpulan}</p>
-                                    </li>
-                                    <li>
-                                        Dokter Pengirim : <span className="text-foreground">{item.dokterPengirim}</span>
-                                    </li>
-                                    <li>
-                                        Dokter Periksa : <span className="text-foreground">{item.dokterPeriksa}</span>
-                                    </li>
-                                    <li>
-                                        Waktu : <span className="text-foreground">{item.waktu}</span>
-                                    </li>
-                                </ul>
+                                <div className="space-y-1 text-[11px] text-muted-foreground">
+                                    <div>
+                                        <span className="font-semibold text-foreground">KESIMPULAN: </span>
+                                        <p className="mt-0.5 whitespace-pre-line text-foreground">{item.kesimpulan}</p>
+                                    </div>
+                                    <p>
+                                        Dokter Pengirim:{' '}
+                                        <span className="font-medium text-foreground">{item.dokterPengirim}</span>
+                                    </p>
+                                    <p>
+                                        Dokter Periksa:{' '}
+                                        <span className="font-medium text-foreground">{item.dokterPeriksa}</span>
+                                    </p>
+                                    <p>
+                                        Waktu: <span className="font-medium text-foreground">{item.waktu}</span>
+                                    </p>
+                                </div>
                             </div>
                         ))}
                     </div>
-                </CardContent>
-            </Card>
-        </div>
+                </div>
+            </div>
+        </ScrollArea>
     )
 }

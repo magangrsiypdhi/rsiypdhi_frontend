@@ -1,10 +1,7 @@
-'use client'
-
 import { createColumnHelper } from '@tanstack/react-table'
-
 import { type DataTableFeatures } from './table-features'
 
-export type RujukanKunjungan = {
+export type RujukanFktpItem = {
     id: string
     no: number
     tanggalKunjungan: string
@@ -16,96 +13,62 @@ export type RujukanKunjungan = {
     nomorKunjungan: string
     kodeDiagnosa: string
     namaDiagnosa: string
-    jenisPelayanan: string
-    kodeJenisPelayanan: string
 }
 
-const columnHelper = createColumnHelper<DataTableFeatures, RujukanKunjungan>()
+const columnHelper = createColumnHelper<DataTableFeatures, RujukanFktpItem>()
 
 export const columns = columnHelper.columns([
     columnHelper.accessor('no', {
         header: 'No',
-        cell: (info) => <span className="font-mono text-[13px] tabular-nums text-neutral-800">{info.getValue()}</span>,
+        cell: (info) => <span className="font-mono text-xs whitespace-nowrap text-foreground">{info.getValue()}</span>,
     }),
 
     columnHelper.accessor('tanggalKunjungan', {
         header: 'Tanggal Kunjungan',
-        cell: (info) => <span className="font-mono text-[13px] tabular-nums text-neutral-800">{info.getValue()}</span>,
+        cell: (info) => <span className="font-mono text-xs whitespace-nowrap text-foreground">{info.getValue()}</span>,
     }),
 
     columnHelper.accessor('poliRujukan', {
         header: 'Poli Rujukan',
-        cell: (info) => {
-            const { kodePoli } = info.row.original
-
-            return (
-                <div className="flex flex-col leading-snug">
-                    <span className="text-[13px] text-neutral-800">{info.getValue() || '-'}</span>
-                    {kodePoli && <span className="font-mono text-[11px] text-neutral-500">{kodePoli}</span>}
-                </div>
-            )
-        },
+        cell: (info) => (
+            <div className="flex flex-col gap-0.5 whitespace-nowrap">
+                <span className="text-xs font-medium text-foreground uppercase">{info.getValue()}</span>
+                <span className="font-mono text-[11px] text-muted-foreground uppercase">
+                    {info.row.original.kodePoli}
+                </span>
+            </div>
+        ),
     }),
 
     columnHelper.accessor('keluhan', {
         header: 'Keluhan',
         cell: (info) => (
-            <p className="max-w-56 whitespace-normal leading-snug text-[13px] text-neutral-800">
-                {info.getValue() || '-'}
-            </p>
+            <p className="max-w-44 text-xs leading-relaxed whitespace-pre-line text-foreground">{info.getValue()}</p>
         ),
     }),
 
     columnHelper.accessor('providerPerujuk', {
         header: 'Provider Perujuk',
-        cell: (info) => {
-            const { kodeProvider } = info.row.original
-
-            return (
-                <div className="flex flex-col leading-snug">
-                    <span className="text-[13px] text-neutral-800">{info.getValue() || '-'}</span>
-                    {kodeProvider && (
-                        <span className="font-mono text-[11px] tabular-nums text-neutral-500">{kodeProvider}</span>
-                    )}
-                </div>
-            )
-        },
+        cell: (info) => (
+            <div className="flex flex-col gap-0.5">
+                <span className="text-xs font-medium text-foreground">{info.getValue()}</span>
+                <span className="font-mono text-[11px] text-muted-foreground">{info.row.original.kodeProvider}</span>
+            </div>
+        ),
     }),
 
     columnHelper.accessor('nomorKunjungan', {
         header: 'Nomor Kunjungan',
-        cell: (info) => (
-            <span className="font-mono text-[13px] tabular-nums text-neutral-800">{info.getValue() || '-'}</span>
-        ),
+        cell: (info) => <span className="font-mono text-xs whitespace-nowrap text-foreground">{info.getValue()}</span>,
     }),
 
-    columnHelper.accessor('namaDiagnosa', {
+    columnHelper.accessor('kodeDiagnosa', {
         header: 'Diagnosa',
-        cell: (info) => {
-            const { kodeDiagnosa } = info.row.original
-
-            return (
-                <div className="flex flex-col leading-snug">
-                    {kodeDiagnosa && <span className="text-[13px] text-neutral-800">{kodeDiagnosa}</span>}
-                    <span className="text-[12px] text-neutral-600">{info.getValue() || '-'}</span>
-                </div>
-            )
-        },
-    }),
-
-    columnHelper.accessor('jenisPelayanan', {
-        header: 'Jenis Pelayanan',
-        cell: (info) => {
-            const { kodeJenisPelayanan } = info.row.original
-
-            return (
-                <div className="flex flex-col leading-snug">
-                    <span className="text-[13px] text-neutral-800">{info.getValue() || '-'}</span>
-                    {kodeJenisPelayanan && (
-                        <span className="text-[12px] text-neutral-600">Kode: {kodeJenisPelayanan}</span>
-                    )}
-                </div>
-            )
-        },
+        cell: (info) => (
+            <div className="flex flex-col gap-0.5">
+                <span className="font-mono text-xs font-medium text-foreground">{info.getValue()}</span>
+                <span className="text-xs text-foreground">{info.row.original.namaDiagnosa}</span>
+            </div>
+        ),
     }),
 ])

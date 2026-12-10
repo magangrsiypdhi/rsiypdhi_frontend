@@ -41,7 +41,7 @@ function MenuTreeNode({ menu, depth = 0 }: { menu: DashboardRsMenu; depth?: numb
                 onClick={() => hasChildren && setExpanded((prev) => !prev)}
                 aria-expanded={hasChildren ? expanded : undefined}
                 className={cn(
-                    'flex w-full items-center justify-between gap-2 rounded-md px-1.5 py-1 text-left text-[11px] hover:bg-emerald-500/10',
+                    'flex w-full items-center justify-between gap-2 rounded-md px-1.5 py-1 text-left text-[11px]',
                     hasChildren ? 'cursor-pointer' : 'cursor-default',
                 )}
             >
@@ -66,9 +66,7 @@ function MenuTreeNode({ menu, depth = 0 }: { menu: DashboardRsMenu; depth?: numb
                         <span
                             className={cn(
                                 'rounded-full px-1.5 py-0.5 text-[10px] font-medium',
-                                isActive
-                                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
-                                    : 'bg-muted text-muted-foreground',
+                                isActive ? 'dark:text-emerald-400' : 'bg-muted text-muted-foreground',
                             )}
                         >
                             {status}
@@ -171,7 +169,7 @@ export default function CurrentUserDebug() {
         return (
             <div className="flex flex-col gap-2">
                 {user.groups.map((group) => (
-                    <div key={group.id} className="rounded-lg bg-emerald-500/5 p-2.5">
+                    <div key={group.id} className="rounded-lg p-2.5">
                         <div className="flex justify-between gap-2">
                             <span className="font-semibold">{group.name}</span>
                             <span className="font-mono text-[10px] text-muted-foreground">ID: {group.id}</span>
@@ -218,7 +216,7 @@ export default function CurrentUserDebug() {
                     open ? 'opacity-100 delay-100' : 'invisible opacity-0',
                 )}
             >
-                <header className="flex items-center gap-3 bg-emerald-800 px-3 py-2.5 text-white">
+                <header className="flex items-center gap-3 px-3 bg-primary py-2.5 text-white">
                     <img
                         src={LOGO_SRC}
                         alt="Logo RSIY PDHI"
@@ -258,7 +256,7 @@ export default function CurrentUserDebug() {
                             aria-pressed={section === id}
                             className={cn(
                                 'flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium',
-                                section === id ? 'bg-emerald-700 text-white' : 'text-muted-foreground hover:bg-muted',
+                                section === id ? 'bg-primary text-white' : 'text-muted-foreground hover:bg-muted',
                             )}
                         >
                             <Icon className="size-3" />

@@ -185,11 +185,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" render={<Link to="/dashboard" />}>
                             <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-muted text-sidebar-primary-foreground">
-                                <img
-                                    src="/rsiy-pdhi-logo-1.png"
-                                    alt="Logo RSIY PDHI"
-                                    className="size-6 object-contain"
-                                />
+                                <img src="/rsiy-pdhi-logo-1.png" alt="Logo RSIY PDHI" className="size-6 object-contain" />
                             </div>
                             <div className="grid flex-1 text-left text-[12px] leading-tight text-black">
                                 <span className="truncate font-medium">RSIY PDHI</span>

@@ -9,10 +9,6 @@ import type { AsesmenAwalSectionId } from '../tabs/assesment-keperawatan/types'
 
 const DEFAULT_SECTION_ID: AsesmenAwalSectionId = ASESMEN_AWAL_SECTION_IDS[0]
 
-function isAsesmenAwalSectionId(value: string): value is AsesmenAwalSectionId {
-    return (ASESMEN_AWAL_SECTION_IDS as readonly string[]).includes(value)
-}
-
 function RekamMedisLayout() {
     const { searchParams, setSearchParams } = useReduceQueryParams()
     const scrollAreaContainerRef = useRef<HTMLDivElement>(null)
@@ -86,23 +82,15 @@ function RekamMedisLayout() {
     )
 
     return (
-        <div className="grid h-full min-h-0 grid-cols-[300px_minmax(0,1fr)] gap-x-3">
+        <div className="grid h-full min-h-0 grid-cols-[280px_minmax(0,1fr)] gap-x-3">
             {/* Sidebar */}
-            <AssesmentAwalLeftside
-                searchParams={searchParams}
-                setSearchParams={setSearchParams}
-                activeSection={activeSection}
-                onSelectSection={scrollToSection}
-            />
+            <AssesmentAwalLeftside searchParams={searchParams} setSearchParams={setSearchParams} activeSection={activeSection} onSelectSection={scrollToSection} />
 
             {/* Main Content */}
             <Card ref={scrollAreaContainerRef} className="min-h-0 overflow-hidden py-0 shadow-none ring-0">
                 <ScrollArea className="h-full">
                     <div className="p-px">
-                        <AssesmentKeperawatanTab
-                            scrollRoot={scrollRoot}
-                            onActiveSectionChange={handleActiveSectionChange}
-                        />
+                        <AssesmentKeperawatanTab scrollRoot={scrollRoot} onActiveSectionChange={handleActiveSectionChange} />
                     </div>
                 </ScrollArea>
             </Card>
