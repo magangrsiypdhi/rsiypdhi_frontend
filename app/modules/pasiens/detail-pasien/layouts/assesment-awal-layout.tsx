@@ -10,11 +10,7 @@ function RekamMedisLayout({ poliId = '' }: AssesmentAwalLayoutProps = {}) {
 
     return (
         <div className="h-full min-h-0">
-            <AssesmentAwalLeftside
-                searchParams={searchParams}
-                setSearchParams={setSearchParams}
-                poliId={poliId}
-            />
+            <AssesmentAwalLeftside searchParams={searchParams} setSearchParams={setSearchParams} poliId={poliId} />
         </div>
     )
 }

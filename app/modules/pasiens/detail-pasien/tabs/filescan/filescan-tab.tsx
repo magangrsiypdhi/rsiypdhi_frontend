@@ -1,27 +1,46 @@
 import { FileCheck2 } from 'lucide-react'
-import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
+import { Badge } from '~/components/ui/badge'
+import { ScrollArea } from '~/components/ui/scroll-area'
+import { Separator } from '~/components/ui/separator'
 import { berkasScanData } from './consts'
 
 export default function FileScanTab() {
     return (
-        <Card className="gap-0 py-0 shadow-none">
-            <CardHeader className="flex flex-row items-center gap-2.5 px-3 py-2.5">
-                <FileCheck2 className="size-4 shrink-0 text-muted-foreground" />
-                <CardTitle className="text-sm font-semibold">Berkas Scan Rekam Medis ({berkasScanData.noRm})</CardTitle>
-            </CardHeader>
-
-            <CardContent className="grid grid-cols-1 gap-3 p-3 md:grid-cols-3">
-                {berkasScanData.items.map((item) => (
-                    <div
-                        key={item.id}
-                        className="flex min-w-0 flex-col gap-1 rounded-lg border p-3 text-xs leading-relaxed"
-                    >
-                        <span className="font-mono text-[11px] font-medium text-emerald-700">{item.tanggal}</span>
-                        <p className="font-semibold text-foreground">{item.judul}</p>
-                        <p className="text-muted-foreground">{item.deskripsi}</p>
+        <ScrollArea className="min-h-0 flex-1">
+            <div className="space-y-3 rounded-xl border bg-muted/30 p-3 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
+                    <div className="flex items-center gap-2">
+                        <FileCheck2 className="size-4 shrink-0 text-emerald-700" />
+                        <span className="text-sm font-semibold">Berkas Scan Rekam Medis</span>
                     </div>
-                ))}
-            </CardContent>
-        </Card>
+                    <div className="flex items-center gap-1.5">
+                        <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
+                            RM: {berkasScanData.noRm}
+                        </Badge>
+                        <Badge variant="outline" className="font-mono text-[11px]">
+                            {berkasScanData.items.length} Berkas
+                        </Badge>
+                    </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                    {berkasScanData.items.map((item) => (
+                        <div
+                            key={item.id}
+                            className="flex min-w-0 flex-col gap-1.5 rounded-md border bg-background p-3 leading-relaxed"
+                        >
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="font-mono text-[11px] font-medium text-emerald-700">
+                                    {item.tanggal}
+                                </span>
+                            </div>
+                            <Separator />
+                            <p className="font-semibold text-foreground">{item.judul}</p>
+                            <p className="text-[11px] text-muted-foreground">{item.deskripsi}</p>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </ScrollArea>
     )
 }

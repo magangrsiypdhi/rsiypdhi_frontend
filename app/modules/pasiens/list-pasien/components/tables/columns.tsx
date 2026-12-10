@@ -1,8 +1,5 @@
-'use client'
-
 import { createColumnHelper } from '@tanstack/react-table'
 import { AlertCircleIcon } from 'lucide-react'
-
 import { type DataTableFeatures } from './table-features'
 
 export type CatatanKlinis = {

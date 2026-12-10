@@ -94,7 +94,7 @@ export function PatientBanner() {
                             <AvatarImage src={patient.avatarUrl} alt={patient.name} />
                             <AvatarFallback className="text-xs">{initials}</AvatarFallback>
                         </Avatar>
-                        <Badge className="absolute -bottom-1.5 left-1/2 h-4 -translate-x-1/2 bg-emerald-500 px-1.5 text-[10px] text-white hover:bg-emerald-500">
+                        <Badge className="absolute -bottom-1.5 left-1/2 h-4 -translate-x-1/2 px-1.5 text-[10px] text-white hover">
                             {patient.religion}
                         </Badge>
                     </div>
@@ -111,10 +111,7 @@ export function PatientBanner() {
                             {patient.name} ({patient.rmNumber})
                         </h2>
                         <ButtonGroup>
-                            <Button
-                                size="xs"
-                                className="h-6 bg-emerald-500 px-2 text-xs text-white hover:bg-emerald-600"
-                            >
+                            <Button size="xs" className="h-6 px-2 text-xs text-white hover:bg-emerald-600">
                                 <FileText className="size-3" />
                                 Detail SEP
                             </Button>
@@ -175,7 +172,7 @@ export function PatientBanner() {
                             {visit.unit}
                         </Badge>
                     </div>
-                    <Button size="xs" className="h-6 w-full bg-emerald-500 text-xs text-white hover:bg-emerald-600">
+                    <Button size="xs" className="h-6 w-full text-xs text-white hover:bg-emerald-600">
                         <CalendarClock className="size-3" />
                         Jadwal Operasi
                     </Button>
