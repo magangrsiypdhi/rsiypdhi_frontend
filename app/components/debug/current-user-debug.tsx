@@ -1,11 +1,38 @@
-import { ChevronRight, FolderTree, Pin, ShieldCheck, UserRound, X } from 'lucide-react'
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import {
+    Check,
+    ChevronRight,
+    Copy,
+    ExternalLink,
+    FolderTree,
+    Route as RouteIcon,
+    Search,
+    ShieldCheck,
+    Terminal,
+    Trash2,
+    UserRound,
+    X,
+} from 'lucide-react'
+import { type ReactNode, useEffect, useMemo, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router'
 import { ScrollArea } from '~/components/ui/scroll-area'
 import { useFetchInternalUser } from '~/hooks/use-fetch-internal-user'
+import {
+    clearDebugLogs,
+    type DebugLogEntry,
+    installDebugLogCapture,
+    type LogLevel,
+    useDebugLogs,
+} from '~/lib/debug-log-store'
 import { cn } from '~/lib/utils'
+
+// Mulai menangkap log begitu modul ini di-import
+installDebugLogCapture()
 
 // File logo ditaruh di folder public/
 const LOGO_SRC = '/rsiy-pdhi-logo-1.png'
+
+// Satu kelas transisi yang dipakai bersama oleh backdrop, pill, dan panel
+const FADE_TRANSITION = 'transition-[opacity,transform,visibility] duration-200 ease-out motion-reduce:transition-none'
 
 export type DashboardRsMenu = {
     group_id: string | null
@@ -26,7 +53,111 @@ export type DashboardRsMenu = {
     children: DashboardRsMenu[]
 }
 
-type Section = 'profile' | 'groups' | 'menus'
+type Section = 'profile' | 'groups' | 'menus' | 'routes' | 'logs'
+type LogFilter = 'all' | LogLevel
+
+type AppRouteItem = {
+    path: string
+    label: string
+    group: 'Public & Auth' | 'Dashboard' | 'Pasien' | 'Detail Pasien (:rmId)'
+    file: string
+}
+
+const APP_ROUTES: AppRouteItem[] = [
+    { path: '/', label: 'Landing / Index', group: 'Public & Auth', file: 'index.tsx' },
+    { path: '/login', label: 'Login', group: 'Public & Auth', file: 'modules/auth/pages/login-page.tsx' },
+    {
+        path: '/ganti-password',
+        label: 'Ganti Password',
+        group: 'Public & Auth',
+        file: 'modules/auth/pages/ganti-password-page.tsx',
+    },
+    { path: '/dashboard', label: 'Dashboard Home', group: 'Dashboard', file: 'modules/dashboard/pages/index.tsx' },
+    { path: '/dashboard/pasien', label: 'Pasien Index', group: 'Pasien', file: 'modules/pasiens/index-page.tsx' },
+    {
+        path: '/dashboard/pasien/list',
+        label: 'List Pasien',
+        group: 'Pasien',
+        file: 'modules/pasiens/list-pasien/pages/list-pasien-page.tsx',
+    },
+    {
+        path: '/dashboard/pasien/:rmId',
+        label: 'Detail Pasien',
+        group: 'Detail Pasien (:rmId)',
+        file: 'modules/pasiens/detail-pasien/pages/detail-pasien-page.tsx',
+    },
+    {
+        path: '/dashboard/pasien/:rmId/rekam-medis',
+        label: 'Rekam Medis',
+        group: 'Detail Pasien (:rmId)',
+        file: 'modules/pasiens/detail-pasien/pages/rekam-medis-page.tsx',
+    },
+    {
+        path: '/dashboard/pasien/:rmId/assesment-awal',
+        label: 'Assesment Awal',
+        group: 'Detail Pasien (:rmId)',
+        file: 'modules/pasiens/detail-pasien/pages/assesment-awal-page.tsx',
+    },
+    {
+        path: '/dashboard/pasien/:rmId/surat',
+        label: 'Surat',
+        group: 'Detail Pasien (:rmId)',
+        file: 'modules/pasiens/detail-pasien/pages/surat-page.tsx',
+    },
+    {
+        path: '/dashboard/pasien/:rmId/entry-pemeriksaan',
+        label: 'Entry Pemeriksaan',
+        group: 'Detail Pasien (:rmId)',
+        file: 'modules/pasiens/detail-pasien/pages/entry-pemeriksaan-page.tsx',
+    },
+]
+
+const LOG_FILTERS: LogFilter[] = ['all', 'error', 'warn', 'info', 'log']
+
+const LEVEL_STYLES: Record<LogLevel, string> = {
+    error: 'bg-red-500/15 text-red-600 dark:text-red-400',
+    warn: 'bg-amber-500/15 text-amber-700 dark:text-amber-400',
+    info: 'bg-sky-500/15 text-sky-700 dark:text-sky-400',
+    log: 'bg-muted text-muted-foreground',
+}
+
+const ROW_STYLES: Record<LogLevel, string> = {
+    error: 'border-red-500/30 bg-red-500/5',
+    warn: 'border-amber-500/30 bg-amber-500/5',
+    info: 'border-border/70 bg-card/60',
+    log: 'border-border/70 bg-card/60',
+}
+
+function formatTime(time: number) {
+    return new Date(time).toLocaleTimeString('en-GB', { hour12: false })
+}
+
+function LogRow({ entry }: { entry: DebugLogEntry }) {
+    return (
+        <div className={cn('rounded-lg border px-2.5 py-2', ROW_STYLES[entry.level])}>
+            <div className="flex items-center gap-1.5 text-[10px]">
+                <span className={cn('rounded px-1.5 py-0.5 font-mono font-semibold', LEVEL_STYLES[entry.level])}>
+                    {entry.level}
+                </span>
+                {entry.source !== 'console' && (
+                    <span className="rounded bg-muted px-1.5 py-0.5 text-muted-foreground">{entry.source}</span>
+                )}
+                <span className="ml-auto font-mono text-muted-foreground">{formatTime(entry.time)}</span>
+            </div>
+            <pre className="mt-1 font-mono text-[11px] break-all whitespace-pre-wrap">{entry.message}</pre>
+            {entry.stack && (
+                <details className="mt-1">
+                    <summary className="cursor-pointer text-[10px] text-muted-foreground hover:text-foreground">
+                        Stack trace
+                    </summary>
+                    <pre className="mt-1 max-h-40 overflow-auto rounded bg-muted/50 p-2 font-mono text-[10px] whitespace-pre text-muted-foreground">
+                        {entry.stack}
+                    </pre>
+                </details>
+            )}
+        </div>
+    )
+}
 
 function MenuTreeNode({ menu, depth = 0 }: { menu: DashboardRsMenu; depth?: number }) {
     const hasChildren = Boolean(menu.children?.length)
@@ -42,7 +173,7 @@ function MenuTreeNode({ menu, depth = 0 }: { menu: DashboardRsMenu; depth?: numb
                 aria-expanded={hasChildren ? expanded : undefined}
                 className={cn(
                     'flex w-full items-center justify-between gap-2 rounded-md px-1.5 py-1 text-left text-[11px]',
-                    hasChildren ? 'cursor-pointer' : 'cursor-default',
+                    hasChildren ? 'cursor-pointer hover:bg-muted/60' : 'cursor-default',
                 )}
             >
                 <span className="flex min-w-0 items-center gap-1.5">
@@ -66,7 +197,9 @@ function MenuTreeNode({ menu, depth = 0 }: { menu: DashboardRsMenu; depth?: numb
                         <span
                             className={cn(
                                 'rounded-full px-1.5 py-0.5 text-[10px] font-medium',
-                                isActive ? 'dark:text-emerald-400' : 'bg-muted text-muted-foreground',
+                                isActive
+                                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                                    : 'bg-muted text-muted-foreground',
                             )}
                         >
                             {status}
@@ -92,6 +225,9 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 }
 
 export default function CurrentUserDebug() {
+    const navigate = useNavigate()
+    const { pathname } = useLocation()
+
     const {
         internalUser: { userData: user },
         dashboardLayoutSidebar: {
@@ -101,31 +237,216 @@ export default function CurrentUserDebug() {
         },
     } = useFetchInternalUser()
 
+    const logs = useDebugLogs()
+
     const [open, setOpen] = useState(false)
-    const [pinned, setPinned] = useState(false)
     const [section, setSection] = useState<Section>('profile')
-    const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+    const [routeQuery, setRouteQuery] = useState('')
+    const [sampleRmId, setSampleRmId] = useState('RM-000001')
+    const [copiedPath, setCopiedPath] = useState<string | null>(null)
+    const [logFilter, setLogFilter] = useState<LogFilter>('all')
 
-    useEffect(() => () => clearTimeout(closeTimer.current), [])
+    // Escape menutup panel dari mana saja, tidak hanya saat fokus ada di dalam panel
+    useEffect(() => {
+        if (!open) return
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') setOpen(false)
+        }
+        window.addEventListener('keydown', onKeyDown)
+        return () => window.removeEventListener('keydown', onKeyDown)
+    }, [open])
 
-    function show() {
-        clearTimeout(closeTimer.current)
-        setOpen(true)
+    const errorCount = useMemo(() => logs.filter((l) => l.level === 'error').length, [logs])
+
+    // Terbaru di atas
+    const visibleLogs = useMemo(() => {
+        const list = logFilter === 'all' ? logs : logs.filter((l) => l.level === logFilter)
+        return [...list].reverse()
+    }, [logs, logFilter])
+
+    const filteredRoutes = useMemo(() => {
+        const q = routeQuery.trim().toLowerCase()
+        if (!q) return APP_ROUTES
+        return APP_ROUTES.filter(
+            (r) =>
+                r.path.toLowerCase().includes(q) ||
+                r.label.toLowerCase().includes(q) ||
+                r.group.toLowerCase().includes(q) ||
+                r.file.toLowerCase().includes(q),
+        )
+    }, [routeQuery])
+
+    function resolvePath(rawPath: string) {
+        const cleanRmId = sampleRmId.trim() || 'RM-000001'
+        return rawPath.replace(':rmId', encodeURIComponent(cleanRmId))
     }
 
-    function close() {
-        clearTimeout(closeTimer.current)
-        setPinned(false)
-        setOpen(false)
+    function handleCopy(targetPath: string) {
+        navigator.clipboard?.writeText(targetPath)
+        setCopiedPath(targetPath)
+        setTimeout(() => setCopiedPath((prev) => (prev === targetPath ? null : prev)), 1200)
     }
 
     const tabs = [
         { id: 'profile', label: 'Profil', icon: UserRound },
         { id: 'groups', label: `Grup (${user?.groups?.length ?? 0})`, icon: ShieldCheck },
         { id: 'menus', label: `Menu (${menus.length})`, icon: FolderTree },
+        { id: 'routes', label: `Routes (${APP_ROUTES.length})`, icon: RouteIcon },
+        { id: 'logs', label: `Logs (${logs.length})`, icon: Terminal },
     ] as const
 
     function renderContent() {
+        if (section === 'logs') {
+            return (
+                <div className="space-y-2.5">
+                    <div className="flex items-center gap-1.5">
+                        <div className="flex flex-1 flex-wrap gap-1">
+                            {LOG_FILTERS.map((level) => (
+                                <button
+                                    key={level}
+                                    type="button"
+                                    onClick={() => setLogFilter(level)}
+                                    aria-pressed={logFilter === level}
+                                    className={cn(
+                                        'cursor-pointer rounded-md border px-2 py-1 font-mono text-[10px] transition-colors',
+                                        logFilter === level
+                                            ? 'border-emerald-600/40 bg-emerald-500/10 text-foreground'
+                                            : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                                    )}
+                                >
+                                    {level}
+                                </button>
+                            ))}
+                        </div>
+                        <button
+                            type="button"
+                            onClick={clearDebugLogs}
+                            disabled={!logs.length}
+                            className="flex cursor-pointer items-center gap-1 rounded-md border px-2 py-1 text-[10px] text-muted-foreground hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                            <Trash2 className="size-3" />
+                            Bersihkan
+                        </button>
+                    </div>
+
+                    {visibleLogs.length === 0 ? (
+                        <p className="py-6 text-center text-muted-foreground">
+                            {logs.length
+                                ? 'Tidak ada log dengan level ini.'
+                                : 'Belum ada log atau error yang tertangkap.'}
+                        </p>
+                    ) : (
+                        <div className="space-y-1.5">
+                            {visibleLogs.map((entry) => (
+                                <LogRow key={entry.id} entry={entry} />
+                            ))}
+                        </div>
+                    )}
+                </div>
+            )
+        }
+
+        if (section === 'routes') {
+            return (
+                <div className="space-y-2.5">
+                    <div className="flex flex-col gap-2 sm:flex-row">
+                        <div className="relative flex-1">
+                            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                            <input
+                                type="text"
+                                value={routeQuery}
+                                onChange={(e) => setRouteQuery(e.target.value)}
+                                placeholder="Cari path, nama halaman, atau file..."
+                                className="h-8 w-full rounded-lg border bg-background pr-2.5 pl-8 text-xs outline-none focus:border-emerald-600"
+                            />
+                        </div>
+                        <div className="flex items-center gap-1.5 rounded-lg border bg-muted/40 px-2">
+                            <span className="text-[10px] font-medium text-muted-foreground">:rmId</span>
+                            <input
+                                type="text"
+                                value={sampleRmId}
+                                onChange={(e) => setSampleRmId(e.target.value)}
+                                aria-label="Nilai sample untuk parameter :rmId"
+                                className="h-7 w-28 bg-transparent font-mono text-[11px] outline-none"
+                            />
+                        </div>
+                    </div>
+
+                    {filteredRoutes.length === 0 ? (
+                        <p className="py-6 text-center text-muted-foreground">Tidak ada route yang cocok.</p>
+                    ) : (
+                        <div className="space-y-1.5">
+                            {filteredRoutes.map((item) => {
+                                const targetPath = resolvePath(item.path)
+                                const isCurrent = pathname === targetPath || pathname === item.path
+                                const isCopied = copiedPath === targetPath
+
+                                return (
+                                    <div
+                                        key={item.path}
+                                        className={cn(
+                                            'flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 transition-colors',
+                                            isCurrent
+                                                ? 'border-emerald-600/40 bg-emerald-500/10'
+                                                : 'border-border/70 bg-card/60 hover:bg-muted/40',
+                                        )}
+                                    >
+                                        <div className="min-w-0 flex-1">
+                                            <div className="flex flex-wrap items-center gap-1.5">
+                                                <span className="font-mono text-[11px] font-semibold text-foreground">
+                                                    {item.path}
+                                                </span>
+                                                <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                                                    {item.group}
+                                                </span>
+                                                {isCurrent && (
+                                                    <span className="rounded-full bg-emerald-600/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700">
+                                                        aktif
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <p className="mt-0.5 truncate text-[10px] text-muted-foreground">
+                                                {item.label} • <span className="font-mono">{item.file}</span>
+                                            </p>
+                                        </div>
+
+                                        <div className="flex shrink-0 items-center gap-1">
+                                            <button
+                                                type="button"
+                                                onClick={() => handleCopy(targetPath)}
+                                                title="Salin path"
+                                                aria-label={`Salin ${targetPath}`}
+                                                className="rounded-md border bg-background p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                                            >
+                                                {isCopied ? (
+                                                    <Check className="size-3.5 text-emerald-600" />
+                                                ) : (
+                                                    <Copy className="size-3.5" />
+                                                )}
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    navigate(targetPath)
+                                                    setOpen(false)
+                                                }}
+                                                title={`Buka ${targetPath}`}
+                                                aria-label={`Buka ${targetPath}`}
+                                                className="flex items-center gap-1 rounded-md bg-primary px-2 py-1.5 text-[10px] font-medium text-primary-foreground hover:opacity-90"
+                                            >
+                                                <span>Go</span>
+                                                <ExternalLink className="size-3" />
+                                            </button>
+                                        </div>
+                                    </div>
+                                )
+                            })}
+                        </div>
+                    )}
+                </div>
+            )
+        }
+
         if (section === 'menus') {
             if (isMenusLoading) return <p className="text-muted-foreground">Memuat data menu RS...</p>
             if (isMenusError) return <p className="text-destructive">Gagal memuat data menu RS.</p>
@@ -169,7 +490,7 @@ export default function CurrentUserDebug() {
         return (
             <div className="flex flex-col gap-2">
                 {user.groups.map((group) => (
-                    <div key={group.id} className="rounded-lg p-2.5">
+                    <div key={group.id} className="rounded-lg border border-border/70 bg-muted/30 p-2.5">
                         <div className="flex justify-between gap-2">
                             <span className="font-semibold">{group.name}</span>
                             <span className="font-mono text-[10px] text-muted-foreground">ID: {group.id}</span>
@@ -185,90 +506,123 @@ export default function CurrentUserDebug() {
     }
 
     return (
-        <div
-            onPointerEnter={(e) => e.pointerType === 'mouse' && show()}
-            onPointerLeave={(e) => {
-                // jangan tutup saat di-pin atau sedang drag scrollbar
-                if (e.pointerType !== 'mouse' || pinned || e.buttons > 0) return
-                closeTimer.current = setTimeout(() => setOpen(false), 200)
-            }}
-            onKeyDown={(e) => e.key === 'Escape' && close()}
-            className={cn(
-                'fixed bottom-4 left-1/2 z-50 -translate-x-1/2 overflow-hidden border bg-background shadow-xl shadow-emerald-950/10',
-                'transition-[width,height,border-radius] duration-300 ease-out motion-reduce:transition-none',
-                open ? 'h-88 w-[min(94vw,680px)] rounded-2xl' : 'size-12 rounded-3xl border-emerald-600/40',
-            )}
-        >
-            {!open && (
+        <>
+            {/* Backdrop gelap — sibling dari wrapper karena wrapper punya transform */}
+            <div
+                aria-hidden="true"
+                onClick={() => setOpen(false)}
+                className={cn(
+                    'fixed inset-0 z-40 bg-black/50 backdrop-blur-[2px]',
+                    FADE_TRANSITION,
+                    open ? 'visible opacity-100' : 'invisible opacity-0',
+                )}
+            />
+
+            <div className="fixed bottom-3 left-1/2 z-50 -translate-x-1/2">
+                {/* Pill (state tertutup / idle) */}
                 <button
                     type="button"
-                    onClick={show}
+                    onClick={() => setOpen(true)}
                     aria-label="Buka current user debug"
-                    className="absolute inset-0 z-10 flex items-center justify-center bg-white"
+                    aria-hidden={open}
+                    tabIndex={open ? -1 : 0}
+                    className={cn(
+                        'flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-emerald-600/30 bg-background/90 px-2 pr-2.5 text-[11px] shadow-md shadow-emerald-950/10 backdrop-blur-md',
+                        'hover:border-emerald-600/60 hover:bg-emerald-500/5',
+                        FADE_TRANSITION,
+                        open ? 'invisible scale-90 opacity-0' : 'visible scale-100 opacity-100',
+                    )}
                 >
-                    <img src={LOGO_SRC} alt="" className="size-9 object-contain" />
-                </button>
-            )}
-
-            <div
-                className={cn(
-                    'absolute bottom-0 left-1/2 flex h-88 w-[min(94vw,680px)] -translate-x-1/2 flex-col transition-opacity duration-300',
-                    open ? 'opacity-100 delay-100' : 'invisible opacity-0',
-                )}
-            >
-                <header className="flex items-center gap-3 px-3 bg-primary py-2.5 text-white">
-                    <img
-                        src={LOGO_SRC}
-                        alt="Logo RSIY PDHI"
-                        className="size-10 rounded-full bg-white object-contain p-1"
-                    />
-                    <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold">{user?.user_name ?? 'Tidak ada user'}</p>
-                        <p className="truncate text-[11px] text-emerald-100">
-                            {user?.username ? `@${user.username}` : 'Current user debug'}
-                        </p>
-                    </div>
-                    <button
-                        type="button"
-                        onClick={() => setPinned((prev) => !prev)}
-                        aria-pressed={pinned}
-                        aria-label="Pin panel"
-                        className={cn('rounded-md p-1.5 hover:bg-white/15', pinned && 'bg-white/25')}
-                    >
-                        <Pin className="size-3.5" />
-                    </button>
-                    <button
-                        type="button"
-                        onClick={close}
-                        aria-label="Tutup panel"
-                        className="rounded-md p-1.5 hover:bg-white/15"
-                    >
-                        <X className="size-3.5" />
-                    </button>
-                </header>
-
-                <nav className="flex gap-1 border-b px-2 py-1.5">
-                    {tabs.map(({ id, label, icon: Icon }) => (
-                        <button
-                            key={id}
-                            type="button"
-                            onClick={() => setSection(id)}
-                            aria-pressed={section === id}
+                    <span className="relative flex size-4.5 shrink-0 items-center justify-center rounded-full border border-emerald-600/20 bg-white">
+                        <img src={LOGO_SRC} alt="" className="size-3.5 object-contain" />
+                        <span
                             className={cn(
-                                'flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium',
-                                section === id ? 'bg-primary text-white' : 'text-muted-foreground hover:bg-muted',
+                                'absolute -right-0.5 -bottom-0.5 size-1.5 rounded-full ring-1 ring-background',
+                                user ? 'bg-emerald-500' : 'bg-amber-400',
                             )}
-                        >
-                            <Icon className="size-3" />
-                            {label}
-                        </button>
-                    ))}
-                </nav>
+                        />
+                    </span>
+                    <span className="font-medium tracking-tight text-foreground">Debug</span>
+                    <span className="hidden max-w-28 truncate font-mono text-[10px] text-muted-foreground sm:inline">
+                        {user?.username ? `@${user.username}` : 'no-user'}
+                    </span>
+                    {errorCount > 0 && (
+                        <span className="rounded-full bg-red-500/15 px-1.5 py-0.2 font-mono text-[9px] font-medium text-red-600 dark:text-red-400">
+                            {errorCount} err
+                        </span>
+                    )}
+                </button>
 
-                <ScrollArea className="min-h-0 flex-1">
-                    <div className="p-3 text-xs">{renderContent()}</div>
-                </ScrollArea>
+                {/* Panel (state terbuka) */}
+                <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Current user debug"
+                    aria-hidden={!open}
+                    className={cn(
+                        'absolute bottom-0 left-1/2 flex h-[min(82svh,640px)] w-[min(95vw,920px)] -translate-x-1/2 origin-bottom flex-col overflow-hidden',
+                        'rounded-2xl bg-background shadow-2xl shadow-emerald-950/20',
+                        FADE_TRANSITION,
+                        open
+                            ? 'visible translate-y-0 scale-100 opacity-100'
+                            : 'invisible translate-y-3 scale-95 opacity-0',
+                    )}
+                >
+                    <header className="flex items-center gap-3 bg-primary px-4 py-3 text-white">
+                        <img
+                            src={LOGO_SRC}
+                            alt="Logo RSIY PDHI"
+                            className="size-9 shrink-0 rounded-full bg-white object-contain p-1 shadow-xs"
+                        />
+                        <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2">
+                                <p className="truncate text-sm font-semibold">{user?.user_name ?? 'Tidak ada user'}</p>
+                                <span className="hidden truncate rounded bg-white/15 px-1.5 py-0.5 font-mono text-[10px] text-emerald-50 sm:inline">
+                                    {pathname}
+                                </span>
+                            </div>
+                            <p className="truncate text-[11px] text-emerald-100">
+                                {user?.username ? `@${user.username}` : 'Current user debug'}
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => setOpen(false)}
+                            aria-label="Tutup panel"
+                            className="cursor-pointer rounded-lg p-1.5 transition-colors hover:bg-white/15"
+                        >
+                            <X className="size-4" />
+                        </button>
+                    </header>
+
+                    <nav className="flex gap-1 overflow-x-auto border-b bg-muted/30 px-3 py-2">
+                        {tabs.map(({ id, label, icon: Icon }) => (
+                            <button
+                                key={id}
+                                type="button"
+                                onClick={() => setSection(id)}
+                                aria-pressed={section === id}
+                                className={cn(
+                                    'flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium transition-colors',
+                                    section === id
+                                        ? 'bg-primary text-white shadow-xs'
+                                        : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                                )}
+                            >
+                                <Icon className="size-3" />
+                                {label}
+                                {id === 'logs' && errorCount > 0 && (
+                                    <span className="size-1.5 rounded-full bg-red-500" aria-label="Ada error" />
+                                )}
+                            </button>
+                        ))}
+                    </nav>
+
+                    <ScrollArea className="min-h-0 flex-1">
+                        <div className="p-4 text-xs">{renderContent()}</div>
+                    </ScrollArea>
+                </div>
             </div>
-        </div>
+        </>
     )
 }
