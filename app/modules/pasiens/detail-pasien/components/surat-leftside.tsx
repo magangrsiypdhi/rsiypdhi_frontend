@@ -246,7 +246,7 @@ export default function SuratLeftSide({ searchParams, setSearchParams }: Props) 
     }
 
     return (
-        <Card className="flex h-full flex-col gap-0 overflow-hidden divide-y py-0 shadow-none bg-muted/30">
+        <Card className="flex h-full flex-col gap-0 overflow-hidden divide-y py-0 shadow-none">
             <ScrollArea className="min-h-0 flex-1">
                 <div className="flex flex-col gap-0.5 p-1.5">
                     {kunjunganTabs.map((tab) => {
@@ -272,16 +272,27 @@ export default function SuratLeftSide({ searchParams, setSearchParams }: Props) 
                                     }}
                                     className={cn(
                                         'w-full cursor-pointer items-center gap-2 px-2.5 py-2 text-left transition-colors',
-                                        isActive ? 'bg-muted font-medium text-foreground' : 'hover:bg-muted/50',
+                                        isActive
+                                            ? 'bg-muted ring ring-black/15 font-medium text-foreground'
+                                            : 'hover:bg-muted/50',
                                     )}
                                 >
                                     <ItemMedia variant="icon" className="shrink-0">
                                         <Icon className="size-3.5" />
                                     </ItemMedia>
                                     <ItemContent className="min-w-0 flex-1">
-                                        <ItemTitle className="truncate text-sm leading-none font-normal tracking-tight">{tab.label}</ItemTitle>
+                                        <ItemTitle className="truncate text-sm leading-none font-normal tracking-tight">
+                                            {tab.label}
+                                        </ItemTitle>
                                     </ItemContent>
-                                    {hasChildren && <ChevronRight className={cn('size-3.5 shrink-0 text-muted-foreground transition-transform', isExpanded && 'rotate-90')} />}
+                                    {hasChildren && (
+                                        <ChevronRight
+                                            className={cn(
+                                                'size-3.5 shrink-0 text-muted-foreground transition-transform',
+                                                isExpanded && 'rotate-90',
+                                            )}
+                                        />
+                                    )}
                                 </Item>
 
                                 {hasChildren && isExpanded && (
@@ -298,14 +309,18 @@ export default function SuratLeftSide({ searchParams, setSearchParams }: Props) 
                                                     onClick={() => selectTab(child.id)}
                                                     className={cn(
                                                         'w-full cursor-pointer items-center gap-2 px-2.5 py-1.5 text-left transition-colors',
-                                                        isChildSelected ? 'bg-muted font-medium text-foreground' : 'hover:bg-muted/50',
+                                                        isChildSelected
+                                                            ? 'bg-muted ring ring-black/15 font-medium text-foreground'
+                                                            : 'hover:bg-muted/50',
                                                     )}
                                                 >
                                                     <ItemMedia variant="icon" className="shrink-0">
                                                         <ChildIcon className="size-3.5" />
                                                     </ItemMedia>
                                                     <ItemContent className="min-w-0">
-                                                        <ItemTitle className="truncate text-sm leading-none font-normal tracking-tight">{child.label}</ItemTitle>
+                                                        <ItemTitle className="truncate text-sm leading-none font-normal tracking-tight">
+                                                            {child.label}
+                                                        </ItemTitle>
                                                     </ItemContent>
                                                 </Item>
                                             )

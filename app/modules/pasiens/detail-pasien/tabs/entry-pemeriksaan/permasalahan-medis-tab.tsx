@@ -1,124 +1,166 @@
-import { Plus, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { ClipboardCheck, Plus, Target, Trash2 } from 'lucide-react'
+import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
+import { Separator } from '~/components/ui/separator'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~/components/ui/table'
 import { Textarea } from '~/components/ui/textarea'
 import { HARDCODED_PEMERIKSAAN_STATE } from './mock-data'
-import type { PemeriksaanUIState } from './types'
 
 export default function PermasalahanMedisTab() {
-    const [state, setState] = useState<PemeriksaanUIState>(HARDCODED_PEMERIKSAAN_STATE)
-    const [inputMasalah, setInputMasalah] = useState('')
-    const [inputSasaran, setInputSasaran] = useState('')
-
-    const onUpdate = <K extends keyof PemeriksaanUIState>(key: K, value: PemeriksaanUIState[K]) => {
-        setState((prev) => ({ ...prev, [key]: value }))
-    }
-
-    const handleTambahMasalah = () => {
-        if (!inputMasalah.trim()) return
-        const defaultSasaran = inputSasaran.trim() || `Gejala dan keluhan ${inputMasalah.trim()} membaik.`
-        setState((prev) => ({
-            ...prev,
-            masalahList: [
-                ...prev.masalahList,
-                { id: crypto.randomUUID(), masalah: inputMasalah.trim(), sasaran: defaultSasaran },
-            ],
-            tolakUkur: !prev.tolakUkur.trim() ? defaultSasaran : `${prev.tolakUkur}\n${defaultSasaran}`,
-        }))
-        setInputMasalah('')
-        setInputSasaran('')
-    }
+    const state = HARDCODED_PEMERIKSAAN_STATE
 
     return (
-        <div className="space-y-4">
-            <div className="grid grid-cols-1 gap-2 rounded-lg border bg-muted/20 p-3 md:grid-cols-12">
-                <div className="space-y-1 md:col-span-5">
-                    <Label className="text-xs">Nama Permasalahan Medis</Label>
-                    <Input
-                        placeholder="Contoh: Nyeri akut epigastrium..."
-                        value={inputMasalah}
-                        onChange={(e) => setInputMasalah(e.target.value)}
-                        className="h-8 bg-background text-xs"
-                    />
-                </div>
-                <div className="space-y-1 md:col-span-5">
-                    <Label className="text-xs">Sasaran Terapi (Opsional)</Label>
-                    <Input
-                        placeholder="Otomatis terisi jika dikosongkan..."
-                        value={inputSasaran}
-                        onChange={(e) => setInputSasaran(e.target.value)}
-                        className="h-8 bg-background text-xs"
-                    />
-                </div>
-                <div className="flex items-end md:col-span-2">
-                    <Button
-                        type="button"
-                        size="sm"
-                        onClick={handleTambahMasalah}
-                        className="h-8 w-full gap-1 bg-teal-600 text-xs text-white hover:bg-teal-700"
-                    >
-                        <Plus className="size-3.5" />
-                        Tambah
-                    </Button>
-                </div>
-            </div>
+        <div className="space-y-3 p-px text-xs">
+            {/* CARD 1: DAFTAR PERMASALAHAN MEDIS & SASARAN - 1 LAPISAN */}
+            <Card className="gap-3 bg-background p-3 shadow-none">
+                <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
+                    <div className="flex items-center gap-2">
+                        <ClipboardCheck className="size-4 shrink-0 text-emerald-700" />
+                        <div className="space-y-0.5">
+                            <CardTitle className="text-sm font-semibold">Permasalahan Medis &amp; Sasaran</CardTitle>
+                            <CardDescription className="text-[11px]">
+                                Identifikasi masalah klinis utama pasien beserta target sasaran terapi
+                            </CardDescription>
+                        </div>
+                    </div>
+                    <CardAction>
+                        <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
+                            {state.masalahList.length} Masalah
+                        </Badge>
+                    </CardAction>
+                </CardHeader>
 
-            <div className="overflow-hidden rounded-lg border">
-                <table className="w-full text-left text-xs">
-                    <thead className="border-b bg-muted/40 text-muted-foreground">
-                        <tr>
-                            <th className="px-3 py-2 font-medium">Permasalahan Medis</th>
-                            <th className="px-3 py-2 font-medium">Sasaran</th>
-                            <th className="w-12 px-3 py-2 text-center font-medium">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y">
-                        {state.masalahList.length === 0 ? (
-                            <tr>
-                                <td colSpan={3} className="px-3 py-6 text-center text-muted-foreground">
-                                    Belum ada permasalahan medis ditambahkan.
-                                </td>
-                            </tr>
-                        ) : (
-                            state.masalahList.map((item) => (
-                                <tr key={item.id} className="hover:bg-muted/20">
-                                    <td className="px-3 py-2 font-medium">{item.masalah}</td>
-                                    <td className="px-3 py-2 text-muted-foreground">{item.sasaran}</td>
-                                    <td className="px-3 py-2 text-center">
-                                        <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="icon"
-                                            onClick={() =>
-                                                onUpdate(
-                                                    'masalahList',
-                                                    state.masalahList.filter((m) => m.id !== item.id),
-                                                )
-                                            }
-                                            className="h-6 w-6 text-destructive hover:bg-destructive/10"
+                <Separator />
+
+                <CardContent className="space-y-3 p-0">
+                    <div className="grid grid-cols-1 gap-2.5 md:grid-cols-12">
+                        <div className="flex flex-col gap-1 md:col-span-5">
+                            <Label htmlFor="pm-nama-masalah" className="text-xs font-medium">
+                                Nama Permasalahan Medis
+                            </Label>
+                            <Input
+                                id="pm-nama-masalah"
+                                placeholder="Contoh: Nyeri akut epigastrium..."
+                                className="h-8 text-xs"
+                            />
+                        </div>
+
+                        <div className="flex flex-col gap-1 md:col-span-5">
+                            <Label htmlFor="pm-sasaran-terapi" className="text-xs font-medium">
+                                Sasaran Terapi (Opsional)
+                            </Label>
+                            <Input
+                                id="pm-sasaran-terapi"
+                                placeholder="Otomatis terisi jika dikosongkan..."
+                                className="h-8 text-xs"
+                            />
+                        </div>
+
+                        <div className="flex items-end md:col-span-2">
+                            <Button
+                                type="button"
+                                size="xs"
+                                className="h-8 w-full gap-1 bg-emerald-700 text-xs font-medium text-white hover:bg-emerald-800"
+                            >
+                                <Plus className="size-3.5" />
+                                <span>Tambah</span>
+                            </Button>
+                        </div>
+                    </div>
+
+                    <div className="overflow-hidden rounded-md border">
+                        <Table>
+                            <TableHeader className="bg-muted/40">
+                                <TableRow className="hover:bg-transparent">
+                                    <TableHead className="h-8 px-2.5 text-xs font-semibold">
+                                        Permasalahan Medis
+                                    </TableHead>
+                                    <TableHead className="h-8 px-2.5 text-xs font-semibold">Sasaran</TableHead>
+                                    {state.masalahList.length > 0 && (
+                                        <TableHead className="h-8 w-12 px-2 text-center text-xs font-semibold">
+                                            Aksi
+                                        </TableHead>
+                                    )}
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {state.masalahList.length > 0 ? (
+                                    state.masalahList.map((item) => (
+                                        <TableRow key={item.id}>
+                                            <TableCell className="px-2.5 py-1.5 text-xs font-medium">
+                                                {item.masalah}
+                                            </TableCell>
+                                            <TableCell className="px-2.5 py-1.5 text-xs text-muted-foreground">
+                                                {item.sasaran}
+                                            </TableCell>
+                                            <TableCell className="px-2 py-1.5 text-center">
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="icon-xs"
+                                                    aria-label={`Hapus permasalahan ${item.masalah}`}
+                                                    className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                                >
+                                                    <Trash2 className="size-3.5" />
+                                                </Button>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))
+                                ) : (
+                                    <TableRow className="hover:bg-transparent">
+                                        <TableCell
+                                            colSpan={2}
+                                            className="h-16 text-center text-xs text-muted-foreground"
                                         >
-                                            <Trash2 className="size-3.5" />
-                                        </Button>
-                                    </td>
-                                </tr>
-                            ))
-                        )}
-                    </tbody>
-                </table>
-            </div>
+                                            Belum ada permasalahan medis ditambahkan.
+                                        </TableCell>
+                                    </TableRow>
+                                )}
+                            </TableBody>
+                        </Table>
+                    </div>
+                </CardContent>
+            </Card>
 
-            <div className="space-y-1">
-                <Label className="text-xs">Tolak Ukur / Sasaran Keseluruhan</Label>
-                <Textarea
-                    rows={3}
-                    value={state.tolakUkur}
-                    onChange={(e) => onUpdate('tolakUkur', e.target.value)}
-                    placeholder="Ringkasan target perbaikan klinis pasien..."
-                    className="h-20 resize-none text-xs"
-                />
-            </div>
+            {/* CARD 2: TOLAK UKUR / SASARAN KESELURUHAN - 1 LAPISAN */}
+            <Card className="gap-3 bg-background p-3 shadow-none">
+                <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
+                    <div className="flex items-center gap-2">
+                        <Target className="size-4 shrink-0 text-emerald-700" />
+                        <div className="space-y-0.5">
+                            <CardTitle className="text-sm font-semibold">Tolak Ukur / Sasaran Keseluruhan</CardTitle>
+                            <CardDescription className="text-[11px]">
+                                Ringkasan target perbaikan klinis dan indikator keberhasilan perawatan
+                            </CardDescription>
+                        </div>
+                    </div>
+                    <CardAction>
+                        <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
+                            Target Klinis
+                        </Badge>
+                    </CardAction>
+                </CardHeader>
+
+                <Separator />
+
+                <CardContent className="p-0">
+                    <div className="flex flex-col gap-1">
+                        <Label htmlFor="pm-tolak-ukur" className="text-xs font-medium">
+                            Catatan Tolak Ukur
+                        </Label>
+                        <Textarea
+                            id="pm-tolak-ukur"
+                            rows={3}
+                            defaultValue={state.tolakUkur}
+                            placeholder="Ringkasan target perbaikan klinis pasien..."
+                            className="min-h-20 resize-y text-xs leading-relaxed"
+                        />
+                    </div>
+                </CardContent>
+            </Card>
         </div>
     )
 }

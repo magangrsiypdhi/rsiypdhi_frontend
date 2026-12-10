@@ -58,7 +58,7 @@ function InfoField({
     return (
         <Field orientation="horizontal" className="gap-1.5 whitespace-nowrap">
             <FieldLabel className="flex-none! gap-1 text-xs font-normal text-muted-foreground">
-                <Icon className="size-3 text-black/80" />
+                {/* <Icon className="size-3 text-black/80" /> */}
                 <span className="text-black/80">{label}</span>:
             </FieldLabel>
             <FieldContent className="flex-none flex-row items-center gap-1.5 text-xs font-medium">

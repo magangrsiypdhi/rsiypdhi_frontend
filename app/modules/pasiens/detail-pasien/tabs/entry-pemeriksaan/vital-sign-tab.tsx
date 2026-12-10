@@ -1,232 +1,275 @@
-import { useState } from 'react'
+import { Activity, Ruler } from 'lucide-react'
+import { Badge } from '~/components/ui/badge'
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '~/components/ui/select'
+import { Separator } from '~/components/ui/separator'
 import { HARDCODED_PEMERIKSAAN_STATE } from './mock-data'
-import type { PemeriksaanUIState } from './types'
+
+const KEADAAN_UMUM_OPTIONS = ['Baik', 'Sedang', 'Lemah', 'Buruk'] as const
+
+const KESADARAN_OPTIONS = [
+    { value: 'Compos Mentis', label: 'Compos Mentis (CM)' },
+    { value: 'Apatis', label: 'Apatis' },
+    { value: 'Somnolen', label: 'Somnolen' },
+    { value: 'Sopor', label: 'Sopor' },
+    { value: 'Coma', label: 'Coma' },
+] as const
 
 export default function VitalSignTab() {
-    const [state, setState] = useState<PemeriksaanUIState>(HARDCODED_PEMERIKSAAN_STATE)
-
+    const state = HARDCODED_PEMERIKSAAN_STATE
     const [sistolik = '', diastolik = ''] = state.tensi.split('/', 2)
 
-    const onUpdate = <K extends keyof PemeriksaanUIState>(key: K, value: PemeriksaanUIState[K]) => {
-        setState((prev) => ({ ...prev, [key]: value }))
-    }
+    const vitalNumericFields = [
+        {
+            id: 'vs-nadi',
+            label: 'Nadi',
+            defaultValue: state.nadi,
+            placeholder: '80',
+            unit: 'x/mnt',
+            inputMode: 'numeric' as const,
+            paddingRight: 'pr-12',
+        },
+        {
+            id: 'vs-resp',
+            label: 'Respirasi (RR)',
+            defaultValue: state.resp,
+            placeholder: '20',
+            unit: 'x/mnt',
+            inputMode: 'numeric' as const,
+            paddingRight: 'pr-12',
+        },
+        {
+            id: 'vs-suhu',
+            label: 'Suhu Tubuh',
+            defaultValue: state.suhu,
+            placeholder: '36.5',
+            unit: '°C',
+            inputMode: 'decimal' as const,
+            paddingRight: 'pr-9',
+        },
+        {
+            id: 'vs-spo2',
+            label: 'Saturasi (SpO2)',
+            defaultValue: state.spo2,
+            placeholder: '98',
+            unit: '%',
+            inputMode: 'numeric' as const,
+            paddingRight: 'pr-8',
+        },
+    ]
 
-    const handleUpdateTekananDarah = (field: 'sistolik' | 'diastolik', value: string) => {
-        const nextSistolik = field === 'sistolik' ? value : sistolik
-        const nextDiastolik = field === 'diastolik' ? value : diastolik
-        onUpdate('tensi', nextSistolik || nextDiastolik ? `${nextSistolik}/${nextDiastolik}` : '')
-    }
+    const antropometriFields = [
+        {
+            id: 'vs-nyeri',
+            label: 'Skala Nyeri',
+            defaultValue: state.nyeri,
+            placeholder: '0',
+            unit: '/ 10',
+            inputMode: 'numeric' as const,
+            paddingRight: 'pr-10',
+        },
+        {
+            id: 'vs-bb',
+            label: 'Berat Badan',
+            defaultValue: state.bb,
+            placeholder: '60',
+            unit: 'kg',
+            inputMode: 'decimal' as const,
+            paddingRight: 'pr-9',
+        },
+        {
+            id: 'vs-tb',
+            label: 'Tinggi Badan',
+            defaultValue: state.tb,
+            placeholder: '165',
+            unit: 'cm',
+            inputMode: 'decimal' as const,
+            paddingRight: 'pr-9',
+        },
+        {
+            id: 'vs-lk',
+            label: 'Lingkar Kepala',
+            defaultValue: state.lk,
+            placeholder: '54',
+            unit: 'cm',
+            inputMode: 'decimal' as const,
+            paddingRight: 'pr-9',
+        },
+    ]
 
     return (
-        <div className="space-y-5">
-            <div className="space-y-2.5">
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-4">
-                    <div className="flex flex-col justify-between space-y-1.5 rounded-lg border bg-card p-3 shadow-xs transition-colors focus-within:border-primary/50">
-                        <Label className="text-xs font-medium text-muted-foreground">Keadaan Umum (KU)</Label>
-                        <Select value={state.keadaanUmum} onValueChange={(val) => val && onUpdate('keadaanUmum', val)}>
-                            <SelectTrigger className="h-9 text-xs">
-                                <SelectValue placeholder="Pilih keadaan umum" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="Baik">Baik</SelectItem>
-                                <SelectItem value="Sedang">Sedang</SelectItem>
-                                <SelectItem value="Lemah">Lemah</SelectItem>
-                                <SelectItem value="Buruk">Buruk</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-
-                    <div className="flex flex-col justify-between space-y-1.5 rounded-lg border bg-card p-3 shadow-xs transition-colors focus-within:border-primary/50">
-                        <Label className="text-xs font-medium text-muted-foreground">Kesadaran</Label>
-                        <Select value={state.kesadaran} onValueChange={(val) => val && onUpdate('kesadaran', val)}>
-                            <SelectTrigger className="h-9 text-xs">
-                                <SelectValue placeholder="Pilih kesadaran" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="Compos Mentis">Compos Mentis (CM)</SelectItem>
-                                <SelectItem value="Apatis">Apatis</SelectItem>
-                                <SelectItem value="Somnolen">Somnolen</SelectItem>
-                                <SelectItem value="Sopor">Sopor</SelectItem>
-                                <SelectItem value="Coma">Coma</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-
-                    <div className="flex flex-col justify-between space-y-1.5 rounded-lg border bg-card p-3 shadow-xs transition-colors focus-within:border-primary/50 sm:col-span-2">
-                        <div className="flex items-center justify-between">
-                            <Label className="text-xs font-medium text-muted-foreground">Tekanan Darah</Label>
-                            <span className="text-[11px] text-muted-foreground">mmHg</span>
+        <div className="space-y-3 p-px text-xs">
+            {/* CARD 1: TANDA-TANDA VITAL - 1 LAPISAN */}
+            <Card className="gap-3 bg-background p-3 shadow-none">
+                <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
+                    <div className="flex items-center gap-2">
+                        <Activity className="size-4 shrink-0 text-emerald-700" />
+                        <div className="space-y-0.5">
+                            <CardTitle className="text-sm font-semibold">Tanda-Tanda Vital</CardTitle>
+                            <CardDescription className="text-[11px]">
+                                Keadaan umum, tingkat kesadaran, tekanan darah, dan parameter vital dasar
+                            </CardDescription>
                         </div>
-                        <div className="flex items-center gap-2">
-                            <div className="relative flex-1">
-                                <Input
-                                    aria-label="Sistolik"
-                                    inputMode="numeric"
-                                    placeholder="120"
-                                    value={sistolik}
-                                    onChange={(e) => handleUpdateTekananDarah('sistolik', e.target.value)}
-                                    className="h-9 pr-12 font-mono text-xs"
-                                />
-                                <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[10px] text-muted-foreground">
-                                    Sistolik
-                                </span>
+                    </div>
+                    <CardAction>
+                        <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
+                            Vital Sign
+                        </Badge>
+                    </CardAction>
+                </CardHeader>
+
+                <Separator />
+
+                <CardContent className="p-0">
+                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-4">
+                        <div className="flex flex-col gap-1">
+                            <Label htmlFor="vs-ku" className="text-xs font-medium">
+                                Keadaan Umum (KU)
+                            </Label>
+                            <Select defaultValue={state.keadaanUmum}>
+                                <SelectTrigger id="vs-ku" className="h-8 w-full text-xs">
+                                    <SelectValue placeholder="Pilih keadaan umum" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {KEADAAN_UMUM_OPTIONS.map((ku) => (
+                                        <SelectItem key={ku} value={ku} className="text-xs">
+                                            {ku}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+
+                        <div className="flex flex-col gap-1">
+                            <Label htmlFor="vs-kesadaran" className="text-xs font-medium">
+                                Kesadaran
+                            </Label>
+                            <Select defaultValue={state.kesadaran}>
+                                <SelectTrigger id="vs-kesadaran" className="h-8 w-full text-xs">
+                                    <SelectValue placeholder="Pilih kesadaran" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {KESADARAN_OPTIONS.map((item) => (
+                                        <SelectItem key={item.value} value={item.value} className="text-xs">
+                                            {item.label}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+
+                        <div className="flex flex-col gap-1 sm:col-span-2">
+                            <div className="flex items-center justify-between">
+                                <Label htmlFor="vs-sistolik" className="text-xs font-medium">
+                                    Tekanan Darah
+                                </Label>
+                                <span className="font-mono text-[11px] text-muted-foreground">mmHg</span>
                             </div>
-                            <span className="font-semibold text-muted-foreground">/</span>
-                            <div className="relative flex-1">
-                                <Input
-                                    aria-label="Diastolik"
-                                    inputMode="numeric"
-                                    placeholder="80"
-                                    value={diastolik}
-                                    onChange={(e) => handleUpdateTekananDarah('diastolik', e.target.value)}
-                                    className="h-9 pr-14 font-mono text-xs"
-                                />
-                                <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[10px] text-muted-foreground">
-                                    Diastolik
-                                </span>
+                            <div className="flex items-center gap-2">
+                                <div className="relative flex-1">
+                                    <Input
+                                        id="vs-sistolik"
+                                        aria-label="Sistolik"
+                                        inputMode="numeric"
+                                        placeholder="120"
+                                        defaultValue={sistolik}
+                                        className="h-8 pr-12 font-mono text-xs"
+                                    />
+                                    <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[10px] text-muted-foreground">
+                                        Sistolik
+                                    </span>
+                                </div>
+                                <span className="font-semibold text-muted-foreground">/</span>
+                                <div className="relative flex-1">
+                                    <Input
+                                        id="vs-diastolik"
+                                        aria-label="Diastolik"
+                                        inputMode="numeric"
+                                        placeholder="80"
+                                        defaultValue={diastolik}
+                                        className="h-8 pr-14 font-mono text-xs"
+                                    />
+                                    <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[10px] text-muted-foreground">
+                                        Diastolik
+                                    </span>
+                                </div>
                             </div>
                         </div>
-                    </div>
 
-                    <div className="flex flex-col justify-between space-y-1.5 rounded-lg border bg-card p-3 shadow-xs transition-colors focus-within:border-primary/50">
-                        <Label className="text-xs font-medium text-muted-foreground">Nadi</Label>
-                        <div className="relative">
-                            <Input
-                                inputMode="numeric"
-                                placeholder="80"
-                                value={state.nadi}
-                                onChange={(e) => onUpdate('nadi', e.target.value)}
-                                className="h-9 pr-12 font-mono text-xs"
-                            />
-                            <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[11px] text-muted-foreground">
-                                x/mnt
-                            </span>
+                        {vitalNumericFields.map(
+                            ({ id, label, defaultValue, placeholder, unit, inputMode, paddingRight }) => (
+                                <div key={id} className="flex flex-col gap-1">
+                                    <Label htmlFor={id} className="text-xs font-medium">
+                                        {label}
+                                    </Label>
+                                    <div className="relative">
+                                        <Input
+                                            id={id}
+                                            inputMode={inputMode}
+                                            placeholder={placeholder}
+                                            defaultValue={defaultValue}
+                                            className={`h-8 font-mono text-xs ${paddingRight}`}
+                                        />
+                                        <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[11px] text-muted-foreground">
+                                            {unit}
+                                        </span>
+                                    </div>
+                                </div>
+                            ),
+                        )}
+                    </div>
+                </CardContent>
+            </Card>
+
+            {/* CARD 2: ANTROPOMETRI & SKALA NYERI - 1 LAPISAN */}
+            <Card className="gap-3 bg-background p-3 shadow-none">
+                <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
+                    <div className="flex items-center gap-2">
+                        <Ruler className="size-4 shrink-0 text-emerald-700" />
+                        <div className="space-y-0.5">
+                            <CardTitle className="text-sm font-semibold">Antropometri &amp; Skala Nyeri</CardTitle>
+                            <CardDescription className="text-[11px]">
+                                Pengukuran fisik tubuh dan evaluasi intensitas nyeri pasien
+                            </CardDescription>
                         </div>
                     </div>
+                    <CardAction>
+                        <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
+                            Antropometri
+                        </Badge>
+                    </CardAction>
+                </CardHeader>
 
-                    <div className="flex flex-col justify-between space-y-1.5 rounded-lg border bg-card p-3 shadow-xs transition-colors focus-within:border-primary/50">
-                        <Label className="text-xs font-medium text-muted-foreground">Respirasi (RR)</Label>
-                        <div className="relative">
-                            <Input
-                                inputMode="numeric"
-                                placeholder="20"
-                                value={state.resp}
-                                onChange={(e) => onUpdate('resp', e.target.value)}
-                                className="h-9 pr-12 font-mono text-xs"
-                            />
-                            <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[11px] text-muted-foreground">
-                                x/mnt
-                            </span>
-                        </div>
-                    </div>
+                <Separator />
 
-                    <div className="flex flex-col justify-between space-y-1.5 rounded-lg border bg-card p-3 shadow-xs transition-colors focus-within:border-primary/50">
-                        <Label className="text-xs font-medium text-muted-foreground">Suhu Tubuh</Label>
-                        <div className="relative">
-                            <Input
-                                inputMode="decimal"
-                                placeholder="36.5"
-                                value={state.suhu}
-                                onChange={(e) => onUpdate('suhu', e.target.value)}
-                                className="h-9 pr-9 font-mono text-xs"
-                            />
-                            <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[11px] text-muted-foreground">
-                                °C
-                            </span>
-                        </div>
+                <CardContent className="p-0">
+                    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                        {antropometriFields.map(
+                            ({ id, label, defaultValue, placeholder, unit, inputMode, paddingRight }) => (
+                                <div key={id} className="flex flex-col gap-1">
+                                    <Label htmlFor={id} className="text-xs font-medium">
+                                        {label}
+                                    </Label>
+                                    <div className="relative">
+                                        <Input
+                                            id={id}
+                                            inputMode={inputMode}
+                                            placeholder={placeholder}
+                                            defaultValue={defaultValue}
+                                            className={`h-8 font-mono text-xs ${paddingRight}`}
+                                        />
+                                        <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[11px] text-muted-foreground">
+                                            {unit}
+                                        </span>
+                                    </div>
+                                </div>
+                            ),
+                        )}
                     </div>
-
-                    <div className="flex flex-col justify-between space-y-1.5 rounded-lg border bg-card p-3 shadow-xs transition-colors focus-within:border-primary/50">
-                        <Label className="text-xs font-medium text-muted-foreground">Saturasi (SpO2)</Label>
-                        <div className="relative">
-                            <Input
-                                inputMode="numeric"
-                                placeholder="98"
-                                value={state.spo2}
-                                onChange={(e) => onUpdate('spo2', e.target.value)}
-                                className="h-9 pr-8 font-mono text-xs"
-                            />
-                            <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[11px] text-muted-foreground">
-                                %
-                            </span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div className="space-y-2.5">
-                <h4 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                    Antropometri & Skala Nyeri
-                </h4>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    <div className="flex flex-col justify-between space-y-1.5 rounded-lg border bg-card p-3 shadow-xs transition-colors focus-within:border-primary/50">
-                        <Label className="text-xs font-medium text-muted-foreground">Skala Nyeri</Label>
-                        <div className="relative">
-                            <Input
-                                inputMode="numeric"
-                                placeholder="0"
-                                value={state.nyeri}
-                                onChange={(e) => onUpdate('nyeri', e.target.value)}
-                                className="h-9 pr-10 font-mono text-xs"
-                            />
-                            <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[11px] text-muted-foreground">
-                                / 10
-                            </span>
-                        </div>
-                    </div>
-
-                    <div className="flex flex-col justify-between space-y-1.5 rounded-lg border bg-card p-3 shadow-xs transition-colors focus-within:border-primary/50">
-                        <Label className="text-xs font-medium text-muted-foreground">Berat Badan</Label>
-                        <div className="relative">
-                            <Input
-                                inputMode="decimal"
-                                placeholder="60"
-                                value={state.bb}
-                                onChange={(e) => onUpdate('bb', e.target.value)}
-                                className="h-9 pr-9 font-mono text-xs"
-                            />
-                            <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[11px] text-muted-foreground">
-                                kg
-                            </span>
-                        </div>
-                    </div>
-
-                    <div className="flex flex-col justify-between space-y-1.5 rounded-lg border bg-card p-3 shadow-xs transition-colors focus-within:border-primary/50">
-                        <Label className="text-xs font-medium text-muted-foreground">Tinggi Badan</Label>
-                        <div className="relative">
-                            <Input
-                                inputMode="decimal"
-                                placeholder="165"
-                                value={state.tb}
-                                onChange={(e) => onUpdate('tb', e.target.value)}
-                                className="h-9 pr-9 font-mono text-xs"
-                            />
-                            <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[11px] text-muted-foreground">
-                                cm
-                            </span>
-                        </div>
-                    </div>
-
-                    <div className="flex flex-col justify-between space-y-1.5 rounded-lg border bg-card p-3 shadow-xs transition-colors focus-within:border-primary/50">
-                        <Label className="text-xs font-medium text-muted-foreground">Lingkar Kepala</Label>
-                        <div className="relative">
-                            <Input
-                                inputMode="decimal"
-                                placeholder="54"
-                                value={state.lk}
-                                onChange={(e) => onUpdate('lk', e.target.value)}
-                                className="h-9 pr-9 font-mono text-xs"
-                            />
-                            <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[11px] text-muted-foreground">
-                                cm
-                            </span>
-                        </div>
-                    </div>
-                </div>
-            </div>
+                </CardContent>
+            </Card>
         </div>
     )
 }

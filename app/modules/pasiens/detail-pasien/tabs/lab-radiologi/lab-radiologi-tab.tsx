@@ -1,6 +1,7 @@
 import { FlaskConical, Microscope, ScanLine } from 'lucide-react'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
 import { ScrollArea } from '~/components/ui/scroll-area'
 import { Separator } from '~/components/ui/separator'
 import { laboratoriumData, penunjangLainData, radiologiData } from './consts'
@@ -8,29 +9,30 @@ import { laboratoriumData, penunjangLainData, radiologiData } from './consts'
 export default function LabRadiologiTab() {
     return (
         <ScrollArea className="min-h-0 flex-1">
-            <div className="grid grid-cols-1 gap-3 text-xs lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 text-xs lg:grid-cols-3 p-px">
                 {/* KOLOM 1: LABORATORIUM */}
-                <div className="flex min-w-0 flex-col gap-3 rounded-xl border bg-muted/30 p-3">
-                    <div className="flex items-center justify-between gap-2 pb-1">
-                        <div className="flex items-center gap-2">
-                            <FlaskConical className="size-4 shrink-0 text-emerald-700" />
-                            <span className="text-sm font-semibold">Laboratorium</span>
+                <Card className="min-w-0 gap-3 p-3 shadow-none">
+                    <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0 pb-1">
+                        <CardTitle className="flex items-center gap-2 text-sm">
+                            <span>Laboratorium</span>
                             <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
                                 {laboratoriumData.length}
                             </Badge>
-                        </div>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="xs"
-                            onClick={() => window.print()}
-                            className="h-7 bg-background px-2.5 text-[11px] font-medium text-emerald-700"
-                        >
-                            Cetak Hasil Lab
-                        </Button>
-                    </div>
+                        </CardTitle>
+                        <CardAction>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="xs"
+                                onClick={() => window.print()}
+                                className="h-7 bg-background px-2.5 text-[11px] font-medium text-emerald-700"
+                            >
+                                Cetak Hasil Lab
+                            </Button>
+                        </CardAction>
+                    </CardHeader>
 
-                    <div className="space-y-3 rounded-md border bg-background p-3 leading-relaxed">
+                    <CardContent className="space-y-3 rounded-md border bg-muted/50 p-3 leading-relaxed">
                         {laboratoriumData.map((item, index) => (
                             <div key={item.id} className="space-y-1.5">
                                 {index > 0 && <Separator className="my-2.5" />}
@@ -57,30 +59,31 @@ export default function LabRadiologiTab() {
                                 </div>
                             </div>
                         ))}
-                    </div>
-                </div>
+                    </CardContent>
+                </Card>
 
                 {/* KOLOM 2: RADIOLOGI */}
-                <div className="flex min-w-0 flex-col gap-3 rounded-xl border bg-muted/30 p-3">
-                    <div className="flex items-center justify-between gap-2 pb-1">
-                        <div className="flex items-center gap-2">
-                            <ScanLine className="size-4 shrink-0 text-emerald-700" />
-                            <span className="text-sm font-semibold">Radiologi</span>
+                <Card className="min-w-0 gap-3 p-3 shadow-none">
+                    <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0 pb-1">
+                        <CardTitle className="flex items-center gap-2 text-sm font-medium">
+                            <span>Radiologi</span>
                             <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
                                 {radiologiData.length}
                             </Badge>
-                        </div>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="xs"
-                            className="h-7 bg-background px-2.5 text-[11px] font-medium text-emerald-700"
-                        >
-                            Lihat PACS
-                        </Button>
-                    </div>
+                        </CardTitle>
+                        <CardAction>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="xs"
+                                className="h-7 bg-background px-2.5 text-[11px] font-medium text-emerald-700"
+                            >
+                                Lihat PACS
+                            </Button>
+                        </CardAction>
+                    </CardHeader>
 
-                    <div className="space-y-3 rounded-md border bg-background p-3 leading-relaxed">
+                    <CardContent className="space-y-3 rounded-md border bg-muted/50 p-3 leading-relaxed">
                         {radiologiData.map((item, index) => (
                             <div key={item.id} className="space-y-1.5">
                                 {index > 0 && <Separator className="my-2.5" />}
@@ -105,30 +108,31 @@ export default function LabRadiologiTab() {
                                 </div>
                             </div>
                         ))}
-                    </div>
-                </div>
+                    </CardContent>
+                </Card>
 
                 {/* KOLOM 3: PENUNJANG LAIN */}
-                <div className="flex min-w-0 flex-col gap-3 rounded-xl border bg-muted/30 p-3">
-                    <div className="flex items-center justify-between gap-2 pb-1">
-                        <div className="flex items-center gap-2">
-                            <Microscope className="size-4 shrink-0 text-emerald-700" />
-                            <span className="text-sm font-semibold">Penunjang Lain</span>
+                <Card className="min-w-0 gap-3 p-3 shadow-none">
+                    <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0 pb-1">
+                        <CardTitle className="flex items-center gap-2 text-sm">
+                            <span>Penunjang Lain</span>
                             <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
                                 {penunjangLainData.length}
                             </Badge>
-                        </div>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="xs"
-                            className="h-7 bg-background px-2.5 text-[11px] font-medium text-foreground"
-                        >
-                            Riwayat Penunjang
-                        </Button>
-                    </div>
+                        </CardTitle>
+                        <CardAction>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="xs"
+                                className="h-7 bg-background px-2.5 text-[11px] font-medium text-foreground"
+                            >
+                                Riwayat Penunjang
+                            </Button>
+                        </CardAction>
+                    </CardHeader>
 
-                    <div className="space-y-3 rounded-md border bg-background p-3 leading-relaxed">
+                    <CardContent className="space-y-3 rounded-md border bg-muted/50 p-3 leading-relaxed">
                         {penunjangLainData.map((item, index) => (
                             <div key={item.id} className="space-y-1.5">
                                 {index > 0 && <Separator className="my-2.5" />}
@@ -154,8 +158,8 @@ export default function LabRadiologiTab() {
                                 </div>
                             </div>
                         ))}
-                    </div>
-                </div>
+                    </CardContent>
+                </Card>
             </div>
         </ScrollArea>
     )

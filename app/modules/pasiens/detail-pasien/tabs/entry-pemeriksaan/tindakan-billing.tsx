@@ -1,150 +1,170 @@
-import { Plus, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { Plus, Receipt, Trash2 } from 'lucide-react'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '~/components/ui/select'
+import { Separator } from '~/components/ui/separator'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~/components/ui/table'
 import { HARDCODED_PEMERIKSAAN_STATE } from './mock-data'
-import type { PemeriksaanUIState } from './types'
+
+const MODE_TINDAKAN_OPTIONS = [
+    { value: 'Reguler', label: 'Reguler' },
+    { value: 'Cito', label: 'Cito / Khusus' },
+] as const
 
 export default function TindakanBillingTab() {
-    const [state, setState] = useState<PemeriksaanUIState>(HARDCODED_PEMERIKSAAN_STATE)
-    const [inputKodeTindakan, setInputKodeTindakan] = useState('')
-    const [inputNamaTindakan, setInputNamaTindakan] = useState('')
-    const [inputModeTindakan, setInputModeTindakan] = useState<'Reguler' | 'Cito'>('Reguler')
-    const [inputNoteTindakan, setInputNoteTindakan] = useState('')
-
-    const onUpdate = <K extends keyof PemeriksaanUIState>(key: K, value: PemeriksaanUIState[K]) => {
-        setState((prev) => ({ ...prev, [key]: value }))
-    }
-
-    const handleTambahTindakan = () => {
-        if (!inputNamaTindakan.trim()) return
-        onUpdate('tindakanList', [
-            ...state.tindakanList,
-            {
-                id: crypto.randomUUID(),
-                kodeTindakan: inputKodeTindakan.trim() || 'TND001',
-                namaTindakan: inputNamaTindakan.trim(),
-                mode: inputModeTindakan,
-                keterangan: inputNoteTindakan.trim(),
-            },
-        ])
-        setInputKodeTindakan('')
-        setInputNamaTindakan('')
-        setInputNoteTindakan('')
-    }
+    const state = HARDCODED_PEMERIKSAAN_STATE
 
     return (
-        <div className="space-y-4">
-            <div className="grid grid-cols-1 gap-2 rounded-lg border bg-muted/20 p-3 md:grid-cols-12">
-                <div className="space-y-1 md:col-span-2">
-                    <Label className="text-xs">Kode</Label>
-                    <Input
-                        placeholder="B10001"
-                        value={inputKodeTindakan}
-                        onChange={(e) => setInputKodeTindakan(e.target.value)}
-                        className="h-8 bg-background font-mono text-xs"
-                    />
-                </div>
-                <div className="space-y-1 md:col-span-4">
-                    <Label className="text-xs">Nama Tindakan Poliklinik</Label>
-                    <Input
-                        placeholder="Cari tindakan (misal: Konsultasi Dokter, Nebulizer)..."
-                        value={inputNamaTindakan}
-                        onChange={(e) => setInputNamaTindakan(e.target.value)}
-                        className="h-8 bg-background text-xs"
-                    />
-                </div>
-                <div className="space-y-1 md:col-span-2">
-                    <Label className="text-xs">Mode</Label>
-                    <Select
-                        value={inputModeTindakan}
-                        onValueChange={(v) => setInputModeTindakan(v as 'Reguler' | 'Cito')}
-                    >
-                        <SelectTrigger className="h-8 bg-background text-xs">
-                            <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="Reguler">Reguler</SelectItem>
-                            <SelectItem value="Cito">Cito / Khusus</SelectItem>
-                        </SelectContent>
-                    </Select>
-                </div>
-                <div className="space-y-1 md:col-span-2">
-                    <Label className="text-xs">Catatan / Note</Label>
-                    <Input
-                        placeholder="Opsional..."
-                        value={inputNoteTindakan}
-                        onChange={(e) => setInputNoteTindakan(e.target.value)}
-                        className="h-8 bg-background text-xs"
-                    />
-                </div>
-                <div className="flex items-end md:col-span-2">
-                    <Button
-                        type="button"
-                        size="sm"
-                        onClick={handleTambahTindakan}
-                        className="h-8 w-full gap-1 bg-teal-600 text-xs text-white hover:bg-teal-700"
-                    >
-                        <Plus className="size-3.5" />
-                        Tindakan
-                    </Button>
-                </div>
-            </div>
+        <div className="space-y-3 p-px text-xs">
+            {/* CARD 1: TINDAKAN POLIKLINIK & BILLING - 1 LAPISAN */}
+            <Card className="gap-3 bg-background p-3 shadow-none">
+                <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
+                    <div className="flex items-center gap-2">
+                        <Receipt className="size-4 shrink-0 text-emerald-700" />
+                        <div className="space-y-0.5">
+                            <CardTitle className="text-sm font-semibold">Tindakan Poliklinik &amp; Billing</CardTitle>
+                            <CardDescription className="text-[11px]">
+                                Pencatatan tindakan medis poliklinik, mode layanan, dan rincian tagihan pasien
+                            </CardDescription>
+                        </div>
+                    </div>
+                    <CardAction>
+                        <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
+                            {state.tindakanList.length} Tindakan
+                        </Badge>
+                    </CardAction>
+                </CardHeader>
 
-            <div className="overflow-hidden rounded-lg border">
-                <table className="w-full text-left text-xs">
-                    <thead className="border-b bg-muted/40 text-muted-foreground">
-                        <tr>
-                            <th className="w-24 px-3 py-2 font-medium">Kode</th>
-                            <th className="px-3 py-2 font-medium">Nama Tindakan</th>
-                            <th className="w-24 px-3 py-2 font-medium">Mode</th>
-                            <th className="px-3 py-2 font-medium">Keterangan</th>
-                            <th className="w-12 px-3 py-2 text-center font-medium">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y">
-                        {state.tindakanList.length === 0 ? (
-                            <tr>
-                                <td colSpan={5} className="px-3 py-6 text-center text-muted-foreground">
-                                    Belum ada tindakan medis yang dicatat.
-                                </td>
-                            </tr>
-                        ) : (
-                            state.tindakanList.map((tnd) => (
-                                <tr key={tnd.id} className="hover:bg-muted/20">
-                                    <td className="px-3 py-2 font-mono">{tnd.kodeTindakan}</td>
-                                    <td className="px-3 py-2 font-medium">{tnd.namaTindakan}</td>
-                                    <td className="px-3 py-2">
-                                        <Badge variant="outline" className="text-[10px]">
-                                            {tnd.mode}
-                                        </Badge>
-                                    </td>
-                                    <td className="px-3 py-2 text-muted-foreground">{tnd.keterangan || '-'}</td>
-                                    <td className="px-3 py-2 text-center">
-                                        <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="icon"
-                                            onClick={() =>
-                                                onUpdate(
-                                                    'tindakanList',
-                                                    state.tindakanList.filter((t) => t.id !== tnd.id),
-                                                )
-                                            }
-                                            className="h-6 w-6 text-destructive hover:bg-destructive/10"
+                <Separator />
+
+                <CardContent className="space-y-3 p-0">
+                    <div className="grid grid-cols-1 gap-2.5 md:grid-cols-12">
+                        <div className="flex flex-col gap-1 md:col-span-2">
+                            <Label htmlFor="tnd-kode" className="text-xs font-medium">
+                                Kode
+                            </Label>
+                            <Input id="tnd-kode" placeholder="B10001" className="h-8 font-mono text-xs" />
+                        </div>
+
+                        <div className="flex flex-col gap-1 md:col-span-4">
+                            <Label htmlFor="tnd-nama" className="text-xs font-medium">
+                                Nama Tindakan Poliklinik
+                            </Label>
+                            <Input
+                                id="tnd-nama"
+                                placeholder="Cari tindakan (misal: Konsultasi Dokter, Nebulizer)..."
+                                className="h-8 text-xs"
+                            />
+                        </div>
+
+                        <div className="flex flex-col gap-1 md:col-span-2">
+                            <Label htmlFor="tnd-mode" className="text-xs font-medium">
+                                Mode
+                            </Label>
+                            <Select defaultValue="Reguler">
+                                <SelectTrigger id="tnd-mode" className="h-8 w-full text-xs">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {MODE_TINDAKAN_OPTIONS.map((item) => (
+                                        <SelectItem key={item.value} value={item.value} className="text-xs">
+                                            {item.label}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+
+                        <div className="flex flex-col gap-1 md:col-span-2">
+                            <Label htmlFor="tnd-note" className="text-xs font-medium">
+                                Catatan / Note
+                            </Label>
+                            <Input id="tnd-note" placeholder="Opsional..." className="h-8 text-xs" />
+                        </div>
+
+                        <div className="flex items-end md:col-span-2">
+                            <Button
+                                type="button"
+                                size="xs"
+                                className="h-8 w-full gap-1 bg-emerald-700 text-xs font-medium text-white hover:bg-emerald-800"
+                            >
+                                <Plus className="size-3.5" />
+                                <span>Tindakan</span>
+                            </Button>
+                        </div>
+                    </div>
+
+                    <div className="overflow-hidden rounded-md border">
+                        <Table>
+                            <TableHeader className="bg-muted/40">
+                                <TableRow className="hover:bg-transparent">
+                                    <TableHead className="h-8 w-24 px-2.5 text-xs font-semibold">Kode</TableHead>
+                                    <TableHead className="h-8 px-2.5 text-xs font-semibold">Nama Tindakan</TableHead>
+                                    <TableHead className="h-8 w-24 px-2.5 text-xs font-semibold">Mode</TableHead>
+                                    <TableHead className="h-8 px-2.5 text-xs font-semibold">Keterangan</TableHead>
+                                    {state.tindakanList.length > 0 && (
+                                        <TableHead className="h-8 w-12 px-2 text-center text-xs font-semibold">
+                                            Aksi
+                                        </TableHead>
+                                    )}
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {state.tindakanList.length > 0 ? (
+                                    state.tindakanList.map((tnd) => (
+                                        <TableRow key={tnd.id}>
+                                            <TableCell className="px-2.5 py-1.5 font-mono text-xs">
+                                                {tnd.kodeTindakan}
+                                            </TableCell>
+                                            <TableCell className="px-2.5 py-1.5 text-xs font-medium">
+                                                {tnd.namaTindakan}
+                                            </TableCell>
+                                            <TableCell className="px-2.5 py-1.5">
+                                                <Badge
+                                                    variant="outline"
+                                                    className={
+                                                        tnd.mode === 'Cito'
+                                                            ? 'border-red-200 font-mono text-[10px] text-red-700'
+                                                            : 'font-mono text-[10px] text-emerald-700'
+                                                    }
+                                                >
+                                                    {tnd.mode}
+                                                </Badge>
+                                            </TableCell>
+                                            <TableCell className="px-2.5 py-1.5 text-xs text-muted-foreground">
+                                                {tnd.keterangan || '-'}
+                                            </TableCell>
+                                            <TableCell className="px-2 py-1.5 text-center">
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="icon-xs"
+                                                    aria-label={`Hapus tindakan ${tnd.namaTindakan}`}
+                                                    className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                                >
+                                                    <Trash2 className="size-3.5" />
+                                                </Button>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))
+                                ) : (
+                                    <TableRow className="hover:bg-transparent">
+                                        <TableCell
+                                            colSpan={4}
+                                            className="h-16 text-center text-xs text-muted-foreground"
                                         >
-                                            <Trash2 className="size-3.5" />
-                                        </Button>
-                                    </td>
-                                </tr>
-                            ))
-                        )}
-                    </tbody>
-                </table>
-            </div>
+                                            Belum ada tindakan medis yang dicatat.
+                                        </TableCell>
+                                    </TableRow>
+                                )}
+                            </TableBody>
+                        </Table>
+                    </div>
+                </CardContent>
+            </Card>
         </div>
     )
 }

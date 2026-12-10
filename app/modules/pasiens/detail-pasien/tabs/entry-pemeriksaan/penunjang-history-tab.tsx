@@ -11,10 +11,63 @@ import {
     Send,
     Stethoscope,
 } from 'lucide-react'
+import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
-import { Card } from '~/components/ui/card'
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
 import { Separator } from '~/components/ui/separator'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~/components/ui/table'
 import { HARDCODED_PEMERIKSAAN_STATE } from './mock-data'
+
+const PENUNJANG_ORDERS = [
+    {
+        title: 'Order Laboratorium',
+        description: 'Patologi Klinik & PA',
+        icon: FlaskConical,
+    },
+    {
+        title: 'Order Radiologi',
+        description: 'Rontgen, USG & CT-Scan',
+        icon: Radiation,
+    },
+    {
+        title: 'Order & Bacaan EKG',
+        description: 'Elektrokardiografi',
+        icon: Activity,
+    },
+    {
+        title: 'Echocardiography',
+        description: 'Pemeriksaan Jantung',
+        icon: HeartPulse,
+    },
+] as const
+
+const KONSUL_SURAT_ACTIONS = [
+    {
+        label: 'Buat / Jawab Konsul Internal',
+        icon: Send,
+        iconClass: 'text-emerald-700',
+    },
+    {
+        label: 'Inden Jadwal Operasi (OK)',
+        icon: Calendar,
+        iconClass: 'text-emerald-700',
+    },
+    {
+        label: 'Cetak Surat Kontrol / SKDP',
+        icon: Printer,
+        iconClass: 'text-muted-foreground',
+    },
+    {
+        label: 'Surat Keterangan Sehat',
+        icon: CheckCircle2,
+        iconClass: 'text-muted-foreground',
+    },
+    {
+        label: 'Surat Keterangan Sakit',
+        icon: FileText,
+        iconClass: 'text-muted-foreground',
+    },
+] as const
 
 const HARDCODED_RIWAYAT_KUNJUNGAN = [
     {
@@ -35,147 +88,177 @@ export default function PenunjangHistoriTab() {
     const isPoliJiwa = HARDCODED_PEMERIKSAAN_STATE.poliId === 'PO21'
 
     return (
-        <div className="space-y-5">
-            <div className="space-y-2">
-                <h3 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                    Permintaan Pemeriksaan Penunjang
-                </h3>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                    <Button
-                        type="button"
-                        variant="outline"
-                        className="h-auto flex-col items-start gap-1.5 p-3 text-left"
-                    >
-                        <FlaskConical className="size-4 text-teal-600" />
-                        <div>
-                            <div className="text-xs font-semibold">Order Laboratorium</div>
-                            <div className="text-[11px] font-normal text-muted-foreground">Patologi Klinik & PA</div>
+        <div className="space-y-3 p-px text-xs">
+            {/* CARD 1: PERMINTAAN PEMERIKSAAN PENUNJANG - 1 LAPISAN */}
+            <Card className="gap-3 bg-background p-3 shadow-none">
+                <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
+                    <div className="flex items-center gap-2">
+                        <FlaskConical className="size-4 shrink-0 text-emerald-700" />
+                        <div className="space-y-0.5">
+                            <CardTitle className="text-sm font-semibold">Permintaan Pemeriksaan Penunjang</CardTitle>
+                            <CardDescription className="text-[11px]">
+                                Pengajuan order pemeriksaan laboratorium, radiologi, dan penunjang diagnostik
+                            </CardDescription>
                         </div>
-                    </Button>
+                    </div>
+                    <CardAction>
+                        <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
+                            Penunjang
+                        </Badge>
+                    </CardAction>
+                </CardHeader>
 
-                    <Button
-                        type="button"
-                        variant="outline"
-                        className="h-auto flex-col items-start gap-1.5 p-3 text-left"
-                    >
-                        <Radiation className="size-4 text-teal-600" />
-                        <div>
-                            <div className="text-xs font-semibold">Order Radiologi</div>
-                            <div className="text-[11px] font-normal text-muted-foreground">Rontgen, USG & CT-Scan</div>
+                <Separator />
+
+                <CardContent className="p-0">
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                        {PENUNJANG_ORDERS.map(({ title, description, icon: Icon }) => (
+                            <Button
+                                key={title}
+                                type="button"
+                                variant="outline"
+                                className="h-auto flex-col items-start gap-1.5 bg-background p-2.5 text-left"
+                            >
+                                <Icon className="size-4 text-emerald-700" />
+                                <div>
+                                    <div className="text-xs font-semibold text-foreground">{title}</div>
+                                    <div className="text-[11px] font-normal text-muted-foreground">{description}</div>
+                                </div>
+                            </Button>
+                        ))}
+                    </div>
+                </CardContent>
+            </Card>
+
+            {/* CARD 2: KONSULTASI INTERNAL, JADWAL & CETAK SURAT - 1 LAPISAN */}
+            <Card className="gap-3 bg-background p-3 shadow-none">
+                <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
+                    <div className="flex items-center gap-2">
+                        <Send className="size-4 shrink-0 text-emerald-700" />
+                        <div className="space-y-0.5">
+                            <CardTitle className="text-sm font-semibold">
+                                Konsultasi Internal, Jadwal &amp; Cetak Surat
+                            </CardTitle>
+                            <CardDescription className="text-[11px]">
+                                Rujukan antar poli, penjadwalan tindakan operasi, dan penerbitan surat keterangan medis
+                            </CardDescription>
                         </div>
-                    </Button>
+                    </div>
+                    <CardAction>
+                        <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
+                            Administrasi
+                        </Badge>
+                    </CardAction>
+                </CardHeader>
 
-                    <Button
-                        type="button"
-                        variant="outline"
-                        className="h-auto flex-col items-start gap-1.5 p-3 text-left"
-                    >
-                        <Activity className="size-4 text-teal-600" />
-                        <div>
-                            <div className="text-xs font-semibold">Order & Bacaan EKG</div>
-                            <div className="text-[11px] font-normal text-muted-foreground">Elektrokardiografi</div>
+                <Separator />
+
+                <CardContent className="p-0">
+                    <div className="flex flex-wrap gap-2">
+                        {KONSUL_SURAT_ACTIONS.map(({ label, icon: Icon, iconClass }) => (
+                            <Button
+                                key={label}
+                                type="button"
+                                variant="outline"
+                                size="xs"
+                                className="h-8 gap-1.5 bg-background px-2.5 text-xs font-medium"
+                            >
+                                <Icon className={`size-3.5 ${iconClass}`} />
+                                <span>{label}</span>
+                            </Button>
+                        ))}
+
+                        {isPoliJiwa && (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="xs"
+                                className="h-8 gap-1.5 border-emerald-200 bg-emerald-50/60 px-2.5 text-xs font-medium text-emerald-800 hover:bg-emerald-50"
+                            >
+                                <Stethoscope className="size-3.5 text-emerald-700" />
+                                <span>Form Psikoterapi Jiwa</span>
+                            </Button>
+                        )}
+                    </div>
+                </CardContent>
+            </Card>
+
+            {/* CARD 3: RIWAYAT KUNJUNGAN PASIEN - 1 LAPISAN */}
+            <Card className="gap-3 bg-background p-3 shadow-none">
+                <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
+                    <div className="flex items-center gap-2">
+                        <History className="size-4 shrink-0 text-emerald-700" />
+                        <div className="space-y-0.5">
+                            <CardTitle className="text-sm font-semibold">Riwayat Kunjungan Pasien</CardTitle>
+                            <CardDescription className="text-[11px]">
+                                Rekam kunjungan poliklinik sebelumnya beserta diagnosa dan riwayat resep
+                            </CardDescription>
                         </div>
-                    </Button>
-
-                    <Button
-                        type="button"
-                        variant="outline"
-                        className="h-auto flex-col items-start gap-1.5 p-3 text-left"
-                    >
-                        <HeartPulse className="size-4 text-teal-600" />
-                        <div>
-                            <div className="text-xs font-semibold">Echocardiography</div>
-                            <div className="text-[11px] font-normal text-muted-foreground">Pemeriksaan Jantung</div>
-                        </div>
-                    </Button>
-                </div>
-            </div>
-
-            <Separator />
-
-            <div className="space-y-2">
-                <h3 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                    Konsultasi Internal, Jadwal & Cetak Surat
-                </h3>
-                <div className="flex flex-wrap gap-2">
-                    <Button type="button" variant="outline" size="sm" className="h-8 gap-1.5 text-xs">
-                        <Send className="size-3.5 text-teal-600" />
-                        Buat / Jawab Konsul Internal
-                    </Button>
-                    <Button type="button" variant="outline" size="sm" className="h-8 gap-1.5 text-xs">
-                        <Calendar className="size-3.5 text-teal-600" />
-                        Inden Jadwal Operasi (OK)
-                    </Button>
-                    <Button type="button" variant="outline" size="sm" className="h-8 gap-1.5 text-xs">
-                        <Printer className="size-3.5" />
-                        Cetak Surat Kontrol / SKDP
-                    </Button>
-                    <Button type="button" variant="outline" size="sm" className="h-8 gap-1.5 text-xs">
-                        <CheckCircle2 className="size-3.5" />
-                        Surat Keterangan Sehat
-                    </Button>
-                    <Button type="button" variant="outline" size="sm" className="h-8 gap-1.5 text-xs">
-                        <FileText className="size-3.5" />
-                        Surat Keterangan Sakit
-                    </Button>
-                    {isPoliJiwa && (
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            className="h-8 gap-1.5 border-teal-200 bg-teal-50 text-xs text-teal-800"
-                        >
-                            <Stethoscope className="size-3.5" />
-                            Form Psikoterapi Jiwa
+                    </div>
+                    <CardAction>
+                        <Button type="button" variant="outline" size="xs" className="h-7 gap-1 px-2.5 text-xs">
+                            <History className="size-3.5 text-emerald-700" />
+                            <span>Lihat Semua Hasil Penunjang</span>
                         </Button>
-                    )}
-                </div>
-            </div>
+                    </CardAction>
+                </CardHeader>
 
-            <Separator />
+                <Separator />
 
-            <Card className="overflow-hidden py-0">
-                <div className="flex items-center justify-between border-b bg-muted/20 px-3 py-2.5">
-                    <h3 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                        Riwayat Kunjungan Pasien
-                    </h3>
-                    <Button type="button" variant="ghost" size="sm" className="h-7 gap-1 text-xs">
-                        <History className="size-3.5" />
-                        Lihat Semua Hasil Penunjang
-                    </Button>
-                </div>
-
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs">
-                        <thead className="bg-muted/40 text-muted-foreground">
-                            <tr>
-                                <th className="w-28 px-3 py-2 font-medium">Tanggal</th>
-                                <th className="px-3 py-2 font-medium">Poliklinik / Dokter</th>
-                                <th className="px-3 py-2 font-medium">Diagnosa Utama</th>
-                                <th className="w-24 px-3 py-2 text-right font-medium">Resep</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y">
-                            {HARDCODED_RIWAYAT_KUNJUNGAN.map((item) => (
-                                <tr key={item.id} className="hover:bg-muted/20">
-                                    <td className="px-3 py-2 font-mono">{item.tanggal}</td>
-                                    <td className="px-3 py-2">{item.poliDokter}</td>
-                                    <td className="px-3 py-2">{item.diagnosaUtama}</td>
-                                    <td className="px-3 py-2 text-right">
-                                        <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="sm"
-                                            className="h-6 px-2 text-[11px] text-teal-700"
+                <CardContent className="p-0">
+                    <div className="overflow-hidden rounded-md border">
+                        <Table>
+                            <TableHeader className="bg-muted/40">
+                                <TableRow className="hover:bg-transparent">
+                                    <TableHead className="h-8 w-28 px-2.5 text-xs font-semibold">Tanggal</TableHead>
+                                    <TableHead className="h-8 px-2.5 text-xs font-semibold">
+                                        Poliklinik / Dokter
+                                    </TableHead>
+                                    <TableHead className="h-8 px-2.5 text-xs font-semibold">Diagnosa Utama</TableHead>
+                                    <TableHead className="h-8 w-24 px-2.5 text-right text-xs font-semibold">
+                                        Resep
+                                    </TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {HARDCODED_RIWAYAT_KUNJUNGAN.length > 0 ? (
+                                    HARDCODED_RIWAYAT_KUNJUNGAN.map((item) => (
+                                        <TableRow key={item.id}>
+                                            <TableCell className="px-2.5 py-1.5 font-mono text-xs">
+                                                {item.tanggal}
+                                            </TableCell>
+                                            <TableCell className="px-2.5 py-1.5 text-xs font-medium">
+                                                {item.poliDokter}
+                                            </TableCell>
+                                            <TableCell className="px-2.5 py-1.5 text-xs text-muted-foreground">
+                                                {item.diagnosaUtama}
+                                            </TableCell>
+                                            <TableCell className="px-2.5 py-1.5 text-right">
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="xs"
+                                                    className="h-6 px-2 text-[11px] font-medium text-emerald-700"
+                                                >
+                                                    Lihat Resep
+                                                </Button>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))
+                                ) : (
+                                    <TableRow className="hover:bg-transparent">
+                                        <TableCell
+                                            colSpan={4}
+                                            className="h-16 text-center text-xs text-muted-foreground"
                                         >
-                                            Lihat Resep
-                                        </Button>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
+                                            Belum ada riwayat kunjungan pasien.
+                                        </TableCell>
+                                    </TableRow>
+                                )}
+                            </TableBody>
+                        </Table>
+                    </div>
+                </CardContent>
             </Card>
         </div>
     )

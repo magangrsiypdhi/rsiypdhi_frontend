@@ -2,7 +2,7 @@ import type { FlaccScores, NipsScores } from './types'
 
 export const ASESMEN_AWAL_SECTION_IDS = [
     'pengkajian-keperawatan-riwayat-alergi',
-    'risiko-jatuh-dewasa',
+    'risiko-jatuh-nyeri-edukasi',
     'pengkajian-nyeri-kebutuhan-edukasi',
     'tindakan-diagnosa-keperawatan',
     'asesmen-psikologis-psikososial-ekonomi',

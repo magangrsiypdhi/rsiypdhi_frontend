@@ -20,18 +20,22 @@ function DetailPasienLayout() {
     const activeTab = pathname.split('/')[4] ?? 'rekam-medis'
 
     return (
-        <div className="flex min-h-0 flex-1 flex-col gap-y-3 overflow-hidden p-3">
+        <div className="flex min-h-0 flex-1 flex-col gap-y-2 overflow-hidden p-3">
             <div className="shrink-0">
                 <PatientBanner />
             </div>
 
-            <Tabs value={activeTab} onValueChange={(tab) => navigate(`/dashboard/pasien/${rmId}/${tab}`)} className="shrink-0">
-                <TabsList variant="line">
+            <Tabs
+                value={activeTab}
+                onValueChange={(tab) => navigate(`/dashboard/pasien/${rmId}/${tab}`)}
+                className="shrink-0"
+            >
+                <TabsList className="ring ring-black/10">
                     {pemeriksaanTabs.map(({ id, label, icon: Icon }) => (
                         <TabsTrigger key={id} value={id}>
                             <div className="flex items-center gap-x-1">
                                 <Icon className="size-3.5" />
-                                <span className="text-sm tracking-tight">{label}</span>
+                                <span className="text-xs tracking-tight">{label}</span>
                             </div>
                         </TabsTrigger>
                     ))}

@@ -49,7 +49,7 @@ function SuratLayout() {
     const ActiveTab = tabComponents[activeTab] ?? NotFoundTab
 
     return (
-        <div className="grid min-h-0 flex-1 grid-cols-[250px_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] gap-x-3">
+        <div className="grid min-h-0 flex-1 grid-cols-[250px_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] gap-x-2">
             {/* Sidebar */}
             <SuratLeftSide searchParams={searchParams} setSearchParams={setSearchParams} />
 

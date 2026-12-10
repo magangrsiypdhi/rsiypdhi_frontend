@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useState } from 'react'
-import { Card } from '~/components/ui/card'
+import { useEffect } from 'react'
 import { ScrollArea } from '~/components/ui/scroll-area'
 import { useReduceQueryParams } from '~/lib/use-reduce-query-params'
-import EntryPemeriksaanLeftside, { initialPemeriksaanState, type BagianPengisianId, type PemeriksaanUIState } from '../components/entry-pemeriksaan-leftside'
+import EntryPemeriksaanLeftside, {
+    initialPemeriksaanState,
+    type BagianPengisianId,
+} from '../components/entry-pemeriksaan-leftside'
 import AnamnesaTab from '../tabs/entry-pemeriksaan/anamnesa-tab'
 import CatatanPentingStatusTab from '../tabs/entry-pemeriksaan/catatan-penting-status-tab'
 import DiagnosaProsedurTab from '../tabs/entry-pemeriksaan/diagnosa-procedure-tab'
@@ -60,8 +62,6 @@ function RenderContentFromTab({ tab }: { tab: BagianPengisianId }) {
 
 function RekamMedisLayout() {
     const { searchParams, setSearchParams } = useReduceQueryParams()
-    const [pemeriksaanState, setPemeriksaanState] = useState<PemeriksaanUIState>(initialPemeriksaanState)
-
     const activeTab = resolveTab(searchParams.get('tab'))
 
     useEffect(() => {
@@ -74,41 +74,22 @@ function RekamMedisLayout() {
         }
     }, [searchParams, setSearchParams])
 
-    const handleUpdate = useCallback(<K extends keyof PemeriksaanUIState>(key: K, value: PemeriksaanUIState[K]) => {
-        setPemeriksaanState((prev) => ({
-            ...prev,
-            [key]: value,
-        }))
-    }, [])
-
-    const handleSimpan = useCallback(() => {
-        console.log('Simpan pemeriksaan:', pemeriksaanState)
-    }, [pemeriksaanState])
-
-    const handleCetakResume = useCallback(() => {
-        console.log('Cetak resume:', pemeriksaanState)
-    }, [pemeriksaanState])
-
     return (
-        <div className="grid h-full min-h-0 grid-cols-[260px_minmax(0,1fr)] gap-x-3">
+        <div className="grid h-full min-h-0 grid-cols-[260px_minmax(0,1fr)] gap-x-2">
             {/* Sidebar */}
             <EntryPemeriksaanLeftside
                 searchParams={searchParams}
                 setSearchParams={setSearchParams}
-                state={pemeriksaanState}
-                onUpdate={handleUpdate}
-                onSimpan={handleSimpan}
-                onCetakResume={handleCetakResume}
+                state={initialPemeriksaanState}
+                onUpdate={() => {}}
+                onSimpan={() => {}}
+                onCetakResume={() => {}}
             />
 
-            {/* Main Content */}
-            <Card className="min-h-0 overflow-hidden py-0 shadow-none">
-                <ScrollArea className="h-full">
-                    <div className="p-3">
-                        <RenderContentFromTab tab={activeTab} />
-                    </div>
-                </ScrollArea>
-            </Card>
+            {/* Main Content (tanpa Card pembungkus agar Card di dalam tiap tab tidak menumpuk) */}
+            <ScrollArea className="h-full min-h-0">
+                <RenderContentFromTab tab={activeTab} />
+            </ScrollArea>
         </div>
     )
 }

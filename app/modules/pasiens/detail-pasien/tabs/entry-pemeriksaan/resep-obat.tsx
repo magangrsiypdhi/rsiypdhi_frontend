@@ -1,47 +1,22 @@
-import { Copy, FileSpreadsheet, Layers, Plus, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { Copy, FileSpreadsheet, FileText, Layers, Pill, Plus, Trash2 } from 'lucide-react'
+import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
 import { Checkbox } from '~/components/ui/checkbox'
+import DatePicker from '~/components/ui/date-picker'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
+import { Popover, PopoverContent, PopoverTrigger } from '~/components/ui/popover'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '~/components/ui/select'
+import { Separator } from '~/components/ui/separator'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~/components/ui/table'
 import { Textarea } from '~/components/ui/textarea'
 import { HARDCODED_PEMERIKSAAN_STATE } from './mock-data'
-import type { PemeriksaanUIState } from './types'
+
+const ATURAN_PAKAI_OPTIONS = ['1x1', '2x1', '3x1', '1x2', '2x2', '3x2'] as const
 
 export default function ResepObatTab() {
-    const [state, setState] = useState<PemeriksaanUIState>(HARDCODED_PEMERIKSAAN_STATE)
-    const [inputNamaObat, setInputNamaObat] = useState('')
-    const [inputJumlahObat, setInputJumlahObat] = useState('10')
-    const [inputAturanPakai, setInputAturanPakai] = useState('3x1')
-    const [inputCatatanObat, setInputCatatanObat] = useState('Sesudah makan')
-    const [modeRacikan, setModeRacikan] = useState(false)
-    const [inputDetailRacikan, setInputDetailRacikan] = useState('')
-
-    const onUpdate = <K extends keyof PemeriksaanUIState>(key: K, value: PemeriksaanUIState[K]) => {
-        setState((prev) => ({ ...prev, [key]: value }))
-    }
-
-    const handleTambahResep = () => {
-        if (!inputNamaObat.trim()) return
-        onUpdate('resepList', [
-            ...state.resepList,
-            {
-                id: crypto.randomUUID(),
-                kodeObat: modeRacikan ? `RCK-${state.resepList.length + 1}` : `OBT-${state.resepList.length + 1}`,
-                namaObat: inputNamaObat.trim(),
-                jumlah: inputJumlahObat.trim() || '1',
-                aturanPakai: inputAturanPakai.trim() || '3x1',
-                catatan: inputCatatanObat.trim(),
-                isRacikan: modeRacikan,
-                detailRacikan: modeRacikan ? inputDetailRacikan.trim() : undefined,
-            },
-        ])
-        setInputNamaObat('')
-        setInputCatatanObat('Sesudah makan')
-        setInputDetailRacikan('')
-        setModeRacikan(false)
-    }
+    const state = HARDCODED_PEMERIKSAAN_STATE
 
     const previewResepText = state.resepList
         .map((item) =>
@@ -52,193 +27,285 @@ export default function ResepObatTab() {
         .join('\n-----------------------------------\n')
 
     return (
-        <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5">
-                    <Button
-                        type="button"
-                        variant={modeRacikan ? 'default' : 'outline'}
-                        size="sm"
-                        onClick={() => setModeRacikan((prev) => !prev)}
-                        className="h-7 gap-1.5 text-xs"
-                    >
-                        <Layers className="size-3.5" />
-                        {modeRacikan ? 'Mode: Obat Racikan' : '+ Obat Racikan'}
-                    </Button>
-                    <Button type="button" variant="outline" size="sm" className="h-7 gap-1.5 text-xs">
-                        <Copy className="size-3.5" />
-                        Copy Resep Riwayat
-                    </Button>
-                    <Button type="button" variant="outline" size="sm" className="h-7 gap-1.5 text-xs">
-                        <FileSpreadsheet className="size-3.5" />
-                        Template Resep
-                    </Button>
-                </div>
-
-                <div className="flex items-center gap-2">
-                    <Checkbox
-                        id="resep-iter"
-                        checked={state.isIter}
-                        onCheckedChange={(v) => onUpdate('isIter', Boolean(v))}
-                    />
-                    <Label htmlFor="resep-iter" className="text-xs">
-                        Resep Iter
-                    </Label>
-                    {state.isIter && (
-                        <Input
-                            type="date"
-                            value={state.tglIter}
-                            onChange={(e) => onUpdate('tglIter', e.target.value)}
-                            className="h-7 w-36 text-xs"
-                        />
-                    )}
-                </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-2 rounded-lg border bg-muted/20 p-3 md:grid-cols-12">
-                <div className="space-y-1 md:col-span-4">
-                    <Label className="text-xs">{modeRacikan ? 'Nama Racikan / Pulveres' : 'Nama Obat'}</Label>
-                    <Input
-                        placeholder={modeRacikan ? 'Contoh: Racikan Batuk Pilek' : 'Ketik nama obat...'}
-                        value={inputNamaObat}
-                        onChange={(e) => setInputNamaObat(e.target.value)}
-                        className="h-8 bg-background text-xs"
-                    />
-                </div>
-                <div className="space-y-1 md:col-span-2">
-                    <Label className="text-xs">Jumlah</Label>
-                    <Input
-                        placeholder="10"
-                        value={inputJumlahObat}
-                        onChange={(e) => setInputJumlahObat(e.target.value)}
-                        className="h-8 bg-background font-mono text-xs"
-                    />
-                </div>
-                <div className="space-y-1 md:col-span-2">
-                    <Label className="text-xs">Aturan Pakai</Label>
-                    <Select value={inputAturanPakai} onValueChange={(value) => setInputAturanPakai(value ?? '')}>
-                        <SelectTrigger className="h-8 bg-background text-xs">
-                            <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="1x1">1x1</SelectItem>
-                            <SelectItem value="2x1">2x1</SelectItem>
-                            <SelectItem value="3x1">3x1</SelectItem>
-                            <SelectItem value="1x2">1x2</SelectItem>
-                            <SelectItem value="2x2">2x2</SelectItem>
-                            <SelectItem value="3x2">3x2</SelectItem>
-                        </SelectContent>
-                    </Select>
-                </div>
-                <div className="space-y-1 md:col-span-2">
-                    <Label className="text-xs">Catatan / Signa</Label>
-                    <Input
-                        placeholder="Sesudah makan"
-                        value={inputCatatanObat}
-                        onChange={(e) => setInputCatatanObat(e.target.value)}
-                        className="h-8 bg-background text-xs"
-                    />
-                </div>
-                <div className="flex items-end md:col-span-2">
-                    <Button
-                        type="button"
-                        size="sm"
-                        onClick={handleTambahResep}
-                        className="h-8 w-full gap-1 bg-teal-600 text-xs text-white hover:bg-teal-700"
-                    >
-                        <Plus className="size-3.5" />
-                        Obat
-                    </Button>
-                </div>
-
-                {modeRacikan && (
-                    <div className="space-y-1 md:col-span-12">
-                        <Label className="text-xs">Komposisi Obat Racikan & Dosis</Label>
-                        <Input
-                            placeholder="Contoh: Paracetamol 250mg, CTM 2mg, Ambroxol 15mg mf pulv dtd No. X"
-                            value={inputDetailRacikan}
-                            onChange={(e) => setInputDetailRacikan(e.target.value)}
-                            className="h-8 bg-background text-xs"
-                        />
+        <div className="space-y-3 p-px text-xs">
+            {/* CARD 1: INPUT & DAFTAR RESEP OBAT - 1 LAPISAN */}
+            <Card className="gap-3 bg-background p-3 shadow-none">
+                <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0 p-0">
+                    <div className="flex items-center gap-2">
+                        <Pill className="size-4 shrink-0 text-emerald-700" />
+                        <div className="space-y-0.5">
+                            <CardTitle className="text-sm font-semibold">E-Resep &amp; Terapi Obat</CardTitle>
+                            <CardDescription className="text-[11px]">
+                                Peresepan obat non-racikan, obat racikan, aturan pakai, serta pengaturan iter
+                            </CardDescription>
+                        </div>
                     </div>
-                )}
-            </div>
+                    <CardAction className="flex flex-wrap items-center gap-2">
+                        <div className="flex items-center gap-1.5">
+                            <Checkbox id="resep-iter" defaultChecked={state.isIter} className="size-3.5" />
+                            <Label htmlFor="resep-iter" className="cursor-pointer text-xs font-medium">
+                                Resep Iter
+                            </Label>
+                            <DatePicker id="resep-tgl-iter" value={state.tglIter || '2026-12-10'} className="w-32" />
+                        </div>
+                        <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
+                            {state.resepList.length} Item
+                        </Badge>
+                    </CardAction>
+                </CardHeader>
 
-            <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
-                <div className="overflow-hidden rounded-lg border lg:col-span-8">
-                    <table className="w-full text-left text-xs">
-                        <thead className="border-b bg-muted/40 text-muted-foreground">
-                            <tr>
-                                <th className="px-3 py-2 font-medium">Nama Item</th>
-                                <th className="w-16 px-3 py-2 font-medium">Jml</th>
-                                <th className="w-20 px-3 py-2 font-medium">Aturan</th>
-                                <th className="px-3 py-2 font-medium">Catatan</th>
-                                <th className="w-12 px-3 py-2 text-center font-medium">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y">
-                            {state.resepList.length === 0 ? (
-                                <tr>
-                                    <td colSpan={5} className="px-3 py-6 text-center text-muted-foreground">
-                                        Belum ada obat dalam antrian resep.
-                                    </td>
-                                </tr>
-                            ) : (
-                                state.resepList.map((item) => (
-                                    <tr
-                                        key={item.id}
-                                        className={
-                                            item.isRacikan
-                                                ? 'bg-emerald-50/60 hover:bg-emerald-50'
-                                                : 'hover:bg-muted/20'
-                                        }
+                <Separator />
+
+                <CardContent className="space-y-3 p-0">
+                    {/* Toolbar Aksi Resep */}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                        <Popover>
+                            <PopoverTrigger
+                                render={
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="xs"
+                                        className="h-7 gap-1.5 px-2.5 text-xs font-medium text-emerald-700"
+                                    />
+                                }
+                            >
+                                <Layers className="size-3.5" />
+                                <span>+ Obat Racikan</span>
+                            </PopoverTrigger>
+                            <PopoverContent align="start" className="w-80 space-y-2.5 p-3">
+                                <p className="text-xs font-semibold text-foreground">Tambah Obat Racikan</p>
+                                <div className="flex flex-col gap-1">
+                                    <Label className="text-[11px] font-medium">Nama Racikan / Pulveres</Label>
+                                    <Input placeholder="Contoh: Racikan Batuk Pilek" className="h-8 text-xs" />
+                                </div>
+                                <div className="grid grid-cols-2 gap-2">
+                                    <div className="flex flex-col gap-1">
+                                        <Label className="text-[11px] font-medium">Jumlah</Label>
+                                        <Input defaultValue="10" className="h-8 font-mono text-xs" />
+                                    </div>
+                                    <div className="flex flex-col gap-1">
+                                        <Label className="text-[11px] font-medium">Aturan Pakai</Label>
+                                        <Select defaultValue="3x1">
+                                            <SelectTrigger className="h-8 w-full text-xs">
+                                                <SelectValue />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {ATURAN_PAKAI_OPTIONS.map((aturan) => (
+                                                    <SelectItem key={aturan} value={aturan} className="text-xs">
+                                                        {aturan}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                </div>
+                                <div className="flex flex-col gap-1">
+                                    <Label className="text-[11px] font-medium">
+                                        Komposisi Obat Racikan &amp; Dosis
+                                    </Label>
+                                    <Textarea
+                                        rows={2}
+                                        placeholder="Contoh: Paracetamol 250mg, CTM 2mg, Ambroxol 15mg mf pulv dtd No. X"
+                                        className="min-h-14 resize-y text-xs"
+                                    />
+                                </div>
+                                <div className="flex justify-end">
+                                    <Button
+                                        type="button"
+                                        size="xs"
+                                        className="h-7 bg-emerald-700 px-3 text-xs text-white hover:bg-emerald-800"
                                     >
-                                        <td className="px-3 py-2">
-                                            <div className="font-medium">{item.namaObat}</div>
-                                            {item.isRacikan && item.detailRacikan && (
-                                                <div className="text-[11px] text-emerald-700">{item.detailRacikan}</div>
-                                            )}
-                                        </td>
-                                        <td className="px-3 py-2 font-mono">{item.jumlah}</td>
-                                        <td className="px-3 py-2 font-mono">{item.aturanPakai}</td>
-                                        <td className="px-3 py-2 text-muted-foreground">{item.catatan}</td>
-                                        <td className="px-3 py-2 text-center">
-                                            <Button
-                                                type="button"
-                                                variant="ghost"
-                                                size="icon"
-                                                onClick={() =>
-                                                    onUpdate(
-                                                        'resepList',
-                                                        state.resepList.filter((r) => r.id !== item.id),
-                                                    )
-                                                }
-                                                className="h-6 w-6 text-destructive hover:bg-destructive/10"
-                                            >
-                                                <Trash2 className="size-3.5" />
-                                            </Button>
-                                        </td>
-                                    </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
-                </div>
+                                        Simpan Racikan
+                                    </Button>
+                                </div>
+                            </PopoverContent>
+                        </Popover>
 
-                <div className="space-y-1.5 lg:col-span-4">
-                    <div className="flex items-center justify-between">
-                        <Label className="text-xs font-medium">Preview Lembar Resep</Label>
-                        <Button type="button" variant="ghost" size="sm" className="h-6 px-2 text-[11px]">
-                            Simpan Template
+                        <Button type="button" variant="outline" size="xs" className="h-7 gap-1.5 px-2.5 text-xs">
+                            <Copy className="size-3.5 text-muted-foreground" />
+                            <span>Copy Resep Riwayat</span>
+                        </Button>
+                        <Button type="button" variant="outline" size="xs" className="h-7 gap-1.5 px-2.5 text-xs">
+                            <FileSpreadsheet className="size-3.5 text-muted-foreground" />
+                            <span>Template Resep</span>
                         </Button>
                     </div>
+
+                    {/* Form Input Obat Reguler */}
+                    <div className="grid grid-cols-1 gap-2.5 md:grid-cols-12">
+                        <div className="flex flex-col gap-1 md:col-span-4">
+                            <Label htmlFor="resep-nama-obat" className="text-xs font-medium">
+                                Nama Obat
+                            </Label>
+                            <Input id="resep-nama-obat" placeholder="Ketik nama obat..." className="h-8 text-xs" />
+                        </div>
+
+                        <div className="flex flex-col gap-1 md:col-span-2">
+                            <Label htmlFor="resep-jumlah" className="text-xs font-medium">
+                                Jumlah
+                            </Label>
+                            <Input
+                                id="resep-jumlah"
+                                placeholder="10"
+                                defaultValue="10"
+                                className="h-8 font-mono text-xs"
+                            />
+                        </div>
+
+                        <div className="flex flex-col gap-1 md:col-span-2">
+                            <Label htmlFor="resep-aturan" className="text-xs font-medium">
+                                Aturan Pakai
+                            </Label>
+                            <Select defaultValue="3x1">
+                                <SelectTrigger id="resep-aturan" className="h-8 w-full text-xs">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {ATURAN_PAKAI_OPTIONS.map((aturan) => (
+                                        <SelectItem key={aturan} value={aturan} className="text-xs">
+                                            {aturan}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+
+                        <div className="flex flex-col gap-1 md:col-span-2">
+                            <Label htmlFor="resep-catatan" className="text-xs font-medium">
+                                Catatan / Signa
+                            </Label>
+                            <Input
+                                id="resep-catatan"
+                                placeholder="Sesudah makan"
+                                defaultValue="Sesudah makan"
+                                className="h-8 text-xs"
+                            />
+                        </div>
+
+                        <div className="flex items-end md:col-span-2">
+                            <Button
+                                type="button"
+                                size="xs"
+                                className="h-8 w-full gap-1 bg-emerald-700 text-xs font-medium text-white hover:bg-emerald-800"
+                            >
+                                <Plus className="size-3.5" />
+                                <span>Obat</span>
+                            </Button>
+                        </div>
+                    </div>
+
+                    {/* Tabel Antrian Resep */}
+                    <div className="overflow-hidden rounded-md border">
+                        <Table>
+                            <TableHeader className="bg-muted/40">
+                                <TableRow className="hover:bg-transparent">
+                                    <TableHead className="h-8 px-2.5 text-xs font-semibold">Nama Item</TableHead>
+                                    <TableHead className="h-8 w-16 px-2.5 text-xs font-semibold">Jml</TableHead>
+                                    <TableHead className="h-8 w-20 px-2.5 text-xs font-semibold">Aturan</TableHead>
+                                    <TableHead className="h-8 px-2.5 text-xs font-semibold">Catatan</TableHead>
+                                    {state.resepList.length > 0 && (
+                                        <TableHead className="h-8 w-12 px-2 text-center text-xs font-semibold">
+                                            Aksi
+                                        </TableHead>
+                                    )}
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {state.resepList.length > 0 ? (
+                                    state.resepList.map((item) => (
+                                        <TableRow
+                                            key={item.id}
+                                            className={
+                                                item.isRacikan ? 'bg-emerald-50/50 hover:bg-emerald-50/80' : undefined
+                                            }
+                                        >
+                                            <TableCell className="px-2.5 py-1.5">
+                                                <div className="flex items-center gap-1.5 font-medium">
+                                                    <span>{item.namaObat}</span>
+                                                    {item.isRacikan && (
+                                                        <Badge
+                                                            variant="outline"
+                                                            className="font-mono text-[10px] text-emerald-700"
+                                                        >
+                                                            Racikan
+                                                        </Badge>
+                                                    )}
+                                                </div>
+                                                {item.isRacikan && item.detailRacikan && (
+                                                    <div className="mt-0.5 text-[11px] text-emerald-700">
+                                                        {item.detailRacikan}
+                                                    </div>
+                                                )}
+                                            </TableCell>
+                                            <TableCell className="px-2.5 py-1.5 font-mono text-xs">
+                                                {item.jumlah}
+                                            </TableCell>
+                                            <TableCell className="px-2.5 py-1.5 font-mono text-xs">
+                                                {item.aturanPakai}
+                                            </TableCell>
+                                            <TableCell className="px-2.5 py-1.5 text-xs text-muted-foreground">
+                                                {item.catatan || '-'}
+                                            </TableCell>
+                                            <TableCell className="px-2 py-1.5 text-center">
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="icon-xs"
+                                                    aria-label={`Hapus obat ${item.namaObat}`}
+                                                    className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                                >
+                                                    <Trash2 className="size-3.5" />
+                                                </Button>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))
+                                ) : (
+                                    <TableRow className="hover:bg-transparent">
+                                        <TableCell
+                                            colSpan={4}
+                                            className="h-16 text-center text-xs text-muted-foreground"
+                                        >
+                                            Belum ada obat dalam antrian resep.
+                                        </TableCell>
+                                    </TableRow>
+                                )}
+                            </TableBody>
+                        </Table>
+                    </div>
+                </CardContent>
+            </Card>
+
+            {/* CARD 2: PREVIEW LEMBAR RESEP - 1 LAPISAN */}
+            <Card className="gap-3 bg-background p-3 shadow-none">
+                <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
+                    <div className="flex items-center gap-2">
+                        <FileText className="size-4 shrink-0 text-emerald-700" />
+                        <div className="space-y-0.5">
+                            <CardTitle className="text-sm font-semibold">Preview Lembar Resep</CardTitle>
+                            <CardDescription className="text-[11px]">
+                                Format cetak resep dokter berdasarkan daftar obat yang diinput
+                            </CardDescription>
+                        </div>
+                    </div>
+                    <CardAction>
+                        <Button type="button" variant="outline" size="xs" className="h-7 px-2.5 text-xs font-medium">
+                            Simpan Template
+                        </Button>
+                    </CardAction>
+                </CardHeader>
+
+                <Separator />
+
+                <CardContent className="p-0">
                     <Textarea
                         readOnly
-                        value={previewResepText || 'R/ ...'}
-                        className="h-44 resize-none bg-muted/20 font-mono text-[11px]"
+                        defaultValue={previewResepText || 'R/ ...'}
+                        rows={5}
+                        className="min-h-32 resize-y font-mono text-[11px] leading-relaxed"
                     />
-                </div>
-            </div>
+                </CardContent>
+            </Card>
         </div>
     )
 }

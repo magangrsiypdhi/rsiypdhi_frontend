@@ -1,6 +1,16 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTable } from '@tanstack/react-table'
-import { ArrowRightLeft, CheckCircle2, ChevronLeft, ChevronRight, Clock, Search, Users, X, type LucideIcon } from 'lucide-react'
+import {
+    ArrowRightLeft,
+    CheckCircle2,
+    ChevronLeft,
+    ChevronRight,
+    Clock,
+    Search,
+    Users,
+    X,
+    type LucideIcon,
+} from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Button } from '~/components/ui/button'
@@ -85,7 +95,7 @@ export function DataTable() {
         <div className="flex min-h-0 flex-1 flex-col gap-2.5">
             {/* filter bar */}
             <Tabs defaultValue="belum3" className="shrink-0">
-                <TabsList variant="line">
+                <TabsList>
                     {filterTabs.map((tab) => {
                         return (
                             <TabsTrigger
@@ -131,13 +141,21 @@ export function DataTable() {
 
                 <Tabs defaultValue="selanjutnya">
                     <TabsList className="select-none">
-                        <TabsTrigger disabled={!table.getCanPreviousPage()} onClick={() => table.previousPage()} value="sebelumnya">
+                        <TabsTrigger
+                            disabled={!table.getCanPreviousPage()}
+                            onClick={() => table.previousPage()}
+                            value="sebelumnya"
+                        >
                             <div className="flex items-center">
                                 <ChevronLeft className="size-4" />
                                 Sebelumnya
                             </div>
                         </TabsTrigger>
-                        <TabsTrigger disabled={!table.getCanNextPage()} onClick={() => table.nextPage()} value="selanjutnya">
+                        <TabsTrigger
+                            disabled={!table.getCanNextPage()}
+                            onClick={() => table.nextPage()}
+                            value="selanjutnya"
+                        >
                             <div className="flex items-center">
                                 Selanjutnya
                                 <ChevronRight className="size-4" />

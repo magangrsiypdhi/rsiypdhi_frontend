@@ -1,5 +1,15 @@
-import { Activity, Brain, ClipboardCheck, FileSpreadsheet, FileText, HeartHandshake, ShieldAlert, type LucideIcon } from 'lucide-react'
+import {
+    Brain,
+    ClipboardCheck,
+    FileSpreadsheet,
+    FileText,
+    HeartHandshake,
+    Save,
+    ShieldAlert,
+    type LucideIcon,
+} from 'lucide-react'
 import type { SetURLSearchParams } from 'react-router'
+import { Button } from '~/components/ui/button'
 import { Card } from '~/components/ui/card'
 import { Item, ItemContent, ItemMedia, ItemTitle } from '~/components/ui/item'
 import { ScrollArea } from '~/components/ui/scroll-area'
@@ -23,16 +33,10 @@ const asesmenAwalTabs: AsesmenAwalTabItem[] = [
         completed: true,
     },
     {
-        id: 'risiko-jatuh-dewasa',
-        label: 'Risiko Jatuh Dewasa',
+        id: 'risiko-jatuh-nyeri-edukasi',
+        label: 'Risiko Jatuh, Nyeri & Edukasi',
         icon: ShieldAlert,
         completed: true,
-    },
-    {
-        id: 'pengkajian-nyeri-kebutuhan-edukasi',
-        label: 'Pengkajian Nyeri',
-        icon: Activity,
-        completed: false,
     },
     {
         id: 'tindakan-diagnosa-keperawatan',
@@ -84,7 +88,7 @@ export default function AssesmentAwalLeftside({ searchParams, activeSection, onS
     }
 
     return (
-        <Card className="flex h-full flex-col gap-0 overflow-hidden py-0 shadow-none divide-y bg-muted/30">
+        <Card className="flex h-full flex-col gap-0 divide-y overflow-hidden py-0 shadow-none">
             <ScrollArea className="min-h-0 flex-1">
                 <div className="flex flex-col p-1.5">
                     {asesmenAwalTabs.map((tab) => {
@@ -99,20 +103,31 @@ export default function AssesmentAwalLeftside({ searchParams, activeSection, onS
                                 onClick={() => handleSelectSection(tab.id)}
                                 className={cn(
                                     'w-full cursor-pointer items-center gap-2 px-2.5 py-2 text-left transition-colors',
-                                    isActive ? 'bg-muted font-medium text-foreground' : 'hover:bg-muted/50',
+                                    isActive
+                                        ? 'bg-muted ring ring-black/15 font-medium text-foreground'
+                                        : 'hover:bg-muted/50',
                                 )}
                             >
                                 <ItemMedia variant="icon" className="shrink-0">
                                     <Icon className="size-3.5" />
                                 </ItemMedia>
                                 <ItemContent className="min-w-0">
-                                    <ItemTitle className="truncate text-sm tracking-tight leading-none font-normal">{tab.label}</ItemTitle>
+                                    <ItemTitle className="truncate text-sm leading-none font-normal tracking-tight">
+                                        {tab.label}
+                                    </ItemTitle>
                                 </ItemContent>
                             </Item>
                         )
                     })}
                 </div>
             </ScrollArea>
+
+            <div className="shrink-0 p-2">
+                <Button type="button" size="xs" className="h-8 w-full justify-center gap-1.5 px-3 text-xs font-medium">
+                    <Save className="size-3.5" />
+                    Simpan asesmen
+                </Button>
+            </div>
         </Card>
     )
 }

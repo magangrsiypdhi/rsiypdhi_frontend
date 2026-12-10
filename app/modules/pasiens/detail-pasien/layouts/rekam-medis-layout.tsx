@@ -1,6 +1,4 @@
 import { useEffect } from 'react'
-import { Card } from '~/components/ui/card'
-import { ScrollArea } from '~/components/ui/scroll-area'
 import { useReduceQueryParams } from '~/lib/use-reduce-query-params'
 import RekamMedisLeftside from '../components/rekam-medis-leftside'
 import CpptTab from '../tabs/cppt/cppt-tab'
@@ -38,22 +36,12 @@ function RekamMedisLayout() {
     }, [])
 
     return (
-        <div className="grid h-full min-h-0 grid-cols-[250px_minmax(0,1fr)] gap-x-3">
+        <div className="grid h-full min-h-0 grid-cols-[250px_minmax(0,1fr)] gap-x-2">
             {/* Sidebar */}
             <RekamMedisLeftside searchParams={searchParams} setSearchParams={setSearchParams} />
 
             {/* Main Content */}
-            <Card className="min-h-0 overflow-hidden py-0 shadow-none ring-0">
-                {activeTab === 'riwayat-kunjungan' ? (
-                    <RenderContentFromTab tab={activeTab} />
-                ) : (
-                    <ScrollArea className="h-full">
-                        <div className="p-px">
-                            <RenderContentFromTab tab={activeTab} />
-                        </div>
-                    </ScrollArea>
-                )}
-            </Card>
+            <RenderContentFromTab tab={activeTab} />
         </div>
     )
 }
