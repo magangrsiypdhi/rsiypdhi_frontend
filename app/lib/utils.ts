@@ -15,3 +15,7 @@ export function formatSegment(segment: string): string {
         .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
         .join(' ')
 }
+
+export function formatTanggal(iso: string) {
+    return iso.split('-').reverse().join('/') || '-'
+}

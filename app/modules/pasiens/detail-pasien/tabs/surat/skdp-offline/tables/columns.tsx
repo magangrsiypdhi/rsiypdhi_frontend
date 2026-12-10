@@ -1,5 +1,3 @@
-'use client'
-
 import { createColumnHelper } from '@tanstack/react-table'
 import { Printer, Trash2 } from 'lucide-react'
 import { Button } from '~/components/ui/button'
@@ -8,59 +6,47 @@ import { type DataTableFeatures } from './table-features'
 export type SkdpOfflineItem = {
     id: string
     tanggalKontrol: string
-    jamKontrol?: string
+    jamKontrol: string
     noSurat: string
-    kodeSurat?: string
+    kodeOff: string
     klinik: string
     dokter: string
     terapi: string
     anjuran: string
     diagnosa: string
-    statusLabel: string
-}
-
-export type SkdpOfflineColumnActions = {
-    onPrint?: (item: SkdpOfflineItem) => void
-    onDelete?: (item: SkdpOfflineItem) => void
+    status: 'Tercatat'
 }
 
 const columnHelper = createColumnHelper<DataTableFeatures, SkdpOfflineItem>()
 
-export function createColumns(actions?: SkdpOfflineColumnActions) {
+export function createSkdpOfflineColumns({
+    onCetak,
+    onHapus,
+}: {
+    onCetak?: (item: SkdpOfflineItem) => void
+    onHapus?: (item: SkdpOfflineItem) => void
+} = {}) {
     return columnHelper.columns([
         columnHelper.accessor('tanggalKontrol', {
             header: 'Tanggal Kontrol',
-            cell: (info) => {
-                const { jamKontrol } = info.row.original
-
-                return (
-                    <div className="flex w-28 flex-wrap gap-x-2 gap-y-0.5 leading-snug">
-                        <span className="font-mono text-[13px] tabular-nums text-neutral-800">
-                            {info.getValue() || '-'}
-                        </span>
-                        {jamKontrol && (
-                            <span className="font-mono text-[11px] tabular-nums text-neutral-500">{jamKontrol}</span>
-                        )}
-                    </div>
-                )
-            },
+            cell: (info) => (
+                <div className="flex flex-col gap-0.5 font-mono text-xs whitespace-nowrap">
+                    <span className="font-medium text-foreground">{info.getValue()}</span>
+                    <span className="text-[11px] text-muted-foreground">{info.row.original.jamKontrol}</span>
+                </div>
+            ),
         }),
 
         columnHelper.accessor('noSurat', {
             header: 'Surat',
             cell: (info) => {
-                const { kodeSurat } = info.row.original
-
+                const { kodeOff } = info.row.original
                 return (
-                    <div className="flex w-20 flex-wrap items-center gap-1.5 leading-none">
-                        <span className="font-mono text-[13px] font-semibold tabular-nums text-neutral-800">
-                            {info.getValue() || '-'}
+                    <div className="flex items-center gap-1.5 whitespace-nowrap">
+                        <span className="font-mono text-xs font-semibold text-foreground">{info.getValue()}</span>
+                        <span className="inline-flex items-center rounded border border-emerald-200/90 bg-emerald-50 px-1.5 py-0.5 text-[10px] leading-none font-semibold text-emerald-700">
+                            {kodeOff}
                         </span>
-                        {kodeSurat && (
-                            <span className="inline-flex items-center rounded border border-neutral-200 bg-neutral-100 px-1.5 py-0.5 text-[10px] font-semibold text-neutral-700">
-                                {kodeSurat}
-                            </span>
-                        )}
                     </div>
                 )
             },
@@ -68,34 +54,30 @@ export function createColumns(actions?: SkdpOfflineColumnActions) {
 
         columnHelper.accessor('klinik', {
             header: 'Klinik',
-            cell: (info) => {
-                const { dokter } = info.row.original
-
-                return (
-                    <div className="flex w-44 flex-wrap gap-x-1.5 gap-y-0.5 leading-snug">
-                        <span className="text-xs font-medium uppercase text-sky-700">{info.getValue() || '-'}</span>
-                        {dokter && <span className="text-xs font-medium text-neutral-800">{dokter}</span>}
-                    </div>
-                )
-            },
+            cell: (info) => (
+                <div className="flex w-48 max-w-48 min-w-0 flex-col gap-0.5 whitespace-normal break-words">
+                    <span className="text-xs font-semibold tracking-tight text-blue-700 uppercase">
+                        {info.getValue()}
+                    </span>
+                    <span className="text-xs text-muted-foreground">{info.row.original.dokter}</span>
+                </div>
+            ),
         }),
 
-        columnHelper.display({
-            id: 'terapiAnjuran',
+        columnHelper.accessor('terapi', {
             header: 'Terapi & Anjuran',
             cell: (info) => {
-                const { terapi, anjuran } = info.row.original
-
+                const { anjuran } = info.row.original
                 return (
-                    <div className="flex w-88 flex-wrap gap-y-2 leading-relaxed text-xs text-neutral-700">
-                        <div className="flex flex-wrap gap-x-1">
-                            <span className="font-semibold text-neutral-900">Terapi:</span>
-                            <span className="whitespace-pre-line">{terapi || '-'}</span>
+                    <div className="max-w-md min-w-0 space-y-1.5 text-xs leading-relaxed whitespace-normal break-words">
+                        <div>
+                            <p className="font-semibold text-foreground">Terapi:</p>
+                            <p className="whitespace-pre-line text-muted-foreground">{info.getValue() || '-'}</p>
                         </div>
                         {anjuran && (
-                            <div className="flex flex-wrap gap-x-1">
-                                <span className="font-semibold text-neutral-900">Anjuran:</span>
-                                <span className="whitespace-pre-line">{anjuran}</span>
+                            <div>
+                                <p className="font-semibold text-foreground">Anjuran:</p>
+                                <p className="whitespace-pre-line text-muted-foreground">{anjuran}</p>
                             </div>
                         )}
                     </div>
@@ -106,20 +88,18 @@ export function createColumns(actions?: SkdpOfflineColumnActions) {
         columnHelper.accessor('diagnosa', {
             header: 'DIAGNOSA',
             cell: (info) => (
-                <div className="flex w-56 flex-wrap leading-snug text-xs text-neutral-700">
-                    <span className="whitespace-pre-line">{info.getValue() || '-'}</span>
-                </div>
+                <p className="max-w-56 min-w-0 text-xs leading-relaxed whitespace-pre-line break-words text-foreground">
+                    {info.getValue()}
+                </p>
             ),
         }),
 
-        columnHelper.accessor('statusLabel', {
+        columnHelper.accessor('status', {
             header: 'Status',
             cell: (info) => (
-                <div className="flex w-28 flex-wrap items-center justify-center">
-                    <span className="inline-flex items-center rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 text-xs font-medium text-neutral-700">
-                        {info.getValue() || 'Tercatat'}
-                    </span>
-                </div>
+                <span className="inline-flex items-center rounded-md border border-border bg-background px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-foreground">
+                    {info.getValue()}
+                </span>
             ),
         }),
 
@@ -128,26 +108,25 @@ export function createColumns(actions?: SkdpOfflineColumnActions) {
             header: '',
             cell: (info) => {
                 const item = info.row.original
-
                 return (
-                    <div className="flex flex-wrap items-center gap-1.5" onDoubleClick={(e) => e.stopPropagation()}>
+                    <div className="flex flex-col gap-1 whitespace-nowrap">
                         <Button
                             type="button"
                             size="icon-xs"
-                            onClick={() => actions?.onPrint?.(item)}
-                            aria-label="Cetak surat SKDP offline"
-                            className="h-7 w-7 rounded bg-sky-500 text-white shadow-none hover:bg-sky-600"
+                            onClick={() => onCetak?.(item)}
+                            aria-label={`Cetak SKDP Offline ${item.noSurat}`}
+                            className="size-6 bg-sky-500 text-white hover:bg-sky-600"
                         >
-                            <Printer className="h-3.5 w-3.5" />
+                            <Printer className="size-3.5" />
                         </Button>
                         <Button
                             type="button"
                             size="icon-xs"
-                            onClick={() => actions?.onDelete?.(item)}
-                            aria-label="Hapus surat SKDP offline"
-                            className="h-7 w-7 rounded bg-rose-500 text-white shadow-none hover:bg-rose-600"
+                            onClick={() => onHapus?.(item)}
+                            aria-label={`Hapus SKDP Offline ${item.noSurat}`}
+                            className="size-6 bg-rose-500 text-white hover:bg-rose-600"
                         >
-                            <Trash2 className="h-3.5 w-3.5" />
+                            <Trash2 className="size-3.5" />
                         </Button>
                     </div>
                 )

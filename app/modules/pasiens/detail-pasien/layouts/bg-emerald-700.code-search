@@ -1,0 +1,52 @@
+# Query: bg-emerald-700
+# ContextLines: 1
+
+10 results - 8 files
+
+rsiypdhi_frontend/app/index.tsx:
+  33                  <div className="flex items-center gap-3">
+  34:                     <div className="flex size-10 items-center justify-center rounded-xl  text-white shadow-lg shadow-emerald-700/20">
+  35                          <HeartPulseIcon className="size-5" />
+
+  47                          size="sm"
+  48:                         className=" text-white hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+  49                          render={<Link to="/login" />}
+
+  78                          >
+  79:                             <div className="flex size-9 items-center justify-center rounded-lg /10 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-400">
+  80                                  <value.icon className="size-4.5" />
+
+rsiypdhi_frontend/app/components/debug/current-user-debug.tsx:
+  260                                  'flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium',
+  261:                                 section === id ? ' text-white' : 'text-muted-foreground hover:bg-muted',
+  262                              )}
+
+rsiypdhi_frontend/app/modules/pasiens/detail-pasien/tabs/surat/kematian/kematian.tsx:
+  330                                      onClick={handleSimpan}
+  331:                                     className="h-8 gap-1.5  px-4 text-xs font-medium text-white hover:bg-emerald-800"
+  332                                  >
+
+rsiypdhi_frontend/app/modules/pasiens/detail-pasien/tabs/surat/kematian/tables/table.tsx:
+  79                      onClick={handleBuatSuratKematian}
+  80:                     className="h-8 gap-1.5  px-3 text-xs font-medium text-white hover:bg-emerald-800"
+  81                  >
+
+rsiypdhi_frontend/app/modules/pasiens/detail-pasien/tabs/surat/perintah-mondok/perintah-mondok.tsx:
+  302                                      onClick={handleSimpan}
+  303:                                     className="h-8 gap-1.5  px-4 text-xs font-medium text-white hover:bg-emerald-800"
+  304                                  >
+
+rsiypdhi_frontend/app/modules/pasiens/detail-pasien/tabs/surat/perintah-mondok/tables/table.tsx:
+  70                      onClick={handleBuatSpm}
+  71:                     className="h-8 gap-1.5  px-3 text-xs font-medium text-white hover:bg-emerald-800"
+  72                  >
+
+rsiypdhi_frontend/app/modules/pasiens/detail-pasien/tabs/surat/skdp/tables/table.tsx:
+  65                      onClick={handleBuatSkdp}
+  66:                     className="h-8 gap-1.5  px-3 text-xs font-medium text-white hover:bg-emerald-800"
+  67                  >
+
+rsiypdhi_frontend/app/modules/pasiens/detail-pasien/tabs/surat/skdp-offline/tables/table.tsx:
+  70                      onClick={handleBuatSkdp}
+  71:                     className="h-8 gap-1.5  px-3 text-xs font-medium text-white hover:bg-emerald-800"
+  72                  >

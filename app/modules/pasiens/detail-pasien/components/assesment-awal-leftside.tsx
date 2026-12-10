@@ -1,13 +1,4 @@
-import {
-    Activity,
-    Brain,
-    ClipboardCheck,
-    FileSpreadsheet,
-    FileText,
-    HeartHandshake,
-    ShieldAlert,
-    type LucideIcon,
-} from 'lucide-react'
+import { Activity, Brain, ClipboardCheck, FileSpreadsheet, FileText, HeartHandshake, ShieldAlert, type LucideIcon } from 'lucide-react'
 import type { SetURLSearchParams } from 'react-router'
 import { Card } from '~/components/ui/card'
 import { Item, ItemContent, ItemMedia, ItemTitle } from '~/components/ui/item'
@@ -93,7 +84,7 @@ export default function AssesmentAwalLeftside({ searchParams, activeSection, onS
     }
 
     return (
-        <Card className="flex h-full flex-col gap-0 overflow-hidden py-0 shadow-none divide-y">
+        <Card className="flex h-full flex-col gap-0 overflow-hidden py-0 shadow-none divide-y bg-muted/30">
             <ScrollArea className="min-h-0 flex-1">
                 <div className="flex flex-col p-1.5">
                     {asesmenAwalTabs.map((tab) => {
@@ -115,9 +106,7 @@ export default function AssesmentAwalLeftside({ searchParams, activeSection, onS
                                     <Icon className="size-3.5" />
                                 </ItemMedia>
                                 <ItemContent className="min-w-0">
-                                    <ItemTitle className="truncate text-sm tracking-tight leading-none font-normal">
-                                        {tab.label}
-                                    </ItemTitle>
+                                    <ItemTitle className="truncate text-sm tracking-tight leading-none font-normal">{tab.label}</ItemTitle>
                                 </ItemContent>
                             </Item>
                         )

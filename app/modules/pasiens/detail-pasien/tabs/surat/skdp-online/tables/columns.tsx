@@ -1,14 +1,12 @@
-'use client'
-
 import { createColumnHelper } from '@tanstack/react-table'
-
+import { cn } from '~/lib/utils'
 import { type DataTableFeatures } from './table-features'
 
-export type SuratKontrol = {
+export type SkdpOnlineItem = {
     id: string
     noSurat: string
-    jenisPelayanan: 'Rawat Jalan' | 'Rawat Inap'
-    jenisKontrol: 'Kontrol' | 'Rujukan Internal'
+    jenisPelayanan: string
+    jenisKontrol: string
     tglRencanaKontrol: string
     tglTerbit: string
     sepAsal: string
@@ -17,55 +15,67 @@ export type SuratKontrol = {
     statusTerbit: 'Terbit' | 'Selesai'
 }
 
-const columnHelper = createColumnHelper<DataTableFeatures, SuratKontrol>()
+const columnHelper = createColumnHelper<DataTableFeatures, SkdpOnlineItem>()
 
 export const columns = columnHelper.columns([
     columnHelper.accessor('noSurat', {
         header: 'No Surat',
-        cell: (info) => <span className="font-mono text-[13px] tabular-nums text-neutral-800">{info.getValue()}</span>,
+        cell: (info) => <span className="font-mono text-xs whitespace-nowrap text-foreground">{info.getValue()}</span>,
     }),
 
     columnHelper.accessor('jenisPelayanan', {
         header: 'Jenis Pelayanan',
-        cell: (info) => <span className="text-[13px] text-neutral-800">{info.getValue()}</span>,
+        cell: (info) => <span className="text-xs whitespace-nowrap text-foreground">{info.getValue()}</span>,
     }),
 
     columnHelper.accessor('jenisKontrol', {
         header: 'Jenis Kontrol',
-        cell: (info) => <span className="text-[13px] text-neutral-800">{info.getValue()}</span>,
+        cell: (info) => <span className="text-xs whitespace-nowrap text-foreground">{info.getValue()}</span>,
     }),
 
     columnHelper.accessor('tglRencanaKontrol', {
         header: 'Tgl Rencana Kontrol',
-        cell: (info) => <span className="font-mono text-[13px] tabular-nums text-neutral-800">{info.getValue()}</span>,
+        cell: (info) => <span className="font-mono text-xs whitespace-nowrap text-foreground">{info.getValue()}</span>,
     }),
 
     columnHelper.accessor('tglTerbit', {
         header: 'Tgl Terbit',
-        cell: (info) => <span className="font-mono text-[13px] tabular-nums text-neutral-800">{info.getValue()}</span>,
+        cell: (info) => <span className="font-mono text-xs whitespace-nowrap text-foreground">{info.getValue()}</span>,
     }),
 
     columnHelper.accessor('sepAsal', {
         header: 'SEP Asal',
-        cell: (info) => <span className="font-mono text-[13px] tabular-nums text-neutral-800">{info.getValue()}</span>,
+        cell: (info) => <span className="font-mono text-xs whitespace-nowrap text-foreground">{info.getValue()}</span>,
     }),
 
     columnHelper.accessor('tglSep', {
         header: 'Tgl SEP',
-        cell: (info) => <span className="font-mono text-[13px] tabular-nums text-neutral-800">{info.getValue()}</span>,
+        cell: (info) => <span className="font-mono text-xs whitespace-nowrap text-foreground">{info.getValue()}</span>,
     }),
 
     columnHelper.accessor('dokter', {
         header: 'Dokter',
-        cell: (info) => <span className="text-[13px] font-medium text-neutral-800">{info.getValue()}</span>,
+        cell: (info) => <span className="text-xs whitespace-nowrap text-foreground">{info.getValue()}</span>,
     }),
 
     columnHelper.accessor('statusTerbit', {
         header: 'Status Terbit',
-        cell: (info) => (
-            <span className="inline-flex items-center px-3 py-0.5 rounded-full text-xs font-medium bg-white text-emerald-600 border border-neutral-200/90">
-                {info.getValue()}
-            </span>
-        ),
+        cell: (info) => {
+            const status = info.getValue()
+            const isTerbit = status === 'Terbit'
+
+            return (
+                <span
+                    className={cn(
+                        'inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap',
+                        isTerbit
+                            ? 'border-emerald-200 bg-emerald-50/70 text-emerald-700'
+                            : 'border-sky-200 bg-sky-50/70 text-sky-700',
+                    )}
+                >
+                    {status}
+                </span>
+            )
+        },
     }),
 ])

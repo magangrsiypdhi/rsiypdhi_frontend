@@ -1,74 +1,112 @@
-'use client'
-
-import { useTable, type ColumnDef, type Row, type RowData } from '@tanstack/react-table'
-import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react'
-import { type Dispatch } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { useTable } from '@tanstack/react-table'
+import { ArrowRightLeft, CheckCircle2, ChevronLeft, ChevronRight, Clock, Search, Users, X, type LucideIcon } from 'lucide-react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Button } from '~/components/ui/button'
 import { Input } from '~/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~/components/ui/table'
 import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs'
-import type { Pasien } from './columns'
-import { features, type DataTableFeatures } from './table-features'
+import { useReduceQueryParams } from '~/lib/use-reduce-query-params'
+import { columns, type Pasien } from './columns'
+import { fetchData } from './fetch-data'
+import { features } from './table-features'
 
-interface DataTableProps<TData extends RowData> {
-    columns: ColumnDef<DataTableFeatures, TData>[]
-    data: TData[]
-    globalFilter: string
-    setGlobalFilter: Dispatch<React.SetStateAction<string>>
+type FilterTabId = 'belum' | 'sudah' | 'mutasi' | 'semua'
+type FilterTabItem = {
+    id: FilterTabId
+    label: string
+    count: number
+    icon: LucideIcon
 }
 
-function pasienGlobalFilterFn<TData extends RowData>(
-    row: Row<DataTableFeatures, TData>,
-    _columnId: string,
-    filterValue: unknown,
-): boolean {
-    const query = String(filterValue ?? '')
-        .trim()
-        .toLowerCase()
-    if (!query) return true
-
-    const pasien = row.original as unknown as Pasien
-
-    const searchableParts = [
-        pasien.antri,
-        pasien.noRm,
-        pasien.nama,
-        pasien.umur,
-        pasien.alamat,
-        pasien.penjamin,
-        pasien.status,
-        pasien.catatanKlinis?.teks,
-        pasien.isPrioritas ? 'prioritas' : '',
-        pasien.belumTriase ? 'belum triase' : '',
-        pasien.catatanKlinis?.isAlergi ? 'alergi' : '',
-    ]
-
-    return searchableParts.some((part) => part?.toLowerCase().includes(query))
-}
-
-export function DataTable<TData extends RowData>({
-    columns,
-    data,
-    globalFilter,
-    setGlobalFilter,
-}: DataTableProps<TData>) {
+export function DataTable() {
+    // use state
     const navigate = useNavigate()
-    const table = useTable({
-        features,
-        data,
-        columns,
-        state: {
-            globalFilter,
+    const { searchParams, setSearchParams } = useReduceQueryParams()
+    const [globalFilter, setGlobalFilter] = useState('')
+    const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 })
+
+    // tanstack
+    const {
+        data: pasienData,
+        isLoading: isPasienDataLoading,
+        isError: isPasienDataError,
+    } = useQuery({
+        queryFn: async () => {
+            return fetchData()
         },
-        onGlobalFilterChange: setGlobalFilter,
-        globalFilterFn: pasienGlobalFilterFn,
+        queryKey: ['list-pasien', searchParams.get('periksa')],
     })
 
+    const table = useTable({
+        features,
+        data: pasienData ?? [],
+        columns: columns,
+        state: { pagination, globalFilter },
+
+        manualPagination: true,
+        onPaginationChange: setPagination,
+
+        onGlobalFilterChange: setGlobalFilter,
+        globalFilterFn: (row, _columnId, filterValue) => {
+            const query = String(filterValue ?? '')
+                .trim()
+                .toLowerCase()
+
+            if (!query) return true
+
+            const pasien = row.original as unknown as Pasien
+
+            return [
+                pasien.antri,
+                pasien.noRm,
+                pasien.nama,
+                pasien.umur,
+                pasien.alamat,
+                pasien.penjamin,
+                pasien.status,
+                pasien.catatanKlinis?.teks,
+                pasien.isPrioritas ? 'prioritas' : '',
+                pasien.belumTriase ? 'belum triase' : '',
+                pasien.catatanKlinis?.isAlergi ? 'alergi' : '',
+            ].some((part) => part?.toLowerCase().includes(query))
+        },
+    })
+
+    const filterTabs: FilterTabItem[] = [
+        { id: 'belum', label: 'Belum Diperiksa', count: 16, icon: Clock },
+        { id: 'sudah', label: 'Sudah Diperiksa', count: 4, icon: CheckCircle2 },
+        { id: 'mutasi', label: 'Pasien Mutasi Ranap', count: 0, icon: ArrowRightLeft },
+        { id: 'semua', label: 'Semua', count: 20, icon: Users },
+    ]
+
     return (
-        <div className="flex flex-col gap-y-2">
+        <div className="flex min-h-0 flex-1 flex-col gap-2.5">
             {/* filter bar */}
-            <div className="flex w-full flex-wrap items-center justify-between gap-2">
+            <Tabs defaultValue="belum3" className="shrink-0">
+                <TabsList variant="line">
+                    {filterTabs.map((tab) => {
+                        return (
+                            <TabsTrigger
+                                onClick={() => {
+                                    setSearchParams((old) => ({
+                                        ...Object.fromEntries(old),
+                                        periksa: tab.id,
+                                    }))
+                                }}
+                                key={tab.id}
+                                value={tab.id}
+                            >
+                                <tab.icon className="size-4" />
+                                {tab.label}
+                            </TabsTrigger>
+                        )
+                    })}
+                </TabsList>
+            </Tabs>
+
+            <div className="flex w-full shrink-0 flex-wrap items-center justify-between gap-2">
                 <div className="relative w-full max-w-sm">
                     <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
                     <Input
@@ -92,39 +130,33 @@ export function DataTable<TData extends RowData>({
                 </div>
 
                 <Tabs defaultValue="selanjutnya">
-                    <TabsList>
-                        <TabsTrigger
-                            disabled={!table.getCanPreviousPage()}
-                            onClick={() => table.previousPage()}
-                            value="sebelumnya"
-                        >
-                            <ChevronLeft className="h-4 w-4" />
-                            Sebelumnya
+                    <TabsList className="select-none">
+                        <TabsTrigger disabled={!table.getCanPreviousPage()} onClick={() => table.previousPage()} value="sebelumnya">
+                            <div className="flex items-center">
+                                <ChevronLeft className="size-4" />
+                                Sebelumnya
+                            </div>
                         </TabsTrigger>
-                        <TabsTrigger
-                            disabled={!table.getCanNextPage()}
-                            onClick={() => table.nextPage()}
-                            value="selanjutnya"
-                        >
-                            Selanjutnya
-                            <ChevronRight className="h-4 w-4" />
+                        <TabsTrigger disabled={!table.getCanNextPage()} onClick={() => table.nextPage()} value="selanjutnya">
+                            <div className="flex items-center">
+                                Selanjutnya
+                                <ChevronRight className="size-4" />
+                            </div>
                         </TabsTrigger>
                     </TabsList>
                 </Tabs>
             </div>
 
-            <div className="overflow-hidden rounded-b-md rounded-l-md border">
+            <div className="min-h-0 flex-1 overflow-auto rounded-lg border **:data-[slot=table-container]:overflow-visible">
                 <Table>
-                    <TableHeader className="bg-muted/50">
+                    <TableHeader className="sticky top-0 z-10 bg-muted">
                         {table.getHeaderGroups().map((headerGroup) => (
                             <TableRow key={headerGroup.id}>
-                                {headerGroup.headers.map((header) => {
-                                    return (
-                                        <TableHead className="px-4 text-sm tracking-tight" key={header.id}>
-                                            {header.isPlaceholder ? null : <table.FlexRender header={header} />}
-                                        </TableHead>
-                                    )
-                                })}
+                                {headerGroup.headers.map((header) => (
+                                    <TableHead className="px-4 text-sm tracking-tight" key={header.id}>
+                                        {header.isPlaceholder ? null : <table.FlexRender header={header} />}
+                                    </TableHead>
+                                ))}
                             </TableRow>
                         ))}
                     </TableHeader>
