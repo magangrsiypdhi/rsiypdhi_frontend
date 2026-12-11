@@ -1,6 +1,6 @@
 import { FileWarning, ShieldAlert } from 'lucide-react'
 import { Badge } from '~/components/ui/badge'
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
 import { Checkbox } from '~/components/ui/checkbox'
 import { Label } from '~/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '~/components/ui/select'
@@ -34,15 +34,10 @@ export default function CatatanPentingStatusTab() {
             {/* CARD 1: CATATAN PENTING PASIEN - 1 LAPISAN */}
             <Card className="gap-3 bg-background p-3 shadow-none">
                 <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
-                    <div className="flex items-center gap-2">
+                    <CardTitle className="flex items-center gap-2 text-sm font-medium">
                         <FileWarning className="size-4 shrink-0 text-emerald-700" />
-                        <div className="space-y-0.5">
-                            <CardTitle className="text-sm font-semibold">Catatan Penting Pasien</CardTitle>
-                            <CardDescription className="text-[11px]">
-                                Informasi peringatan klinis yang tersimpan dan tampil lintas kunjungan dokter
-                            </CardDescription>
-                        </div>
-                    </div>
+                        <span>Catatan Penting Pasien</span>
+                    </CardTitle>
                     <CardAction>
                         <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
                             Lintas Kunjungan
@@ -71,17 +66,10 @@ export default function CatatanPentingStatusTab() {
             {/* CARD 2: STATUS PENYAKIT & KEWASPADAAN TRANSMISI - 1 LAPISAN */}
             <Card className="gap-3 bg-background p-3 shadow-none">
                 <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
-                    <div className="flex items-center gap-2">
+                    <CardTitle className="flex items-center gap-2 text-sm font-medium">
                         <ShieldAlert className="size-4 shrink-0 text-emerald-700" />
-                        <div className="space-y-0.5">
-                            <CardTitle className="text-sm font-semibold">
-                                Status Penyakit &amp; Kewaspadaan Transmisi
-                            </CardTitle>
-                            <CardDescription className="text-[11px]">
-                                Klasifikasi sifat penyakit, risiko penularan, kebutuhan isolasi, dan penandaan PRMRJ
-                            </CardDescription>
-                        </div>
-                    </div>
+                        <span>Status Penyakit &amp; Kewaspadaan Transmisi</span>
+                    </CardTitle>
                     <CardAction>
                         <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
                             PPI &amp; PRMRJ

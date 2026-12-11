@@ -1,7 +1,7 @@
 import { Plus, Receipt, Trash2 } from 'lucide-react'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '~/components/ui/select'
@@ -22,15 +22,10 @@ export default function TindakanBillingTab() {
             {/* CARD 1: TINDAKAN POLIKLINIK & BILLING - 1 LAPISAN */}
             <Card className="gap-3 bg-background p-3 shadow-none">
                 <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
-                    <div className="flex items-center gap-2">
+                    <CardTitle className="flex items-center gap-2 text-sm font-medium">
                         <Receipt className="size-4 shrink-0 text-emerald-700" />
-                        <div className="space-y-0.5">
-                            <CardTitle className="text-sm font-semibold">Tindakan Poliklinik &amp; Billing</CardTitle>
-                            <CardDescription className="text-[11px]">
-                                Pencatatan tindakan medis poliklinik, mode layanan, dan rincian tagihan pasien
-                            </CardDescription>
-                        </div>
-                    </div>
+                        <span>Tindakan Poliklinik &amp; Billing</span>
+                    </CardTitle>
                     <CardAction>
                         <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
                             {state.tindakanList.length} Tindakan

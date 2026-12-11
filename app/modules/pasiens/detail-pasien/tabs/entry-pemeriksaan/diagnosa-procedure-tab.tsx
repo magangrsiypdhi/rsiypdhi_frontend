@@ -1,7 +1,7 @@
 import { FileCheck2, Plus, Stethoscope, Trash2 } from 'lucide-react'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '~/components/ui/radio-group'
@@ -18,15 +18,10 @@ export default function DiagnosaProsedurTab() {
             {/* CARD 1: ASSESMENT / DIAGNOSA (ICD-10) - 1 LAPISAN */}
             <Card className="gap-3 bg-background p-3 shadow-none">
                 <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
-                    <div className="flex items-center gap-2">
+                    <CardTitle className="flex items-center gap-2 text-sm font-medium">
                         <Stethoscope className="size-4 shrink-0 text-emerald-700" />
-                        <div className="space-y-0.5">
-                            <CardTitle className="text-sm font-semibold">Assesment / Diagnosa (ICD-10)</CardTitle>
-                            <CardDescription className="text-[11px]">
-                                Penetapan diagnosa medis primer, sekunder, serta status kasus pasien
-                            </CardDescription>
-                        </div>
-                    </div>
+                        <span>Assesment / Diagnosa (ICD-10)</span>
+                    </CardTitle>
                     <CardAction className="flex items-center gap-2">
                         <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
                             {state.diagnosaList.length} Diagnosa
@@ -197,17 +192,10 @@ export default function DiagnosaProsedurTab() {
             {/* CARD 2: PROSEDUR MEDIS / TATA LAKSANA KFR (ICD-9 CM) - 1 LAPISAN */}
             <Card className="gap-3 bg-background p-3 shadow-none">
                 <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
-                    <div className="flex items-center gap-2">
+                    <CardTitle className="flex items-center gap-2 text-sm font-medium">
                         <FileCheck2 className="size-4 shrink-0 text-emerald-700" />
-                        <div className="space-y-0.5">
-                            <CardTitle className="text-sm font-semibold">
-                                {isPoliRehab ? 'Tata Laksana KFR (ICD-9 CM)' : 'Prosedur Medis (ICD-9 CM)'}
-                            </CardTitle>
-                            <CardDescription className="text-[11px]">
-                                Pencatatan kode tindakan dan prosedur medis pasien berdasarkan ICD-9 CM
-                            </CardDescription>
-                        </div>
-                    </div>
+                        <span>{isPoliRehab ? 'Tata Laksana KFR (ICD-9 CM)' : 'Prosedur Medis (ICD-9 CM)'}</span>
+                    </CardTitle>
                     <CardAction>
                         <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
                             {state.prosedurList.length} Prosedur

@@ -1,6 +1,6 @@
 import { Activity, ClipboardList, HeartHandshake } from 'lucide-react'
 import { Badge } from '~/components/ui/badge'
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
 import { Checkbox } from '~/components/ui/checkbox'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
@@ -61,18 +61,11 @@ export default function TataLaksanaTab() {
             {/* CARD 1: PROGRAM REHABILITASI MEDIK (KFR) - OPSIONAL POLI REHAB */}
             {isPoliRehab && (
                 <Card className="gap-3 bg-background p-3 shadow-none">
-                    <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0 p-0">
-                        <div className="flex items-center gap-2">
+                    <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
+                        <CardTitle className="flex items-center gap-2 text-sm font-medium">
                             <Activity className="size-4 shrink-0 text-emerald-700" />
-                            <div className="space-y-0.5">
-                                <CardTitle className="text-sm font-semibold">
-                                    Program Rehabilitasi Medik (KFR)
-                                </CardTitle>
-                                <CardDescription className="text-[11px]">
-                                    Jenis terapi rehabilitasi, anjuran program, frekuensi tindakan, dan evaluasi
-                                </CardDescription>
-                            </div>
-                        </div>
+                            <span>Program Rehabilitasi Medik (KFR)</span>
+                        </CardTitle>
                         <CardAction className="flex flex-wrap items-center gap-3">
                             <div className="flex items-center gap-1.5">
                                 <Checkbox id="tl-terapi-ft" defaultChecked={state.terapiFT} className="size-3.5" />
@@ -148,17 +141,10 @@ export default function TataLaksanaTab() {
             {/* CARD 2: RENCANA TATA LAKSANA & PENUNJANG - 1 LAPISAN */}
             <Card className="gap-3 bg-background p-3 shadow-none">
                 <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
-                    <div className="flex items-center gap-2">
+                    <CardTitle className="flex items-center gap-2 text-sm font-medium">
                         <ClipboardList className="size-4 shrink-0 text-emerald-700" />
-                        <div className="space-y-0.5">
-                            <CardTitle className="text-sm font-semibold">
-                                Rencana Tata Laksana &amp; Penunjang
-                            </CardTitle>
-                            <CardDescription className="text-[11px]">
-                                Pendekatan preventif, promotif, rehabilitatif, kuratif non-resep, dan rencana penunjang
-                            </CardDescription>
-                        </div>
-                    </div>
+                        <span>Rencana Tata Laksana &amp; Penunjang</span>
+                    </CardTitle>
                     <CardAction>
                         <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
                             SOAP · P
@@ -203,17 +189,10 @@ export default function TataLaksanaTab() {
             {/* CARD 3: EDUKASI, SPIRITUAL & TINDAK LANJUT PULANG - 1 LAPISAN */}
             <Card className="gap-3 bg-background p-3 shadow-none">
                 <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
-                    <div className="flex items-center gap-2">
+                    <CardTitle className="flex items-center gap-2 text-sm font-medium">
                         <HeartHandshake className="size-4 shrink-0 text-emerald-700" />
-                        <div className="space-y-0.5">
-                            <CardTitle className="text-sm font-semibold">
-                                Edukasi, Spiritual &amp; Tindak Lanjut
-                            </CardTitle>
-                            <CardDescription className="text-[11px]">
-                                Intervensi spiritual, penerima edukasi klinis, serta keterangan tindak lanjut pasien
-                            </CardDescription>
-                        </div>
-                    </div>
+                        <span>Edukasi, Spiritual &amp; Tindak Lanjut</span>
+                    </CardTitle>
                     <CardAction>
                         <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
                             Tindak Lanjut

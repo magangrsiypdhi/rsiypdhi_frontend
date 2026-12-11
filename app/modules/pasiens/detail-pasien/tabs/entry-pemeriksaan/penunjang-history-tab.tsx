@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
 import { Separator } from '~/components/ui/separator'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~/components/ui/table'
 import { HARDCODED_PEMERIKSAAN_STATE } from './mock-data'
@@ -92,15 +92,10 @@ export default function PenunjangHistoriTab() {
             {/* CARD 1: PERMINTAAN PEMERIKSAAN PENUNJANG - 1 LAPISAN */}
             <Card className="gap-3 bg-background p-3 shadow-none">
                 <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
-                    <div className="flex items-center gap-2">
+                    <CardTitle className="flex items-center gap-2 text-sm font-medium">
                         <FlaskConical className="size-4 shrink-0 text-emerald-700" />
-                        <div className="space-y-0.5">
-                            <CardTitle className="text-sm font-semibold">Permintaan Pemeriksaan Penunjang</CardTitle>
-                            <CardDescription className="text-[11px]">
-                                Pengajuan order pemeriksaan laboratorium, radiologi, dan penunjang diagnostik
-                            </CardDescription>
-                        </div>
-                    </div>
+                        <span>Permintaan Pemeriksaan Penunjang</span>
+                    </CardTitle>
                     <CardAction>
                         <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
                             Penunjang
@@ -133,17 +128,10 @@ export default function PenunjangHistoriTab() {
             {/* CARD 2: KONSULTASI INTERNAL, JADWAL & CETAK SURAT - 1 LAPISAN */}
             <Card className="gap-3 bg-background p-3 shadow-none">
                 <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
-                    <div className="flex items-center gap-2">
+                    <CardTitle className="flex items-center gap-2 text-sm font-medium">
                         <Send className="size-4 shrink-0 text-emerald-700" />
-                        <div className="space-y-0.5">
-                            <CardTitle className="text-sm font-semibold">
-                                Konsultasi Internal, Jadwal &amp; Cetak Surat
-                            </CardTitle>
-                            <CardDescription className="text-[11px]">
-                                Rujukan antar poli, penjadwalan tindakan operasi, dan penerbitan surat keterangan medis
-                            </CardDescription>
-                        </div>
-                    </div>
+                        <span>Konsultasi Internal, Jadwal &amp; Cetak Surat</span>
+                    </CardTitle>
                     <CardAction>
                         <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
                             Administrasi
@@ -186,15 +174,10 @@ export default function PenunjangHistoriTab() {
             {/* CARD 3: RIWAYAT KUNJUNGAN PASIEN - 1 LAPISAN */}
             <Card className="gap-3 bg-background p-3 shadow-none">
                 <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
-                    <div className="flex items-center gap-2">
+                    <CardTitle className="flex items-center gap-2 text-sm font-medium">
                         <History className="size-4 shrink-0 text-emerald-700" />
-                        <div className="space-y-0.5">
-                            <CardTitle className="text-sm font-semibold">Riwayat Kunjungan Pasien</CardTitle>
-                            <CardDescription className="text-[11px]">
-                                Rekam kunjungan poliklinik sebelumnya beserta diagnosa dan riwayat resep
-                            </CardDescription>
-                        </div>
-                    </div>
+                        <span>Riwayat Kunjungan Pasien</span>
+                    </CardTitle>
                     <CardAction>
                         <Button type="button" variant="outline" size="xs" className="h-7 gap-1 px-2.5 text-xs">
                             <History className="size-3.5 text-emerald-700" />

@@ -57,11 +57,11 @@ function InfoField({
 }) {
     return (
         <Field orientation="horizontal" className="gap-1.5 whitespace-nowrap">
-            <FieldLabel className="flex-none! gap-1 text-xs font-normal text-muted-foreground">
-                {/* <Icon className="size-3 text-black/80" /> */}
-                <span className="text-black/80">{label}</span>:
+            <FieldLabel className="flex-none! items-center gap-1 text-xs font-normal text-muted-foreground">
+                <Icon className="size-3.5 shrink-0" />
+                <span>{label}:</span>
             </FieldLabel>
-            <FieldContent className="flex-none flex-row items-center gap-1.5 text-xs font-medium">
+            <FieldContent className="flex-none flex-row items-center gap-1 text-xs font-medium">
                 {children}
             </FieldContent>
         </Field>
@@ -106,11 +106,27 @@ export function PatientBanner() {
 
                 {/* Identitas */}
                 <div className="flex min-w-0 flex-[1.5] flex-col gap-1.5 xl:max-w-180">
+                    {/* Baris 1: Nama, RM, Status, Alergi & Aksi */}
                     <div className="flex flex-wrap items-center gap-2">
                         <h2 className="text-sm font-semibold">
-                            {patient.name} ({patient.rmNumber})
+                            {patient.name}{' '}
+                            <span className="font-mono font-normal text-muted-foreground">({patient.rmNumber})</span>
                         </h2>
-                        <ButtonGroup>
+
+                        <Badge
+                            variant="outline"
+                            className="h-5 border-emerald-200 bg-emerald-50 px-1.5 text-[10px] font-medium text-emerald-700"
+                        >
+                            Aktif
+                        </Badge>
+
+                        {patient.allergies.length > 0 && (
+                            <Badge variant="destructive" className="h-5 px-1.5 text-[10px]">
+                                Alergi: {patient.allergies.join(', ')}
+                            </Badge>
+                        )}
+
+                        {/* <ButtonGroup>
                             <Button size="xs" className="h-6 px-2 text-xs text-white hover:bg-emerald-600">
                                 <FileText className="size-3" />
                                 Detail SEP
@@ -119,32 +135,26 @@ export function PatientBanner() {
                                 <ClipboardList className="size-3" />
                                 Detail REM
                             </Button>
-                        </ButtonGroup>
+                        </ButtonGroup> */}
                     </div>
 
-                    <FieldGroup className="grid grid-cols-2 gap-x-8 gap-y-1 xl:grid-cols-3">
-                        <InfoField icon={User} label="No. RM">
-                            {patient.rmNumber}
-                        </InfoField>
-                        <InfoField icon={Briefcase} label="Pekerjaan">
-                            {patient.occupation}
-                        </InfoField>
-                        <InfoField icon={Users} label="Gender">
-                            {patient.gender}
-                        </InfoField>
-                        <InfoField icon={ShieldCheck} label="Penjamin">
-                            {patient.insurance} - <span className="font-mono">0001260979209</span>
-                        </InfoField>
-                        <InfoField icon={CalendarDays} label="Tgl Lahir">
-                            {patient.birthDate}
-                        </InfoField>
-                        <InfoField icon={AlertCircle} label="Alergi">
-                            {patient.allergies.join(', ')}
-                        </InfoField>
-                        <InfoField icon={FileCheck2} label="No. SEP">
-                            <span className="font-mono">{visit.noSep}</span>
-                        </InfoField>
-                    </FieldGroup>
+                    {/* Baris 2: Demografi (Langsung nilai dengan pemisah dot) */}
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
+                        <span className="font-medium text-foreground">{patient.gender}</span>
+                        <span>•</span>
+                        <span>{patient.birthDate}</span>
+                        <span>•</span>
+                        <span>{patient.occupation}</span>
+                    </div>
+
+                    {/* Baris 3: Data Penjamin / BPJS & SEP (Langsung nilai) */}
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
+                        <span className="font-semibold text-foreground">{patient.insurance}: </span>
+                        <span className="font-mono font-medium text-foreground">0001260979209</span>
+
+                        <span className="font-semibold text-foreground">SEP: </span>
+                        <span className="font-mono font-medium text-foreground">{visit.noSep}</span>
+                    </div>
                 </div>
 
                 {/* Kunjungan + Jadwal Operasi */}
