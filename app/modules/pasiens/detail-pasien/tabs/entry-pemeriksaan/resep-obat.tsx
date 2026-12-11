@@ -1,7 +1,7 @@
 import { Copy, FileSpreadsheet, FileText, Layers, Pill, Plus, Trash2 } from 'lucide-react'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
 import { Checkbox } from '~/components/ui/checkbox'
 import DatePicker from '~/components/ui/date-picker'
 import { Input } from '~/components/ui/input'
@@ -30,16 +30,11 @@ export default function ResepObatTab() {
         <div className="space-y-3 p-px text-xs">
             {/* CARD 1: INPUT & DAFTAR RESEP OBAT - 1 LAPISAN */}
             <Card className="gap-3 bg-background p-3 shadow-none">
-                <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0 p-0">
-                    <div className="flex items-center gap-2">
+                <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
+                    <CardTitle className="flex items-center gap-2 text-sm font-medium">
                         <Pill className="size-4 shrink-0 text-emerald-700" />
-                        <div className="space-y-0.5">
-                            <CardTitle className="text-sm font-semibold">E-Resep &amp; Terapi Obat</CardTitle>
-                            <CardDescription className="text-[11px]">
-                                Peresepan obat non-racikan, obat racikan, aturan pakai, serta pengaturan iter
-                            </CardDescription>
-                        </div>
-                    </div>
+                        <span>E-Resep &amp; Terapi Obat</span>
+                    </CardTitle>
                     <CardAction className="flex flex-wrap items-center gap-2">
                         <div className="flex items-center gap-1.5">
                             <Checkbox id="resep-iter" defaultChecked={state.isIter} className="size-3.5" />
@@ -279,15 +274,10 @@ export default function ResepObatTab() {
             {/* CARD 2: PREVIEW LEMBAR RESEP - 1 LAPISAN */}
             <Card className="gap-3 bg-background p-3 shadow-none">
                 <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
-                    <div className="flex items-center gap-2">
+                    <CardTitle className="flex items-center gap-2 text-sm font-medium">
                         <FileText className="size-4 shrink-0 text-emerald-700" />
-                        <div className="space-y-0.5">
-                            <CardTitle className="text-sm font-semibold">Preview Lembar Resep</CardTitle>
-                            <CardDescription className="text-[11px]">
-                                Format cetak resep dokter berdasarkan daftar obat yang diinput
-                            </CardDescription>
-                        </div>
-                    </div>
+                        <span>Preview Lembar Resep</span>
+                    </CardTitle>
                     <CardAction>
                         <Button type="button" variant="outline" size="xs" className="h-7 px-2.5 text-xs font-medium">
                             Simpan Template

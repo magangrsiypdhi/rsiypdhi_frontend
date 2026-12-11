@@ -82,7 +82,7 @@ function FormBuatSuratKematian({ onBack }: { onBack: () => void }) {
                 <Card className=" p-3 shadow-none">
                     <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0 p-0">
                         <div className="space-y-0.5">
-                            <CardTitle className="text-sm font-semibold text-foreground">Buat Surat Kematian</CardTitle>
+                            <CardTitle className="text-sm font-medium text-foreground">Buat Surat Kematian</CardTitle>
                             <CardDescription className="text-[11px]">
                                 Lengkapi data perawatan, dokter pemeriksa, dan waktu meninggal pasien
                             </CardDescription>
@@ -108,7 +108,7 @@ function FormBuatSuratKematian({ onBack }: { onBack: () => void }) {
                     <Card className="gap-3  p-3 shadow-none lg:col-span-6">
                         <CardHeader className="flex flex-row items-center gap-1.5 space-y-0 p-0">
                             <FileHeart className="size-4 shrink-0 text-emerald-700" />
-                            <CardTitle className="text-sm font-semibold">
+                            <CardTitle className="text-sm font-medium">
                                 Data Perawatan &amp; Waktu Meninggal
                             </CardTitle>
                         </CardHeader>
@@ -246,7 +246,7 @@ function FormBuatSuratKematian({ onBack }: { onBack: () => void }) {
                                 <div className="flex items-start gap-2">
                                     <FileText className="mt-0.5 size-4 shrink-0 text-emerald-700" />
                                     <div className="space-y-0.5">
-                                        <CardTitle className="text-sm font-semibold">
+                                        <CardTitle className="text-sm font-medium">
                                             Ringkasan Surat Kematian
                                         </CardTitle>
                                         <CardDescription className="text-[11px]">

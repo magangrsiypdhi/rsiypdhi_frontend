@@ -1,7 +1,7 @@
 import { ArrowDownToLine, ClipboardList, Plus, Sparkles, Stethoscope, Trash2 } from 'lucide-react'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import { Popover, PopoverContent, PopoverTrigger } from '~/components/ui/popover'
@@ -79,15 +79,10 @@ export default function AnamnesaTab() {
             {/* CARD 1: SUBYEKTIF (ANAMNESA & RIWAYAT) - 1 LAPISAN */}
             <Card className="gap-3 bg-background p-3 shadow-none">
                 <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
-                    <div className="flex items-center gap-2">
+                    <CardTitle className="flex items-center gap-2 text-sm font-medium">
                         <ClipboardList className="size-4 shrink-0 text-emerald-700" />
-                        <div className="space-y-0.5">
-                            <CardTitle className="text-sm font-semibold">Subyektif (Anamnesa)</CardTitle>
-                            <CardDescription className="text-[11px]">
-                                Keluhan utama, riwayat penyakit, alergi, dan informasi tambahan pasien
-                            </CardDescription>
-                        </div>
-                    </div>
+                        <span>Subyektif (Anamnesa)</span>
+                    </CardTitle>
                     <CardAction>
                         <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
                             SOAP · S
@@ -366,15 +361,10 @@ export default function AnamnesaTab() {
             {/* CARD 2: OBYEKTIF (PEMERIKSAAN FISIK) - 1 LAPISAN */}
             <Card className="gap-3 bg-background p-3 shadow-none">
                 <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
-                    <div className="flex items-center gap-2">
+                    <CardTitle className="flex items-center gap-2 text-sm font-medium">
                         <Stethoscope className="size-4 shrink-0 text-emerald-700" />
-                        <div className="space-y-0.5">
-                            <CardTitle className="text-sm font-semibold">Obyektif (Pemeriksaan Fisik)</CardTitle>
-                            <CardDescription className="text-[11px]">
-                                Hasil pemeriksaan fisik sistematis dan status klinis pasien
-                            </CardDescription>
-                        </div>
-                    </div>
+                        <span>Obyektif (Pemeriksaan Fisik)</span>
+                    </CardTitle>
                     <CardAction className="flex items-center gap-2">
                         <Button type="button" variant="outline" size="xs" className="h-7 gap-1 px-2.5 text-xs">
                             <Sparkles className="size-3 text-emerald-700" />

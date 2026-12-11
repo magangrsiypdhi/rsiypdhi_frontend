@@ -46,15 +46,14 @@ export default function DashboardLayout() {
             <AppSidebar variant="inset" />
 
             <SidebarInset className="min-h-0 overflow-hidden shadow-none! border">
-                <header className="flex h-12 shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+                <header className="flex h-8 shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
                     <div className="flex items-center gap-2 px-4">
                         <SidebarTrigger className="-ml-1" />
-                        <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
                         <Breadcrumb>
                             <BreadcrumbList>
                                 <BreadcrumbItem className="hidden md:block">
                                     <BreadcrumbLink
-                                        className="text-[13.5px] tracking-tighter"
+                                        className="text-[12.5px] tracking-tighter"
                                         render={<Link to="/dashboard" />}
                                     >
                                         Dashboard
@@ -69,12 +68,12 @@ export default function DashboardLayout() {
                                             <BreadcrumbSeparator className="hidden md:block" />
                                             <BreadcrumbItem className={isLast ? undefined : 'hidden md:block'}>
                                                 {isLast ? (
-                                                    <BreadcrumbPage className="text-[13.5px] tracking-tighter">
+                                                    <BreadcrumbPage className="text-[12.5px] tracking-tighter">
                                                         {formatSegment(segment)}
                                                     </BreadcrumbPage>
                                                 ) : (
                                                     <BreadcrumbLink
-                                                        className="text-[13.5px] tracking-tighter"
+                                                        className="text-[12.5px] tracking-tighter"
                                                         render={
                                                             <Link
                                                                 to={`/dashboard/${segments.slice(0, index + 1).join('/')}`}

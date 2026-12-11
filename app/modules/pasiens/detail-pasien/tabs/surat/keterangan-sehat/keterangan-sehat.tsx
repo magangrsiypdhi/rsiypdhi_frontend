@@ -97,7 +97,7 @@ export default function KeteranganSehat() {
                 {/* KOLOM KIRI: CARD FORMULIR (1 LAPISAN) */}
                 <Card className="gap-3 p-3 shadow-none lg:col-span-6">
                     <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
-                        <CardTitle className="flex items-center gap-2 text-sm font-semibold">
+                        <CardTitle className="flex items-center gap-2 text-sm font-medium">
                             <FileText className="size-4 shrink-0 text-emerald-700" />
                             <span>Formulir Surat Keterangan Sehat</span>
                         </CardTitle>
@@ -251,7 +251,7 @@ export default function KeteranganSehat() {
                             <div className="flex items-start gap-2">
                                 <FileText className="mt-0.5 size-4 shrink-0 text-emerald-700" />
                                 <div className="space-y-0.5">
-                                    <CardTitle className="text-sm font-semibold">
+                                    <CardTitle className="text-sm font-medium">
                                         Pratinjau Surat Keterangan Sehat
                                     </CardTitle>
                                     <CardDescription className="text-[11px]">

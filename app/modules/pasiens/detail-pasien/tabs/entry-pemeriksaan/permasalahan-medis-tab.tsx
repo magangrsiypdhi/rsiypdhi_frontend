@@ -1,7 +1,7 @@
 import { ClipboardCheck, Plus, Target, Trash2 } from 'lucide-react'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import { Separator } from '~/components/ui/separator'
@@ -17,15 +17,10 @@ export default function PermasalahanMedisTab() {
             {/* CARD 1: DAFTAR PERMASALAHAN MEDIS & SASARAN - 1 LAPISAN */}
             <Card className="gap-3 bg-background p-3 shadow-none">
                 <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
-                    <div className="flex items-center gap-2">
+                    <CardTitle className="flex items-center gap-2 text-sm font-medium">
                         <ClipboardCheck className="size-4 shrink-0 text-emerald-700" />
-                        <div className="space-y-0.5">
-                            <CardTitle className="text-sm font-semibold">Permasalahan Medis &amp; Sasaran</CardTitle>
-                            <CardDescription className="text-[11px]">
-                                Identifikasi masalah klinis utama pasien beserta target sasaran terapi
-                            </CardDescription>
-                        </div>
-                    </div>
+                        <span>Permasalahan Medis &amp; Sasaran</span>
+                    </CardTitle>
                     <CardAction>
                         <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
                             {state.masalahList.length} Masalah
@@ -128,15 +123,10 @@ export default function PermasalahanMedisTab() {
             {/* CARD 2: TOLAK UKUR / SASARAN KESELURUHAN - 1 LAPISAN */}
             <Card className="gap-3 bg-background p-3 shadow-none">
                 <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
-                    <div className="flex items-center gap-2">
+                    <CardTitle className="flex items-center gap-2 text-sm font-medium">
                         <Target className="size-4 shrink-0 text-emerald-700" />
-                        <div className="space-y-0.5">
-                            <CardTitle className="text-sm font-semibold">Tolak Ukur / Sasaran Keseluruhan</CardTitle>
-                            <CardDescription className="text-[11px]">
-                                Ringkasan target perbaikan klinis dan indikator keberhasilan perawatan
-                            </CardDescription>
-                        </div>
-                    </div>
+                        <span>Tolak Ukur / Sasaran Keseluruhan</span>
+                    </CardTitle>
                     <CardAction>
                         <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
                             Target Klinis

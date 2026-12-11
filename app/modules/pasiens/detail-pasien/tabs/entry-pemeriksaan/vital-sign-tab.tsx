@@ -1,6 +1,6 @@
 import { Activity, Ruler } from 'lucide-react'
 import { Badge } from '~/components/ui/badge'
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card'
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '~/components/ui/select'
@@ -104,15 +104,10 @@ export default function VitalSignTab() {
             {/* CARD 1: TANDA-TANDA VITAL - 1 LAPISAN */}
             <Card className="gap-3 bg-background p-3 shadow-none">
                 <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
-                    <div className="flex items-center gap-2">
+                    <CardTitle className="flex items-center gap-2 text-sm font-medium">
                         <Activity className="size-4 shrink-0 text-emerald-700" />
-                        <div className="space-y-0.5">
-                            <CardTitle className="text-sm font-semibold">Tanda-Tanda Vital</CardTitle>
-                            <CardDescription className="text-[11px]">
-                                Keadaan umum, tingkat kesadaran, tekanan darah, dan parameter vital dasar
-                            </CardDescription>
-                        </div>
-                    </div>
+                        <span>Tanda-Tanda Vital</span>
+                    </CardTitle>
                     <CardAction>
                         <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
                             Vital Sign
@@ -226,15 +221,10 @@ export default function VitalSignTab() {
             {/* CARD 2: ANTROPOMETRI & SKALA NYERI - 1 LAPISAN */}
             <Card className="gap-3 bg-background p-3 shadow-none">
                 <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
-                    <div className="flex items-center gap-2">
+                    <CardTitle className="flex items-center gap-2 text-sm font-medium">
                         <Ruler className="size-4 shrink-0 text-emerald-700" />
-                        <div className="space-y-0.5">
-                            <CardTitle className="text-sm font-semibold">Antropometri &amp; Skala Nyeri</CardTitle>
-                            <CardDescription className="text-[11px]">
-                                Pengukuran fisik tubuh dan evaluasi intensitas nyeri pasien
-                            </CardDescription>
-                        </div>
-                    </div>
+                        <span>Antropometri &amp; Skala Nyeri</span>
+                    </CardTitle>
                     <CardAction>
                         <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
                             Antropometri
