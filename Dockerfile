@@ -23,7 +23,7 @@
 # CMD ["npm", "run", "start"]
 
 
-# MODIFIED KAM 10 DES 2026 21.23    
+# MODIFIED KAM 10 DES 2026 21.23
 FROM node:24-alpine AS base
 RUN corepack enable
 
@@ -39,8 +39,12 @@ RUN pnpm install --prod --frozen-lockfile
 
 FROM base AS build-env
 WORKDIR /app
+
+ARG VITE_HCAPTCHA_SITE_KEY
+
 COPY . .
 COPY --from=development-dependencies-env /app/node_modules ./node_modules
+
 RUN pnpm run build
 
 FROM base AS production
