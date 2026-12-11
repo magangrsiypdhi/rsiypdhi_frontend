@@ -1,6 +1,5 @@
 import { Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
@@ -44,23 +43,23 @@ export default function TindakanBillingTab() {
 
     return (
         <div className="space-y-4">
-            <div className="grid grid-cols-1 gap-2 rounded-lg border bg-muted/20 p-3 md:grid-cols-12">
-                <div className="space-y-1 md:col-span-6">
-                    <Label className="text-xs">Kode / Nama Tindakan Poliklinik</Label>
+            <div className="grid grid-cols-1 items-end gap-3 border-b pb-4 md:grid-cols-12">
+                <div className="space-y-1.5 md:col-span-6">
+                    <Label className="text-xs font-normal text-muted-foreground">Kode / nama tindakan poliklinik</Label>
                     <Input
                         placeholder="B10001 - Konsultasi Dokter (atau nama saja)"
                         value={inputKodeNamaTindakan}
                         onChange={(e) => setInputKodeNamaTindakan(e.target.value)}
-                        className="h-8 bg-background text-xs"
+                        className="h-9 bg-background text-sm"
                     />
                 </div>
-                <div className="space-y-1 md:col-span-2">
-                    <Label className="text-xs">Mode</Label>
+                <div className="space-y-1.5 md:col-span-2">
+                    <Label className="text-xs font-normal text-muted-foreground">Mode</Label>
                     <Select
                         value={inputModeTindakan}
                         onValueChange={(v) => setInputModeTindakan(v as 'Reguler' | 'Cito')}
                     >
-                        <SelectTrigger className="h-8 bg-background text-xs">
+                        <SelectTrigger className="h-9 bg-background text-sm">
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -69,13 +68,13 @@ export default function TindakanBillingTab() {
                         </SelectContent>
                     </Select>
                 </div>
-                <div className="space-y-1 md:col-span-2">
-                    <Label className="text-xs">Catatan / Note</Label>
+                <div className="space-y-1.5 md:col-span-2">
+                    <Label className="text-xs font-normal text-muted-foreground">Catatan</Label>
                     <Input
-                        placeholder="Opsional..."
+                        placeholder="Opsional"
                         value={inputNoteTindakan}
                         onChange={(e) => setInputNoteTindakan(e.target.value)}
-                        className="h-8 bg-background text-xs"
+                        className="h-9 bg-background text-sm"
                     />
                 </div>
                 <div className="flex items-end md:col-span-2">
@@ -83,57 +82,60 @@ export default function TindakanBillingTab() {
                         type="button"
                         size="sm"
                         onClick={handleTambahTindakan}
-                        className="h-8 w-full gap-1 bg-teal-600 text-xs text-white hover:bg-teal-700"
+                        className="h-9 w-full gap-1.5 bg-teal-700 text-sm text-white hover:bg-teal-800"
                     >
-                        <Plus className="size-3.5" />
-                        Tindakan
+                        <Plus className="size-4" />
+                        Tambah
                     </Button>
                 </div>
             </div>
 
-            <div className="overflow-hidden rounded-lg border">
-                <table className="w-full text-left text-xs">
-                    <thead className="border-b bg-muted/40 text-muted-foreground">
+            <div className="overflow-x-auto">
+                <table className="w-full min-w-[640px] text-left text-sm">
+                    <thead className="border-b bg-muted/30 text-xs text-muted-foreground">
                         <tr>
-                            <th className="w-24 px-3 py-2 font-medium">Kode</th>
-                            <th className="px-3 py-2 font-medium">Nama Tindakan</th>
-                            <th className="w-24 px-3 py-2 font-medium">Mode</th>
-                            <th className="px-3 py-2 font-medium">Keterangan</th>
-                            <th className="w-12 px-3 py-2 text-center font-medium">Aksi</th>
+                            <th className="w-24 px-3 py-2 font-normal">Kode</th>
+                            <th className="px-3 py-2 font-normal">Nama tindakan</th>
+                            <th className="w-24 px-3 py-2 font-normal">Mode</th>
+                            <th className="px-3 py-2 font-normal">Keterangan</th>
+                            <th className="w-12 px-3 py-2 text-center font-normal">Aksi</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y">
                         {state.tindakanList.length === 0 ? (
                             <tr>
-                                <td colSpan={5} className="px-3 py-6 text-center text-muted-foreground">
-                                    Belum ada tindakan medis yang dicatat.
+                                <td colSpan={5} className="px-3 py-6 text-center text-sm text-muted-foreground">
+                                    Belum ada tindakan medis
                                 </td>
                             </tr>
                         ) : (
                             state.tindakanList.map((tnd) => (
-                                <tr key={tnd.id} className="hover:bg-muted/20">
-                                    <td className="px-3 py-2 font-mono">{tnd.kodeTindakan}</td>
-                                    <td className="px-3 py-2 font-medium">{tnd.namaTindakan}</td>
-                                    <td className="px-3 py-2">
-                                        <Badge variant="outline" className="text-[10px]">
-                                            {tnd.mode}
-                                        </Badge>
+                                <tr key={tnd.id} className="transition-colors hover:bg-muted/30">
+                                    <td className="px-3 py-2.5 font-mono text-xs text-muted-foreground">
+                                        {tnd.kodeTindakan}
                                     </td>
-                                    <td className="px-3 py-2 text-muted-foreground">{tnd.keterangan || '-'}</td>
+                                    <td className="px-3 py-2.5 font-medium">{tnd.namaTindakan}</td>
+                                    <td className="px-3 py-2">
+                                        <span className="text-xs text-muted-foreground">{tnd.mode}</span>
+                                    </td>
+                                    <td className="px-3 py-2.5 text-sm text-muted-foreground">
+                                        {tnd.keterangan || '-'}
+                                    </td>
                                     <td className="px-3 py-2 text-center">
                                         <Button
                                             type="button"
                                             variant="ghost"
                                             size="icon"
+                                            aria-label={`Hapus tindakan ${tnd.namaTindakan}`}
                                             onClick={() =>
                                                 onUpdate(
                                                     'tindakanList',
                                                     state.tindakanList.filter((t) => t.id !== tnd.id),
                                                 )
                                             }
-                                            className="h-6 w-6 text-destructive hover:bg-destructive/10"
+                                            className="size-8 text-muted-foreground hover:text-destructive"
                                         >
-                                            <Trash2 className="size-3.5" />
+                                            <Trash2 className="size-4" />
                                         </Button>
                                     </td>
                                 </tr>

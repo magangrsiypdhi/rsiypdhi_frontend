@@ -1,5 +1,4 @@
-import type { Dispatch, SetStateAction } from 'react'
-import { Badge } from '~/components/ui/badge'
+import { useEffect, useState } from 'react'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent } from '~/components/ui/card'
 import { Checkbox } from '~/components/ui/checkbox'
@@ -9,28 +8,58 @@ import { Separator } from '~/components/ui/separator'
 import type { PsikososialState } from './types'
 
 type AsesmenPsikologisSectionProps = {
-    psikososial: PsikososialState
-    setPsikososial: Dispatch<SetStateAction<PsikososialState>>
+    noRm: string
+    registerGetter: (getter: () => PsikososialState) => void
 }
 
-export function AsesmenPsikologisSection({ psikososial, setPsikososial }: AsesmenPsikologisSectionProps) {
+export function AsesmenPsikologisSection({ noRm, registerGetter }: AsesmenPsikologisSectionProps) {
+    const [psikososial, setPsikososial] = useState<PsikososialState>({
+        isOpen: true,
+        emosi: 'Tenang',
+        masalahPerilaku: false,
+        masalahPerilakuKeterangan: '',
+        hubunganKeluargaBaik: true,
+        tempatTinggal: 'Keluarga',
+        tempatTinggalKeterangan: '',
+        bimbinganSpiritual: true,
+        bimbinganIbadah: true,
+        nilaiKebudayaanKhusus: false,
+        nilaiKebudayaanKhususKeterangan: '',
+        statusEkonomi: 'Baik',
+        riwayatGangguanJiwa: false,
+        riwayatGangguanJiwaKeterangan: '',
+        riwayatKeluargaGangguanJiwa: false,
+    })
+
+    useEffect(() => {
+        registerGetter(() => psikososial)
+    }, [psikososial, registerGetter])
+
+    useEffect(() => {
+        let active = true
+        async function fetchPsikososial() {
+            // TODO: Tarik data psikososial berdasarkan noRm
+        }
+        fetchPsikososial()
+        return () => {
+            active = false
+        }
+    }, [noRm])
+
     return (
         <Card className="gap-0 py-0 shadow-none">
             {psikososial.isOpen && (
-                <CardContent className="grid grid-cols-1 gap-4 p-3 sm:p-4 lg:grid-cols-2">
-                    <div className="space-y-3.5">
+                <CardContent className="grid grid-cols-1 gap-5 p-4 sm:p-5 lg:grid-cols-2">
+                    <div className="space-y-4">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-xs font-semibold text-foreground sm:text-sm">Asesmen Psikologis</span>
-                            <Badge
-                                variant="outline"
-                                className="rounded-md px-2 py-0.5 text-[11px] font-medium text-emerald-700 sm:text-xs"
-                            >
+                            <h3 className="text-sm font-medium text-foreground">Asesmen psikologis</h3>
+                            <span className="text-xs text-muted-foreground">
                                 Emosi: {psikososial.emosi} · Ekonomi: {psikososial.statusEkonomi}
-                            </Badge>
+                            </span>
                         </div>
 
                         <div className="space-y-1.5">
-                            <span className="block text-xs font-medium">Status Emosional Saat Ini</span>
+                            <span className="block text-sm font-medium">Status emosional saat ini</span>
                             <div className="flex flex-wrap gap-1.5">
                                 {(
                                     [
@@ -45,10 +74,10 @@ export function AsesmenPsikologisSection({ psikososial, setPsikososial }: Asesme
                                     <Button
                                         key={emosi}
                                         type="button"
-                                        size="xs"
+                                        size="sm"
                                         variant={psikososial.emosi === emosi ? 'default' : 'outline'}
                                         onClick={() => setPsikososial((prev) => ({ ...prev, emosi }))}
-                                        className="text-xs"
+                                        className="h-9 text-sm"
                                     >
                                         {emosi}
                                     </Button>
@@ -69,8 +98,8 @@ export function AsesmenPsikologisSection({ psikososial, setPsikososial }: Asesme
                                     }
                                     className="cursor-pointer"
                                 />
-                                <Label htmlFor="psiko-perilaku" className="cursor-pointer text-xs font-normal">
-                                    Masalah Perilaku
+                                <Label htmlFor="psiko-perilaku" className="cursor-pointer text-sm font-normal">
+                                    Masalah perilaku
                                 </Label>
                             </div>
                             {psikososial.masalahPerilaku && (
@@ -83,8 +112,8 @@ export function AsesmenPsikologisSection({ psikososial, setPsikososial }: Asesme
                                             masalahPerilakuKeterangan: e.target.value,
                                         }))
                                     }
-                                    placeholder="Jelaskan masalah perilaku..."
-                                    className="h-8 w-full text-xs placeholder:text-muted-foreground/60 sm:w-56"
+                                    placeholder="Jelaskan masalah perilaku"
+                                    className="h-9 w-full text-sm placeholder:text-muted-foreground/60 sm:w-56"
                                 />
                             )}
                         </div>
@@ -92,9 +121,7 @@ export function AsesmenPsikologisSection({ psikososial, setPsikososial }: Asesme
                         <Separator className="my-1" />
 
                         <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-semibold text-foreground sm:text-sm">
-                                Status Psikososial dan Ekonomi
-                            </span>
+                            <h3 className="text-sm font-medium text-foreground">Status psikososial dan ekonomi</h3>
                         </div>
                         <div className="flex items-center gap-2">
                             <Checkbox
@@ -105,7 +132,7 @@ export function AsesmenPsikologisSection({ psikososial, setPsikososial }: Asesme
                                 }
                                 className="cursor-pointer"
                             />
-                            <Label htmlFor="sosial-keluarga-baik" className="cursor-pointer text-xs font-normal">
+                            <Label htmlFor="sosial-keluarga-baik" className="cursor-pointer text-sm font-normal">
                                 Hubungan pasien dengan keluarga baik
                             </Label>
                         </div>
@@ -115,10 +142,10 @@ export function AsesmenPsikologisSection({ psikososial, setPsikososial }: Asesme
                                     <Button
                                         key={tempat}
                                         type="button"
-                                        size="xs"
+                                        size="sm"
                                         variant={psikososial.tempatTinggal === tempat ? 'default' : 'outline'}
                                         onClick={() => setPsikososial((prev) => ({ ...prev, tempatTinggal: tempat }))}
-                                        className="text-xs"
+                                        className="h-9 text-sm"
                                     >
                                         {tempat}
                                     </Button>
@@ -133,15 +160,15 @@ export function AsesmenPsikologisSection({ psikososial, setPsikososial }: Asesme
                                             tempatTinggalKeterangan: e.target.value,
                                         }))
                                     }
-                                    placeholder="Jelaskan tempat tinggal..."
+                                    placeholder="Jelaskan tempat tinggal"
                                     aria-label="Keterangan tempat tinggal lainnya"
-                                    className="h-8 w-full text-xs placeholder:text-muted-foreground/60 sm:w-56"
+                                    className="h-9 w-full text-sm placeholder:text-muted-foreground/60 sm:w-56"
                                 />
                             )}
                         </div>
                     </div>
 
-                    <div className="space-y-3.5">
+                    <div className="space-y-4">
                         <div className="space-y-2.5">
                             <div className="flex items-center gap-2">
                                 <Checkbox
@@ -152,7 +179,7 @@ export function AsesmenPsikologisSection({ psikososial, setPsikososial }: Asesme
                                     }
                                     className="cursor-pointer"
                                 />
-                                <Label htmlFor="sosial-spiritual" className="cursor-pointer text-xs font-normal">
+                                <Label htmlFor="sosial-spiritual" className="cursor-pointer text-sm font-normal">
                                     Bimbingan Spiritual: Motivasi Kesembuhan
                                 </Label>
                             </div>
@@ -166,7 +193,7 @@ export function AsesmenPsikologisSection({ psikososial, setPsikososial }: Asesme
                                     }
                                     className="cursor-pointer"
                                 />
-                                <Label htmlFor="sosial-ibadah" className="cursor-pointer text-xs font-normal">
+                                <Label htmlFor="sosial-ibadah" className="cursor-pointer text-sm font-normal">
                                     Bimbingan Ibadah
                                 </Label>
                             </div>
@@ -184,7 +211,7 @@ export function AsesmenPsikologisSection({ psikososial, setPsikososial }: Asesme
                                         }
                                         className="cursor-pointer"
                                     />
-                                    <Label htmlFor="sosial-budaya" className="cursor-pointer text-xs font-normal">
+                                    <Label htmlFor="sosial-budaya" className="cursor-pointer text-sm font-normal">
                                         Ada Nilai Keyakinan / Kebudayaan Khusus
                                     </Label>
                                 </div>
@@ -198,15 +225,15 @@ export function AsesmenPsikologisSection({ psikososial, setPsikososial }: Asesme
                                                 nilaiKebudayaanKhususKeterangan: e.target.value,
                                             }))
                                         }
-                                        placeholder="Jelaskan nilai keyakinan/kebudayaan..."
-                                        className="h-8 w-full text-xs placeholder:text-muted-foreground/60 sm:w-56"
+                                        placeholder="Jelaskan nilai keyakinan atau kebudayaan"
+                                        className="h-9 w-full text-sm placeholder:text-muted-foreground/60 sm:w-56"
                                     />
                                 )}
                             </div>
                         </div>
 
                         <div className="space-y-1.5">
-                            <span className="block text-xs font-medium">Status Ekonomi</span>
+                            <span className="block text-sm font-medium">Status ekonomi</span>
                             <div className="flex flex-wrap gap-3">
                                 {(['Baik', 'Cukup', 'Kurang'] as const).map((ekonomi, index) => (
                                     <div key={ekonomi} className="flex items-center gap-2">
@@ -220,7 +247,7 @@ export function AsesmenPsikologisSection({ psikososial, setPsikososial }: Asesme
                                         />
                                         <Label
                                             htmlFor={`status-ekonomi-${index}`}
-                                            className="text-xs font-normal tracking-tight"
+                                            className="text-sm font-normal"
                                         >
                                             {ekonomi}
                                         </Label>
@@ -243,7 +270,7 @@ export function AsesmenPsikologisSection({ psikososial, setPsikososial }: Asesme
                                         }
                                         className="cursor-pointer"
                                     />
-                                    <Label htmlFor="jiwa-diri" className="cursor-pointer text-xs font-normal">
+                                    <Label htmlFor="jiwa-diri" className="cursor-pointer text-sm font-normal">
                                         Riwayat Gangguan Jiwa
                                     </Label>
                                 </div>
@@ -257,8 +284,8 @@ export function AsesmenPsikologisSection({ psikososial, setPsikososial }: Asesme
                                                 riwayatGangguanJiwaKeterangan: e.target.value,
                                             }))
                                         }
-                                        placeholder="Jelaskan riwayat gangguan jiwa..."
-                                        className="h-8 w-full text-xs placeholder:text-muted-foreground/60 sm:w-56"
+                                        placeholder="Jelaskan riwayat gangguan jiwa"
+                                        className="h-9 w-full text-sm placeholder:text-muted-foreground/60 sm:w-56"
                                     />
                                 )}
                             </div>
@@ -275,7 +302,7 @@ export function AsesmenPsikologisSection({ psikososial, setPsikososial }: Asesme
                                     }
                                     className="cursor-pointer"
                                 />
-                                <Label htmlFor="jiwa-keluarga" className="cursor-pointer text-xs font-normal">
+                                <Label htmlFor="jiwa-keluarga" className="cursor-pointer text-sm font-normal">
                                     Riwayat Keluarga Gangguan Jiwa
                                 </Label>
                             </div>

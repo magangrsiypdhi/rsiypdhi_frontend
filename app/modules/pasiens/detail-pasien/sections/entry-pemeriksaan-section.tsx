@@ -189,6 +189,23 @@ function _serializeRiwayat(items: RiwayatItem[]): string {
     return items.map(({ penyakit, keterangan }) => (keterangan ? `${penyakit} | ${keterangan}` : penyakit)).join('\n')
 }
 
+function parseIcdInput(value: string, kind: 'icd10' | 'icd9', defaultCode: string) {
+    const text = value.trim()
+    if (!text) return { code: '', name: '' }
+
+    const pattern =
+        kind === 'icd10'
+            ? /^([A-Z]\d{2}(?:\.[A-Z0-9]+)?)(?:\s*[-–—:|]\s*|\s+)(.+)$/i
+            : /^(\d{2}(?:\.\d+)?)(?:\s*[-–—:|]\s*|\s+)(.+)$/
+    const match = text.match(pattern)
+    if (match) return { code: match[1].toUpperCase(), name: match[2].trim() }
+
+    const codeOnlyPattern = kind === 'icd10' ? /^[A-Z]\d{2}(?:\.[A-Z0-9]+)?$/i : /^\d{2}(?:\.\d+)?$/
+    if (codeOnlyPattern.test(text)) return { code: text.toUpperCase(), name: '' }
+
+    return { code: defaultCode, name: text }
+}
+
 const PANEL_ORDER: BagianPengisianId[] = [
     'anamnesa',
     'vital-sign',
@@ -206,11 +223,9 @@ export default function EntryPemeriksaanSection({ activePanel, state, onUpdate }
     const [inputMasalah, setInputMasalah] = useState('')
     const [inputSasaran, setInputSasaran] = useState('')
 
-    const [inputIcd10, setInputIcd10] = useState('')
     const [inputDiagnosa, setInputDiagnosa] = useState('')
     const [inputPrioritasDx, setInputPrioritasDx] = useState<'Primer' | 'Sekunder' | 'Banding'>('Primer')
 
-    const [inputIcd9, setInputIcd9] = useState('')
     const [inputProsedur, setInputProsedur] = useState('')
 
     const [inputNamaObat, setInputNamaObat] = useState('')
@@ -266,33 +281,35 @@ export default function EntryPemeriksaanSection({ activePanel, state, onUpdate }
 
     const handleTambahDiagnosa = () => {
         if (!inputDiagnosa.trim()) return
+        const { code, name } = parseIcdInput(inputDiagnosa, 'icd10', 'R69')
+        if (!name) return
         const hasPrimer = state.diagnosaList.some((d) => d.prioritas === 'Primer')
         const prioritas = hasPrimer && inputPrioritasDx === 'Primer' ? 'Sekunder' : inputPrioritasDx
         onUpdate('diagnosaList', [
             ...state.diagnosaList,
             {
                 id: crypto.randomUUID(),
-                kodeIcd10: inputIcd10.trim() || 'R69',
-                nama: inputDiagnosa.trim(),
+                kodeIcd10: code,
+                nama: name,
                 prioritas,
             },
         ])
-        setInputIcd10('')
         setInputDiagnosa('')
         setInputPrioritasDx('Sekunder')
     }
 
     const handleTambahProsedur = () => {
         if (!inputProsedur.trim()) return
+        const { code, name } = parseIcdInput(inputProsedur, 'icd9', '89.03')
+        if (!name) return
         onUpdate('prosedurList', [
             ...state.prosedurList,
             {
                 id: crypto.randomUUID(),
-                kodeIcd9: inputIcd9.trim() || '89.03',
-                nama: inputProsedur.trim(),
+                kodeIcd9: code,
+                nama: name,
             },
         ])
-        setInputIcd9('')
         setInputProsedur('')
     }
 
@@ -1045,18 +1062,9 @@ export default function EntryPemeriksaanSection({ activePanel, state, onUpdate }
                                 </h3>
 
                                 <div className="grid grid-cols-1 gap-2 rounded-lg border bg-muted/20 p-3 md:grid-cols-12">
-                                    <div className="space-y-1 md:col-span-2">
-                                        <Label className="text-xs">Kode ICD-10</Label>
-                                        <Input
-                                            placeholder="J06.9"
-                                            value={inputIcd10}
-                                            onChange={(e) => setInputIcd10(e.target.value)}
-                                            className="h-8 bg-background font-mono text-xs"
-                                        />
-                                    </div>
-                                    <div className="space-y-1 md:col-span-5">
+                                    <div className="space-y-1 md:col-span-7">
                                         <div className="flex items-center justify-between gap-2">
-                                            <Label className="text-xs shrink-0">Nama Diagnosa</Label>
+                                            <Label className="text-xs shrink-0">Kode / Nama Diagnosa</Label>
                                             <RadioGroup
                                                 value={state.statusKasus}
                                                 onValueChange={(value) =>
@@ -1093,7 +1101,7 @@ export default function EntryPemeriksaanSection({ activePanel, state, onUpdate }
                                             </RadioGroup>
                                         </div>
                                         <Input
-                                            placeholder="Cari nama penyakit atau ketik diagnosa..."
+                                            placeholder="J06.9 - Infeksi saluran napas atas akut"
                                             value={inputDiagnosa}
                                             onChange={(e) => setInputDiagnosa(e.target.value)}
                                             className="h-8 bg-background text-xs"
@@ -1236,19 +1244,10 @@ export default function EntryPemeriksaanSection({ activePanel, state, onUpdate }
                                 </h3>
 
                                 <div className="grid grid-cols-1 gap-2 rounded-lg border bg-muted/20 p-3 md:grid-cols-12">
-                                    <div className="space-y-1 md:col-span-2">
-                                        <Label className="text-xs">Kode ICD-9</Label>
+                                    <div className="space-y-1 md:col-span-10">
+                                        <Label className="text-xs">Kode / Nama Prosedur</Label>
                                         <Input
-                                            placeholder="89.03"
-                                            value={inputIcd9}
-                                            onChange={(e) => setInputIcd9(e.target.value)}
-                                            className="h-8 bg-background font-mono text-xs"
-                                        />
-                                    </div>
-                                    <div className="space-y-1 md:col-span-8">
-                                        <Label className="text-xs">Nama Prosedur</Label>
-                                        <Input
-                                            placeholder="Cari prosedur ICD-9 CM..."
+                                            placeholder="89.03 - Interview and evaluation"
                                             value={inputProsedur}
                                             onChange={(e) => setInputProsedur(e.target.value)}
                                             className="h-8 bg-background text-xs"

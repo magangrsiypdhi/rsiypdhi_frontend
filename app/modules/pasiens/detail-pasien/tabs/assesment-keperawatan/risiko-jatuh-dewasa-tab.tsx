@@ -1,6 +1,5 @@
 import { ShieldAlert, Stethoscope } from 'lucide-react'
-import { memo, useCallback, useMemo, useState, type ComponentProps, type Dispatch, type SetStateAction } from 'react'
-import { Badge } from '~/components/ui/badge'
+import { useCallback, useEffect, useMemo, useState, type ComponentProps, type Dispatch, type SetStateAction } from 'react'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
 import { Checkbox } from '~/components/ui/checkbox'
@@ -38,8 +37,6 @@ function getHumptyDumptyEducation(isHighRisk: boolean): string {
 
     return `${supervision}\n${safeTransport}`
 }
-
-//fuction getHu 
 
 function getNutritionAssessment(
     isAdult: boolean,
@@ -139,10 +136,7 @@ function getCalculatedScore(state: NyeriEdukasiState): {
 const PERTANYAAN_GIZI_DEWASA: Array<[keyof SkriningGiziState, string]> = [
     ['terlihatKurus', 'Apakah pasien terlihat kurus?'],
     ['pakaianLonggar', 'Apakah pakaian terasa lebih longgar?'],
-    [
-        'kehilanganBb',
-        'Apakah akhir-akhir ini pasien kehilangan berat badan secara tidak sengaja (3-6 bulan terakhir)?',
-    ],
+    ['kehilanganBb', 'Apakah akhir-akhir ini pasien kehilangan berat badan secara tidak sengaja (3-6 bulan terakhir)?'],
     ['penurunanAsupan', 'Apakah asupan makan pasien menurun selama 1 minggu terakhir?'],
     ['lemahLelah', 'Apakah pasien merasa lemah, lelah, atau tidak bertenaga?'],
     [
@@ -170,7 +164,7 @@ type NyeriEdukasiControlsProps = {
     onKeluhanChange: (value: string) => void
 }
 
-const NyeriEdukasiControls = memo(function NyeriEdukasiControls({
+function NyeriEdukasiControls({
     nyeriEdukasi,
     setNyeriEdukasi,
     onKeluhanChange,
@@ -180,13 +174,8 @@ const NyeriEdukasiControls = memo(function NyeriEdukasiControls({
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-1">
                 <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
-                        <span className="text-xs font-semibold text-foreground sm:text-[13px]">Keluhan Nyeri</span>
-                        <Badge
-                            variant="outline"
-                            className="rounded-md px-2 py-0.5 text-[11px] font-medium text-emerald-700"
-                        >
-                            Skor {nyeriEdukasi.skorNyeri}
-                        </Badge>
+                        <span className="text-sm font-medium text-foreground">Keluhan nyeri</span>
+                        <span className="text-xs text-muted-foreground">Skor {nyeriEdukasi.skorNyeri}</span>
                     </div>
                     <RadioGroup
                         value={nyeriEdukasi.keluhanNyeri}
@@ -206,7 +195,7 @@ const NyeriEdukasiControls = memo(function NyeriEdukasiControls({
                                             }
                                         }}
                                     />
-                                    <Label htmlFor={id} className="cursor-pointer text-xs font-normal tracking-tight">
+                                    <Label htmlFor={id} className="cursor-pointer text-sm font-normal">
                                         {value}
                                     </Label>
                                 </div>
@@ -216,8 +205,8 @@ const NyeriEdukasiControls = memo(function NyeriEdukasiControls({
                 </div>
 
                 <div className="space-y-1.5">
-                    <span className="block text-xs font-semibold text-foreground sm:text-[13px]">
-                        Kebutuhan Edukasi Pasien &amp; Keluarga
+                    <span className="block text-sm font-medium text-foreground">
+                        Kebutuhan edukasi pasien dan keluarga
                     </span>
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                         <RadioGroup
@@ -237,7 +226,7 @@ const NyeriEdukasiControls = memo(function NyeriEdukasiControls({
                                         <RadioGroupItem value={value} id={id} />
                                         <Label
                                             htmlFor={id}
-                                            className="cursor-pointer text-xs font-normal tracking-tight"
+                                            className="cursor-pointer text-sm font-normal"
                                         >
                                             {value}
                                         </Label>
@@ -256,7 +245,7 @@ const NyeriEdukasiControls = memo(function NyeriEdukasiControls({
                                 }
                                 placeholder="Jelaskan kebutuhan edukasi"
                                 aria-label="Keterangan kebutuhan edukasi"
-                                className="h-8 w-full text-xs placeholder:text-muted-foreground/60 sm:w-56"
+                                className="h-9 w-full text-sm placeholder:text-muted-foreground/60 sm:w-56"
                             />
                         )}
                     </div>
@@ -264,31 +253,88 @@ const NyeriEdukasiControls = memo(function NyeriEdukasiControls({
             </div>
         </div>
     )
-})
+}
+
+export type RisikoJatuhSectionOutput = {
+    risikoJatuh: RisikoJatuhState
+    skriningGizi: SkriningGiziState
+    nyeriEdukasi: NyeriEdukasiState
+}
 
 type RisikoJatuhDewasaSectionProps = {
+    noRm: string
     umurPasien: string
     poliId: string
     risikoJatuh: RisikoJatuhState
     setRisikoJatuh: Dispatch<SetStateAction<RisikoJatuhState>>
-    skriningGizi: SkriningGiziState
-    setSkriningGizi: Dispatch<SetStateAction<SkriningGiziState>>
-    nyeriEdukasi: NyeriEdukasiState
-    setNyeriEdukasi: Dispatch<SetStateAction<NyeriEdukasiState>>
+    registerGetter: (getter: () => RisikoJatuhSectionOutput) => void
 }
 
-export const RisikoJatuhDewasaSection = memo(function RisikoJatuhDewasaSection({
+export function RisikoJatuhDewasaSection({
+    noRm,
     umurPasien,
     poliId,
     risikoJatuh,
     setRisikoJatuh,
-    skriningGizi,
-    setSkriningGizi,
-    nyeriEdukasi,
-    setNyeriEdukasi,
+    registerGetter,
 }: RisikoJatuhDewasaSectionProps) {
+    const [skriningGizi, setSkriningGizi] = useState<SkriningGiziState>({
+        anakTampakKurus: false,
+        anakPenurunanBeratBadan: false,
+        anakDiareMuntah: false,
+        anakKondisiBerisikoMalnutrisi: false,
+        terlihatKurus: false,
+        pakaianLonggar: false,
+        kehilanganBb: false,
+        penurunanAsupan: false,
+        lemahLelah: false,
+        penyakitPerubahanMakan: false,
+        kondisiKhusus: false,
+        rujukAhliGizi: false,
+    })
+
+    const [nyeriEdukasi, setNyeriEdukasi] = useState<NyeriEdukasiState>({
+        tampilkanPanelNyeri: false,
+        keluhanNyeri: 'Tidak Nyeri',
+        skorNyeri: 0,
+        kebutuhanEdukasi: 'Tidak Ada',
+        kebutuhanEdukasiKeterangan: '',
+        modalNyeriOpen: false,
+        metodeSkala: 'Numeric',
+        numericScore: '',
+        wongBakerScore: 0,
+        flacc: { face: 0, legs: 0, activity: 0, cry: 0, consolability: 0 },
+        nips: {
+            facialExpression: 0,
+            cry: 0,
+            breathingPatterns: 0,
+            arms: 0,
+            legs: 0,
+            stateOfArousal: 0,
+        },
+    })
+
     const [pengkajianNutrisiResikoJatuhHdOpen, setPengkajianNutrisiResikoJatuhHdOpen] = useState(false)
     const [peresepanHdOpen, setPeresepanHdOpen] = useState(false)
+
+    useEffect(() => {
+        registerGetter(() => ({
+            risikoJatuh,
+            skriningGizi,
+            nyeriEdukasi,
+        }))
+    }, [risikoJatuh, skriningGizi, nyeriEdukasi, registerGetter])
+
+    useEffect(() => {
+        let active = true
+        async function fetchRisikoJatuhGiziNyeri() {
+            // TODO: Tarik data risiko jatuh, gizi, nyeri berdasarkan noRm saat section ini di-mount
+        }
+        fetchRisikoJatuhGiziNyeri()
+        return () => {
+            active = false
+        }
+    }, [noRm])
 
     const isBerisikoJatuh = risikoJatuh.pegangPenopang || risikoJatuh.berjalanTidakSeimbang
     const umurPasienTahun = useMemo(() => getPatientAgeInYears(umurPasien), [umurPasien])
@@ -323,17 +369,16 @@ export const RisikoJatuhDewasaSection = memo(function RisikoJatuhDewasaSection({
                 modalNyeriOpen: nextValue === 'Ada Nyeri',
             }))
         },
-        [computedNyeri.score, setNyeriEdukasi],
+        [computedNyeri.score],
     )
 
-    const handleResolveModalNyeri = () => {
+    const handleSimpanModalNyeri = () => {
         setNyeriEdukasi((prev) => {
             const nextComputed = getCalculatedScore(prev)
-            const adaNyeri = nextComputed.score > 0
             return {
                 ...prev,
                 skorNyeri: nextComputed.score,
-                keluhanNyeri: adaNyeri ? 'Ada Nyeri' : 'Tidak Nyeri',
+                keluhanNyeri: nextComputed.score > 0 ? 'Ada Nyeri' : prev.keluhanNyeri,
                 modalNyeriOpen: false,
             }
         })
@@ -366,22 +411,22 @@ export const RisikoJatuhDewasaSection = memo(function RisikoJatuhDewasaSection({
             <div
                 className={cn(
                     isPoliHemodialisis
-                        ? 'grid grid-cols-1 gap-3.5 lg:grid-cols-2 lg:gap-4'
-                        : 'space-y-3.5 sm:space-y-4',
+                        ? 'grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5'
+                        : 'space-y-4',
                 )}
             >
                 {isPoliHemodialisis && (
                     <Card className="flex h-full flex-col gap-0 py-0 shadow-none">
-                        <CardHeader className="px-3 py-3 sm:px-4">
-                            <CardTitle className="text-sm font-semibold sm:text-base">Asesmen Hemodialisis</CardTitle>
+                        <CardHeader className="px-4 py-4 sm:px-5">
+                            <CardTitle className="text-sm font-medium sm:text-base">Asesmen hemodialisis</CardTitle>
                         </CardHeader>
-                        <CardContent className="flex flex-1 flex-col gap-3.5 p-3 sm:p-4">
+                        <CardContent className="flex flex-1 flex-col gap-4 p-4 sm:p-5">
                             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                                 <Button
                                     type="button"
                                     variant="outline"
                                     onClick={() => setPengkajianNutrisiResikoJatuhHdOpen(true)}
-                                    className="h-auto min-h-10 whitespace-normal bg-emerald-500 px-3 py-2 text-center text-xs font-medium text-white hover:bg-emerald-600 hover:text-white"
+                                    className="h-auto min-h-10 whitespace-normal px-3 py-2 text-center text-sm font-normal"
                                 >
                                     Pengkajian Nutrisi dan Risiko Jatuh HD
                                 </Button>
@@ -389,7 +434,7 @@ export const RisikoJatuhDewasaSection = memo(function RisikoJatuhDewasaSection({
                                     type="button"
                                     variant="outline"
                                     onClick={() => setPeresepanHdOpen(true)}
-                                    className="h-auto min-h-10 whitespace-normal bg-emerald-500 px-3 py-2 text-center text-xs font-medium text-white hover:bg-emerald-600 hover:text-white"
+                                    className="h-auto min-h-10 whitespace-normal px-3 py-2 text-center text-sm font-normal"
                                 >
                                     Peresepan HD
                                 </Button>
@@ -408,11 +453,11 @@ export const RisikoJatuhDewasaSection = memo(function RisikoJatuhDewasaSection({
                 <div className={cn('grid grid-cols-1 gap-3.5', !isPoliHemodialisis && 'lg:grid-cols-2 lg:gap-4')}>
                     {!isPoliHemodialisis && (
                         <Card className="flex h-full min-w-0 flex-col gap-0 py-0 shadow-none">
-                            <CardHeader className="flex flex-wrap items-start justify-between gap-2 px-3 py-3 sm:px-4">
+                            <CardHeader className="flex flex-wrap items-start justify-between gap-2 px-4 py-4 sm:px-5">
                                 <div className="flex items-start gap-2.5">
                                     <ShieldAlert className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                                     <div className="space-y-0.5">
-                                        <CardTitle className="text-sm font-semibold sm:text-base">
+                                        <CardTitle className="text-sm font-medium sm:text-base">
                                             {umurPasienTahun === null
                                                 ? 'Risiko Jatuh'
                                                 : isPasienDewasa
@@ -422,21 +467,20 @@ export const RisikoJatuhDewasaSection = memo(function RisikoJatuhDewasaSection({
                                     </div>
                                 </div>
 
-                                <Badge
-                                    variant="outline"
+                                <span
                                     className={cn(
-                                        'shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium sm:text-xs',
+                                        'shrink-0 text-xs font-medium',
                                         umurPasienTahun === null
                                             ? 'text-amber-700'
                                             : isPasienDewasa
                                               ? isBerisikoJatuh
                                                   ? 'text-red-700'
-                                                  : 'text-emerald-700'
+                                                  : 'text-green-700'
                                               : risikoJatuh.humptyDumptyScore === ''
                                                 ? 'text-amber-700'
                                                 : risikoJatuh.humptyDumptyScore === '>=12'
                                                   ? 'text-red-700'
-                                                  : 'text-emerald-700',
+                                                  : 'text-green-700',
                                     )}
                                 >
                                     {umurPasienTahun === null
@@ -450,12 +494,12 @@ export const RisikoJatuhDewasaSection = memo(function RisikoJatuhDewasaSection({
                                             : risikoJatuh.humptyDumptyScore === '>=12'
                                               ? 'Risiko Tinggi'
                                               : 'Risiko Rendah'}
-                                </Badge>
+                                </span>
                             </CardHeader>
 
-                            <CardContent className="flex flex-1 flex-col justify-between gap-3.5 p-3 sm:p-4">
+                            <CardContent className="flex flex-1 flex-col justify-between gap-4 p-4 sm:p-5">
                                 {umurPasienTahun === null ? (
-                                    <p className="text-xs text-muted-foreground sm:text-sm">
+                                    <p className="text-sm text-muted-foreground">
                                         Umur pasien belum tersedia. Risiko jatuh belum dapat ditampilkan.
                                     </p>
                                 ) : isPasienDewasa ? (
@@ -471,7 +515,7 @@ export const RisikoJatuhDewasaSection = memo(function RisikoJatuhDewasaSection({
                                             />
                                             <Label
                                                 htmlFor="rj-penopang"
-                                                className="cursor-pointer text-xs font-normal leading-relaxed sm:text-[13px]"
+                                                className="cursor-pointer text-sm font-normal leading-relaxed"
                                             >
                                                 Apakah pasien memegang pinggiran kursi/meja/benda lain sebagai penopang
                                                 saat akan duduk?
@@ -489,7 +533,7 @@ export const RisikoJatuhDewasaSection = memo(function RisikoJatuhDewasaSection({
                                             />
                                             <Label
                                                 htmlFor="rj-seimbang"
-                                                className="cursor-pointer text-xs font-normal leading-relaxed sm:text-[13px]"
+                                                className="cursor-pointer text-sm font-normal leading-relaxed"
                                             >
                                                 Cara berjalan pasien saat akan duduk di kursi. Apakah pasien tampak
                                                 tidak seimbang/sempoyongan/limbung?
@@ -499,7 +543,7 @@ export const RisikoJatuhDewasaSection = memo(function RisikoJatuhDewasaSection({
                                 ) : (
                                     <>
                                         <div className="space-y-2">
-                                            <span className="text-xs font-semibold sm:text-[13px]">
+                                            <span className="text-sm font-medium">
                                                 Skor Humpty Dumpty
                                             </span>
                                             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -508,7 +552,7 @@ export const RisikoJatuhDewasaSection = memo(function RisikoJatuhDewasaSection({
                                                     variant="outline"
                                                     onClick={() => handleHumptyDumptyScoreChange('>=12')}
                                                     className={cn(
-                                                        'h-auto justify-start whitespace-normal p-2.5 text-left text-xs',
+                                                        'h-auto min-h-10 justify-start whitespace-normal p-2.5 text-left text-sm',
                                                         risikoJatuh.humptyDumptyScore === '>=12' &&
                                                             'border-red-600 font-semibold text-red-700',
                                                     )}
@@ -520,28 +564,28 @@ export const RisikoJatuhDewasaSection = memo(function RisikoJatuhDewasaSection({
                                                     variant="outline"
                                                     onClick={() => handleHumptyDumptyScoreChange('<12')}
                                                     className={cn(
-                                                        'h-auto justify-start whitespace-normal p-2.5 text-left text-xs',
+                                                        'h-auto min-h-10 justify-start whitespace-normal p-2.5 text-left text-sm',
                                                         risikoJatuh.humptyDumptyScore === '<12' &&
-                                                            'border-emerald-600 font-semibold text-emerald-700',
+                                                            'border-green-700 font-medium text-green-800',
                                                     )}
                                                 >
                                                     Skor &lt; 12 (Risiko Rendah)
                                                 </Button>
                                             </div>
-                                            <p className="text-[11px] text-muted-foreground sm:text-xs">
+                                            <p className="text-xs text-muted-foreground">
                                                 Risiko tinggi: skor ≥ 12 · Risiko rendah: skor &lt; 12
                                             </p>
                                         </div>
-                                        <div className="rounded-lg border p-3">
-                                            <p className="text-xs font-semibold text-foreground sm:text-[13px]">
-                                                Kesimpulan Risiko Jatuh Anak
+                                        <div className="border-t pt-3">
+                                            <p className="text-sm font-medium text-foreground">
+                                                Kesimpulan risiko jatuh anak
                                             </p>
                                             {risikoJatuh.humptyDumptyScore === '' ? (
-                                                <p className="mt-1 text-[11px] text-muted-foreground sm:text-xs">
+                                                <p className="mt-1 text-xs text-muted-foreground">
                                                     Pilih kategori skor untuk menentukan langkah pencegahan.
                                                 </p>
                                             ) : (
-                                                <p className="mt-1 whitespace-pre-line text-[11px] leading-relaxed text-muted-foreground sm:text-xs">
+                                                <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
                                                     {getHumptyDumptyEducation(risikoJatuh.humptyDumptyScore === '>=12')}
                                                 </p>
                                             )}
@@ -558,28 +602,24 @@ export const RisikoJatuhDewasaSection = memo(function RisikoJatuhDewasaSection({
                         </Card>
                     )}
 
-                    {/* Skrining Gizi */}
                     <Card className="flex min-w-0 flex-col gap-0 py-0 shadow-none">
-                        <CardHeader className="flex flex-wrap items-start justify-between gap-2 px-3 py-3 sm:px-4">
+                        <CardHeader className="flex flex-wrap items-start justify-between gap-2 px-4 py-4 sm:px-5">
                             <div className="flex items-start gap-2.5">
                                 <Stethoscope className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                                 <div className="space-y-0.5">
-                                    <CardTitle className="text-sm font-semibold sm:text-base">
+                                    <CardTitle className="text-sm font-medium sm:text-base">
                                         {isPasienDewasa ? 'Skrining Gizi pada Dewasa' : 'Skrining Gizi Anak'}
                                     </CardTitle>
                                 </div>
                             </div>
 
-                            <Badge
-                                variant="outline"
-                                className="shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium text-emerald-700 sm:text-xs"
-                            >
+                            <span className="shrink-0 text-xs text-muted-foreground">
                                 Skor: {skorGizi}
-                            </Badge>
+                            </span>
                         </CardHeader>
 
-                        <CardContent className="flex flex-1 flex-col gap-3.5 p-3 sm:p-4">
-                            <div className="space-y-2.5 leading-relaxed">
+                        <CardContent className="flex flex-1 flex-col gap-4 p-4 sm:p-5">
+                            <div className="space-y-3 leading-relaxed">
                                 {pertanyaanGizi.map(([key, text]) => (
                                     <div key={key} className="flex items-start gap-2.5">
                                         <Checkbox
@@ -592,7 +632,7 @@ export const RisikoJatuhDewasaSection = memo(function RisikoJatuhDewasaSection({
                                         />
                                         <Label
                                             htmlFor={`gizi-${key}`}
-                                            className="cursor-pointer text-xs font-normal leading-relaxed sm:text-[13px]"
+                                            className="cursor-pointer text-sm font-normal leading-relaxed"
                                         >
                                             {text}
                                         </Label>
@@ -600,24 +640,23 @@ export const RisikoJatuhDewasaSection = memo(function RisikoJatuhDewasaSection({
                                 ))}
                             </div>
 
-                            <div className="flex flex-col gap-2 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between">
-                                <div className="space-y-0.5">
-                                    <p className="text-xs font-semibold text-foreground sm:text-[13px]">
+                            <div className="flex flex-col gap-2 border-t pt-3 sm:flex-row sm:items-start sm:justify-between">
+                                <div className="space-y-1">
+                                    <p className="text-sm font-medium text-foreground">
                                         {hasilSkriningGizi.status}
                                     </p>
-                                    <p className="text-[11px] leading-relaxed text-muted-foreground sm:text-xs">
+                                    <p className="text-sm leading-relaxed text-muted-foreground">
                                         {hasilSkriningGizi.conclusion}
                                     </p>
                                 </div>
-                                <Badge
-                                    variant="outline"
+                                <span
                                     className={cn(
-                                        'w-fit shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium sm:text-xs',
+                                        'shrink-0 text-xs font-medium',
                                         hasilSkriningGizi.riskLevel === 'high'
                                             ? 'text-red-700'
                                             : hasilSkriningGizi.riskLevel === 'medium'
                                               ? 'text-amber-700'
-                                              : 'text-emerald-700',
+                                              : 'text-green-700',
                                     )}
                                 >
                                     {hasilSkriningGizi.riskLevel === 'high'
@@ -625,7 +664,7 @@ export const RisikoJatuhDewasaSection = memo(function RisikoJatuhDewasaSection({
                                         : hasilSkriningGizi.riskLevel === 'medium'
                                           ? 'Risiko Sedang'
                                           : 'Risiko Rendah'}
-                                </Badge>
+                                </span>
                             </div>
 
                             <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 px-0.5">
@@ -640,7 +679,7 @@ export const RisikoJatuhDewasaSection = memo(function RisikoJatuhDewasaSection({
                                     />
                                     <Label
                                         htmlFor="gizi-khusus"
-                                        className="cursor-pointer text-xs font-normal text-red-500"
+                                        className="cursor-pointer text-sm font-normal"
                                     >
                                         Pasien Kondisi Khusus
                                     </Label>
@@ -655,7 +694,7 @@ export const RisikoJatuhDewasaSection = memo(function RisikoJatuhDewasaSection({
                                         }
                                         className="cursor-pointer"
                                     />
-                                    <Label htmlFor="gizi-rujuk" className="cursor-pointer text-xs font-normal">
+                                    <Label htmlFor="gizi-rujuk" className="cursor-pointer text-sm font-normal">
                                         Rekomendasi Rujuk Ahli Gizi
                                     </Label>
                                 </div>
@@ -670,8 +709,8 @@ export const RisikoJatuhDewasaSection = memo(function RisikoJatuhDewasaSection({
                     nyeriEdukasi={nyeriEdukasi}
                     setNyeriEdukasi={setNyeriEdukasi as ComponentProps<typeof FormNyeri>['setNyeriEdukasi']}
                     computedNyeri={computedNyeri}
-                    onSimpan={handleResolveModalNyeri}
-                    onClose={handleResolveModalNyeri}
+                    onSimpan={handleSimpanModalNyeri}
+                    onClose={() => setNyeriEdukasi((prev) => ({ ...prev, modalNyeriOpen: false }))}
                 />
             )}
 
@@ -685,4 +724,4 @@ export const RisikoJatuhDewasaSection = memo(function RisikoJatuhDewasaSection({
             {peresepanHdOpen && <PeresepanHdModal open={peresepanHdOpen} onOpenChange={setPeresepanHdOpen} />}
         </>
     )
-})
+}

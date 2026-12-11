@@ -17,28 +17,28 @@ export default function CatatanPentingStatusTab() {
     return (
         <div className="space-y-4">
             <div className="space-y-1.5">
-                <Label className="text-xs font-medium">
-                    Catatan Penting Pasien (Tersimpan Lintas Kunjungan Dokter)
+                <Label className="text-sm font-medium">
+                    Catatan penting pasien <span className="font-normal text-muted-foreground">(lintas kunjungan)</span>
                 </Label>
                 <Textarea
                     rows={3}
                     placeholder="Catatan khusus kondisi kronis, peringatan interaksi obat, atau perhatian klinis..."
                     value={state.catatanPenting}
                     onChange={(e) => onUpdate('catatanPenting', e.target.value)}
-                    className="h-20 resize-none text-xs"
+                    className="min-h-24 resize-y text-sm"
                 />
             </div>
 
             <Separator />
 
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                <div className="space-y-1">
-                    <Label className="text-xs">Sifat Penyakit</Label>
+                <div className="space-y-1.5">
+                    <Label className="text-xs font-normal text-muted-foreground">Sifat penyakit</Label>
                     <Select
                         value={state.sifatPenyakit}
                         onValueChange={(v) => onUpdate('sifatPenyakit', v as 'akut' | 'kronis')}
                     >
-                        <SelectTrigger className="h-8 text-xs">
+                        <SelectTrigger className="h-9 text-sm">
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -48,15 +48,15 @@ export default function CatatanPentingStatusTab() {
                     </Select>
                 </div>
 
-                <div className="space-y-1">
-                    <Label className="text-xs">Tingkat Penularan</Label>
+                <div className="space-y-1.5">
+                    <Label className="text-xs font-normal text-muted-foreground">Tingkat penularan</Label>
                     <Select
                         value={state.tingkatPenularan}
                         onValueChange={(v) =>
                             onUpdate('tingkatPenularan', v as 'tidak-menular' | 'menular' | 'mudah-menular')
                         }
                     >
-                        <SelectTrigger className="h-8 text-xs">
+                        <SelectTrigger className="h-9 text-sm">
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -67,13 +67,13 @@ export default function CatatanPentingStatusTab() {
                     </Select>
                 </div>
 
-                <div className="space-y-1">
-                    <Label className="text-xs">Kebutuhan Ruang Isolasi</Label>
+                <div className="space-y-1.5">
+                    <Label className="text-xs font-normal text-muted-foreground">Ruang isolasi</Label>
                     <Select
                         value={state.ruangIsolasi}
                         onValueChange={(v) => onUpdate('ruangIsolasi', v as 'ya' | 'tidak')}
                     >
-                        <SelectTrigger className="h-8 text-xs">
+                        <SelectTrigger className="h-9 text-sm">
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -82,22 +82,20 @@ export default function CatatanPentingStatusTab() {
                         </SelectContent>
                     </Select>
                 </div>
-
-                <div className="flex items-end pb-1.5">
-                    <label className="flex cursor-pointer items-center gap-2 text-xs">
-                        <Checkbox checked={state.isPrmrj} onCheckedChange={(v) => onUpdate('isPrmrj', Boolean(v))} />
-                        Tandai Profil Ringkas Medis Rawat Jalan (PRMRJ)
-                    </label>
-                </div>
             </div>
 
-            <div className="space-y-2 rounded-lg border p-3">
-                <Label className="text-xs font-medium">Jenis Kewaspadaan Transmisi</Label>
-                <div className="flex flex-wrap gap-4">
+            <label className="flex cursor-pointer items-center gap-2 text-sm">
+                <Checkbox checked={state.isPrmrj} onCheckedChange={(v) => onUpdate('isPrmrj', Boolean(v))} />
+                Tandai Profil Ringkas Medis Rawat Jalan (PRMRJ)
+            </label>
+
+            <div className="space-y-2 border-t pt-4">
+                <Label className="text-sm font-medium">Kewaspadaan transmisi</Label>
+                <div className="flex flex-wrap gap-x-6 gap-y-2">
                     {['Kontak', 'Droplet', 'Airborne'].map((item) => {
                         const checked = state.kewaspadaan.includes(item)
                         return (
-                            <label key={item} className="flex cursor-pointer items-center gap-1.5 text-xs">
+                            <label key={item} className="flex cursor-pointer items-center gap-2 text-sm">
                                 <Checkbox
                                     checked={checked}
                                     onCheckedChange={(v) => {

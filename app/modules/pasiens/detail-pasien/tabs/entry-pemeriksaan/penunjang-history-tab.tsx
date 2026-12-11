@@ -12,7 +12,6 @@ import {
     Stethoscope,
 } from 'lucide-react'
 import { Button } from '~/components/ui/button'
-import { Card } from '~/components/ui/card'
 import { Separator } from '~/components/ui/separator'
 import { HARDCODED_PEMERIKSAAN_STATE } from './mock-data'
 
@@ -35,57 +34,55 @@ export default function PenunjangHistoriTab() {
     const isPoliJiwa = HARDCODED_PEMERIKSAAN_STATE.poliId === 'PO21'
 
     return (
-        <div className="space-y-5">
+        <div className="space-y-6">
             <div className="space-y-2">
-                <h3 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                    Permintaan Pemeriksaan Penunjang
-                </h3>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <h3 className="text-sm font-medium text-foreground">Pemeriksaan penunjang</h3>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
                     <Button
                         type="button"
                         variant="outline"
-                        className="h-auto flex-col items-start gap-1.5 p-3 text-left"
+                        className="h-auto min-h-16 justify-start gap-3 p-3 text-left"
                     >
-                        <FlaskConical className="size-4 text-teal-600" />
+                        <FlaskConical className="size-4 shrink-0 text-muted-foreground" />
                         <div>
-                            <div className="text-xs font-semibold">Order Laboratorium</div>
-                            <div className="text-[11px] font-normal text-muted-foreground">Patologi Klinik & PA</div>
+                            <div className="text-sm font-medium">Order laboratorium</div>
+                            <div className="text-xs font-normal text-muted-foreground">Patologi klinik & PA</div>
                         </div>
                     </Button>
 
                     <Button
                         type="button"
                         variant="outline"
-                        className="h-auto flex-col items-start gap-1.5 p-3 text-left"
+                        className="h-auto min-h-16 justify-start gap-3 p-3 text-left"
                     >
-                        <Radiation className="size-4 text-teal-600" />
+                        <Radiation className="size-4 shrink-0 text-muted-foreground" />
                         <div>
-                            <div className="text-xs font-semibold">Order Radiologi</div>
-                            <div className="text-[11px] font-normal text-muted-foreground">Rontgen, USG & CT-Scan</div>
+                            <div className="text-sm font-medium">Order radiologi</div>
+                            <div className="text-xs font-normal text-muted-foreground">Rontgen, USG & CT scan</div>
                         </div>
                     </Button>
 
                     <Button
                         type="button"
                         variant="outline"
-                        className="h-auto flex-col items-start gap-1.5 p-3 text-left"
+                        className="h-auto min-h-16 justify-start gap-3 p-3 text-left"
                     >
-                        <Activity className="size-4 text-teal-600" />
+                        <Activity className="size-4 shrink-0 text-muted-foreground" />
                         <div>
-                            <div className="text-xs font-semibold">Order & Bacaan EKG</div>
-                            <div className="text-[11px] font-normal text-muted-foreground">Elektrokardiografi</div>
+                            <div className="text-sm font-medium">Order dan bacaan EKG</div>
+                            <div className="text-xs font-normal text-muted-foreground">Elektrokardiografi</div>
                         </div>
                     </Button>
 
                     <Button
                         type="button"
                         variant="outline"
-                        className="h-auto flex-col items-start gap-1.5 p-3 text-left"
+                        className="h-auto min-h-16 justify-start gap-3 p-3 text-left"
                     >
-                        <HeartPulse className="size-4 text-teal-600" />
+                        <HeartPulse className="size-4 shrink-0 text-muted-foreground" />
                         <div>
-                            <div className="text-xs font-semibold">Echocardiography</div>
-                            <div className="text-[11px] font-normal text-muted-foreground">Pemeriksaan Jantung</div>
+                            <div className="text-sm font-medium">Ekokardiografi</div>
+                            <div className="text-xs font-normal text-muted-foreground">Pemeriksaan jantung</div>
                         </div>
                     </Button>
                 </div>
@@ -94,39 +91,37 @@ export default function PenunjangHistoriTab() {
             <Separator />
 
             <div className="space-y-2">
-                <h3 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                    Konsultasi Internal, Jadwal & Cetak Surat
-                </h3>
+                <h3 className="text-sm font-medium text-foreground">Layanan dan surat</h3>
                 <div className="flex flex-wrap gap-2">
-                    <Button type="button" variant="outline" size="sm" className="h-8 gap-1.5 text-xs">
-                        <Send className="size-3.5 text-teal-600" />
-                        Buat / Jawab Konsul Internal
+                    <Button type="button" variant="outline" size="sm" className="h-9 gap-2 text-sm">
+                        <Send className="size-4 text-muted-foreground" />
+                        Konsultasi internal
                     </Button>
-                    <Button type="button" variant="outline" size="sm" className="h-8 gap-1.5 text-xs">
-                        <Calendar className="size-3.5 text-teal-600" />
-                        Inden Jadwal Operasi (OK)
+                    <Button type="button" variant="outline" size="sm" className="h-9 gap-2 text-sm">
+                        <Calendar className="size-4 text-muted-foreground" />
+                        Jadwal operasi
                     </Button>
-                    <Button type="button" variant="outline" size="sm" className="h-8 gap-1.5 text-xs">
-                        <Printer className="size-3.5" />
-                        Cetak Surat Kontrol / SKDP
+                    <Button type="button" variant="outline" size="sm" className="h-9 gap-2 text-sm">
+                        <Printer className="size-4 text-muted-foreground" />
+                        Surat kontrol / SKDP
                     </Button>
-                    <Button type="button" variant="outline" size="sm" className="h-8 gap-1.5 text-xs">
-                        <CheckCircle2 className="size-3.5" />
-                        Surat Keterangan Sehat
+                    <Button type="button" variant="outline" size="sm" className="h-9 gap-2 text-sm">
+                        <CheckCircle2 className="size-4 text-muted-foreground" />
+                        Surat keterangan sehat
                     </Button>
-                    <Button type="button" variant="outline" size="sm" className="h-8 gap-1.5 text-xs">
-                        <FileText className="size-3.5" />
-                        Surat Keterangan Sakit
+                    <Button type="button" variant="outline" size="sm" className="h-9 gap-2 text-sm">
+                        <FileText className="size-4 text-muted-foreground" />
+                        Surat keterangan sakit
                     </Button>
                     {isPoliJiwa && (
                         <Button
                             type="button"
                             variant="outline"
                             size="sm"
-                            className="h-8 gap-1.5 border-teal-200 bg-teal-50 text-xs text-teal-800"
+                            className="h-9 gap-2 text-sm"
                         >
-                            <Stethoscope className="size-3.5" />
-                            Form Psikoterapi Jiwa
+                            <Stethoscope className="size-4 text-muted-foreground" />
+                            Form psikoterapi jiwa
                         </Button>
                     )}
                 </div>
@@ -134,39 +129,37 @@ export default function PenunjangHistoriTab() {
 
             <Separator />
 
-            <Card className="overflow-hidden py-0">
-                <div className="flex items-center justify-between border-b bg-muted/20 px-3 py-2.5">
-                    <h3 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                        Riwayat Kunjungan Pasien
-                    </h3>
-                    <Button type="button" variant="ghost" size="sm" className="h-7 gap-1 text-xs">
-                        <History className="size-3.5" />
-                        Lihat Semua Hasil Penunjang
+            <section className="space-y-2 border-t pt-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-sm font-medium text-foreground">Riwayat kunjungan</h3>
+                    <Button type="button" variant="ghost" size="sm" className="h-9 gap-2 text-sm">
+                        <History className="size-4 text-muted-foreground" />
+                        Lihat hasil penunjang
                     </Button>
                 </div>
 
                 <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs">
-                        <thead className="bg-muted/40 text-muted-foreground">
+                    <table className="w-full min-w-[600px] text-left text-sm">
+                        <thead className="border-b bg-muted/30 text-xs text-muted-foreground">
                             <tr>
-                                <th className="w-28 px-3 py-2 font-medium">Tanggal</th>
-                                <th className="px-3 py-2 font-medium">Poliklinik / Dokter</th>
-                                <th className="px-3 py-2 font-medium">Diagnosa Utama</th>
-                                <th className="w-24 px-3 py-2 text-right font-medium">Resep</th>
+                                <th className="w-28 px-3 py-2 font-normal">Tanggal</th>
+                                <th className="px-3 py-2 font-normal">Poliklinik / dokter</th>
+                                <th className="px-3 py-2 font-normal">Diagnosa utama</th>
+                                <th className="w-24 px-3 py-2 text-right font-normal">Resep</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y">
                             {HARDCODED_RIWAYAT_KUNJUNGAN.map((item) => (
-                                <tr key={item.id} className="hover:bg-muted/20">
-                                    <td className="px-3 py-2 font-mono">{item.tanggal}</td>
-                                    <td className="px-3 py-2">{item.poliDokter}</td>
-                                    <td className="px-3 py-2">{item.diagnosaUtama}</td>
+                                <tr key={item.id} className="transition-colors hover:bg-muted/30">
+                                    <td className="px-3 py-2.5 font-mono text-xs">{item.tanggal}</td>
+                                    <td className="px-3 py-2.5">{item.poliDokter}</td>
+                                    <td className="px-3 py-2.5">{item.diagnosaUtama}</td>
                                     <td className="px-3 py-2 text-right">
                                         <Button
                                             type="button"
                                             variant="ghost"
                                             size="sm"
-                                            className="h-6 px-2 text-[11px] text-teal-700"
+                                            className="h-8 px-2 text-sm text-teal-800"
                                         >
                                             Lihat Resep
                                         </Button>
@@ -176,7 +169,7 @@ export default function PenunjangHistoriTab() {
                         </tbody>
                     </table>
                 </div>
-            </Card>
+            </section>
         </div>
     )
 }

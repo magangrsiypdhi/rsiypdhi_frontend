@@ -1,5 +1,5 @@
 import { Activity, Baby, HeartPulse, Save, Stethoscope, UserCheck } from 'lucide-react'
-import type { Dispatch, SetStateAction } from 'react'
+import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent } from '~/components/ui/card'
 import { Label } from '~/components/ui/label'
@@ -9,27 +9,46 @@ import { cn } from '~/lib/utils'
 import type { AsesmenLanjutanState, RisikoJatuhState } from './types'
 
 type AsesmenLanjutanSectionProps = {
-    asesmenLanjutan: AsesmenLanjutanState
-    setAsesmenLanjutan: Dispatch<SetStateAction<AsesmenLanjutanState>>
+    noRm: string
     risikoJatuh: RisikoJatuhState
     setRisikoJatuh: Dispatch<SetStateAction<RisikoJatuhState>>
+    registerGetter: (getter: () => AsesmenLanjutanState) => void
     onSimpan: () => void
 }
 
 export function AsesmenLanjutanSection({
-    asesmenLanjutan,
-    setAsesmenLanjutan,
+    noRm,
     risikoJatuh,
     setRisikoJatuh,
+    registerGetter,
     onSimpan,
 }: AsesmenLanjutanSectionProps) {
+    const [asesmenLanjutan, setAsesmenLanjutan] = useState<AsesmenLanjutanState>({
+        subAsesmenAktif: null,
+    })
+
+    useEffect(() => {
+        registerGetter(() => asesmenLanjutan)
+    }, [asesmenLanjutan, registerGetter])
+
+    useEffect(() => {
+        let active = true
+        async function fetchAsesmenLanjutan() {
+            // TODO: Tarik data asesmen lanjutan dari database berdasarkan noRm
+            // const res = await api.getAsesmenLanjutan(noRm)
+            // if (active && res) setAsesmenLanjutan(res)
+        }
+        fetchAsesmenLanjutan()
+        return () => {
+            active = false
+        }
+    }, [noRm])
+
     return (
         <Card className="gap-0 py-0 shadow-none">
-            <CardContent className="space-y-3.5 p-3 sm:space-y-4 sm:p-4">
+            <CardContent className="space-y-5 p-4 sm:p-5">
                 <div className="space-y-2">
-                    <span className="block text-xs font-semibold text-foreground sm:text-[13px]">
-                        Akses Formulir Sub-Asesmen Spesialis
-                    </span>
+                    <h3 className="text-sm font-medium text-foreground">Formulir sub-asesmen spesialis</h3>
                     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
                         {(
                             [
@@ -46,7 +65,7 @@ export function AsesmenLanjutanSection({
                                     key={label}
                                     type="button"
                                     variant="outline"
-                                    size="xs"
+                                    size="sm"
                                     onClick={() =>
                                         setAsesmenLanjutan((prev) => ({
                                             ...prev,
@@ -57,11 +76,16 @@ export function AsesmenLanjutanSection({
                                         }))
                                     }
                                     className={cn(
-                                        'h-9 justify-center gap-1.5 px-2.5 text-xs font-medium sm:h-8',
-                                        active && 'border-emerald-600 font-semibold text-emerald-700',
+                                        'h-9 justify-center gap-2 px-2.5 text-sm font-normal',
+                                        active && 'border-teal-700 bg-teal-50 text-teal-900',
                                     )}
                                 >
-                                    <Icon className="size-3.5 shrink-0 text-emerald-700" />
+                                    <Icon
+                                        className={cn(
+                                            'size-4 shrink-0',
+                                            active ? 'text-teal-800' : 'text-muted-foreground',
+                                        )}
+                                    />
                                     <span className="truncate">{label}</span>
                                 </Button>
                             )
@@ -71,10 +95,10 @@ export function AsesmenLanjutanSection({
 
                 <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
-                        <Label htmlFor="langkah-pencegahan" className="text-xs font-semibold sm:text-[13px]">
-                            Langkah Pencegahan Risiko Jatuh
+                        <Label htmlFor="langkah-pencegahan" className="text-sm font-medium">
+                            Langkah pencegahan risiko jatuh
                         </Label>
-                        <span className="text-[11px] text-muted-foreground sm:text-xs">
+                        <span className="text-xs text-muted-foreground">
                             Terisi otomatis saat risiko dipilih
                         </span>
                     </div>
@@ -82,15 +106,15 @@ export function AsesmenLanjutanSection({
                         id="langkah-pencegahan"
                         value={risikoJatuh.langkahPencegahan}
                         onChange={(e) => setRisikoJatuh((prev) => ({ ...prev, langkahPencegahan: e.target.value }))}
-                        placeholder="Otomatis terisi saat risiko jatuh dipilih atau tulis manual langkah pencegahan..."
-                        className="min-h-16 text-xs placeholder:text-muted-foreground/60 sm:min-h-20 sm:text-sm"
+                        placeholder="Terisi saat risiko jatuh dipilih, atau tulis langkah pencegahan"
+                        className="min-h-24 resize-y text-sm placeholder:text-muted-foreground/60"
                     />
                 </div>
 
                 <Separator />
 
                 <div className="flex flex-col gap-3 px-0.5 py-0.5 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="text-[11px] leading-relaxed text-muted-foreground sm:text-xs">
+                    <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
                         Pastikan keluhan utama, riwayat penyakit sekarang, dan skrining risiko telah terisi sebelum
                         menyimpan.
                     </p>
@@ -98,19 +122,19 @@ export function AsesmenLanjutanSection({
                         <Button
                             type="button"
                             variant="outline"
-                            size="xs"
-                            className="h-8 w-full bg-red-500 px-3 text-xs font-medium text-white sm:w-auto"
+                            size="sm"
+                            className="h-9 w-full px-3 text-sm sm:w-auto"
                         >
                             Batal / Tutup
                         </Button>
                         <Button
                             type="button"
-                            size="xs"
+                            size="sm"
                             onClick={onSimpan}
-                            className="h-8 w-full gap-1.5 bg-emerald-700 px-3 text-xs font-medium text-white hover:bg-emerald-800 sm:w-auto"
+                            className="h-9 w-full gap-2 bg-teal-700 px-3 text-sm text-white hover:bg-teal-800 sm:w-auto"
                         >
-                            <Save className="size-3.5" />
-                            Simpan Asesmen
+                            <Save className="size-4" />
+                            Simpan asesmen
                         </Button>
                     </div>
                 </div>

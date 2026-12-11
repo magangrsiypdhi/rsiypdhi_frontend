@@ -5,7 +5,7 @@ type AssesmentAwalLayoutProps = {
     poliId?: string
 }
 
-function RekamMedisLayout({ poliId = '' }: AssesmentAwalLayoutProps = {}) {
+function AsesmentAwalLayout({ poliId = 'HEMODIALIS' }: AssesmentAwalLayoutProps = {}) {
     const { searchParams, setSearchParams } = useReduceQueryParams()
 
     return (
@@ -15,4 +15,4 @@ function RekamMedisLayout({ poliId = '' }: AssesmentAwalLayoutProps = {}) {
     )
 }
 
-export default RekamMedisLayout
+export default AsesmentAwalLayout

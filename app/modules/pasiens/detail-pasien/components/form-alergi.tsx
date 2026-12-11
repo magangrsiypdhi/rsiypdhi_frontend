@@ -128,6 +128,7 @@ export const FormAlergi = memo(function FormAlergi({ value, onChange }: FormAler
                 >
                     <DialogContent
                         showCloseButton={false}
+                        overlayClassName="bg-white/60 backdrop-blur-[1px]"
                         className="flex max-h-[90dvh] w-[calc(100%-1.5rem)] flex-col gap-0 overflow-hidden rounded-xl bg-slate-50 p-0 sm:max-w-md"
                     >
                         <DialogHeader className="relative shrink-0 flex-row items-center gap-3 bg-slate-900 px-3.5 py-3 pr-10 text-left text-white sm:px-4">
@@ -314,7 +315,7 @@ export const FormAlergi = memo(function FormAlergi({ value, onChange }: FormAler
                                                 onClick={() => handleHapusAlergi(index)}
                                                 aria-label={`Hapus alergi ${item.info}`}
                                             >
-                                                <Trash2 className="size-3.5 text-muted-foreground" />
+                                                <Trash2 className="size-3.5 text-muted-foreground text-red-500" />
                                             </Button>
                                         </TableCell>
                                     </TableRow>

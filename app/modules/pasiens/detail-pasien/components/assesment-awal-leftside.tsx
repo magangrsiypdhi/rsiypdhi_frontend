@@ -1,5 +1,4 @@
 import {
-    Activity,
     Brain,
     ClipboardCheck,
     FileSpreadsheet,
@@ -9,7 +8,7 @@ import {
     ShieldAlert,
     type LucideIcon,
 } from 'lucide-react'
-import { memo, useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SetURLSearchParams } from 'react-router'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
@@ -24,20 +23,17 @@ import { AsesmenPsikologisSection } from '../tabs/assesment-keperawatan/asesmen-
 import { ASESMEN_AWAL_SECTION_IDS } from '../tabs/assesment-keperawatan/consts'
 import { PengkajianKeperawatanSection } from '../tabs/assesment-keperawatan/pengkajian-keperawatan-tab'
 import { PengkajianSpiritualSection } from '../tabs/assesment-keperawatan/pengkajian-spiritual-tab'
-import { RisikoJatuhDewasaSection } from '../tabs/assesment-keperawatan/risiko-jatuh-dewasa-tab'
+import {
+    RisikoJatuhDewasaSection,
+    type RisikoJatuhSectionOutput,
+} from '../tabs/assesment-keperawatan/risiko-jatuh-dewasa-tab'
 import { TindakanDiagnosaSection } from '../tabs/assesment-keperawatan/tindakan-diagnosa-tab'
 import type {
     AsesmenAwalSectionId,
-    AsesmenLanjutanState,
     HeaderPasienState,
-    NyeriEdukasiState,
-    PengkajianKeperawatanState,
-    PsikososialState,
     RisikoJatuhState,
-    SkriningGiziState,
-    SpiritualState,
-    TindakanDiagnosaState,
 } from '../tabs/assesment-keperawatan/types'
+import { LazySection } from './lazy-section'
 
 type AsesmenAwalTabId = AsesmenAwalSectionId
 
@@ -58,26 +54,36 @@ const asesmenAwalTabs: AsesmenAwalTabItem[] = [
 
 const DEFAULT_SECTION_ID: AsesmenAwalTabId = ASESMEN_AWAL_SECTION_IDS[0]
 
-const MemoPengkajianSection = memo(PengkajianKeperawatanSection)
-const MemoRisikoJatuhSection = memo(RisikoJatuhDewasaSection)
-const MemoTindakanDiagnosaSection = memo(TindakanDiagnosaSection)
-const MemoAsesmenPsikologisSection = memo(AsesmenPsikologisSection)
-const MemoPengkajianSpiritualSection = memo(PengkajianSpiritualSection)
-const MemoAsesmenLanjutanSection = memo(AsesmenLanjutanSection)
-
 type Props = {
     searchParams: URLSearchParams
     setSearchParams: SetURLSearchParams
     poliId?: string
 }
 
-export default function AssesmentAwalLeftside({ searchParams, poliId = 'HEMODIALISIS' }: Props) {
+export default function AssesmentAwalLeftside({ searchParams, poliId = '' }: Props) {
     const initialSection = (searchParams.get('tab') as AsesmenAwalTabId | null) ?? DEFAULT_SECTION_ID
     const scrollViewportRef = useRef<HTMLDivElement>(null)
     const navContainerRef = useRef<HTMLDivElement>(null)
     const lastActiveSectionRef = useRef<AsesmenAwalTabId>(initialSection)
     const isProgrammaticScrollRef = useRef(false)
     const programmaticScrollTimerRef = useRef<number | null>(null)
+
+    const [forcedSections, setForcedSections] = useState<Record<string, boolean>>({
+        [DEFAULT_SECTION_ID]: true,
+        [initialSection]: true,
+    })
+
+    const sectionGettersRef = useRef<Record<string, () => unknown>>({})
+    const registerFnCacheRef = useRef<Record<string, (getter: () => unknown) => void>>({})
+
+    const getRegisterFn = useCallback((sectionId: AsesmenAwalSectionId) => {
+        if (!registerFnCacheRef.current[sectionId]) {
+            registerFnCacheRef.current[sectionId] = (getter: () => unknown) => {
+                sectionGettersRef.current[sectionId] = getter
+            }
+        }
+        return registerFnCacheRef.current[sectionId]
+    }, [])
 
     const syncSidebarHighlight = useCallback((sectionId: AsesmenAwalSectionId) => {
         if (lastActiveSectionRef.current === sectionId) return
@@ -146,6 +152,7 @@ export default function AssesmentAwalLeftside({ searchParams, poliId = 'HEMODIAL
     const scrollToSection = useCallback(
         (sectionId: AsesmenAwalSectionId) => {
             syncSidebarHighlight(sectionId)
+            setForcedSections((prev) => (prev[sectionId] ? prev : { ...prev, [sectionId]: true }))
 
             isProgrammaticScrollRef.current = true
             if (programmaticScrollTimerRef.current !== null) {
@@ -153,15 +160,17 @@ export default function AssesmentAwalLeftside({ searchParams, poliId = 'HEMODIAL
             }
             programmaticScrollTimerRef.current = window.setTimeout(clearProgrammaticScrollLock, 800)
 
-            const root = scrollViewportRef.current
-            const target = document.getElementById(sectionId)
-            if (root && target) {
-                const top = target.offsetTop - root.offsetTop - 8
-                root.scrollTo({
-                    top: Math.max(0, top),
-                    behavior: 'smooth',
-                })
-            }
+            requestAnimationFrame(() => {
+                const root = scrollViewportRef.current
+                const target = document.getElementById(sectionId)
+                if (root && target) {
+                    const top = target.offsetTop - root.offsetTop - 8
+                    root.scrollTo({
+                        top: Math.max(0, top),
+                        behavior: 'smooth',
+                    })
+                }
+            })
         },
         [clearProgrammaticScrollLock, syncSidebarHighlight],
     )
@@ -177,26 +186,6 @@ export default function AssesmentAwalLeftside({ searchParams, poliId = 'HEMODIAL
         rekonsiliasiAktif: false,
     })
 
-    const [pengkajian, setPengkajian] = useState<PengkajianKeperawatanState>({
-        keluhanUtama: '',
-        riwayatSekarang: '',
-        rpdList: [],
-        isAddingRpd: false,
-        rpdPenyakit: '',
-        rpdKeterangan: '',
-        rpkList: [],
-        isAddingRpk: false,
-        rpkPenyakit: '',
-        rpkKeterangan: '',
-        alergi: '',
-        informasiLain: '',
-        metodeAnamnesa: 'Auto Anamnesa',
-        sumberAnamnesa: '',
-        alatBantu: 'Tidak',
-        cacatAdl: 'Tidak',
-        cacatAdlKeterangan: '',
-    })
-
     const [risikoJatuh, setRisikoJatuh] = useState<RisikoJatuhState>({
         pegangPenopang: false,
         berjalanTidakSeimbang: false,
@@ -204,115 +193,25 @@ export default function AssesmentAwalLeftside({ searchParams, poliId = 'HEMODIAL
         langkahPencegahan: '',
     })
 
-    const [skriningGizi, setSkriningGizi] = useState<SkriningGiziState>({
-        anakTampakKurus: false,
-        anakPenurunanBeratBadan: false,
-        anakDiareMuntah: false,
-        anakKondisiBerisikoMalnutrisi: false,
-        terlihatKurus: false,
-        pakaianLonggar: false,
-        kehilanganBb: false,
-        penurunanAsupan: false,
-        lemahLelah: false,
-        penyakitPerubahanMakan: false,
-        kondisiKhusus: false,
-        rujukAhliGizi: false,
-    })
-
-    const [nyeriEdukasi, setNyeriEdukasi] = useState<NyeriEdukasiState>({
-        tampilkanPanelNyeri: false,
-        keluhanNyeri: 'Tidak Nyeri',
-        skorNyeri: 0,
-        kebutuhanEdukasi: 'Tidak Ada',
-        kebutuhanEdukasiKeterangan: '',
-        modalNyeriOpen: false,
-        metodeSkala: 'Numeric',
-        numericScore: '',
-        wongBakerScore: 0,
-        flacc: { face: 0, legs: 0, activity: 0, cry: 0, consolability: 0 },
-        nips: {
-            facialExpression: 0,
-            cry: 0,
-            breathingPatterns: 0,
-            arms: 0,
-            legs: 0,
-            stateOfArousal: 0,
-        },
-    })
-
-    const [tindakanDiagnosa, setTindakanDiagnosa] = useState<TindakanDiagnosaState>({
-        isOpen: true,
-        uraianTindakan: 'Anamnesa',
-        catatanMasalah: '',
-        isAddingDiagnosa: false,
-        diagnosisInput: '',
-        daftarDiagnosa: [],
-    })
-
-    const [psikososial, setPsikososial] = useState<PsikososialState>({
-        isOpen: true,
-        emosi: 'Tenang',
-        masalahPerilaku: false,
-        masalahPerilakuKeterangan: '',
-        hubunganKeluargaBaik: true,
-        tempatTinggal: 'Keluarga',
-        tempatTinggalKeterangan: '',
-        bimbinganSpiritual: true,
-        bimbinganIbadah: true,
-        nilaiKebudayaanKhusus: false,
-        nilaiKebudayaanKhususKeterangan: '',
-        statusEkonomi: 'Baik',
-        riwayatGangguanJiwa: false,
-        riwayatGangguanJiwaKeterangan: '',
-        riwayatKeluargaGangguanJiwa: false,
-    })
-
-    const [spiritual, setSpiritual] = useState<SpiritualState>({
-        isOpen: true,
-        baligh: true,
-        halanganIbadah: false,
-        thoharohBerwudhu: true,
-        posisiSholat: 'Berbaring',
-        diagnosisSpiritual: 'Bisa Melakukan Ibadah Standar',
-        diagnosisSpiritualLainnya: '',
-        kondisiEmosionalBerat: false,
-        hambatanThoharoh: false,
-        hambatanIbadah: false,
-        kebutuhanKonseling: false,
-        faseTerminal: false,
-        kondisiSekaratulMaut: false,
-    })
-
-    const [asesmenLanjutan, setAsesmenLanjutan] = useState<AsesmenLanjutanState>({
-        subAsesmenAktif: null,
-    })
-
-    const asesmenSimpanDataRef = useRef({
-        headerPasien,
-        pengkajian,
-        risikoJatuh,
-        skriningGizi,
-        nyeriEdukasi,
-        tindakanDiagnosa,
-        psikososial,
-        spiritual,
-        asesmenLanjutan,
-    })
-    asesmenSimpanDataRef.current = {
-        headerPasien,
-        pengkajian,
-        risikoJatuh,
-        skriningGizi,
-        nyeriEdukasi,
-        tindakanDiagnosa,
-        psikososial,
-        spiritual,
-        asesmenLanjutan,
-    }
-
     const handleSimpanAsesmen = useCallback(() => {
-        logFn()(asesmenSimpanDataRef.current)
-    }, [])
+        const risikoJatuhGroup = sectionGettersRef.current['risiko-jatuh-dewasa']?.() as
+            | RisikoJatuhSectionOutput
+            | undefined
+
+        const payload = {
+            headerPasien,
+            pengkajian: sectionGettersRef.current['pengkajian-keperawatan-riwayat-alergi']?.() ?? null,
+            risikoJatuh: risikoJatuhGroup?.risikoJatuh ?? risikoJatuh,
+            skriningGizi: risikoJatuhGroup?.skriningGizi ?? null,
+            nyeriEdukasi: risikoJatuhGroup?.nyeriEdukasi ?? null,
+            tindakanDiagnosa: sectionGettersRef.current['tindakan-diagnosa-keperawatan']?.() ?? null,
+            psikososial: sectionGettersRef.current['asesmen-psikologis-psikososial-ekonomi']?.() ?? null,
+            spiritual: sectionGettersRef.current['pengkajian-spiritual-tambahan']?.() ?? null,
+            asesmenLanjutan: sectionGettersRef.current['asesmen-lanjutan-pencegahan-risiko']?.() ?? null,
+        }
+
+        logFn()(payload)
+    }, [headerPasien, risikoJatuh])
 
     const sectionClassName = 'scroll-mt-3 [contain:layout_style]'
 
@@ -429,47 +328,90 @@ export default function AssesmentAwalLeftside({ searchParams, poliId = 'HEMODIAL
                         </CardContent>
                     </Card>
 
-                    <section id="pengkajian-keperawatan-riwayat-alergi" className={sectionClassName}>
-                        <MemoPengkajianSection pengkajian={pengkajian} setPengkajian={setPengkajian} />
-                    </section>
+                    <LazySection
+                        id="pengkajian-keperawatan-riwayat-alergi"
+                        scrollRootRef={scrollViewportRef}
+                        forceMount={forcedSections['pengkajian-keperawatan-riwayat-alergi']}
+                        minHeight={420}
+                        className={sectionClassName}
+                    >
+                        <PengkajianKeperawatanSection
+                            noRm={headerPasien.noRm}
+                            registerGetter={getRegisterFn('pengkajian-keperawatan-riwayat-alergi')}
+                        />
+                    </LazySection>
 
-                    <section id="risiko-jatuh-dewasa" className={sectionClassName}>
-                        <MemoRisikoJatuhSection
+                    <LazySection
+                        id="risiko-jatuh-dewasa"
+                        scrollRootRef={scrollViewportRef}
+                        forceMount={forcedSections['risiko-jatuh-dewasa']}
+                        minHeight={480}
+                        className={sectionClassName}
+                    >
+                        <RisikoJatuhDewasaSection
+                            noRm={headerPasien.noRm}
                             umurPasien={headerPasien.umur}
                             poliId={poliId}
                             risikoJatuh={risikoJatuh}
                             setRisikoJatuh={setRisikoJatuh}
-                            skriningGizi={skriningGizi}
-                            setSkriningGizi={setSkriningGizi}
-                            nyeriEdukasi={nyeriEdukasi}
-                            setNyeriEdukasi={setNyeriEdukasi}
+                            registerGetter={getRegisterFn('risiko-jatuh-dewasa')}
                         />
-                    </section>
+                    </LazySection>
 
-                    <section id="tindakan-diagnosa-keperawatan" className={sectionClassName}>
-                        <MemoTindakanDiagnosaSection
-                            tindakanDiagnosa={tindakanDiagnosa}
-                            setTindakanDiagnosa={setTindakanDiagnosa}
+                    <LazySection
+                        id="tindakan-diagnosa-keperawatan"
+                        scrollRootRef={scrollViewportRef}
+                        forceMount={forcedSections['tindakan-diagnosa-keperawatan']}
+                        minHeight={300}
+                        className={sectionClassName}
+                    >
+                        <TindakanDiagnosaSection
+                            noRm={headerPasien.noRm}
+                            registerGetter={getRegisterFn('tindakan-diagnosa-keperawatan')}
                         />
-                    </section>
+                    </LazySection>
 
-                    <section id="asesmen-psikologis-psikososial-ekonomi" className={sectionClassName}>
-                        <MemoAsesmenPsikologisSection psikososial={psikososial} setPsikososial={setPsikososial} />
-                    </section>
+                    <LazySection
+                        id="asesmen-psikologis-psikososial-ekonomi"
+                        scrollRootRef={scrollViewportRef}
+                        forceMount={forcedSections['asesmen-psikologis-psikososial-ekonomi']}
+                        minHeight={350}
+                        className={sectionClassName}
+                    >
+                        <AsesmenPsikologisSection
+                            noRm={headerPasien.noRm}
+                            registerGetter={getRegisterFn('asesmen-psikologis-psikososial-ekonomi')}
+                        />
+                    </LazySection>
 
-                    <section id="pengkajian-spiritual-tambahan" className={sectionClassName}>
-                        <MemoPengkajianSpiritualSection spiritual={spiritual} setSpiritual={setSpiritual} />
-                    </section>
+                    <LazySection
+                        id="pengkajian-spiritual-tambahan"
+                        scrollRootRef={scrollViewportRef}
+                        forceMount={forcedSections['pengkajian-spiritual-tambahan']}
+                        minHeight={300}
+                        className={sectionClassName}
+                    >
+                        <PengkajianSpiritualSection
+                            noRm={headerPasien.noRm}
+                            registerGetter={getRegisterFn('pengkajian-spiritual-tambahan')}
+                        />
+                    </LazySection>
 
-                    <section id="asesmen-lanjutan-pencegahan-risiko" className={sectionClassName}>
-                        <MemoAsesmenLanjutanSection
-                            asesmenLanjutan={asesmenLanjutan}
-                            setAsesmenLanjutan={setAsesmenLanjutan}
+                    <LazySection
+                        id="asesmen-lanjutan-pencegahan-risiko"
+                        scrollRootRef={scrollViewportRef}
+                        forceMount={forcedSections['asesmen-lanjutan-pencegahan-risiko']}
+                        minHeight={260}
+                        className={sectionClassName}
+                    >
+                        <AsesmenLanjutanSection
+                            noRm={headerPasien.noRm}
                             risikoJatuh={risikoJatuh}
                             setRisikoJatuh={setRisikoJatuh}
+                            registerGetter={getRegisterFn('asesmen-lanjutan-pencegahan-risiko')}
                             onSimpan={handleSimpanAsesmen}
                         />
-                    </section>
+                    </LazySection>
                 </div>
             </div>
         </div>

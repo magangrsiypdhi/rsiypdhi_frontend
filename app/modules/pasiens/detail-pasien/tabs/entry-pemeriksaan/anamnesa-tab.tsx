@@ -1,4 +1,4 @@
-import { ArrowDownToLine, Plus, Sparkles, Trash2, X } from 'lucide-react'
+import { ArrowDownToLine, Plus, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '~/components/ui/button'
 import { Input } from '~/components/ui/input'
@@ -74,11 +74,11 @@ export default function AnamnesaTab() {
     }
 
     return (
-        <div className="space-y-4">
-            <div className="space-y-3">
+        <div className="space-y-5">
+            <div className="space-y-4">
                 <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                     <div className="space-y-1.5">
-                        <Label className="text-sm font-semibold">
+                        <Label className="text-sm font-medium">
                             Keluhan Utama <span className="text-red-500">*</span>
                         </Label>
                         <Textarea
@@ -91,7 +91,7 @@ export default function AnamnesaTab() {
                     </div>
 
                     <div className="space-y-1.5">
-                        <Label className="text-sm font-semibold">
+                        <Label className="text-sm font-medium">
                             Riwayat Penyakit Sekarang <span className="text-red-500">*</span>
                         </Label>
                         <Textarea
@@ -113,15 +113,15 @@ export default function AnamnesaTab() {
                         const title = isRpd ? 'Riwayat Penyakit Dahulu' : 'Riwayat Penyakit Keluarga'
 
                         return (
-                            <section key={field} className="space-y-2">
+                            <section key={field} className="space-y-3">
                                 <div className="flex items-center justify-between gap-2">
-                                    <span className="text-sm font-semibold text-foreground">{title}</span>
+                                    <h3 className="text-sm font-medium text-foreground">{title}</h3>
                                     <div className="flex items-center gap-3">
                                         <button
                                             type="button"
                                             disabled
                                             title="Sumber data riwayat belum tersedia"
-                                            className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 disabled:cursor-not-allowed disabled:opacity-100"
+                                            className="inline-flex items-center gap-1 text-xs text-muted-foreground disabled:cursor-not-allowed disabled:opacity-100"
                                         >
                                             <ArrowDownToLine className="size-3.5" />
                                             Tarik data
@@ -132,7 +132,7 @@ export default function AnamnesaTab() {
                                                 setHistoryDraft({ penyakit: '', keterangan: '' })
                                                 setAddingHistoryFor(field)
                                             }}
-                                            className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-emerald-700 hover:underline"
+                                            className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-teal-800 hover:underline"
                                         >
                                             <Plus className="size-3.5" />
                                             Tambah
@@ -141,7 +141,7 @@ export default function AnamnesaTab() {
                                 </div>
 
                                 {addingHistoryFor === field && (
-                                    <div className="flex flex-wrap items-center gap-1.5 rounded-md border border-emerald-200/80 bg-emerald-50/40 p-2">
+                                    <div className="grid grid-cols-1 gap-2 rounded-md border p-3 sm:grid-cols-[1fr_1fr_auto_auto]">
                                         <Input
                                             autoFocus
                                             value={historyDraft.penyakit}
@@ -152,7 +152,7 @@ export default function AnamnesaTab() {
                                                 }))
                                             }
                                             placeholder="Nama penyakit..."
-                                            className="h-8 min-w-36 flex-1 bg-background text-xs"
+                                            className="h-9 min-w-36 bg-background text-sm"
                                         />
                                         <Input
                                             value={historyDraft.keterangan}
@@ -163,7 +163,7 @@ export default function AnamnesaTab() {
                                                 }))
                                             }
                                             placeholder="Keterangan..."
-                                            className="h-8 min-w-36 flex-1 bg-background text-xs"
+                                            className="h-9 min-w-36 bg-background text-sm"
                                         />
                                         <Button
                                             type="button"
@@ -185,14 +185,14 @@ export default function AnamnesaTab() {
                                     </div>
                                 )}
 
-                                <div className="overflow-hidden rounded-lg border border-emerald-200/70 bg-background">
+                                <div className="overflow-hidden rounded-md border">
                                     <Table>
-                                        <TableHeader className="bg-emerald-50/60">
+                                        <TableHeader className="bg-muted/30">
                                             <TableRow className="hover:bg-transparent">
-                                                <TableHead className="h-9 px-3 text-sm font-semibold text-emerald-800">
+                                                <TableHead className="h-9 px-3 text-xs font-normal text-muted-foreground">
                                                     Penyakit
                                                 </TableHead>
-                                                <TableHead className="h-9 px-3 text-sm font-semibold text-emerald-800">
+                                                <TableHead className="h-9 px-3 text-xs font-normal text-muted-foreground">
                                                     Keterangan
                                                 </TableHead>
                                                 {items.length > 0 && <TableHead className="h-9 w-8 px-1" />}
@@ -216,7 +216,7 @@ export default function AnamnesaTab() {
                                                                 onClick={() => handleHapusRiwayat(field, index)}
                                                                 aria-label={`Hapus riwayat ${item.penyakit}`}
                                                             >
-                                                                <Trash2 className="size-3.5 text-muted-foreground" />
+                                                                <Trash2 className="size-3.5 text-muted-foreground text-red-500" />
                                                             </Button>
                                                         </TableCell>
                                                     </TableRow>
@@ -225,7 +225,7 @@ export default function AnamnesaTab() {
                                                 <TableRow className="hover:bg-transparent">
                                                     <TableCell
                                                         colSpan={2}
-                                                        className="h-17.5 text-center text-sm text-muted-foreground"
+                                                        className="h-16 text-center text-sm text-muted-foreground"
                                                     >
                                                         Belum ada riwayat penyakit {isRpd ? 'dahulu' : 'keluarga'}
                                                     </TableCell>
@@ -242,7 +242,7 @@ export default function AnamnesaTab() {
                 <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                     <FormAlergi value={state.alergi} onChange={(value) => onUpdate('alergi', value)} />
                     <section className="space-y-1.5">
-                        <Label className="text-sm font-semibold">Informasi Lain</Label>
+                        <Label className="text-sm font-medium">Informasi Lain</Label>
                         <Textarea
                             rows={3}
                             placeholder="Tuliskan informasi lain..."
@@ -258,112 +258,111 @@ export default function AnamnesaTab() {
 
             <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                    <h3 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                        Obyektif (Pemeriksaan Fisik)
-                    </h3>
+                    <h3 className="text-sm font-medium text-foreground">Pemeriksaan fisik</h3>
                     <Button
                         type="button"
                         variant="outline"
                         size="sm"
                         onClick={handleResetPemeriksaanFisik}
-                        className="h-7 gap-1 text-xs"
+                        className="h-9 text-sm"
                     >
-                        <Sparkles className="size-3" />
-                        Isi Normal Standar
+                        Isi nilai normal
                     </Button>
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                     <div className="space-y-1">
-                        <Label className="text-xs">Kepala</Label>
+                        <Label className="text-xs font-normal text-muted-foreground">Kepala</Label>
                         <Input
                             value={state.pfKepala}
                             onChange={(e) => onUpdate('pfKepala', e.target.value)}
-                            className="h-8 text-xs"
+                            className="h-9 text-sm"
                         />
                     </div>
 
                     <div className="space-y-1">
-                        <Label className="text-xs">Leher</Label>
+                        <Label className="text-xs font-normal text-muted-foreground">Leher</Label>
                         <Input
                             value={state.pfLeher}
                             onChange={(e) => onUpdate('pfLeher', e.target.value)}
-                            className="h-8 text-xs"
+                            className="h-9 text-sm"
                         />
                     </div>
 
                     <div className="space-y-1">
-                        <Label className="text-xs">Thorax</Label>
+                        <Label className="text-xs font-normal text-muted-foreground">Thorax</Label>
                         <Input
                             value={state.pfThorax}
                             onChange={(e) => onUpdate('pfThorax', e.target.value)}
-                            className="h-8 text-xs"
+                            className="h-9 text-sm"
                         />
                     </div>
 
                     <div className="space-y-1">
-                        <Label className="text-xs">Cor (Jantung)</Label>
+                        <Label className="text-xs font-normal text-muted-foreground">Cor (Jantung)</Label>
                         <Input
                             value={state.pfCor}
                             onChange={(e) => onUpdate('pfCor', e.target.value)}
-                            className="h-8 text-xs"
+                            className="h-9 text-sm"
                         />
                     </div>
 
                     <div className="space-y-1">
-                        <Label className="text-xs">Pulmo (Paru)</Label>
+                        <Label className="text-xs font-normal text-muted-foreground">Pulmo (Paru)</Label>
                         <Input
                             value={state.pfPulmo}
                             onChange={(e) => onUpdate('pfPulmo', e.target.value)}
-                            className="h-8 text-xs"
+                            className="h-9 text-sm"
                         />
                     </div>
 
                     <div className="space-y-1">
-                        <Label className="text-xs">Abdomen</Label>
+                        <Label className="text-xs font-normal text-muted-foreground">Abdomen</Label>
                         <Input
                             value={state.pfAbdomen}
                             onChange={(e) => onUpdate('pfAbdomen', e.target.value)}
-                            className="h-8 text-xs"
+                            className="h-9 text-sm"
                         />
                     </div>
 
                     <div className="space-y-1">
-                        <Label className="text-xs">Ekstremitas</Label>
+                        <Label className="text-xs font-normal text-muted-foreground">Ekstremitas</Label>
                         <Input
                             value={state.pfEkstremitas}
                             onChange={(e) => onUpdate('pfEkstremitas', e.target.value)}
-                            className="h-8 text-xs"
+                            className="h-9 text-sm"
                         />
                     </div>
 
                     <div className="space-y-1">
-                        <Label className="text-xs">Status Lokalis</Label>
+                        <Label className="text-xs font-normal text-muted-foreground">Status lokalis</Label>
                         <Input
                             placeholder="-"
                             value={state.pfStatusLokalis}
                             onChange={(e) => onUpdate('pfStatusLokalis', e.target.value)}
-                            className="h-8 text-xs"
+                            className="h-9 text-sm"
                         />
                     </div>
 
                     <div className="space-y-1">
-                        <Label className="text-xs">Status Mental</Label>
+                        <Label className="text-xs font-normal text-muted-foreground">Status mental</Label>
                         <Input
                             placeholder="-"
                             value={state.pfStatusMental}
                             onChange={(e) => onUpdate('pfStatusMental', e.target.value)}
-                            className="h-8 text-xs"
+                            className="h-9 text-sm"
                         />
                     </div>
 
                     <div className="space-y-1">
-                        <Label className="text-xs">{isPoliRehab ? 'Hasil yang Didapat' : 'Pemeriksaan Lain'}</Label>
+                        <Label className="text-xs font-normal text-muted-foreground">
+                            {isPoliRehab ? 'Hasil yang didapat' : 'Pemeriksaan lain'}
+                        </Label>
                         <Input
                             placeholder="-"
                             value={state.pfPemLain}
                             onChange={(e) => onUpdate('pfPemLain', e.target.value)}
-                            className="h-8 text-xs"
+                            className="h-9 text-sm"
                         />
                     </div>
                 </div>

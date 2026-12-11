@@ -33,23 +33,23 @@ export default function PermasalahanMedisTab() {
 
     return (
         <div className="space-y-4">
-            <div className="grid grid-cols-1 gap-2 rounded-lg border bg-muted/20 p-3 md:grid-cols-12">
-                <div className="space-y-1 md:col-span-5">
-                    <Label className="text-xs">Nama Permasalahan Medis</Label>
+            <div className="grid grid-cols-1 items-end gap-3 border-b pb-4 md:grid-cols-12">
+                <div className="space-y-1.5 md:col-span-5">
+                    <Label className="text-xs font-normal text-muted-foreground">Permasalahan medis</Label>
                     <Input
                         placeholder="Contoh: Nyeri akut epigastrium..."
                         value={inputMasalah}
                         onChange={(e) => setInputMasalah(e.target.value)}
-                        className="h-8 bg-background text-xs"
+                        className="h-9 bg-background text-sm"
                     />
                 </div>
-                <div className="space-y-1 md:col-span-5">
-                    <Label className="text-xs">Sasaran Terapi (Opsional)</Label>
+                <div className="space-y-1.5 md:col-span-5">
+                    <Label className="text-xs font-normal text-muted-foreground">Sasaran terapi (opsional)</Label>
                     <Input
-                        placeholder="Otomatis terisi jika dikosongkan..."
+                        placeholder="Diisi otomatis jika dikosongkan"
                         value={inputSasaran}
                         onChange={(e) => setInputSasaran(e.target.value)}
-                        className="h-8 bg-background text-xs"
+                        className="h-9 bg-background text-sm"
                     />
                 </div>
                 <div className="flex items-end md:col-span-2">
@@ -57,7 +57,7 @@ export default function PermasalahanMedisTab() {
                         type="button"
                         size="sm"
                         onClick={handleTambahMasalah}
-                        className="h-8 w-full gap-1 bg-teal-600 text-xs text-white hover:bg-teal-700"
+                        className="h-9 w-full gap-1.5 bg-teal-700 text-sm text-white hover:bg-teal-800"
                     >
                         <Plus className="size-3.5" />
                         Tambah
@@ -65,25 +65,25 @@ export default function PermasalahanMedisTab() {
                 </div>
             </div>
 
-            <div className="overflow-hidden rounded-lg border">
-                <table className="w-full text-left text-xs">
-                    <thead className="border-b bg-muted/40 text-muted-foreground">
+            <div className="overflow-x-auto">
+                <table className="w-full min-w-[520px] text-left text-sm">
+                    <thead className="border-b bg-muted/30 text-xs text-muted-foreground">
                         <tr>
-                            <th className="px-3 py-2 font-medium">Permasalahan Medis</th>
-                            <th className="px-3 py-2 font-medium">Sasaran</th>
-                            <th className="w-12 px-3 py-2 text-center font-medium">Aksi</th>
+                            <th className="px-3 py-2 font-normal">Permasalahan medis</th>
+                            <th className="px-3 py-2 font-normal">Sasaran</th>
+                            <th className="w-12 px-3 py-2 text-center font-normal">Aksi</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y">
                         {state.masalahList.length === 0 ? (
                             <tr>
-                                <td colSpan={3} className="px-3 py-6 text-center text-muted-foreground">
-                                    Belum ada permasalahan medis ditambahkan.
+                                <td colSpan={3} className="px-3 py-6 text-center text-sm text-muted-foreground">
+                                    Belum ada permasalahan medis
                                 </td>
                             </tr>
                         ) : (
                             state.masalahList.map((item) => (
-                                <tr key={item.id} className="hover:bg-muted/20">
+                                <tr key={item.id} className="transition-colors hover:bg-muted/30">
                                     <td className="px-3 py-2 font-medium">{item.masalah}</td>
                                     <td className="px-3 py-2 text-muted-foreground">{item.sasaran}</td>
                                     <td className="px-3 py-2 text-center">
@@ -91,15 +91,16 @@ export default function PermasalahanMedisTab() {
                                             type="button"
                                             variant="ghost"
                                             size="icon"
+                                            aria-label={`Hapus permasalahan ${item.masalah}`}
                                             onClick={() =>
                                                 onUpdate(
                                                     'masalahList',
                                                     state.masalahList.filter((m) => m.id !== item.id),
                                                 )
                                             }
-                                            className="h-6 w-6 text-destructive hover:bg-destructive/10"
+                                            className="size-8 text-muted-foreground hover:text-destructive"
                                         >
-                                            <Trash2 className="size-3.5" />
+                                            <Trash2 className="size-4" />
                                         </Button>
                                     </td>
                                 </tr>
@@ -110,13 +111,13 @@ export default function PermasalahanMedisTab() {
             </div>
 
             <div className="space-y-1">
-                <Label className="text-xs">Tolak Ukur / Sasaran Keseluruhan</Label>
+                <Label className="text-xs font-normal text-muted-foreground">Tolak ukur / sasaran keseluruhan</Label>
                 <Textarea
                     rows={3}
                     value={state.tolakUkur}
                     onChange={(e) => onUpdate('tolakUkur', e.target.value)}
                     placeholder="Ringkasan target perbaikan klinis pasien..."
-                    className="h-20 resize-none text-xs"
+                    className="min-h-24 resize-y text-sm"
                 />
             </div>
         </div>

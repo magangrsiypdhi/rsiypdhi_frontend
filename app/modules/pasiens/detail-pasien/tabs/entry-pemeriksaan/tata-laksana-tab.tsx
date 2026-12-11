@@ -17,29 +17,27 @@ export default function TataLaksanaTab() {
     }
 
     return (
-        <div className="space-y-4">
+        <div className="space-y-5">
             {isPoliRehab && (
-                <div className="space-y-3 rounded-lg border border-teal-200 bg-teal-50/40 p-3">
-                    <div className="flex items-center justify-between">
-                        <h3 className="text-xs font-semibold text-teal-900 uppercase">
-                            Program Rehabilitasi Medik (KFR)
-                        </h3>
-                        <div className="flex items-center gap-3">
-                            <label className="flex items-center gap-1.5 text-xs">
+                <section className="space-y-3 border-b pb-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <h3 className="text-sm font-medium text-foreground">Program rehabilitasi medik (KFR)</h3>
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                            <label className="flex items-center gap-2 text-sm">
                                 <Checkbox
                                     checked={state.terapiFT}
                                     onCheckedChange={(v) => onUpdate('terapiFT', Boolean(v))}
                                 />
                                 Fisioterapi (FT)
                             </label>
-                            <label className="flex items-center gap-1.5 text-xs">
+                            <label className="flex items-center gap-2 text-sm">
                                 <Checkbox
                                     checked={state.terapiOT}
                                     onCheckedChange={(v) => onUpdate('terapiOT', Boolean(v))}
                                 />
                                 Okupasi (OT)
                             </label>
-                            <label className="flex items-center gap-1.5 text-xs">
+                            <label className="flex items-center gap-2 text-sm">
                                 <Checkbox
                                     checked={state.terapiTW}
                                     onCheckedChange={(v) => onUpdate('terapiTW', Boolean(v))}
@@ -50,92 +48,92 @@ export default function TataLaksanaTab() {
                     </div>
 
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                        <div className="space-y-1">
-                            <Label className="text-xs">Anjuran Program</Label>
+                        <div className="space-y-1.5">
+                            <Label className="text-xs font-normal text-muted-foreground">Anjuran program</Label>
                             <Input
                                 value={state.rehabAnjuran}
                                 onChange={(e) => onUpdate('rehabAnjuran', e.target.value)}
-                                className="h-8 bg-background text-xs"
+                                className="h-9 text-sm"
                             />
                         </div>
-                        <div className="space-y-1">
-                            <Label className="text-xs">Frekuensi Tindakan / Siklus</Label>
+                        <div className="space-y-1.5">
+                            <Label className="text-xs font-normal text-muted-foreground">Frekuensi tindakan / siklus</Label>
                             <Input
                                 placeholder="Contoh: 2x seminggu selama 4 minggu"
                                 value={state.rehabFrekuensi}
                                 onChange={(e) => onUpdate('rehabFrekuensi', e.target.value)}
-                                className="h-8 bg-background text-xs"
+                                className="h-9 text-sm"
                             />
                         </div>
-                        <div className="space-y-1">
-                            <Label className="text-xs">Tindakan Rehab</Label>
+                        <div className="space-y-1.5">
+                            <Label className="text-xs font-normal text-muted-foreground">Tindakan rehabilitasi</Label>
                             <Input
                                 value={state.rehabTindakan}
                                 onChange={(e) => onUpdate('rehabTindakan', e.target.value)}
-                                className="h-8 bg-background text-xs"
+                                className="h-9 text-sm"
                             />
                         </div>
-                        <div className="space-y-1">
-                            <Label className="text-xs">Evaluasi</Label>
+                        <div className="space-y-1.5">
+                            <Label className="text-xs font-normal text-muted-foreground">Evaluasi</Label>
                             <Input
                                 value={state.rehabEvaluasi}
                                 onChange={(e) => onUpdate('rehabEvaluasi', e.target.value)}
-                                className="h-8 bg-background text-xs"
+                                className="h-9 text-sm"
                             />
                         </div>
                     </div>
-                </div>
+                </section>
             )}
 
             <div className="space-y-3">
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                    <div className="space-y-1">
-                        <Label className="text-xs">Preventif</Label>
+                    <div className="space-y-1.5">
+                        <Label className="text-xs font-normal text-muted-foreground">Preventif</Label>
                         <Textarea
                             rows={2}
                             placeholder="Edukasi pencegahan..."
                             value={state.preventif}
                             onChange={(e) => onUpdate('preventif', e.target.value)}
-                            className="h-14 resize-none text-xs"
+                            className="min-h-20 resize-y text-sm"
                         />
                     </div>
-                    <div className="space-y-1">
-                        <Label className="text-xs">Promotif</Label>
+                    <div className="space-y-1.5">
+                        <Label className="text-xs font-normal text-muted-foreground">Promotif</Label>
                         <Textarea
                             rows={2}
                             placeholder="Peningkatan kesehatan & gaya hidup..."
                             value={state.promotif}
                             onChange={(e) => onUpdate('promotif', e.target.value)}
-                            className="h-14 resize-none text-xs"
+                            className="min-h-20 resize-y text-sm"
                         />
                     </div>
-                    <div className="space-y-1">
-                        <Label className="text-xs">Rehabilitatif</Label>
+                    <div className="space-y-1.5">
+                        <Label className="text-xs font-normal text-muted-foreground">Rehabilitatif</Label>
                         <Textarea
                             rows={2}
                             placeholder="Pemulihan fungsi..."
                             value={state.rehabilitatif}
                             onChange={(e) => onUpdate('rehabilitatif', e.target.value)}
-                            className="h-14 resize-none text-xs"
+                            className="min-h-20 resize-y text-sm"
                         />
                     </div>
-                    <div className="space-y-1">
-                        <Label className="text-xs">Kuratif Tambahan (Non-Resep)</Label>
+                    <div className="space-y-1.5">
+                        <Label className="text-xs font-normal text-muted-foreground">Kuratif tambahan (non-resep)</Label>
                         <Textarea
                             rows={2}
                             placeholder="Terapi non-farmakologis tambahan..."
                             value={state.kuratifTambahan}
                             onChange={(e) => onUpdate('kuratifTambahan', e.target.value)}
-                            className="h-14 resize-none text-xs"
+                            className="min-h-20 resize-y text-sm"
                         />
                     </div>
-                    <div className="space-y-1 md:col-span-2">
-                        <Label className="text-xs">Rencana Pemeriksaan Penunjang</Label>
+                    <div className="space-y-1.5 md:col-span-2">
+                        <Label className="text-xs font-normal text-muted-foreground">Rencana pemeriksaan penunjang</Label>
                         <Input
                             placeholder="Catatan rencana lab / radiologi / kontrol..."
                             value={state.rencanaPenunjang}
                             onChange={(e) => onUpdate('rencanaPenunjang', e.target.value)}
-                            className="h-8 text-xs"
+                            className="h-9 text-sm"
                         />
                     </div>
                 </div>
@@ -144,13 +142,13 @@ export default function TataLaksanaTab() {
             <Separator />
 
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                <div className="space-y-1">
-                    <Label className="text-xs">Intervensi Spiritual</Label>
+                <div className="space-y-1.5">
+                    <Label className="text-xs font-normal text-muted-foreground">Intervensi spiritual</Label>
                     <Select
                         value={state.intervensiSpiritual}
                         onValueChange={(v) => onUpdate('intervensiSpiritual', v ?? '')}
                     >
-                        <SelectTrigger className="h-8 text-xs">
+                        <SelectTrigger className="h-9 text-sm">
                             <SelectValue placeholder="Pilih intervensi spiritual" />
                         </SelectTrigger>
                         <SelectContent>
@@ -165,15 +163,15 @@ export default function TataLaksanaTab() {
                             placeholder="Detail intervensi spiritual..."
                             value={state.ketIntSpiritual}
                             onChange={(e) => onUpdate('ketIntSpiritual', e.target.value)}
-                            className="mt-1.5 h-8 text-xs"
+                            className="mt-1.5 h-9 text-sm"
                         />
                     )}
                 </div>
 
-                <div className="space-y-1">
-                    <Label className="text-xs">Keterangan Pulang / Tindak Lanjut</Label>
+                <div className="space-y-1.5">
+                    <Label className="text-xs font-normal text-muted-foreground">Keterangan pulang / tindak lanjut</Label>
                     <Select value={state.ketPulang} onValueChange={(v) => onUpdate('ketPulang', v ?? '')}>
-                        <SelectTrigger className="h-8 text-xs">
+                        <SelectTrigger className="h-9 text-sm">
                             <SelectValue placeholder="Pilih tindak lanjut" />
                         </SelectTrigger>
                         <SelectContent>
@@ -189,18 +187,18 @@ export default function TataLaksanaTab() {
                             placeholder="Tujuan rujukan / poli konsul..."
                             value={state.ketPulangDetail}
                             onChange={(e) => onUpdate('ketPulangDetail', e.target.value)}
-                            className="mt-1.5 h-8 text-xs"
+                            className="mt-1.5 h-9 text-sm"
                         />
                     )}
                 </div>
 
-                <div className="space-y-1">
-                    <Label className="text-xs">Edukasi Diberikan Kepada</Label>
+                <div className="space-y-1.5">
+                    <Label className="text-xs font-normal text-muted-foreground">Edukasi diberikan kepada</Label>
                     <Select
                         value={state.edukasiKepada}
                         onValueChange={(v) => onUpdate('edukasiKepada', v as 'pasien' | 'keluarga' | 'tidak')}
                     >
-                        <SelectTrigger className="h-8 text-xs">
+                        <SelectTrigger className="h-9 text-sm">
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -213,33 +211,33 @@ export default function TataLaksanaTab() {
 
                 {state.edukasiKepada === 'keluarga' && (
                     <div className="grid grid-cols-2 gap-2">
-                        <div className="space-y-1">
-                            <Label className="text-xs">Nama Keluarga</Label>
+                        <div className="space-y-1.5">
+                            <Label className="text-xs font-normal text-muted-foreground">Nama keluarga</Label>
                             <Input
                                 value={state.namaKeluarga}
                                 onChange={(e) => onUpdate('namaKeluarga', e.target.value)}
-                                className="h-8 text-xs"
+                                className="h-9 text-sm"
                             />
                         </div>
-                        <div className="space-y-1">
-                            <Label className="text-xs">Hubungan</Label>
+                        <div className="space-y-1.5">
+                            <Label className="text-xs font-normal text-muted-foreground">Hubungan</Label>
                             <Input
                                 placeholder="Istri / Anak / Orang Tua"
                                 value={state.hubunganKeluarga}
                                 onChange={(e) => onUpdate('hubunganKeluarga', e.target.value)}
-                                className="h-8 text-xs"
+                                className="h-9 text-sm"
                             />
                         </div>
                     </div>
                 )}
 
                 {state.edukasiKepada === 'tidak' && (
-                    <div className="space-y-1">
-                        <Label className="text-xs">Alasan Tidak Dapat Diedukasi</Label>
+                    <div className="space-y-1.5">
+                        <Label className="text-xs font-normal text-muted-foreground">Alasan tidak dapat diedukasi</Label>
                         <Input
                             value={state.alasanEdukasi}
                             onChange={(e) => onUpdate('alasanEdukasi', e.target.value)}
-                            className="h-8 text-xs"
+                            className="h-9 text-sm"
                         />
                     </div>
                 )}
