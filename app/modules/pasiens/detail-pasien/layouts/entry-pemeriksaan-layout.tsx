@@ -6,6 +6,7 @@ import EntryPemeriksaanLeftside, { initialPemeriksaanState, type BagianPengisian
 import AnamnesaTab from '../tabs/entry-pemeriksaan/anamnesa-tab'
 import CatatanPentingStatusTab from '../tabs/entry-pemeriksaan/catatan-penting-status-tab'
 import DiagnosaProsedurTab from '../tabs/entry-pemeriksaan/diagnosa-procedure-tab'
+import LayananFisikRehabilitasiTab from '../tabs/entry-pemeriksaan/layanan-fisik-rehabilitasi'
 import PenunjangHistoriTab from '../tabs/entry-pemeriksaan/penunjang-history-tab'
 import PermasalahanMedisTab from '../tabs/entry-pemeriksaan/permasalahan-medis-tab'
 import ResepObatTab from '../tabs/entry-pemeriksaan/resep-obat'
@@ -21,6 +22,7 @@ const VALID_TABS: BagianPengisianId[] = [
     'permasalahan-medis',
     'diagnosa-prosedur',
     'resep-obat',
+    'layanan-kedokteran-fisik-rehabilitasi',
     'tata-laksana',
     'tindakan-billing',
     'catatan-penting-status',
@@ -35,7 +37,15 @@ function resolveTab(tab: string | null): BagianPengisianId {
     return DEFAULT_TAB
 }
 
-function RenderContentFromTab({ tab }: { tab: BagianPengisianId }) {
+function RenderContentFromTab({
+    tab,
+    state,
+    onUpdate,
+}: {
+    tab: BagianPengisianId
+    state: PemeriksaanUIState
+    onUpdate: <K extends keyof PemeriksaanUIState>(key: K, value: PemeriksaanUIState[K]) => void
+}) {
     switch (tab) {
         case 'anamnesa':
             return <AnamnesaTab />
@@ -47,6 +57,8 @@ function RenderContentFromTab({ tab }: { tab: BagianPengisianId }) {
             return <DiagnosaProsedurTab />
         case 'resep-obat':
             return <ResepObatTab />
+        case 'layanan-kedokteran-fisik-rehabilitasi':
+            return <LayananFisikRehabilitasiTab state={state} onUpdate={onUpdate} />
         case 'tata-laksana':
             return <TataLaksanaTab />
         case 'tindakan-billing':
@@ -105,7 +117,7 @@ function RekamMedisLayout() {
             <Card className="min-h-0 overflow-hidden py-0 shadow-none">
                 <ScrollArea className="h-full">
                     <div className="p-3">
-                        <RenderContentFromTab tab={activeTab} />
+                        <RenderContentFromTab tab={activeTab} state={pemeriksaanState} onUpdate={handleUpdate} />
                     </div>
                 </ScrollArea>
             </Card>

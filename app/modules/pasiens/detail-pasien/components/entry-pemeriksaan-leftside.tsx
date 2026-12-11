@@ -1,4 +1,17 @@
-import { Activity, AlertCircle, ClipboardList, FileCheck2, FileText, FolderOpen, HeartPulse, Pill, Printer, Save, Stethoscope, type LucideIcon } from 'lucide-react'
+import {
+    Activity,
+    AlertCircle,
+    ClipboardList,
+    FileCheck2,
+    FileText,
+    FolderOpen,
+    HeartPulse,
+    Pill,
+    Printer,
+    Save,
+    Stethoscope,
+    type LucideIcon,
+} from 'lucide-react'
 import { useMemo } from 'react'
 import type { SetURLSearchParams } from 'react-router'
 import { Button } from '~/components/ui/button'
@@ -15,6 +28,7 @@ export type BagianPengisianId =
     | 'permasalahan-medis'
     | 'diagnosa-prosedur'
     | 'resep-obat'
+    | 'layanan-kedokteran-fisik-rehabilitasi'
     | 'tata-laksana'
     | 'tindakan-billing'
     | 'catatan-penting-status'
@@ -137,6 +151,7 @@ export type PemeriksaanUIState = {
     rehabTindakan: string
     rehabFrekuensi: string
     rehabSuspekPenyakitKerja: 'Ya' | 'Tidak'
+    rehabSuspekPenyakitKerjaDetail: string
 
     // 7. Tindakan Billing
     tindakanList: TindakanItem[]
@@ -224,6 +239,7 @@ export const initialPemeriksaanState: PemeriksaanUIState = {
     rehabTindakan: '',
     rehabFrekuensi: '',
     rehabSuspekPenyakitKerja: 'Tidak',
+    rehabSuspekPenyakitKerjaDetail: '',
 
     tindakanList: [],
 
@@ -249,6 +265,7 @@ const VALID_BAGIAN_IDS: BagianPengisianId[] = [
     'permasalahan-medis',
     'diagnosa-prosedur',
     'resep-obat',
+    'layanan-kedokteran-fisik-rehabilitasi',
     'tata-laksana',
     'tindakan-billing',
     'catatan-penting-status',
@@ -272,7 +289,14 @@ type Props = {
     onCetakResume?: () => void
 }
 
-export default function EntryPemeriksaanLeftside({ searchParams, setSearchParams, state, onUpdate, onSimpan, onCetakResume }: Props) {
+export default function EntryPemeriksaanLeftside({
+    searchParams,
+    setSearchParams,
+    state,
+    onUpdate,
+    onSimpan,
+    onCetakResume,
+}: Props) {
     const activeId = resolveActiveTab(searchParams.get('tab'))
     const isPoliRehab = ['PO10', 'PO17', 'PO23', 'PO19'].includes(state.poliId)
 
@@ -302,6 +326,11 @@ export default function EntryPemeriksaanLeftside({ searchParams, setSearchParams
                 id: 'resep-obat',
                 label: 'Resep Obat',
                 icon: Pill,
+            },
+            {
+                id: 'layanan-kedokteran-fisik-rehabilitasi',
+                label: 'Layanan Fisik & Rehabilitasi',
+                icon: Stethoscope,
             },
             {
                 id: 'tata-laksana',
@@ -358,7 +387,9 @@ export default function EntryPemeriksaanLeftside({ searchParams, setSearchParams
                                     <div className="flex min-w-0 items-center gap-2">
                                         <ItemMedia variant="icon" className="shrink-0"></ItemMedia>
                                         <ItemContent className="min-w-0">
-                                            <ItemTitle className="truncate text-sm leading-none font-normal tracking-tight">{tab.label}</ItemTitle>
+                                            <ItemTitle className="truncate text-sm leading-none font-normal tracking-tight">
+                                                {tab.label}
+                                            </ItemTitle>
                                         </ItemContent>
                                     </div>
                                 </Item>
@@ -370,18 +401,34 @@ export default function EntryPemeriksaanLeftside({ searchParams, setSearchParams
                 {/* FOOTER AKSI GLOBAL */}
                 <div className="space-y-2 border-t bg-muted/20 p-2">
                     <div className="flex items-center gap-2 px-1">
-                        <Checkbox id="send-cppt" checked={state.sendToCppt} onCheckedChange={(checked) => onUpdate('sendToCppt', Boolean(checked))} />
+                        <Checkbox
+                            id="send-cppt"
+                            checked={state.sendToCppt}
+                            onCheckedChange={(checked) => onUpdate('sendToCppt', Boolean(checked))}
+                        />
                         <Label htmlFor="send-cppt" className="cursor-pointer text-xs font-normal text-muted-foreground">
                             Kirim otomatis ke CPPT
                         </Label>
                     </div>
 
                     <div className="flex items-center gap-1.5">
-                        <Button type="button" size="sm" onClick={onSimpan} className="h-8 flex-1 gap-1.5 bg-teal-600 text-xs text-white hover:bg-teal-700">
+                        <Button
+                            type="button"
+                            size="sm"
+                            onClick={onSimpan}
+                            className="h-8 flex-1 gap-1.5 bg-teal-600 text-xs text-white hover:bg-teal-700"
+                        >
                             <Save className="size-3.5" />
                             Simpan & Selesai
                         </Button>
-                        <Button type="button" variant="outline" size="icon" onClick={onCetakResume} title="Cetak Resume Medis" className="h-8 w-8 shrink-0">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="icon"
+                            onClick={onCetakResume}
+                            title="Cetak Resume Medis"
+                            className="h-8 w-8 shrink-0"
+                        >
                             <Printer className="size-3.5" />
                         </Button>
                     </div>
