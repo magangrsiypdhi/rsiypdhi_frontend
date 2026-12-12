@@ -309,12 +309,12 @@ function FormBuatSuratPerintahMondok({ onBack }: { onBack: () => void }) {
 
 export default function SuratPerintahMondok() {
     const { searchParams, setSearchParams } = useReduceQueryParams()
-    const isNewSpm = searchParams.get('new-spm') === 'true'
+    const isNewSpm = searchParams.get('new_spm') === 'true'
 
     const handleBack = () => {
         setSearchParams((old) => {
             const next = Object.fromEntries(old)
-            delete next['new-spm']
+            delete next['new_spm']
             return next
         })
     }

@@ -52,7 +52,7 @@ export function SkdpTable() {
     const handleBuatSkdp = () => {
         setSearchParams((old) => ({
             ...Object.fromEntries(old),
-            'new-skdp': 'true',
+            new_skdp: 'true',
         }))
     }
 

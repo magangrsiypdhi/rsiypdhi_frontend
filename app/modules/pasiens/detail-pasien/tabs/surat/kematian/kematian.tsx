@@ -108,9 +108,7 @@ function FormBuatSuratKematian({ onBack }: { onBack: () => void }) {
                     <Card className="gap-3  p-3 shadow-none lg:col-span-6">
                         <CardHeader className="flex flex-row items-center gap-1.5 space-y-0 p-0">
                             <FileHeart className="size-4 shrink-0 text-emerald-700" />
-                            <CardTitle className="text-sm font-medium">
-                                Data Perawatan &amp; Waktu Meninggal
-                            </CardTitle>
+                            <CardTitle className="text-sm font-medium">Data Perawatan &amp; Waktu Meninggal</CardTitle>
                         </CardHeader>
 
                         <Separator />
@@ -246,9 +244,7 @@ function FormBuatSuratKematian({ onBack }: { onBack: () => void }) {
                                 <div className="flex items-start gap-2">
                                     <FileText className="mt-0.5 size-4 shrink-0 text-emerald-700" />
                                     <div className="space-y-0.5">
-                                        <CardTitle className="text-sm font-medium">
-                                            Ringkasan Surat Kematian
-                                        </CardTitle>
+                                        <CardTitle className="text-sm font-medium">Ringkasan Surat Kematian</CardTitle>
                                         <CardDescription className="text-[11px]">
                                             {DEFAULT_SKM_FORM.unitRawat} ·{' '}
                                             {formatTanggal(DEFAULT_SKM_FORM.tanggalMeninggal)}{' '}
@@ -342,12 +338,12 @@ function FormBuatSuratKematian({ onBack }: { onBack: () => void }) {
 
 export default function SuratKematian() {
     const { searchParams, setSearchParams } = useReduceQueryParams()
-    const isNewSkm = searchParams.get('new-skm') === 'true'
+    const isNewSkm = searchParams.get('new_skm') === 'true'
 
     const handleBack = () => {
         setSearchParams((old) => {
             const next = Object.fromEntries(old)
-            delete next['new-skm']
+            delete next['new_skm']
             return next
         })
     }

@@ -342,12 +342,12 @@ function FormBuatSkdp({ onBack }: { onBack: () => void }) {
 
 export default function Skdp() {
     const { searchParams, setSearchParams } = useReduceQueryParams()
-    const isNewSkdp = searchParams.get('new-skdp') === 'true'
+    const isNewSkdp = searchParams.get('new_skdp') === 'true'
 
     const handleBack = () => {
         setSearchParams((old) => {
             const next = Object.fromEntries(old)
-            delete next['new-skdp']
+            delete next['new_skdp']
             return next
         })
     }
