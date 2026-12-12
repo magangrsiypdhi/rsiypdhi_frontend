@@ -1,20 +1,28 @@
+import { useQuery } from '@tanstack/react-query'
 import { format } from 'date-fns'
 import { id } from 'date-fns/locale'
 import { BadgeCheck, CalendarDays, FileCheck2, Hospital, Stethoscope } from 'lucide-react'
 import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '~/components/ui/item'
-import { DataTable } from '../components/tables/table'
-import { useQuery } from '@tanstack/react-query'
 import { apiInternal } from '~/lib/axios'
+import { useReduceQueryParams } from '~/lib/use-reduce-query-params'
 import { logFn } from '~/lib/utils'
+import { DataTable } from '../components/tables/table'
 
 function ListPasienPage() {
-    const {} = useQuery({
+    const { parsedQueryParamsUrl } = useReduceQueryParams()
+    const { data } = useQuery({
         queryKey: ['pasien-list'],
         queryFn: async () => {
-            const responseData = await apiInternal.get('/webservice/rawat-jalan/pasien/list?status_periksa=sudah')
-            logFn('log')({ responseData })
+            try {
+                const responseData = await apiInternal.get(`/webservice/rawat-jalan/pasien/list${parsedQueryParamsUrl}`)
+                return responseData.data
+            } catch (err) {
+                throw err
+            }
         },
     })
+
+    logFn('log')({ getListPasien: data })
 
     return (
         <div className="flex min-h-0 w-full flex-1 flex-col gap-2 p-3">

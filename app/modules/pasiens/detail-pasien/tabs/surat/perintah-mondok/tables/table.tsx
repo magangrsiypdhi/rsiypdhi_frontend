@@ -50,7 +50,7 @@ export function SuratPerintahMondokTable() {
     const handleBuatSpm = () => {
         setSearchParams((old) => ({
             ...Object.fromEntries(old),
-            'new-spm': 'true',
+            new_spm: 'true',
         }))
     }
 
