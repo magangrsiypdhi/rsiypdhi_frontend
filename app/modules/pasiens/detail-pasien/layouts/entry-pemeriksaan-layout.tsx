@@ -6,7 +6,7 @@ import EntryPemeriksaanLeftside, { initialPemeriksaanState, type BagianPengisian
 import AnamnesaTab from '../tabs/entry-pemeriksaan/anamnesa-tab'
 import CatatanPentingStatusTab from '../tabs/entry-pemeriksaan/catatan-penting-status-tab'
 import DiagnosaProsedurTab from '../tabs/entry-pemeriksaan/diagnosa-procedure-tab'
-import LayananFisikRehabilitasiTab from '../tabs/entry-pemeriksaan/layanan-fisik-rehabilitasi'
+import LayananFisikRehabilitasiTab from '../tabs/entry-pemeriksaan/layanan-fisik-rehabilitasi-tab'
 import PenunjangHistoriTab from '../tabs/entry-pemeriksaan/penunjang-history-tab'
 import PermasalahanMedisTab from '../tabs/entry-pemeriksaan/permasalahan-medis-tab'
 import ResepObatTab from '../tabs/entry-pemeriksaan/resep-obat'

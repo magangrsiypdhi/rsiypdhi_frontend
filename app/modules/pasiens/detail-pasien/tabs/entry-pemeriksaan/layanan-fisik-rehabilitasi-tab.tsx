@@ -1,7 +1,6 @@
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '~/components/ui/radio-group'
-import { Textarea } from '~/components/ui/textarea'
 import type { PemeriksaanUIState } from '../../components/entry-pemeriksaan-leftside'
 
 type Props = {
@@ -19,16 +18,15 @@ export default function LayananFisikRehabilitasiTab({ state, onUpdate }: Props) 
             </h2>
 
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                <div className="space-y-1.5 md:col-span-2">
+                <div className="space-y-1.5">
                     <Label htmlFor="rehab-anjuran" className="text-xs font-normal text-muted-foreground">
                         Anjuran
                     </Label>
-                    <Textarea
+                    <Input
                         id="rehab-anjuran"
-                        rows={3}
                         value={state.rehabAnjuran}
                         onChange={(event) => onUpdate('rehabAnjuran', event.target.value)}
-                        className="min-h-20 resize-y text-sm"
+                        className="h-9 text-sm"
                     />
                 </div>
 
@@ -49,25 +47,23 @@ export default function LayananFisikRehabilitasiTab({ state, onUpdate }: Props) 
                     <Label htmlFor="rehab-tindakan" className="text-xs font-normal text-muted-foreground">
                         Tindakan
                     </Label>
-                    <Textarea
+                    <Input
                         id="rehab-tindakan"
-                        rows={3}
                         value={state.rehabTindakan}
                         onChange={(event) => onUpdate('rehabTindakan', event.target.value)}
-                        className="min-h-20 resize-y text-sm"
+                        className="h-9 text-sm"
                     />
                 </div>
 
-                <div className="space-y-1.5 md:col-span-2">
+                <div className="space-y-1.5">
                     <Label htmlFor="rehab-evaluasi" className="text-xs font-normal text-muted-foreground">
                         Evaluasi
                     </Label>
-                    <Textarea
+                    <Input
                         id="rehab-evaluasi"
-                        rows={3}
                         value={state.rehabEvaluasi}
                         onChange={(event) => onUpdate('rehabEvaluasi', event.target.value)}
-                        className="min-h-20 resize-y text-sm"
+                        className="h-9 text-sm"
                     />
                 </div>
             </div>
