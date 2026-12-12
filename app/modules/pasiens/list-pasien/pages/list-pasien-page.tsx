@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { format } from 'date-fns'
 import { id } from 'date-fns/locale'
 import { BadgeCheck, CalendarDays, FileCheck2, Hospital, Stethoscope } from 'lucide-react'
+import { useEffect } from 'react'
 import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '~/components/ui/item'
 import { apiInternal } from '~/lib/axios'
 import { useReduceQueryParams } from '~/lib/use-reduce-query-params'
@@ -9,6 +10,7 @@ import { logFn } from '~/lib/utils'
 import { DataTable } from '../components/tables/table'
 
 function ListPasienPage() {
+    const { setSearchParams } = useReduceQueryParams()
     const { parsedQueryParamsUrl } = useReduceQueryParams()
     const { data } = useQuery({
         queryKey: ['pasien-list'],
@@ -21,6 +23,16 @@ function ListPasienPage() {
             }
         },
     })
+
+    // REMOVE::FUTURE
+    useEffect(() => {
+        setSearchParams((old) => {
+            old.set('status_periksa', 'sudah')
+            old.set('page', '1')
+            old.set('per_page', '10')
+            return old
+        })
+    }, [])
 
     logFn('log')({ getListPasien: data })
 
