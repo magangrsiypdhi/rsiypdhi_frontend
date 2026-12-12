@@ -7,8 +7,6 @@ import {
     Route as RouteIcon,
     Search,
     ShieldCheck,
-    Terminal,
-    Trash2,
     UserRound,
     X,
 } from 'lucide-react'
@@ -16,17 +14,7 @@ import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { ScrollArea } from '~/components/ui/scroll-area'
 import { useFetchInternalUser } from '~/hooks/use-fetch-internal-user'
-import {
-    clearDebugLogs,
-    type DebugLogEntry,
-    installDebugLogCapture,
-    type LogLevel,
-    useDebugLogs,
-} from '~/lib/debug-log-store'
 import { cn } from '~/lib/utils'
-
-// Mulai menangkap log begitu modul ini di-import
-installDebugLogCapture()
 
 // File logo ditaruh di folder public/
 const LOGO_SRC = '/rsiy-pdhi-logo-1.png'
@@ -53,8 +41,7 @@ export type DashboardRsMenu = {
     children: DashboardRsMenu[]
 }
 
-type Section = 'menus' | 'routes' | 'groups' | 'profile' | 'logs'
-type LogFilter = 'all' | LogLevel
+type Section = 'menus' | 'routes' | 'groups' | 'profile'
 
 type AppRouteItem = {
     path: string
@@ -111,53 +98,6 @@ const APP_ROUTES: AppRouteItem[] = [
         file: 'modules/pasiens/detail-pasien/pages/entry-pemeriksaan-page.tsx',
     },
 ]
-
-const LOG_FILTERS: LogFilter[] = ['all', 'error', 'warn', 'info', 'log']
-
-const LEVEL_STYLES: Record<LogLevel, string> = {
-    error: 'bg-red-500/15 text-red-600 dark:text-red-400',
-    warn: 'bg-amber-500/15 text-amber-700 dark:text-amber-400',
-    info: 'bg-sky-500/15 text-sky-700 dark:text-sky-400',
-    log: 'bg-muted text-muted-foreground',
-}
-
-const ROW_STYLES: Record<LogLevel, string> = {
-    error: 'border-red-500/30 bg-red-500/5',
-    warn: 'border-amber-500/30 bg-amber-500/5',
-    info: 'border-border/70 bg-card/60',
-    log: 'border-border/70 bg-card/60',
-}
-
-function formatTime(time: number) {
-    return new Date(time).toLocaleTimeString('en-GB', { hour12: false })
-}
-
-function LogRow({ entry }: { entry: DebugLogEntry }) {
-    return (
-        <div className={cn('rounded-lg border px-2.5 py-2', ROW_STYLES[entry.level])}>
-            <div className="flex items-center gap-1.5 text-[10px]">
-                <span className={cn('rounded px-1.5 py-0.5 font-mono font-semibold', LEVEL_STYLES[entry.level])}>
-                    {entry.level}
-                </span>
-                {entry.source !== 'console' && (
-                    <span className="rounded bg-muted px-1.5 py-0.5 text-muted-foreground">{entry.source}</span>
-                )}
-                <span className="ml-auto font-mono text-muted-foreground">{formatTime(entry.time)}</span>
-            </div>
-            <pre className="mt-1 font-mono text-[11px] break-all whitespace-pre-wrap">{entry.message}</pre>
-            {entry.stack && (
-                <details className="mt-1">
-                    <summary className="cursor-pointer text-[10px] text-muted-foreground hover:text-foreground">
-                        Stack trace
-                    </summary>
-                    <pre className="mt-1 max-h-40 overflow-auto rounded bg-muted/50 p-2 font-mono text-[10px] whitespace-pre text-muted-foreground">
-                        {entry.stack}
-                    </pre>
-                </details>
-            )}
-        </div>
-    )
-}
 
 function MenuTreeNode({ menu, depth = 0 }: { menu: DashboardRsMenu; depth?: number }) {
     const hasChildren = Boolean(menu.children?.length)
@@ -237,14 +177,11 @@ export default function CurrentUserDebug() {
         },
     } = useFetchInternalUser()
 
-    const logs = useDebugLogs()
-
     const [open, setOpen] = useState(false)
     const [section, setSection] = useState<Section>('routes')
     const [routeQuery, setRouteQuery] = useState('')
     const [sampleRmId, setSampleRmId] = useState('RM-000001')
     const [copiedPath, setCopiedPath] = useState<string | null>(null)
-    const [logFilter, setLogFilter] = useState<LogFilter>('all')
 
     // Escape menutup panel dari mana saja, tidak hanya saat fokus ada di dalam panel
     useEffect(() => {
@@ -255,14 +192,6 @@ export default function CurrentUserDebug() {
         window.addEventListener('keydown', onKeyDown)
         return () => window.removeEventListener('keydown', onKeyDown)
     }, [open])
-
-    const errorCount = useMemo(() => logs.filter((l) => l.level === 'error').length, [logs])
-
-    // Terbaru di atas
-    const visibleLogs = useMemo(() => {
-        const list = logFilter === 'all' ? logs : logs.filter((l) => l.level === logFilter)
-        return [...list].reverse()
-    }, [logs, logFilter])
 
     const filteredRoutes = useMemo(() => {
         const q = routeQuery.trim().toLowerCase()
@@ -292,60 +221,9 @@ export default function CurrentUserDebug() {
         { id: 'groups', label: `Grup (${user?.groups?.length ?? 0})`, icon: ShieldCheck },
         { id: 'menus', label: `Menu (${menus.length})`, icon: FolderTree },
         { id: 'profile', label: 'Profil', icon: UserRound },
-        { id: 'logs', label: `Logs (${logs.length})`, icon: Terminal },
     ] as const
 
     function renderContent() {
-        if (section === 'logs') {
-            return (
-                <div className="space-y-2.5">
-                    <div className="flex items-center gap-1.5">
-                        <div className="flex flex-1 flex-wrap gap-1">
-                            {LOG_FILTERS.map((level) => (
-                                <button
-                                    key={level}
-                                    type="button"
-                                    onClick={() => setLogFilter(level)}
-                                    aria-pressed={logFilter === level}
-                                    className={cn(
-                                        'cursor-pointer rounded-md border px-2 py-1 font-mono text-[10px] transition-colors',
-                                        logFilter === level
-                                            ? 'border-emerald-600/40 bg-emerald-500/10 text-foreground'
-                                            : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-                                    )}
-                                >
-                                    {level}
-                                </button>
-                            ))}
-                        </div>
-                        <button
-                            type="button"
-                            onClick={clearDebugLogs}
-                            disabled={!logs.length}
-                            className="flex cursor-pointer items-center gap-1 rounded-md border px-2 py-1 text-[10px] text-muted-foreground hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                            <Trash2 className="size-3" />
-                            Bersihkan
-                        </button>
-                    </div>
-
-                    {visibleLogs.length === 0 ? (
-                        <p className="py-6 text-center text-muted-foreground">
-                            {logs.length
-                                ? 'Tidak ada log dengan level ini.'
-                                : 'Belum ada log atau error yang tertangkap.'}
-                        </p>
-                    ) : (
-                        <div className="space-y-1.5">
-                            {visibleLogs.map((entry) => (
-                                <LogRow key={entry.id} entry={entry} />
-                            ))}
-                        </div>
-                    )}
-                </div>
-            )
-        }
-
         if (section === 'routes') {
             return (
                 <div className="space-y-2.5">
@@ -546,11 +424,6 @@ export default function CurrentUserDebug() {
                     <span className="hidden max-w-28 truncate font-mono text-[10px] text-muted-foreground sm:inline">
                         {user?.username ? `@${user.username}` : 'no-user'}
                     </span>
-                    {errorCount > 0 && (
-                        <span className="rounded-full bg-red-500/15 px-1.5 py-0.2 font-mono text-[9px] font-medium text-red-600 dark:text-red-400">
-                            {errorCount} err
-                        </span>
-                    )}
                 </button>
 
                 {/* Panel (state terbuka) */}
@@ -611,9 +484,6 @@ export default function CurrentUserDebug() {
                             >
                                 <Icon className="size-3" />
                                 {label}
-                                {id === 'logs' && errorCount > 0 && (
-                                    <span className="size-1.5 rounded-full bg-red-500" aria-label="Ada error" />
-                                )}
                             </button>
                         ))}
                     </nav>

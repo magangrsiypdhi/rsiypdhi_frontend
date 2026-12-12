@@ -12,16 +12,13 @@ import { toast } from '~/components/ui/toast'
 import { apiInternal, getErrorOnCatch, type ApiErrorResponse } from '~/lib/axios'
 import { appVersion } from '~/lib/constants'
 import { ForbiddenException, HttpException } from '~/lib/exceptions'
-import { requireUserGroupIds } from '~/lib/guards'
+import { requireCurrentUser, requireUserGroupIds } from '~/lib/guards'
 import type { User } from '~/lib/types'
 import type { Route } from './+types/ganti-password-page'
 
 export async function clientLoader() {
     try {
-        await apiInternal.get('/sanctum/csrf-cookie')
-        const response = await apiInternal.get('/webservice/auth/current-user')
-        const user: User = response.data
-
+        const user = await requireCurrentUser()
         if (!requireUserGroupIds(user, ['admin', 'dokter', 'rinap', 'rjalan'])) {
             throw new ForbiddenException("Unauthorized, you don't have access to this resources")
         }
