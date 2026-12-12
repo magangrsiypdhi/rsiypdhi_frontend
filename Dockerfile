@@ -40,7 +40,17 @@ RUN pnpm install --prod --frozen-lockfile
 FROM base AS build-env
 WORKDIR /app
 
+# Build arguments
+ARG VITE_BACKEND_URL
+ARG VITE_FRONTEND_URL
 ARG VITE_HCAPTCHA_SITE_KEY
+ARG VITE_LOGGER_ACTIVE
+
+# Expose to Vite build process
+ENV VITE_BACKEND_URL=${VITE_BACKEND_URL}
+ENV VITE_FRONTEND_URL=${VITE_FRONTEND_URL}
+ENV VITE_HCAPTCHA_SITE_KEY=${VITE_HCAPTCHA_SITE_KEY}
+ENV VITE_LOGGER_ACTIVE=${VITE_LOGGER_ACTIVE}
 
 COPY . .
 COPY --from=development-dependencies-env /app/node_modules ./node_modules
