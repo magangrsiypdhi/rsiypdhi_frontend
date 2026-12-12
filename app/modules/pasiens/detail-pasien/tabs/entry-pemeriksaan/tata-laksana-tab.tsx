@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { Activity, ClipboardList, HeartHandshake } from 'lucide-react'
+import { Badge } from '~/components/ui/badge'
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
 import { Checkbox } from '~/components/ui/checkbox'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
@@ -6,138 +8,311 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '~
 import { Separator } from '~/components/ui/separator'
 import { Textarea } from '~/components/ui/textarea'
 import { HARDCODED_PEMERIKSAAN_STATE } from './mock-data'
-import type { PemeriksaanUIState } from './types'
+
+const INTERVENSI_SPIRITUAL_OPTIONS = ['Tidak Ada', 'Bimbingan Doa', 'Konseling Rohani', 'Lainnya'] as const
+
+const KET_PULANG_OPTIONS = [
+    { value: 'Pulang', label: 'Pulang / Sembuh' },
+    { value: 'Kontrol Ulang', label: 'Kontrol Ulang' },
+    { value: 'Rawat Inap', label: 'Rawat Inap' },
+    { value: 'Dirujuk Ke', label: 'Dirujuk Ke' },
+    { value: 'Konsul Ke', label: 'Konsul Ke' },
+] as const
+
+const EDUKASI_KEPADA_OPTIONS = [
+    { value: 'pasien', label: 'Pasien Langsung' },
+    { value: 'keluarga', label: 'Keluarga / Wali' },
+    { value: 'tidak', label: 'Tidak Dapat Diedukasi' },
+] as const
 
 export default function TataLaksanaTab() {
-    const [state, setState] = useState<PemeriksaanUIState>(HARDCODED_PEMERIKSAAN_STATE)
+    const state = HARDCODED_PEMERIKSAAN_STATE
     const isPoliRehab = ['PO10', 'PO17', 'PO23', 'PO19'].includes(state.poliId)
 
-    const onUpdate = <K extends keyof PemeriksaanUIState>(key: K, value: PemeriksaanUIState[K]) => {
-        setState((prev) => ({ ...prev, [key]: value }))
-    }
+    const rencanaTataLaksanaFields = [
+        {
+            id: 'tl-preventif',
+            label: 'Preventif',
+            placeholder: 'Edukasi pencegahan...',
+            defaultValue: state.preventif,
+        },
+        {
+            id: 'tl-promotif',
+            label: 'Promotif',
+            placeholder: 'Peningkatan kesehatan & gaya hidup...',
+            defaultValue: state.promotif,
+        },
+        {
+            id: 'tl-rehabilitatif',
+            label: 'Rehabilitatif',
+            placeholder: 'Pemulihan fungsi...',
+            defaultValue: state.rehabilitatif,
+        },
+        {
+            id: 'tl-kuratif-tambahan',
+            label: 'Kuratif Tambahan (Non-Resep)',
+            placeholder: 'Terapi non-farmakologis tambahan...',
+            defaultValue: state.kuratifTambahan,
+        },
+    ]
 
     return (
-        <div className="space-y-5">
+        <div className="space-y-3 p-px text-xs">
+            {/* CARD 1: PROGRAM REHABILITASI MEDIK (KFR) - OPSIONAL POLI REHAB */}
             {isPoliRehab && (
-                <section className="space-y-3 border-b pb-4">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                        <h3 className="text-sm font-medium text-foreground">Program rehabilitasi medik (KFR)</h3>
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                            <label className="flex items-center gap-2 text-sm">
-                                <Checkbox
-                                    checked={state.terapiFT}
-                                    onCheckedChange={(v) => onUpdate('terapiFT', Boolean(v))}
-                                />
-                                Fisioterapi (FT)
-                            </label>
-                            <label className="flex items-center gap-2 text-sm">
-                                <Checkbox
-                                    checked={state.terapiOT}
-                                    onCheckedChange={(v) => onUpdate('terapiOT', Boolean(v))}
-                                />
-                                Okupasi (OT)
-                            </label>
-                            <label className="flex items-center gap-2 text-sm">
-                                <Checkbox
-                                    checked={state.terapiTW}
-                                    onCheckedChange={(v) => onUpdate('terapiTW', Boolean(v))}
-                                />
-                                Terapi Wicara (TW)
-                            </label>
-                        </div>
-                    </div>
+                <Card className="gap-3 bg-background p-3 shadow-none">
+                    <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
+                        <CardTitle className="flex items-center gap-2 text-sm font-medium">
+                            <Activity className="size-4 shrink-0 text-emerald-700" />
+                            <span>Program Rehabilitasi Medik (KFR)</span>
+                        </CardTitle>
+                        <CardAction className="flex flex-wrap items-center gap-3">
+                            <div className="flex items-center gap-1.5">
+                                <Checkbox id="tl-terapi-ft" defaultChecked={state.terapiFT} className="size-3.5" />
+                                <Label htmlFor="tl-terapi-ft" className="cursor-pointer text-xs font-medium">
+                                    Fisioterapi (FT)
+                                </Label>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                                <Checkbox id="tl-terapi-ot" defaultChecked={state.terapiOT} className="size-3.5" />
+                                <Label htmlFor="tl-terapi-ot" className="cursor-pointer text-xs font-medium">
+                                    Okupasi (OT)
+                                </Label>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                                <Checkbox id="tl-terapi-tw" defaultChecked={state.terapiTW} className="size-3.5" />
+                                <Label htmlFor="tl-terapi-tw" className="cursor-pointer text-xs font-medium">
+                                    Terapi Wicara (TW)
+                                </Label>
+                            </div>
+                        </CardAction>
+                    </CardHeader>
 
-                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                        <div className="space-y-1.5">
-                            <Label className="text-xs font-normal text-muted-foreground">Anjuran program</Label>
-                            <Input
-                                value={state.rehabAnjuran}
-                                onChange={(e) => onUpdate('rehabAnjuran', e.target.value)}
-                                className="h-9 text-sm"
-                            />
+                    <Separator />
+
+                    <CardContent className="p-0">
+                        <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+                            <div className="flex flex-col gap-1">
+                                <Label htmlFor="tl-rehab-anjuran" className="text-xs font-medium">
+                                    Anjuran Program
+                                </Label>
+                                <Input
+                                    id="tl-rehab-anjuran"
+                                    defaultValue={state.rehabAnjuran}
+                                    className="h-8 text-xs"
+                                />
+                            </div>
+                            <div className="flex flex-col gap-1">
+                                <Label htmlFor="tl-rehab-frekuensi" className="text-xs font-medium">
+                                    Frekuensi Tindakan / Siklus
+                                </Label>
+                                <Input
+                                    id="tl-rehab-frekuensi"
+                                    placeholder="Contoh: 2x seminggu selama 4 minggu"
+                                    defaultValue={state.rehabFrekuensi}
+                                    className="h-8 text-xs"
+                                />
+                            </div>
+                            <div className="flex flex-col gap-1">
+                                <Label htmlFor="tl-rehab-tindakan" className="text-xs font-medium">
+                                    Tindakan Rehab
+                                </Label>
+                                <Input
+                                    id="tl-rehab-tindakan"
+                                    defaultValue={state.rehabTindakan}
+                                    className="h-8 text-xs"
+                                />
+                            </div>
+                            <div className="flex flex-col gap-1">
+                                <Label htmlFor="tl-rehab-evaluasi" className="text-xs font-medium">
+                                    Evaluasi
+                                </Label>
+                                <Input
+                                    id="tl-rehab-evaluasi"
+                                    defaultValue={state.rehabEvaluasi}
+                                    className="h-8 text-xs"
+                                />
+                            </div>
                         </div>
-                        <div className="space-y-1.5">
-                            <Label className="text-xs font-normal text-muted-foreground">Frekuensi tindakan / siklus</Label>
-                            <Input
-                                placeholder="Contoh: 2x seminggu selama 4 minggu"
-                                value={state.rehabFrekuensi}
-                                onChange={(e) => onUpdate('rehabFrekuensi', e.target.value)}
-                                className="h-9 text-sm"
-                            />
-                        </div>
-                        <div className="space-y-1.5">
-                            <Label className="text-xs font-normal text-muted-foreground">Tindakan rehabilitasi</Label>
-                            <Input
-                                value={state.rehabTindakan}
-                                onChange={(e) => onUpdate('rehabTindakan', e.target.value)}
-                                className="h-9 text-sm"
-                            />
-                        </div>
-                        <div className="space-y-1.5">
-                            <Label className="text-xs font-normal text-muted-foreground">Evaluasi</Label>
-                            <Input
-                                value={state.rehabEvaluasi}
-                                onChange={(e) => onUpdate('rehabEvaluasi', e.target.value)}
-                                className="h-9 text-sm"
-                            />
-                        </div>
-                    </div>
-                </section>
+                    </CardContent>
+                </Card>
             )}
 
-            <div className="space-y-3">
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                    <div className="space-y-1.5">
-                        <Label className="text-xs font-normal text-muted-foreground">Preventif</Label>
-                        <Textarea
-                            rows={2}
-                            placeholder="Edukasi pencegahan..."
-                            value={state.preventif}
-                            onChange={(e) => onUpdate('preventif', e.target.value)}
-                            className="min-h-20 resize-y text-sm"
-                        />
+            {/* CARD 2: RENCANA TATA LAKSANA & PENUNJANG - 1 LAPISAN */}
+            <Card className="gap-3 bg-background p-3 shadow-none">
+                <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
+                    <CardTitle className="flex items-center gap-2 text-sm font-medium">
+                        <ClipboardList className="size-4 shrink-0 text-emerald-700" />
+                        <span>Rencana Tata Laksana &amp; Penunjang</span>
+                    </CardTitle>
+                    <CardAction>
+                        <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
+                            SOAP · P
+                        </Badge>
+                    </CardAction>
+                </CardHeader>
+
+                <Separator />
+
+                <CardContent className="p-0">
+                    <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+                        {rencanaTataLaksanaFields.map(({ id, label, placeholder, defaultValue }) => (
+                            <div key={id} className="flex flex-col gap-1">
+                                <Label htmlFor={id} className="text-xs font-medium">
+                                    {label}
+                                </Label>
+                                <Textarea
+                                    id={id}
+                                    rows={2}
+                                    placeholder={placeholder}
+                                    defaultValue={defaultValue}
+                                    className="min-h-14 resize-y text-xs leading-relaxed"
+                                />
+                            </div>
+                        ))}
+
+                        <div className="flex flex-col gap-1 md:col-span-2">
+                            <Label htmlFor="tl-rencana-penunjang" className="text-xs font-medium">
+                                Rencana Pemeriksaan Penunjang
+                            </Label>
+                            <Input
+                                id="tl-rencana-penunjang"
+                                placeholder="Catatan rencana lab / radiologi / kontrol..."
+                                defaultValue={state.rencanaPenunjang}
+                                className="h-8 text-xs"
+                            />
+                        </div>
                     </div>
-                    <div className="space-y-1.5">
-                        <Label className="text-xs font-normal text-muted-foreground">Promotif</Label>
-                        <Textarea
-                            rows={2}
-                            placeholder="Peningkatan kesehatan & gaya hidup..."
-                            value={state.promotif}
-                            onChange={(e) => onUpdate('promotif', e.target.value)}
-                            className="min-h-20 resize-y text-sm"
-                        />
+                </CardContent>
+            </Card>
+
+            {/* CARD 3: EDUKASI, SPIRITUAL & TINDAK LANJUT PULANG - 1 LAPISAN */}
+            <Card className="gap-3 bg-background p-3 shadow-none">
+                <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
+                    <CardTitle className="flex items-center gap-2 text-sm font-medium">
+                        <HeartHandshake className="size-4 shrink-0 text-emerald-700" />
+                        <span>Edukasi, Spiritual &amp; Tindak Lanjut</span>
+                    </CardTitle>
+                    <CardAction>
+                        <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
+                            Tindak Lanjut
+                        </Badge>
+                    </CardAction>
+                </CardHeader>
+
+                <Separator />
+
+                <CardContent className="p-0">
+                    <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+                        <div className="flex flex-col gap-1">
+                            <Label htmlFor="tl-intervensi-spiritual" className="text-xs font-medium">
+                                Intervensi Spiritual
+                            </Label>
+                            <Select defaultValue={state.intervensiSpiritual}>
+                                <SelectTrigger id="tl-intervensi-spiritual" className="h-8 w-full text-xs">
+                                    <SelectValue placeholder="Pilih intervensi spiritual" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {INTERVENSI_SPIRITUAL_OPTIONS.map((item) => (
+                                        <SelectItem key={item} value={item} className="text-xs">
+                                            {item}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            {state.intervensiSpiritual === 'Lainnya' && (
+                                <Input
+                                    placeholder="Detail intervensi spiritual..."
+                                    defaultValue={state.ketIntSpiritual}
+                                    className="mt-1 h-8 text-xs"
+                                />
+                            )}
+                        </div>
+
+                        <div className="flex flex-col gap-1">
+                            <Label htmlFor="tl-ket-pulang" className="text-xs font-medium">
+                                Keterangan Pulang / Tindak Lanjut
+                            </Label>
+                            <Select defaultValue={state.ketPulang}>
+                                <SelectTrigger id="tl-ket-pulang" className="h-8 w-full text-xs">
+                                    <SelectValue placeholder="Pilih tindak lanjut" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {KET_PULANG_OPTIONS.map((item) => (
+                                        <SelectItem key={item.value} value={item.value} className="text-xs">
+                                            {item.label}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            {(state.ketPulang === 'Dirujuk Ke' || state.ketPulang === 'Konsul Ke') && (
+                                <Input
+                                    placeholder="Tujuan rujukan / poli konsul..."
+                                    defaultValue={state.ketPulangDetail}
+                                    className="mt-1 h-8 text-xs"
+                                />
+                            )}
+                        </div>
+
+                        <div className="flex flex-col gap-1">
+                            <Label htmlFor="tl-edukasi-kepada" className="text-xs font-medium">
+                                Edukasi Diberikan Kepada
+                            </Label>
+                            <Select defaultValue={state.edukasiKepada}>
+                                <SelectTrigger id="tl-edukasi-kepada" className="h-8 w-full text-xs">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {EDUKASI_KEPADA_OPTIONS.map((item) => (
+                                        <SelectItem key={item.value} value={item.value} className="text-xs">
+                                            {item.label}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+
+                        {state.edukasiKepada === 'keluarga' && (
+                            <div className="grid grid-cols-2 gap-2">
+                                <div className="flex flex-col gap-1">
+                                    <Label htmlFor="tl-nama-keluarga" className="text-xs font-medium">
+                                        Nama Keluarga
+                                    </Label>
+                                    <Input
+                                        id="tl-nama-keluarga"
+                                        defaultValue={state.namaKeluarga}
+                                        className="h-8 text-xs"
+                                    />
+                                </div>
+                                <div className="flex flex-col gap-1">
+                                    <Label htmlFor="tl-hubungan-keluarga" className="text-xs font-medium">
+                                        Hubungan
+                                    </Label>
+                                    <Input
+                                        id="tl-hubungan-keluarga"
+                                        placeholder="Istri / Anak / Orang Tua"
+                                        defaultValue={state.hubunganKeluarga}
+                                        className="h-8 text-xs"
+                                    />
+                                </div>
+                            </div>
+                        )}
+
+                        {state.edukasiKepada === 'tidak' && (
+                            <div className="flex flex-col gap-1">
+                                <Label htmlFor="tl-alasan-edukasi" className="text-xs font-medium">
+                                    Alasan Tidak Dapat Diedukasi
+                                </Label>
+                                <Input
+                                    id="tl-alasan-edukasi"
+                                    defaultValue={state.alasanEdukasi}
+                                    className="h-8 text-xs"
+                                />
+                            </div>
+                        )}
                     </div>
-                    <div className="space-y-1.5">
-                        <Label className="text-xs font-normal text-muted-foreground">Rehabilitatif</Label>
-                        <Textarea
-                            rows={2}
-                            placeholder="Pemulihan fungsi..."
-                            value={state.rehabilitatif}
-                            onChange={(e) => onUpdate('rehabilitatif', e.target.value)}
-                            className="min-h-20 resize-y text-sm"
-                        />
-                    </div>
-                    <div className="space-y-1.5">
-                        <Label className="text-xs font-normal text-muted-foreground">Kuratif tambahan (non-resep)</Label>
-                        <Textarea
-                            rows={2}
-                            placeholder="Terapi non-farmakologis tambahan..."
-                            value={state.kuratifTambahan}
-                            onChange={(e) => onUpdate('kuratifTambahan', e.target.value)}
-                            className="min-h-20 resize-y text-sm"
-                        />
-                    </div>
-                    <div className="space-y-1.5 md:col-span-2">
-                        <Label className="text-xs font-normal text-muted-foreground">Rencana pemeriksaan penunjang</Label>
-                        <Input
-                            placeholder="Catatan rencana lab / radiologi / kontrol..."
-                            value={state.rencanaPenunjang}
-                            onChange={(e) => onUpdate('rencanaPenunjang', e.target.value)}
-                            className="h-9 text-sm"
-                        />
-                    </div>
-                </div>
-            </div>
+                </CardContent>
+            </Card>
         </div>
     )
 }

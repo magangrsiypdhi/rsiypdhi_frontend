@@ -20,9 +20,9 @@ export default [
                 route('list', 'modules/pasiens/list-pasien/pages/list-pasien-page.tsx'),
 
                 // Pasien Detail atau Pasien rmId
-                layout('modules/pasiens/detail-pasien/layouts/_index-layout.tsx', [
+                layout('modules/pasiens/detail-pasien/layouts/detail-pasien-layout.tsx', [
                     ...prefix(':rmId', [
-                        index('modules/pasiens/detail-pasien/pages/_index-page.tsx'),
+                        index('modules/pasiens/detail-pasien/pages/detail-pasien-page.tsx'),
 
                         // Rekam Medis
                         layout('modules/pasiens/detail-pasien/layouts/rekam-medis-layout.tsx', [

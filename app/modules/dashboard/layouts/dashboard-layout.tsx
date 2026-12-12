@@ -1,6 +1,6 @@
 import axios from 'axios'
 import { Fragment } from 'react'
-import { data, Link, Outlet, redirect, useLocation } from 'react-router'
+import { data, Link, Outlet, useLocation } from 'react-router'
 import { AppSidebar } from '~/components/shared/app-sidebar'
 import {
     Breadcrumb,
@@ -10,32 +10,38 @@ import {
     BreadcrumbPage,
     BreadcrumbSeparator,
 } from '~/components/ui/breadcrumb'
-import { Separator } from '~/components/ui/separator'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '~/components/ui/sidebar'
-import { getErrorOnCatch } from '~/lib/axios'
+import { type ApiErrorResponse } from '~/lib/axios'
+import { ForbiddenException, HttpException } from '~/lib/exceptions'
 import { requireCurrentUser, requireUserGroupIds } from '~/lib/guards'
-import type { User } from '~/lib/types'
 import { formatSegment } from '~/lib/utils'
 
-// export async function clientLoader() {
-//     let currentUserData: User | null = null
+export async function clientLoader() {
+    try {
+        const user = await requireCurrentUser()
+        if (!requireUserGroupIds(user, ['admin', 'dokter', 'rinap', 'rjalan'])) {
+            throw new ForbiddenException("Unauthorized, you don't have access to this resources")
+        }
 
-//     try {
-//         currentUserData = await requireCurrentUser()
-//     } catch (err) {
-//         if (axios.isAxiosError(err)) {
-//             const errObject = getErrorOnCatch(err)
-//             if (errObject.status_code === 401) return redirect('/login')
-//         }
-//     }
+        return { currentUser: user }
+    } catch (error) {
+        if (axios.isAxiosError<ApiErrorResponse>(error)) {
+            if (error.response) {
+                throw data(error.response.data.message || 'Something went wrong', {
+                    status: error.response.data.status_code || 500,
+                })
+            }
+        }
 
-//     if (!currentUserData) return redirect('/login')
+        if (error instanceof HttpException) {
+            throw data(error.message || 'Something went wrong', {
+                status: error.status_code || 500,
+            })
+        }
 
-//     const { isExist } = requireUserGroupIds(currentUserData, ['dokter'])
-//     if (!isExist) throw data('unauthorized', 403)
-
-//     return { currentUserData }
-// }
+        throw error
+    }
+}
 
 export default function DashboardLayout() {
     const { pathname } = useLocation()
@@ -46,15 +52,14 @@ export default function DashboardLayout() {
             <AppSidebar variant="inset" />
 
             <SidebarInset className="min-h-0 overflow-hidden shadow-none! border">
-                <header className="flex h-12 shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+                <header className="flex h-8 shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
                     <div className="flex items-center gap-2 px-4">
                         <SidebarTrigger className="-ml-1" />
-                        <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
                         <Breadcrumb>
                             <BreadcrumbList>
                                 <BreadcrumbItem className="hidden md:block">
                                     <BreadcrumbLink
-                                        className="text-[13.5px] tracking-tighter"
+                                        className="text-[12.5px] tracking-tighter"
                                         render={<Link to="/dashboard" />}
                                     >
                                         Dashboard
@@ -69,12 +74,12 @@ export default function DashboardLayout() {
                                             <BreadcrumbSeparator className="hidden md:block" />
                                             <BreadcrumbItem className={isLast ? undefined : 'hidden md:block'}>
                                                 {isLast ? (
-                                                    <BreadcrumbPage className="text-[13.5px] tracking-tighter">
+                                                    <BreadcrumbPage className="text-[12.5px] tracking-tighter">
                                                         {formatSegment(segment)}
                                                     </BreadcrumbPage>
                                                 ) : (
                                                     <BreadcrumbLink
-                                                        className="text-[13.5px] tracking-tighter"
+                                                        className="text-[12.5px] tracking-tighter"
                                                         render={
                                                             <Link
                                                                 to={`/dashboard/${segments.slice(0, index + 1).join('/')}`}

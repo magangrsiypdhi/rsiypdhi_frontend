@@ -89,14 +89,18 @@ export default function RekamMedisLeftside({ searchParams, setSearchParams }: Pr
                                     }}
                                     className={cn(
                                         'w-full cursor-pointer items-center gap-2 px-2.5 py-2 text-left transition-colors',
-                                        isActive ? 'bg-muted font-medium text-foreground' : 'hover:bg-muted/50',
+                                        isActive
+                                            ? 'bg-muted ring ring-black/15 font-medium text-foreground'
+                                            : 'hover:bg-muted/50',
                                     )}
                                 >
                                     <ItemMedia variant="icon" className="shrink-0">
                                         <Icon className="size-3.5" />
                                     </ItemMedia>
                                     <ItemContent className="min-w-0">
-                                        <ItemTitle className="truncate text-sm tracking-tight leading-none font-normal">{tab.label}</ItemTitle>
+                                        <ItemTitle className="truncate text-sm tracking-tight leading-none font-normal">
+                                            {tab.label}
+                                        </ItemTitle>
                                     </ItemContent>
                                 </Item>
                             )

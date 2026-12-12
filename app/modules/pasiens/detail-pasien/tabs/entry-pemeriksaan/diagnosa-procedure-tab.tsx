@@ -1,299 +1,289 @@
-import { Plus, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { FileCheck2, Plus, Stethoscope, Trash2 } from 'lucide-react'
+import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '~/components/ui/radio-group'
 import { Separator } from '~/components/ui/separator'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~/components/ui/table'
 import { HARDCODED_PEMERIKSAAN_STATE } from './mock-data'
-import type { PemeriksaanUIState } from './types'
-
-function parseIcdInput(value: string, kind: 'icd10' | 'icd9', defaultCode: string) {
-    const text = value.trim()
-    if (!text) return { code: '', name: '' }
-
-    const pattern =
-        kind === 'icd10'
-            ? /^([A-Z]\d{2}(?:\.[A-Z0-9]+)?)(?:\s*[-–—:|]\s*|\s+)(.+)$/i
-            : /^(\d{2}(?:\.\d+)?)(?:\s*[-–—:|]\s*|\s+)(.+)$/
-    const match = text.match(pattern)
-    if (match) return { code: match[1].toUpperCase(), name: match[2].trim() }
-
-    const codeOnlyPattern = kind === 'icd10' ? /^[A-Z]\d{2}(?:\.[A-Z0-9]+)?$/i : /^\d{2}(?:\.\d+)?$/
-    if (codeOnlyPattern.test(text)) return { code: text.toUpperCase(), name: '' }
-
-    return { code: defaultCode, name: text }
-}
 
 export default function DiagnosaProsedurTab() {
-    const [state, setState] = useState<PemeriksaanUIState>(HARDCODED_PEMERIKSAAN_STATE)
-    const [inputDiagnosa, setInputDiagnosa] = useState('')
-    const [inputPrioritasDx, setInputPrioritasDx] = useState<'Primer' | 'Sekunder' | 'Banding'>('Primer')
-
-    const [inputProsedur, setInputProsedur] = useState('')
-
+    const state = HARDCODED_PEMERIKSAAN_STATE
     const isPoliRehab = ['PO10', 'PO17', 'PO23', 'PO19'].includes(state.poliId)
 
-    const onUpdate = <K extends keyof PemeriksaanUIState>(key: K, value: PemeriksaanUIState[K]) => {
-        setState((prev) => ({ ...prev, [key]: value }))
-    }
-
-    const handleTambahDiagnosa = () => {
-        if (!inputDiagnosa.trim()) return
-        const { code, name } = parseIcdInput(inputDiagnosa, 'icd10', 'R69')
-        if (!name) return
-        const hasPrimer = state.diagnosaList.some((d) => d.prioritas === 'Primer')
-        const prioritas = hasPrimer && inputPrioritasDx === 'Primer' ? 'Sekunder' : inputPrioritasDx
-        onUpdate('diagnosaList', [
-            ...state.diagnosaList,
-            {
-                id: crypto.randomUUID(),
-                kodeIcd10: code,
-                nama: name,
-                prioritas,
-            },
-        ])
-        setInputDiagnosa('')
-        setInputPrioritasDx('Sekunder')
-    }
-
-    const handleTambahProsedur = () => {
-        if (!inputProsedur.trim()) return
-        const { code, name } = parseIcdInput(inputProsedur, 'icd9', '89.03')
-        if (!name) return
-        onUpdate('prosedurList', [
-            ...state.prosedurList,
-            {
-                id: crypto.randomUUID(),
-                kodeIcd9: code,
-                nama: name,
-            },
-        ])
-        setInputProsedur('')
-    }
-
     return (
-        <div className="space-y-6">
-            <section className="space-y-3">
-                <div>
-                    <h3 className="text-sm font-medium text-foreground">Diagnosa</h3>
-                </div>
+        <div className="space-y-3 p-px text-xs">
+            {/* CARD 1: ASSESMENT / DIAGNOSA (ICD-10) - 1 LAPISAN */}
+            <Card className="gap-3 bg-background p-3 shadow-none">
+                <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
+                    <CardTitle className="flex items-center gap-2 text-sm font-medium">
+                        <Stethoscope className="size-4 shrink-0 text-emerald-700" />
+                        <span>Assesment / Diagnosa (ICD-10)</span>
+                    </CardTitle>
+                    <CardAction className="flex items-center gap-2">
+                        <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
+                            {state.diagnosaList.length} Diagnosa
+                        </Badge>
+                        <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
+                            SOAP · A
+                        </Badge>
+                    </CardAction>
+                </CardHeader>
 
-                <div className="grid grid-cols-1 items-end gap-3 border-b pb-4 md:grid-cols-12">
-                    <div className="space-y-1.5 md:col-span-5">
-                        <Label htmlFor="diagnosa-icd" className="text-xs font-normal text-muted-foreground">
-                            Kode dan nama diagnosa
-                        </Label>
-                        <Input
-                            id="diagnosa-icd"
-                            placeholder="J06.9 - Infeksi saluran napas atas akut"
-                            value={inputDiagnosa}
-                            onChange={(e) => setInputDiagnosa(e.target.value)}
-                            className="h-9 bg-background text-sm"
-                        />
-                    </div>
-                    <div className="space-y-1.5 md:col-span-2">
-                        <Label className="text-xs font-normal text-muted-foreground">Kasus</Label>
-                        <RadioGroup
-                            value={state.statusKasus}
-                            onValueChange={(value) => value && onUpdate('statusKasus', value as 'baru' | 'lama')}
-                            className="flex h-9 items-center gap-3"
-                        >
-                            <div className="flex items-center gap-1.5">
-                                <RadioGroupItem value="baru" id="status-kasus-baru" />
-                                <Label htmlFor="status-kasus-baru" className="cursor-pointer text-xs font-normal">
-                                    Baru
+                <Separator />
+
+                <CardContent className="space-y-3 p-0">
+                    <div className="grid grid-cols-1 gap-2.5 md:grid-cols-12">
+                        <div className="flex flex-col gap-1 md:col-span-2">
+                            <Label htmlFor="dx-icd10" className="text-xs font-medium">
+                                Kode ICD-10
+                            </Label>
+                            <Input id="dx-icd10" placeholder="J06.9" className="h-8 font-mono text-xs" />
+                        </div>
+
+                        <div className="flex flex-col gap-1 md:col-span-5">
+                            <div className="flex items-center justify-between gap-2">
+                                <Label htmlFor="dx-nama" className="shrink-0 text-xs font-medium">
+                                    Nama Diagnosa
                                 </Label>
+                                <RadioGroup defaultValue={state.statusKasus} className="flex items-center gap-3">
+                                    <div className="flex items-center gap-1.5">
+                                        <RadioGroupItem value="baru" id="status-kasus-baru" className="size-3" />
+                                        <Label
+                                            htmlFor="status-kasus-baru"
+                                            className="cursor-pointer text-[11px] font-normal"
+                                        >
+                                            Kasus Baru
+                                        </Label>
+                                    </div>
+                                    <div className="flex items-center gap-1.5">
+                                        <RadioGroupItem value="lama" id="status-kasus-lama" className="size-3" />
+                                        <Label
+                                            htmlFor="status-kasus-lama"
+                                            className="cursor-pointer text-[11px] font-normal"
+                                        >
+                                            Kasus Lama
+                                        </Label>
+                                    </div>
+                                </RadioGroup>
                             </div>
-                            <div className="flex items-center gap-1.5">
-                                <RadioGroupItem value="lama" id="status-kasus-lama" />
-                                <Label htmlFor="status-kasus-lama" className="cursor-pointer text-xs font-normal">
-                                    Lama
-                                </Label>
-                            </div>
-                        </RadioGroup>
-                    </div>
-                    <div className="space-y-1.5 md:col-span-3">
-                        <Label className="text-xs font-normal text-muted-foreground">Prioritas</Label>
-                        <RadioGroup
-                            value={inputPrioritasDx}
-                            onValueChange={(value) =>
-                                value && setInputPrioritasDx(value as 'Primer' | 'Sekunder' | 'Banding')
-                            }
-                            className="flex min-h-9 flex-wrap items-center gap-x-2 gap-y-1"
-                        >
-                            {(['Primer', 'Sekunder', 'Banding'] as const).map((prioritas) => (
-                                <div key={prioritas} className="flex items-center gap-1">
-                                    <RadioGroupItem
-                                        value={prioritas}
-                                        id={`jenis-diagnosa-${prioritas.toLowerCase()}`}
-                                        className="size-3"
-                                    />
+                            <Input
+                                id="dx-nama"
+                                placeholder="Cari nama penyakit atau ketik diagnosa..."
+                                className="h-8 text-xs"
+                            />
+                        </div>
+
+                        <div className="flex flex-col gap-1 md:col-span-3">
+                            <Label className="text-xs font-medium">Jenis</Label>
+                            <RadioGroup
+                                defaultValue="Primer"
+                                className="flex h-8 flex-wrap items-center gap-x-2.5 gap-y-1"
+                            >
+                                <div className="flex items-center gap-1">
+                                    <RadioGroupItem value="Primer" id="jenis-diagnosa-primer" className="size-3" />
                                     <Label
-                                        htmlFor={`jenis-diagnosa-${prioritas.toLowerCase()}`}
-                                        className="cursor-pointer text-xs font-normal"
+                                        htmlFor="jenis-diagnosa-primer"
+                                        className="cursor-pointer text-[11px] font-normal"
                                     >
-                                        {prioritas === 'Banding' && isPoliRehab ? 'Fungsi' : prioritas}
+                                        Primer
                                     </Label>
                                 </div>
-                            ))}
-                        </RadioGroup>
+                                <div className="flex items-center gap-1">
+                                    <RadioGroupItem value="Sekunder" id="jenis-diagnosa-sekunder" className="size-3" />
+                                    <Label
+                                        htmlFor="jenis-diagnosa-sekunder"
+                                        className="cursor-pointer text-[11px] font-normal"
+                                    >
+                                        Sekunder
+                                    </Label>
+                                </div>
+                                <div className="flex items-center gap-1">
+                                    <RadioGroupItem value="Banding" id="jenis-diagnosa-banding" className="size-3" />
+                                    <Label
+                                        htmlFor="jenis-diagnosa-banding"
+                                        className="cursor-pointer text-[11px] font-normal"
+                                    >
+                                        {isPoliRehab ? 'Fungsi' : 'Banding'}
+                                    </Label>
+                                </div>
+                            </RadioGroup>
+                        </div>
+
+                        <div className="flex items-end md:col-span-2">
+                            <Button
+                                type="button"
+                                size="xs"
+                                className="h-8 w-full gap-1 bg-emerald-700 text-xs font-medium text-white hover:bg-emerald-800"
+                            >
+                                <Plus className="size-3.5" />
+                                <span>Diagnosa</span>
+                            </Button>
+                        </div>
                     </div>
-                    <div className="md:col-span-2">
-                        <Button
-                            type="button"
-                            size="sm"
-                            onClick={handleTambahDiagnosa}
-                            className="h-9 w-full gap-1.5 bg-teal-700 text-sm text-white hover:bg-teal-800"
-                        >
-                            <Plus className="size-4" />
-                            Tambah
-                        </Button>
+
+                    <div className="overflow-hidden rounded-md border">
+                        <Table>
+                            <TableHeader className="bg-muted/40">
+                                <TableRow className="hover:bg-transparent">
+                                    <TableHead className="h-8 w-24 px-2.5 text-xs font-semibold">Jenis</TableHead>
+                                    <TableHead className="h-8 w-24 px-2.5 text-xs font-semibold">ICD-10</TableHead>
+                                    <TableHead className="h-8 px-2.5 text-xs font-semibold">Diagnosa</TableHead>
+                                    {state.diagnosaList.length > 0 && (
+                                        <TableHead className="h-8 w-12 px-2 text-center text-xs font-semibold">
+                                            Aksi
+                                        </TableHead>
+                                    )}
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {state.diagnosaList.length > 0 ? (
+                                    state.diagnosaList.map((dx) => (
+                                        <TableRow key={dx.id}>
+                                            <TableCell className="px-2.5 py-1.5">
+                                                <Badge
+                                                    variant={dx.prioritas === 'Primer' ? 'default' : 'secondary'}
+                                                    className={
+                                                        dx.prioritas === 'Primer'
+                                                            ? 'bg-emerald-700 text-[10px]'
+                                                            : 'text-[10px]'
+                                                    }
+                                                >
+                                                    {dx.prioritas}
+                                                </Badge>
+                                            </TableCell>
+                                            <TableCell className="px-2.5 py-1.5 font-mono text-xs">
+                                                {dx.kodeIcd10}
+                                            </TableCell>
+                                            <TableCell className="px-2.5 py-1.5 text-xs font-medium">
+                                                {dx.nama}
+                                            </TableCell>
+                                            <TableCell className="px-2 py-1.5 text-center">
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="icon-xs"
+                                                    aria-label={`Hapus diagnosa ${dx.nama}`}
+                                                    className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                                >
+                                                    <Trash2 className="size-3.5" />
+                                                </Button>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))
+                                ) : (
+                                    <TableRow className="hover:bg-transparent">
+                                        <TableCell
+                                            colSpan={3}
+                                            className="h-16 text-center text-xs text-muted-foreground"
+                                        >
+                                            Belum ada diagnosa diinput.
+                                        </TableCell>
+                                    </TableRow>
+                                )}
+                            </TableBody>
+                        </Table>
                     </div>
-                </div>
+                </CardContent>
+            </Card>
 
-                <div className="overflow-x-auto">
-                    <table className="w-full min-w-[520px] text-left text-sm">
-                        <thead className="border-b text-xs text-muted-foreground">
-                            <tr>
-                                <th className="w-28 px-3 py-2 font-normal">Prioritas</th>
-                                <th className="w-24 px-3 py-2 font-normal">ICD-10</th>
-                                <th className="px-3 py-2 font-normal">Nama diagnosa</th>
-                                <th className="w-12 px-3 py-2 text-center font-normal">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-border">
-                            {state.diagnosaList.length === 0 ? (
-                                <tr>
-                                    <td colSpan={4} className="px-3 py-5 text-center text-sm text-muted-foreground">
-                                        Belum ada diagnosa
-                                    </td>
-                                </tr>
-                            ) : (
-                                state.diagnosaList.map((dx) => (
-                                    <tr key={dx.id} className="transition-colors hover:bg-muted/30">
-                                        <td className="px-3 py-2.5 text-xs">
-                                            <span
-                                                className={
-                                                    dx.prioritas === 'Primer'
-                                                        ? 'font-medium text-teal-800'
-                                                        : 'text-muted-foreground'
-                                                }
-                                            >
-                                                {dx.prioritas}
-                                            </span>
-                                        </td>
-                                        <td className="px-3 py-2.5 font-mono text-xs text-muted-foreground">
-                                            {dx.kodeIcd10}
-                                        </td>
-                                        <td className="px-3 py-2.5 font-medium text-foreground">{dx.nama}</td>
-                                        <td className="px-3 py-2 text-center">
-                                            <Button
-                                                type="button"
-                                                variant="ghost"
-                                                size="icon"
-                                                aria-label={`Hapus diagnosa ${dx.nama}`}
-                                                onClick={() =>
-                                                    onUpdate(
-                                                        'diagnosaList',
-                                                        state.diagnosaList.filter((item) => item.id !== dx.id),
-                                                    )
-                                                }
-                                                className="size-8 text-red-500"
-                                            >
-                                                <Trash2 className="size-4" />
-                                            </Button>
-                                        </td>
-                                    </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
-                </div>
-            </section>
+            {/* CARD 2: PROSEDUR MEDIS / TATA LAKSANA KFR (ICD-9 CM) - 1 LAPISAN */}
+            <Card className="gap-3 bg-background p-3 shadow-none">
+                <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
+                    <CardTitle className="flex items-center gap-2 text-sm font-medium">
+                        <FileCheck2 className="size-4 shrink-0 text-emerald-700" />
+                        <span>{isPoliRehab ? 'Tata Laksana KFR (ICD-9 CM)' : 'Prosedur Medis (ICD-9 CM)'}</span>
+                    </CardTitle>
+                    <CardAction>
+                        <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
+                            {state.prosedurList.length} Prosedur
+                        </Badge>
+                    </CardAction>
+                </CardHeader>
 
-            <Separator />
+                <Separator />
 
-            <section className="space-y-3">
-                <div>
-                    <h3 className="text-sm font-medium text-foreground">
-                        {isPoliRehab ? 'Tata laksana KFR' : 'Prosedur medis'}
-                    </h3>
-                </div>
+                <CardContent className="space-y-3 p-0">
+                    <div className="grid grid-cols-1 gap-2.5 md:grid-cols-12">
+                        <div className="flex flex-col gap-1 md:col-span-2">
+                            <Label htmlFor="proc-icd9" className="text-xs font-medium">
+                                Kode ICD-9
+                            </Label>
+                            <Input id="proc-icd9" placeholder="89.03" className="h-8 font-mono text-xs" />
+                        </div>
 
-                <div className="grid grid-cols-1 items-end gap-3 border-b pb-4 md:grid-cols-12">
-                    <div className="space-y-1.5 md:col-span-10">
-                        <Label htmlFor="prosedur-icd" className="text-xs font-normal text-muted-foreground">
-                            Kode dan nama prosedur
-                        </Label>
-                        <Input
-                            id="prosedur-icd"
-                            placeholder="89.03 - Interview and evaluation"
-                            value={inputProsedur}
-                            onChange={(e) => setInputProsedur(e.target.value)}
-                            className="h-9 bg-background text-sm"
-                        />
+                        <div className="flex flex-col gap-1 md:col-span-8">
+                            <Label htmlFor="proc-nama" className="text-xs font-medium">
+                                Nama Prosedur
+                            </Label>
+                            <Input id="proc-nama" placeholder="Cari prosedur ICD-9 CM..." className="h-8 text-xs" />
+                        </div>
+
+                        <div className="flex items-end md:col-span-2">
+                            <Button
+                                type="button"
+                                size="xs"
+                                className="h-8 w-full gap-1 bg-emerald-700 text-xs font-medium text-white hover:bg-emerald-800"
+                            >
+                                <Plus className="size-3.5" />
+                                <span>Prosedur</span>
+                            </Button>
+                        </div>
                     </div>
-                    <div className="md:col-span-2">
-                        <Button
-                            type="button"
-                            size="sm"
-                            onClick={handleTambahProsedur}
-                            className="h-9 w-full gap-1.5 bg-teal-700 text-sm text-white hover:bg-teal-800"
-                        >
-                            <Plus className="size-4" />
-                            Tambah
-                        </Button>
-                    </div>
-                </div>
 
-                <div className="overflow-x-auto">
-                    <table className="w-full min-w-[420px] text-left text-sm">
-                        <thead className="border-b text-xs text-muted-foreground">
-                            <tr>
-                                <th className="w-24 px-3 py-2 font-normal">ICD-9</th>
-                                <th className="px-3 py-2 font-normal">Nama prosedur</th>
-                                <th className="w-12 px-3 py-2 text-center font-normal">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-border">
-                            {state.prosedurList.length === 0 ? (
-                                <tr>
-                                    <td colSpan={3} className="px-3 py-5 text-center text-sm text-muted-foreground">
-                                        Belum ada prosedur
-                                    </td>
-                                </tr>
-                            ) : (
-                                state.prosedurList.map((proc) => (
-                                    <tr key={proc.id} className="transition-colors hover:bg-muted/30">
-                                        <td className="px-3 py-2.5 font-mono text-xs text-muted-foreground">
-                                            {proc.kodeIcd9}
-                                        </td>
-                                        <td className="px-3 py-2.5 font-medium text-foreground">{proc.nama}</td>
-                                        <td className="px-3 py-2 text-center">
-                                            <Button
-                                                type="button"
-                                                variant="ghost"
-                                                size="icon"
-                                                aria-label={`Hapus prosedur ${proc.nama}`}
-                                                onClick={() =>
-                                                    onUpdate(
-                                                        'prosedurList',
-                                                        state.prosedurList.filter((item) => item.id !== proc.id),
-                                                    )
-                                                }
-                                                className="size-8 text-red-500"
-                                            >
-                                                <Trash2 className="size-4" />
-                                            </Button>
-                                        </td>
-                                    </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
-                </div>
-            </section>
+                    <div className="overflow-hidden rounded-md border">
+                        <Table>
+                            <TableHeader className="bg-muted/40">
+                                <TableRow className="hover:bg-transparent">
+                                    <TableHead className="h-8 w-24 px-2.5 text-xs font-semibold">ICD-9</TableHead>
+                                    <TableHead className="h-8 px-2.5 text-xs font-semibold">Prosedur</TableHead>
+                                    {state.prosedurList.length > 0 && (
+                                        <TableHead className="h-8 w-12 px-2 text-center text-xs font-semibold">
+                                            Aksi
+                                        </TableHead>
+                                    )}
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {state.prosedurList.length > 0 ? (
+                                    state.prosedurList.map((proc) => (
+                                        <TableRow key={proc.id}>
+                                            <TableCell className="px-2.5 py-1.5 font-mono text-xs">
+                                                {proc.kodeIcd9}
+                                            </TableCell>
+                                            <TableCell className="px-2.5 py-1.5 text-xs font-medium">
+                                                {proc.nama}
+                                            </TableCell>
+                                            <TableCell className="px-2 py-1.5 text-center">
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="icon-xs"
+                                                    aria-label={`Hapus prosedur ${proc.nama}`}
+                                                    className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                                >
+                                                    <Trash2 className="size-3.5" />
+                                                </Button>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))
+                                ) : (
+                                    <TableRow className="hover:bg-transparent">
+                                        <TableCell
+                                            colSpan={2}
+                                            className="h-16 text-center text-xs text-muted-foreground"
+                                        >
+                                            Belum ada prosedur diinput.
+                                        </TableCell>
+                                    </TableRow>
+                                )}
+                            </TableBody>
+                        </Table>
+                    </div>
+                </CardContent>
+            </Card>
         </div>
     )
 }

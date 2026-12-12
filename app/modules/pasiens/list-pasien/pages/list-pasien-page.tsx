@@ -3,8 +3,19 @@ import { id } from 'date-fns/locale'
 import { BadgeCheck, CalendarDays, FileCheck2, Hospital, Stethoscope } from 'lucide-react'
 import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '~/components/ui/item'
 import { DataTable } from '../components/tables/table'
+import { useQuery } from '@tanstack/react-query'
+import { apiInternal } from '~/lib/axios'
+import { logFn } from '~/lib/utils'
 
 function ListPasienPage() {
+    const {} = useQuery({
+        queryKey: ['pasien-list'],
+        queryFn: async () => {
+            const responseData = await apiInternal.get('/webservice/rawat-jalan/pasien/list?status_periksa=sudah')
+            logFn('log')({ responseData })
+        },
+    })
+
     return (
         <div className="flex min-h-0 w-full flex-1 flex-col gap-2 p-3">
             {/* header */}

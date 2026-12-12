@@ -2,6 +2,7 @@ import HCaptcha from '@hcaptcha/react-hcaptcha'
 import { useForm } from '@tanstack/react-form'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
+import SideRays from '~/components/SideRays'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent } from '~/components/ui/card'
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '~/components/ui/field'
@@ -88,13 +89,39 @@ export default function LoginPage() {
     }, [loginAttempt.toManyReqAttempt])
 
     return (
-        <div className="flex min-h-svh flex-col items-center justify-center p-6 md:p-10">
-            <div className="w-full max-w-sm md:max-w-4xl">
+        <div className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden bg-slate-50 p-6 md:p-10">
+            {/* Background Effect - Light Mode */}
+            <div className="pointer-events-none absolute inset-0 z-0">
+                <SideRays
+                    rayColor1="#F59E0B"
+                    rayColor2="#38BDF8"
+                    origin="left"
+                    speed={2.5}
+                    intensity={1.8}
+                    spread={2}
+                    density={5}
+                    followMouse
+                    blend={0.6}
+                    sharpness={0.5}
+                    tilt={0}
+                    falloff={1.6}
+                    glow={0.8}
+                    saturation={1.1}
+                    dust={0}
+                    mouseInfluence={0.5}
+                    intro
+                    lightMode={true}
+                    opacity={0.85}
+                />
+            </div>
+
+            {/* Konten Utama Login */}
+            <div className="relative z-10 w-full max-w-sm md:max-w-4xl">
                 <div className="flex flex-col gap-6">
-                    <Card className="overflow-hidden p-0">
+                    <Card className="overflow-hidden border-slate-200/80 bg-white/90 p-0 backdrop-blur-md">
                         <CardContent className="grid p-0 md:grid-cols-2">
                             <form
-                                className="p-6 flex flex-col gap-y-4"
+                                className="flex flex-col gap-y-4 p-6"
                                 noValidate
                                 onSubmit={(event) => {
                                     event.preventDefault()
@@ -106,9 +133,9 @@ export default function LoginPage() {
                                         <img
                                             src="/rsiy-pdhi-logo-1.png"
                                             alt="Logo RSIY PDHI"
-                                            className="h-12 w-auto object-contain"
+                                            className="h-10 w-auto object-contain"
                                         />
-                                        <h1 className="text-2xl font-medium">Rsiy Pdhi</h1>
+                                        <h1 className="text-xl font-medium">SIMRS Rsiy Pdhi</h1>
                                     </div>
                                     <p className="text-balance text-muted-foreground">
                                         Masuk untuk mengakses SIMRS RSIY-PDHI
@@ -141,7 +168,7 @@ export default function LoginPage() {
                                             <Input
                                                 id={field.name}
                                                 name={field.name}
-                                                type="text"
+                                                type="password"
                                                 placeholder="••••••••"
                                                 autoComplete="current-password"
                                                 value={field.state.value}

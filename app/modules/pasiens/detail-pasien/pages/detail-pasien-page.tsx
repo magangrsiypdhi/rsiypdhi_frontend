@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router'
 
-function IndexPage() {
+function DetailPasienPage() {
     const { rmId } = useParams()
     const navigate = useNavigate()
 
@@ -12,4 +12,4 @@ function IndexPage() {
     return null
 }
 
-export default IndexPage
+export default DetailPasienPage
