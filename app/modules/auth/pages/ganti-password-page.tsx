@@ -80,7 +80,7 @@ export default function GantiPasswordPage({ loaderData }: Route.ComponentProps) 
 
             try {
                 await apiInternal.get('/sanctum/csrf-cookie')
-                await apiInternal.post('/webservice/auth/ganti-password', {
+                await apiInternal.post('/api/auth/ganti-password', {
                     password: value.password,
                     password_confirmation: value.password_confirmation,
                     hcaptcha_token: hcaptcha.token,
@@ -91,7 +91,7 @@ export default function GantiPasswordPage({ loaderData }: Route.ComponentProps) 
                     description: 'Password berhasil diubah.',
                 })
 
-                await apiInternal.post('/webservice/auth/logout')
+                await apiInternal.post('/api/auth/logout')
 
                 form.reset()
                 hcaptchaRef.current?.resetCaptcha()

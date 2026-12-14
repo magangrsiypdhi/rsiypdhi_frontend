@@ -59,7 +59,7 @@ export function SuratKematianTable() {
     const handleBuatSuratKematian = () => {
         setSearchParams((old) => ({
             ...Object.fromEntries(old),
-            'new-skm': 'true',
+            new_skm: 'true',
         }))
     }
 

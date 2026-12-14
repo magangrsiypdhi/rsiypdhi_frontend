@@ -346,12 +346,12 @@ function FormBuatSkdpOffline({ onBack }: { onBack: () => void }) {
 
 export default function SkdpOffline() {
     const { searchParams, setSearchParams } = useReduceQueryParams()
-    const isNewSkdp = searchParams.get('new-skdp') === 'true'
+    const isNewSkdp = searchParams.get('new_skdp_offline') === 'true'
 
     const handleBack = () => {
         setSearchParams((old) => {
             const next = Object.fromEntries(old)
-            delete next['new-skdp']
+            delete next['new_skdp_offline']
             return next
         })
     }

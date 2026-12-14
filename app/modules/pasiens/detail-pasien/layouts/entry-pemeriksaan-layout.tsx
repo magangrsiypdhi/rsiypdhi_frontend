@@ -59,12 +59,7 @@ function RenderContentFromTab({ tab, state, onUpdate }: RenderContentProps) {
         case 'resep-obat':
             return <ResepObatTab />
         case 'layanan-fisik-rehabilitasi':
-            return (
-                <LayananFisikRehabilitasiTab
-                    state={state}
-                    onUpdate={onUpdate}
-                />
-            )
+            return <LayananFisikRehabilitasiTab state={state} onUpdate={onUpdate} />
         case 'tata-laksana':
             return <TataLaksanaTab />
         case 'tindakan-billing':
@@ -81,10 +76,7 @@ function RekamMedisLayout() {
     const activeTab = resolveTab(searchParams.get('tab'))
     const [pemeriksaanState, setPemeriksaanState] = useState<PemeriksaanUIState>(initialPemeriksaanState)
 
-    const handleUpdate = <K extends keyof PemeriksaanUIState>(
-        key: K,
-        value: PemeriksaanUIState[K],
-    ) => {
+    const handleUpdate = <K extends keyof PemeriksaanUIState>(key: K, value: PemeriksaanUIState[K]) => {
         setPemeriksaanState((current) => ({
             ...current,
             [key]: value,
@@ -92,14 +84,11 @@ function RekamMedisLayout() {
     }
 
     useEffect(() => {
-        const currentTab = searchParams.get('tab')
-        if (!currentTab || currentTab === 'anamnesa-fisik') {
-            setSearchParams((old) => ({
-                ...Object.fromEntries(old),
-                tab: DEFAULT_TAB,
-            }))
-        }
-    }, [searchParams, setSearchParams])
+        setSearchParams((old) => ({
+            ...Object.fromEntries(old),
+            tab: DEFAULT_TAB,
+        }))
+    }, [])
 
     return (
         <div className="grid h-full min-h-0 grid-cols-[260px_minmax(0,1fr)] gap-x-2">
@@ -115,11 +104,7 @@ function RekamMedisLayout() {
 
             {/* Main Content (tanpa Card pembungkus agar Card di dalam tiap tab tidak menumpuk) */}
             <ScrollArea className="h-full min-h-0">
-                <RenderContentFromTab
-                    tab={activeTab}
-                    state={pemeriksaanState}
-                    onUpdate={handleUpdate}
-                />
+                <RenderContentFromTab tab={activeTab} state={pemeriksaanState} onUpdate={handleUpdate} />
             </ScrollArea>
         </div>
     )

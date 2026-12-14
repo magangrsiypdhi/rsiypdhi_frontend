@@ -13,7 +13,7 @@ export function useFetchInternalUser() {
         queryKey: ['internal-user'],
         queryFn: async () => {
             try {
-                const response = await apiInternal.get('/webservice/auth/current-user')
+                const response = await apiInternal.get('/api/auth/current-user')
                 return response.data as User
             } catch (err) {
                 const errObject = getErrorOnCatch(err)
@@ -31,7 +31,7 @@ export function useFetchInternalUser() {
         queryKey: ['dashboard-layout-sidebar'],
         queryFn: async () => {
             try {
-                const response = await apiInternal.get('/webservice/dashboard/layout/menu-items?formatter=tree')
+                const response = await apiInternal.get('/api/dashboard/layout/menu-items?formatter=tree')
                 return response.data as DashboardRsMenu[]
             } catch (err) {
                 const errObject = getErrorOnCatch(err)
