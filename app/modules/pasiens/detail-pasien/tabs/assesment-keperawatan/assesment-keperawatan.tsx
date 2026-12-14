@@ -15,7 +15,6 @@ import {
     UserCheck,
 } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
-import { useInView } from 'react-intersection-observer'
 import { useSearchParams } from 'react-router'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
@@ -56,17 +55,9 @@ type AssesmentKeperawatanTabProps = {
     onActiveSectionChange?: (sectionId: AsesmenAwalSectionId) => void
 }
 
-function SectionObserver({ id, root, onActive, children }: SectionObserverProps) {
-    const { ref } = useInView({
-        root,
-        rootMargin: '-15% 0px -75% 0px',
-        onChange: (inView) => {
-            if (inView) onActive?.(id)
-        },
-    })
-
+function SectionObserver({ id, children }: SectionObserverProps) {
     return (
-        <section ref={ref} id={id} className="scroll-mt-3">
+        <section id={id} className="scroll-mt-3">
             {children}
         </section>
     )

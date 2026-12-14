@@ -1,9 +1,10 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { ScrollArea } from '~/components/ui/scroll-area'
 import { useReduceQueryParams } from '~/lib/use-reduce-query-params'
 import EntryPemeriksaanLeftside, {
     initialPemeriksaanState,
     type BagianPengisianId,
+    type PemeriksaanUIState,
 } from '../components/entry-pemeriksaan-leftside'
 import AnamnesaTab from '../tabs/entry-pemeriksaan/anamnesa-tab'
 import CatatanPentingStatusTab from '../tabs/entry-pemeriksaan/catatan-penting-status-tab'
@@ -24,7 +25,7 @@ const VALID_TABS: BagianPengisianId[] = [
     'permasalahan-medis',
     'diagnosa-prosedur',
     'resep-obat',
-    'layanan-kedokteran-fisik-rehabilitasi',
+    'layanan-fisik-rehabilitasi',
     'tata-laksana',
     'tindakan-billing',
     'catatan-penting-status',
@@ -39,15 +40,13 @@ function resolveTab(tab: string | null): BagianPengisianId {
     return DEFAULT_TAB
 }
 
-function RenderContentFromTab({
-    tab,
-    state,
-    onUpdate,
-}: {
+type RenderContentProps = {
     tab: BagianPengisianId
     state: PemeriksaanUIState
     onUpdate: <K extends keyof PemeriksaanUIState>(key: K, value: PemeriksaanUIState[K]) => void
-}) {
+}
+
+function RenderContentFromTab({ tab, state, onUpdate }: RenderContentProps) {
     switch (tab) {
         case 'anamnesa':
             return <AnamnesaTab />
@@ -59,8 +58,13 @@ function RenderContentFromTab({
             return <DiagnosaProsedurTab />
         case 'resep-obat':
             return <ResepObatTab />
-        case 'layanan-kedokteran-fisik-rehabilitasi':
-            return <LayananFisikRehabilitasiTab state={state} onUpdate={onUpdate} />
+        case 'layanan-fisik-rehabilitasi':
+            return (
+                <LayananFisikRehabilitasiTab
+                    state={state}
+                    onUpdate={onUpdate}
+                />
+            )
         case 'tata-laksana':
             return <TataLaksanaTab />
         case 'tindakan-billing':
@@ -75,6 +79,17 @@ function RenderContentFromTab({
 function RekamMedisLayout() {
     const { searchParams, setSearchParams } = useReduceQueryParams()
     const activeTab = resolveTab(searchParams.get('tab'))
+    const [pemeriksaanState, setPemeriksaanState] = useState<PemeriksaanUIState>(initialPemeriksaanState)
+
+    const handleUpdate = <K extends keyof PemeriksaanUIState>(
+        key: K,
+        value: PemeriksaanUIState[K],
+    ) => {
+        setPemeriksaanState((current) => ({
+            ...current,
+            [key]: value,
+        }))
+    }
 
     useEffect(() => {
         const currentTab = searchParams.get('tab')
@@ -92,15 +107,19 @@ function RekamMedisLayout() {
             <EntryPemeriksaanLeftside
                 searchParams={searchParams}
                 setSearchParams={setSearchParams}
-                state={initialPemeriksaanState}
-                onUpdate={() => {}}
+                state={pemeriksaanState}
+                onUpdate={handleUpdate}
                 onSimpan={() => {}}
                 onCetakResume={() => {}}
             />
 
             {/* Main Content (tanpa Card pembungkus agar Card di dalam tiap tab tidak menumpuk) */}
             <ScrollArea className="h-full min-h-0">
-                <RenderContentFromTab tab={activeTab} />
+                <RenderContentFromTab
+                    tab={activeTab}
+                    state={pemeriksaanState}
+                    onUpdate={handleUpdate}
+                />
             </ScrollArea>
         </div>
     )

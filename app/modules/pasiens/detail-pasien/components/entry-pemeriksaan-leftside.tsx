@@ -28,7 +28,7 @@ export type BagianPengisianId =
     | 'permasalahan-medis'
     | 'diagnosa-prosedur'
     | 'resep-obat'
-    | 'layanan-kedokteran-fisik-rehabilitasi'
+    | 'layanan-fisik-rehabilitasi'
     | 'tata-laksana'
     | 'tindakan-billing'
     | 'catatan-penting-status'
@@ -265,7 +265,7 @@ const VALID_BAGIAN_IDS: BagianPengisianId[] = [
     'permasalahan-medis',
     'diagnosa-prosedur',
     'resep-obat',
-    'layanan-kedokteran-fisik-rehabilitasi',
+    'layanan-fisik-rehabilitasi',
     'tata-laksana',
     'tindakan-billing',
     'catatan-penting-status',
@@ -328,9 +328,9 @@ export default function EntryPemeriksaanLeftside({
                 icon: Pill,
             },
             {
-                id: 'layanan-kedokteran-fisik-rehabilitasi',
-                label: 'Layanan Fisik & Rehabilitasi',
-                icon: Stethoscope,
+                id: 'layanan-fisik-rehabilitasi',
+                label: 'Layanan Fisik Rehabilitasi',
+                icon: HeartPulse,
             },
             {
                 id: 'tata-laksana',
@@ -362,6 +362,7 @@ export default function EntryPemeriksaanLeftside({
                 <ScrollArea className="min-h-0 flex-1">
                     <div className="flex flex-col p-1.5">
                         {bagianPengisianTabs.map((tab) => {
+                            const Icon = tab.icon
                             const isActive = activeId === tab.id
 
                             return (
@@ -387,7 +388,9 @@ export default function EntryPemeriksaanLeftside({
                                     )}
                                 >
                                     <div className="flex min-w-0 items-center gap-2">
-                                        <ItemMedia variant="icon" className="shrink-0"></ItemMedia>
+                                        <ItemMedia variant="icon" className="shrink-0">
+                                            <Icon className="size-3.5" />
+                                        </ItemMedia>
                                         <ItemContent className="min-w-0">
                                             <ItemTitle className="truncate text-sm leading-none font-normal tracking-tight">
                                                 {tab.label}

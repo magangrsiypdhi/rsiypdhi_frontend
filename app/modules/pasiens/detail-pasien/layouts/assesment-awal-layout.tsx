@@ -7,7 +7,7 @@ import AssesmentKeperawatanTab from '../tabs/assesment-keperawatan/assesment-kep
 import { ASESMEN_AWAL_SECTION_IDS } from '../tabs/assesment-keperawatan/consts'
 import type { AsesmenAwalSectionId } from '../tabs/assesment-keperawatan/types'
 
-function AsesmentAwalLayout({ poliId = 'HEMODIALIS' }: AssesmentAwalLayoutProps = {}) {
+function RekamMedisLayout() {
     const { searchParams, setSearchParams } = useReduceQueryParams()
     const scrollContainerRef = useRef<HTMLDivElement>(null)
     const [scrollRoot, setScrollRoot] = useState<Element | null>(null)
@@ -48,4 +48,4 @@ function AsesmentAwalLayout({ poliId = 'HEMODIALIS' }: AssesmentAwalLayoutProps 
     )
 }
 
-export default AsesmentAwalLayout
+export default RekamMedisLayout

@@ -1,14 +1,9 @@
-import { useEffect } from 'react'
-import { useNavigate } from 'react-router'
+import { Navigate, redirect } from 'react-router'
 
-function IndexPage() {
-    const navigate = useNavigate()
-
-    useEffect(() => {
-        navigate('/dashboard/pasien/list')
-    }, [])
-
-    return null
+export function clientLoader() {
+    return redirect('/dashboard/pasien/list')
 }
 
-export default IndexPage
+export default function IndexPage() {
+    return <Navigate to="/dashboard/pasien/list" replace />
+}

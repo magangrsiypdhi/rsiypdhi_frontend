@@ -1,6 +1,4 @@
-import { Activity, Ruler } from 'lucide-react'
-import { Badge } from '~/components/ui/badge'
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '~/components/ui/select'
@@ -29,7 +27,6 @@ export default function VitalSignTab() {
             placeholder: '80',
             unit: 'x/mnt',
             inputMode: 'numeric' as const,
-            paddingRight: 'pr-12',
         },
         {
             id: 'vs-resp',
@@ -38,7 +35,6 @@ export default function VitalSignTab() {
             placeholder: '20',
             unit: 'x/mnt',
             inputMode: 'numeric' as const,
-            paddingRight: 'pr-12',
         },
         {
             id: 'vs-suhu',
@@ -47,7 +43,6 @@ export default function VitalSignTab() {
             placeholder: '36.5',
             unit: '°C',
             inputMode: 'decimal' as const,
-            paddingRight: 'pr-9',
         },
         {
             id: 'vs-spo2',
@@ -56,7 +51,6 @@ export default function VitalSignTab() {
             placeholder: '98',
             unit: '%',
             inputMode: 'numeric' as const,
-            paddingRight: 'pr-8',
         },
     ]
 
@@ -68,7 +62,6 @@ export default function VitalSignTab() {
             placeholder: '0',
             unit: '/ 10',
             inputMode: 'numeric' as const,
-            paddingRight: 'pr-10',
         },
         {
             id: 'vs-bb',
@@ -77,7 +70,6 @@ export default function VitalSignTab() {
             placeholder: '60',
             unit: 'kg',
             inputMode: 'decimal' as const,
-            paddingRight: 'pr-9',
         },
         {
             id: 'vs-tb',
@@ -86,7 +78,6 @@ export default function VitalSignTab() {
             placeholder: '165',
             unit: 'cm',
             inputMode: 'decimal' as const,
-            paddingRight: 'pr-9',
         },
         {
             id: 'vs-lk',
@@ -95,169 +86,152 @@ export default function VitalSignTab() {
             placeholder: '54',
             unit: 'cm',
             inputMode: 'decimal' as const,
-            paddingRight: 'pr-9',
         },
     ]
 
     return (
-        <div className="space-y-3 p-px text-xs">
-            {/* CARD 1: TANDA-TANDA VITAL - 1 LAPISAN */}
-            <Card className="gap-3 bg-background p-3 shadow-none">
-                <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
-                    <CardTitle className="flex items-center gap-2 text-sm font-medium">
-                        <Activity className="size-4 shrink-0 text-emerald-700" />
-                        <span>Tanda-Tanda Vital</span>
-                    </CardTitle>
-                    <CardAction>
-                        <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
-                            Vital Sign
-                        </Badge>
-                    </CardAction>
+        <div className="p-px">
+            <Card className="gap-0 py-0 shadow-none">
+                <CardHeader className="px-4 py-3">
+                    <CardTitle className="text-sm font-semibold">Tanda vital dan antropometri</CardTitle>
+                    <p className="text-xs text-muted-foreground">
+                        Catat kondisi pasien dan hasil pengukuran pada kunjungan ini.
+                    </p>
                 </CardHeader>
 
                 <Separator />
 
-                <CardContent className="p-0">
-                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-4">
-                        <div className="flex flex-col gap-1">
-                            <Label htmlFor="vs-ku" className="text-xs font-medium">
-                                Keadaan Umum (KU)
-                            </Label>
-                            <Select defaultValue={state.keadaanUmum}>
-                                <SelectTrigger id="vs-ku" className="h-8 w-full text-xs">
-                                    <SelectValue placeholder="Pilih keadaan umum" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {KEADAAN_UMUM_OPTIONS.map((ku) => (
-                                        <SelectItem key={ku} value={ku} className="text-xs">
-                                            {ku}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-
-                        <div className="flex flex-col gap-1">
-                            <Label htmlFor="vs-kesadaran" className="text-xs font-medium">
-                                Kesadaran
-                            </Label>
-                            <Select defaultValue={state.kesadaran}>
-                                <SelectTrigger id="vs-kesadaran" className="h-8 w-full text-xs">
-                                    <SelectValue placeholder="Pilih kesadaran" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {KESADARAN_OPTIONS.map((item) => (
-                                        <SelectItem key={item.value} value={item.value} className="text-xs">
-                                            {item.label}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-
-                        <div className="flex flex-col gap-1 sm:col-span-2">
-                            <div className="flex items-center justify-between">
-                                <Label htmlFor="vs-sistolik" className="text-xs font-medium">
-                                    Tekanan Darah
+                <CardContent className="space-y-5 p-4">
+                    <section aria-labelledby="vital-sign-condition-heading" className="space-y-3">
+                        <h3 id="vital-sign-condition-heading" className="text-xs font-semibold text-foreground">
+                            Kondisi klinis
+                        </h3>
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                            <div className="flex flex-col gap-1.5">
+                                <Label htmlFor="vs-ku" className="text-xs font-medium">
+                                    Keadaan Umum (KU)
                                 </Label>
-                                <span className="font-mono text-[11px] text-muted-foreground">mmHg</span>
+                                <Select defaultValue={state.keadaanUmum}>
+                                    <SelectTrigger id="vs-ku" className="h-9 w-full text-sm">
+                                        <SelectValue placeholder="Pilih keadaan umum" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {KEADAAN_UMUM_OPTIONS.map((ku) => (
+                                            <SelectItem key={ku} value={ku} className="text-sm">
+                                                {ku}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
                             </div>
-                            <div className="flex items-center gap-2">
-                                <div className="relative flex-1">
-                                    <Input
-                                        id="vs-sistolik"
-                                        aria-label="Sistolik"
-                                        inputMode="numeric"
-                                        placeholder="120"
-                                        defaultValue={sistolik}
-                                        className="h-8 pr-12 font-mono text-xs"
-                                    />
-                                    <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[10px] text-muted-foreground">
-                                        Sistolik
-                                    </span>
+
+                            <div className="flex flex-col gap-1.5">
+                                <Label htmlFor="vs-kesadaran" className="text-xs font-medium">
+                                    Kesadaran
+                                </Label>
+                                <Select defaultValue={state.kesadaran}>
+                                    <SelectTrigger id="vs-kesadaran" className="h-9 w-full text-sm">
+                                        <SelectValue placeholder="Pilih kesadaran" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {KESADARAN_OPTIONS.map((item) => (
+                                            <SelectItem key={item.value} value={item.value} className="text-sm">
+                                                {item.label}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+
+                            <div className="flex flex-col gap-1.5 lg:col-span-2">
+                                <div className="flex items-center justify-between">
+                                    <Label htmlFor="vs-sistolik" className="text-xs font-medium">
+                                        Tekanan darah
+                                    </Label>
+                                    <span className="text-xs text-muted-foreground">mmHg</span>
                                 </div>
-                                <span className="font-semibold text-muted-foreground">/</span>
-                                <div className="relative flex-1">
-                                    <Input
-                                        id="vs-diastolik"
-                                        aria-label="Diastolik"
-                                        inputMode="numeric"
-                                        placeholder="80"
-                                        defaultValue={diastolik}
-                                        className="h-8 pr-14 font-mono text-xs"
-                                    />
-                                    <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[10px] text-muted-foreground">
-                                        Diastolik
+                                <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                                    <div className="space-y-1">
+                                        <Input
+                                            id="vs-sistolik"
+                                            aria-label="Sistolik"
+                                            inputMode="numeric"
+                                            placeholder="120"
+                                            defaultValue={sistolik}
+                                            className="h-9 font-mono text-sm"
+                                        />
+                                        <span className="block text-[11px] text-muted-foreground">Sistolik</span>
+                                    </div>
+                                    <span aria-hidden="true" className="pb-5 text-muted-foreground">
+                                        /
                                     </span>
+                                    <div className="space-y-1">
+                                        <Input
+                                            id="vs-diastolik"
+                                            aria-label="Diastolik"
+                                            inputMode="numeric"
+                                            placeholder="80"
+                                            defaultValue={diastolik}
+                                            className="h-9 font-mono text-sm"
+                                        />
+                                        <span className="block text-[11px] text-muted-foreground">Diastolik</span>
+                                    </div>
                                 </div>
                             </div>
+
+                            {vitalNumericFields.map(
+                                ({ id, label, defaultValue, placeholder, unit, inputMode }) => (
+                                    <div key={id} className="flex flex-col gap-1.5">
+                                        <Label htmlFor={id} className="text-xs font-medium">
+                                            {label}
+                                        </Label>
+                                        <div className="flex items-center gap-2">
+                                            <Input
+                                                id={id}
+                                                inputMode={inputMode}
+                                                placeholder={placeholder}
+                                                defaultValue={defaultValue}
+                                                className="h-9 min-w-0 font-mono text-sm"
+                                            />
+                                            <span className="shrink-0 text-xs text-muted-foreground">{unit}</span>
+                                        </div>
+                                    </div>
+                                ),
+                            )}
                         </div>
+                    </section>
 
-                        {vitalNumericFields.map(
-                            ({ id, label, defaultValue, placeholder, unit, inputMode, paddingRight }) => (
-                                <div key={id} className="flex flex-col gap-1">
-                                    <Label htmlFor={id} className="text-xs font-medium">
-                                        {label}
-                                    </Label>
-                                    <div className="relative">
-                                        <Input
-                                            id={id}
-                                            inputMode={inputMode}
-                                            placeholder={placeholder}
-                                            defaultValue={defaultValue}
-                                            className={`h-8 font-mono text-xs ${paddingRight}`}
-                                        />
-                                        <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[11px] text-muted-foreground">
-                                            {unit}
-                                        </span>
+                    <Separator />
+
+                    <section aria-labelledby="vital-sign-anthropometry-heading" className="space-y-3">
+                        <h3
+                            id="vital-sign-anthropometry-heading"
+                            className="text-xs font-semibold text-foreground"
+                        >
+                            Antropometri dan skala nyeri
+                        </h3>
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                            {antropometriFields.map(
+                                ({ id, label, defaultValue, placeholder, unit, inputMode }) => (
+                                    <div key={id} className="flex flex-col gap-1.5">
+                                        <Label htmlFor={id} className="text-xs font-medium">
+                                            {label}
+                                        </Label>
+                                        <div className="flex items-center gap-2">
+                                            <Input
+                                                id={id}
+                                                inputMode={inputMode}
+                                                placeholder={placeholder}
+                                                defaultValue={defaultValue}
+                                                className="h-9 min-w-0 font-mono text-sm"
+                                            />
+                                            <span className="shrink-0 text-xs text-muted-foreground">{unit}</span>
+                                        </div>
                                     </div>
-                                </div>
-                            ),
-                        )}
-                    </div>
-                </CardContent>
-            </Card>
-
-            {/* CARD 2: ANTROPOMETRI & SKALA NYERI - 1 LAPISAN */}
-            <Card className="gap-3 bg-background p-3 shadow-none">
-                <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-0">
-                    <CardTitle className="flex items-center gap-2 text-sm font-medium">
-                        <Ruler className="size-4 shrink-0 text-emerald-700" />
-                        <span>Antropometri &amp; Skala Nyeri</span>
-                    </CardTitle>
-                    <CardAction>
-                        <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
-                            Antropometri
-                        </Badge>
-                    </CardAction>
-                </CardHeader>
-
-                <Separator />
-
-                <CardContent className="p-0">
-                    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                        {antropometriFields.map(
-                            ({ id, label, defaultValue, placeholder, unit, inputMode, paddingRight }) => (
-                                <div key={id} className="flex flex-col gap-1">
-                                    <Label htmlFor={id} className="text-xs font-medium">
-                                        {label}
-                                    </Label>
-                                    <div className="relative">
-                                        <Input
-                                            id={id}
-                                            inputMode={inputMode}
-                                            placeholder={placeholder}
-                                            defaultValue={defaultValue}
-                                            className={`h-8 font-mono text-xs ${paddingRight}`}
-                                        />
-                                        <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[11px] text-muted-foreground">
-                                            {unit}
-                                        </span>
-                                    </div>
-                                </div>
-                            ),
-                        )}
-                    </div>
+                                ),
+                            )}
+                        </div>
+                    </section>
                 </CardContent>
             </Card>
         </div>
