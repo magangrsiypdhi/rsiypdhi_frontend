@@ -2,7 +2,7 @@ import { apiInternal } from './axios'
 import type { User } from './types'
 
 export async function requireCurrentUser() {
-    const response = await apiInternal.get('/webservice/auth/current-user')
+    const response = await apiInternal.get('/api/auth/current-user')
     const data = response.data as User
     return data
 }

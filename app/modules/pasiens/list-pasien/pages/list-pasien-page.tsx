@@ -16,13 +16,17 @@ function ListPasienPage() {
         queryKey: ['pasien-list'],
         queryFn: async () => {
             try {
-                const responseData = await apiInternal.get(`/webservice/rawat-jalan/pasien/list${parsedQueryParamsUrl}`)
+                const responseData = await apiInternal.get(
+                    `/api/rawat-jalan/pasien/list?status_periksa=semua&tanggal=2026-06-10&poli_id=&dr_id=&page=1&per_page=10`,
+                )
                 return responseData.data
             } catch (err) {
                 throw err
             }
         },
     })
+
+    console.log({ data })
 
     // REMOVE::FUTURE
     useEffect(() => {
