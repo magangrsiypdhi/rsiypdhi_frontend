@@ -16,32 +16,32 @@ import { ForbiddenException, HttpException } from '~/lib/exceptions'
 import { requireCurrentUser, requireUserGroupIds } from '~/lib/guards'
 import { formatSegment } from '~/lib/utils'
 
-export async function clientLoader() {
-    try {
-        const user = await requireCurrentUser()
-        if (!requireUserGroupIds(user, ['admin', 'dokter', 'rinap', 'rjalan'])) {
-            throw new ForbiddenException("Unauthorized, you don't have access to this resources")
-        }
+// export async function clientLoader() {
+//     try {
+//         const user = await requireCurrentUser()
+//         if (!requireUserGroupIds(user, ['admin', 'dokter', 'rinap', 'rjalan'])) {
+//             throw new ForbiddenException("Unauthorized, you don't have access to this resources")
+//         }
 
-        return { currentUser: user }
-    } catch (error) {
-        if (axios.isAxiosError<ApiErrorResponse>(error)) {
-            if (error.response) {
-                throw data(error.response.data.message || 'Something went wrong', {
-                    status: error.response.data.status_code || 500,
-                })
-            }
-        }
+//         return { currentUser: user }
+//     } catch (error) {
+//         if (axios.isAxiosError<ApiErrorResponse>(error)) {
+//             if (error.response) {
+//                 throw data(error.response.data.message || 'Something went wrong', {
+//                     status: error.response.data.status_code || 500,
+//                 })
+//             }
+//         }
 
-        if (error instanceof HttpException) {
-            throw data(error.message || 'Something went wrong', {
-                status: error.status_code || 500,
-            })
-        }
+//         if (error instanceof HttpException) {
+//             throw data(error.message || 'Something went wrong', {
+//                 status: error.status_code || 500,
+//             })
+//         }
 
-        throw error
-    }
-}
+//         throw error
+//     }
+// }
 
 export default function DashboardLayout() {
     const { pathname } = useLocation()
