@@ -9,7 +9,7 @@ import { Card, CardContent } from '~/components/ui/card'
 import { Field, FieldDescription, FieldLabel } from '~/components/ui/field'
 import { Input } from '~/components/ui/input'
 import { toast } from '~/components/ui/toast'
-import { apiInternal, getErrorOnCatch, type ApiErrorResponse } from '~/lib/axios'
+import { api, getErrorOnCatch, type ApiErrorResponse } from '~/lib/axios'
 import { appVersion } from '~/lib/constants'
 import { ForbiddenException, HttpException } from '~/lib/exceptions'
 import { requireCurrentUser, requireUserGroupIds } from '~/lib/guards'
@@ -79,8 +79,8 @@ export default function GantiPasswordPage({ loaderData }: Route.ComponentProps) 
             }
 
             try {
-                await apiInternal.get('/sanctum/csrf-cookie')
-                await apiInternal.post('/api/auth/ganti-password', {
+                await api.get('/sanctum/csrf-cookie')
+                await api.post('/api/auth/ganti-password', {
                     password: value.password,
                     password_confirmation: value.password_confirmation,
                     hcaptcha_token: hcaptcha.token,
@@ -91,7 +91,7 @@ export default function GantiPasswordPage({ loaderData }: Route.ComponentProps) 
                     description: 'Password berhasil diubah.',
                 })
 
-                await apiInternal.post('/api/auth/logout')
+                await api.post('/api/auth/logout')
 
                 form.reset()
                 hcaptchaRef.current?.resetCaptcha()
