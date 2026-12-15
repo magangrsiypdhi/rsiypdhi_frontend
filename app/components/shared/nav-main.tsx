@@ -68,7 +68,7 @@ function NavTreeItem({ item, depth }: NavTreeItemProps) {
                 <SidebarMenuItem>
                     <SidebarMenuButton isActive={isActive} tooltip={item.title} render={renderMenuLink(item.url)}>
                         {item.icon}
-                        <span className="text-[13.5px] tracking-tighter text-black">{item.title}</span>
+                        <span className="text-[13.5px] tracking-tighter text-sidebar-foreground">{item.title}</span>
                     </SidebarMenuButton>
                 </SidebarMenuItem>
             )
@@ -86,10 +86,10 @@ function NavTreeItem({ item, depth }: NavTreeItemProps) {
     const triggerContent = (
         <>
             {depth === 0 ? item.icon : null}
-            <span className="text-[13.5px] tracking-tighter text-black">{item.title}</span>
+            <span className="text-[13.5px] tracking-tighter text-sidebar-foreground">{item.title}</span>
             <ChevronRightIcon
                 className={cn(
-                    'ml-auto size-4 shrink-0 text-black transition-transform duration-200',
+                    'ml-auto size-4 shrink-0 text-sidebar-foreground transition-transform duration-200',
                     open && 'rotate-90',
                 )}
             />
@@ -126,7 +126,7 @@ function NavTreeItem({ item, depth }: NavTreeItemProps) {
 export function NavMain({ items }: { items: NavItem[] }) {
     return (
         <SidebarGroup>
-            <SidebarGroupLabel className="text-[13.5px] tracking-tighter text-black/50">Menu Utama</SidebarGroupLabel>
+            <SidebarGroupLabel className="text-[13.5px] tracking-tighter text-sidebar-foreground/60">Menu Utama</SidebarGroupLabel>
             <SidebarMenu>
                 {items.map((item) => (
                     <NavTreeItem key={getItemKey(item)} item={item} depth={0} />

@@ -10,7 +10,7 @@ import {
 } from '~/components/ui/dropdown-menu'
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '~/components/ui/sidebar'
 import { toast } from '~/components/ui/toast'
-import { getErrorOnCatch, apiInternal } from '~/lib/axios'
+import { getErrorOnCatch, api } from '~/lib/axios'
 import { ChevronsUpDownIcon, KeyRoundIcon, LogOutIcon } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 
@@ -41,7 +41,7 @@ export function NavUser({
 
     async function handleLogout() {
         try {
-            await apiInternal.post('/api/auth/logout')
+            await api.post('/api/auth/logout')
         } catch (error) {
             toast.add({
                 type: 'error',
@@ -62,10 +62,10 @@ export function NavUser({
                             <AvatarFallback>{initials}</AvatarFallback>
                         </Avatar>
                         <div className="grid flex-1 text-left text-[12px] leading-tight">
-                            <span className="truncate text-[12px] font-medium text-black">{user.name}</span>
-                            <span className="truncate text-[12px] text-black">{user.email}</span>
+                            <span className="truncate text-[12px] font-medium text-sidebar-foreground">{user.name}</span>
+                            <span className="truncate text-[12px] text-sidebar-foreground/80">{user.email}</span>
                         </div>
-                        <ChevronsUpDownIcon className="ml-auto size-4 text-black" />
+                        <ChevronsUpDownIcon className="ml-auto size-4 text-sidebar-foreground" />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
                         className="min-w-56 rounded-lg"
@@ -81,8 +81,8 @@ export function NavUser({
                                         <AvatarFallback>{initials}</AvatarFallback>
                                     </Avatar>
                                     <div className="grid flex-1 text-left text-[12px] leading-tight">
-                                        <span className="truncate text-[12px] font-medium text-black">{user.name}</span>
-                                        <span className="truncate text-[12px] text-black">{user.email}</span>
+                                        <span className="truncate text-[12px] font-medium text-popover-foreground">{user.name}</span>
+                                        <span className="truncate text-[12px] text-muted-foreground">{user.email}</span>
                                     </div>
                                 </div>
                             </DropdownMenuLabel>
@@ -90,13 +90,13 @@ export function NavUser({
                         <DropdownMenuSeparator />
                         <DropdownMenuGroup>
                             <DropdownMenuItem render={<Link to="/ganti-password" />}>
-                                <KeyRoundIcon className="text-black" />
+                                <KeyRoundIcon className="text-popover-foreground" />
                                 Ganti Password
                             </DropdownMenuItem>
                         </DropdownMenuGroup>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem variant="destructive" onClick={handleLogout}>
-                            <LogOutIcon className="text-black" />
+                            <LogOutIcon />
                             Keluar
                         </DropdownMenuItem>
                     </DropdownMenuContent>
