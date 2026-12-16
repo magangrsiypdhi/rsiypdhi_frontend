@@ -90,14 +90,14 @@ export const visits: Visit[] = [
 
 export const legend = [
     { label: 'RI', className: 'bg-emerald-500 border-emerald-500' },
-    { label: 'RJ', className: 'bg-background border-border' },
+    { label: 'RJ', className: 'bg-neutral-100 border-border' },
     { label: 'UGD', className: 'bg-red-500 border-red-500' },
     { label: 'Dokter Aktif', className: 'bg-yellow-300 border-amber-400' },
 ]
 
 export const stripe: Record<VisitType, string> = {
     RI: 'border-l-emerald-500',
-    RJ: 'border-l-transparent',
+    RJ: 'border-l-neutral-100',
     UGD: 'border-l-red-500',
 }
 

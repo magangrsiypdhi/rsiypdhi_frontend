@@ -1,12 +1,17 @@
 import { useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router'
+import type { Route } from './+types/detail-pasien-page'
 
-function DetailPasienPage() {
+export async function clientLoader({ params }: Route.ClientLoaderArgs) {
+    return params
+}
+
+function DetailPasienPage({ params }: Route.ComponentProps) {
     const { rmId } = useParams()
     const navigate = useNavigate()
 
     useEffect(() => {
-        navigate(`/dashboard/pasien/${rmId}/rekam-medis`)
+        navigate(`/dashboard/pasien/${params.pasienId}/rekam-medis`)
     }, [])
 
     return null

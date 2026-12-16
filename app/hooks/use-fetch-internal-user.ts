@@ -12,13 +12,8 @@ export function useFetchInternalUser() {
     } = useQuery({
         queryKey: ['internal-user'],
         queryFn: async () => {
-            try {
-                const response = await api.get('/api/auth/current-user')
-                return response.data as User
-            } catch (err) {
-                const errObject = getErrorOnCatch(err)
-                throw new HttpException(errObject.status_code, { message: errObject.message })
-            }
+            const response = await api.get('/api/auth/current-user')
+            return response.data as User
         },
     })
 
@@ -30,13 +25,8 @@ export function useFetchInternalUser() {
     } = useQuery({
         queryKey: ['dashboard-layout-sidebar'],
         queryFn: async () => {
-            try {
-                const response = await api.get('/api/dashboard/layout/menu-items?formatter=tree')
-                return response.data as DashboardRsMenu[]
-            } catch (err) {
-                const errObject = getErrorOnCatch(err)
-                throw new HttpException(errObject.status_code, { message: errObject.message })
-            }
+            const response = await api.get('/api/dashboard/layout/menu-items?formatter=tree')
+            return response.data as DashboardRsMenu[]
         },
     })
 

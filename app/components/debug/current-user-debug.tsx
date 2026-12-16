@@ -60,7 +60,12 @@ const APP_ROUTES: AppRouteItem[] = [
         file: 'modules/auth/pages/ganti-password-page.tsx',
     },
     { path: '/dashboard', label: 'Dashboard Home', group: 'Dashboard', file: 'modules/dashboard/pages/index-page.tsx' },
-    { path: '/dashboard/pasien', label: 'Pasien Index', group: 'Pasien', file: 'modules/pasien/list/pages/index-page.tsx' },
+    {
+        path: '/dashboard/pasien',
+        label: 'Pasien Index',
+        group: 'Pasien',
+        file: 'modules/pasien/list/pages/index-page.tsx',
+    },
     {
         path: '/dashboard/pasien/list',
         label: 'List Pasien',

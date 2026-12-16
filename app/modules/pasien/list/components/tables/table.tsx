@@ -19,6 +19,7 @@ import { Input } from '~/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~/components/ui/table'
 import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs'
 import { api } from '~/lib/axios'
+import type { User } from '~/lib/types'
 import { useReduceQueryParams } from '~/lib/use-reduce-query-params'
 
 export type CatatanKlinis = {
@@ -26,8 +27,9 @@ export type CatatanKlinis = {
     isAlergi?: boolean
 }
 
-export type Pasien = {
-    id: string
+export type PasienMedis = {
+    medis_id: string
+    pasien_id: string
     antri: string
     antrian: number
     noRm: string
@@ -74,37 +76,6 @@ function toTitleCase(value?: string | null): string {
         .join(' ')
 }
 
-function getStatusBadge(statusAntri: number, statusPeriksa: FilterTabId) {
-    if (statusAntri === 2 || statusPeriksa === 'sudah') {
-        return {
-            label: 'Selesai',
-            className: 'bg-teal-50 text-teal-700 border-teal-200/80',
-        }
-    }
-    if (statusAntri === 1) {
-        return {
-            label: 'Diperiksa',
-            className: 'bg-blue-50 text-blue-700 border-blue-200/80',
-        }
-    }
-    if (statusAntri === 4) {
-        return {
-            label: 'Dipanggil',
-            className: 'bg-indigo-50 text-indigo-700 border-indigo-200/80',
-        }
-    }
-    if (statusAntri === 3) {
-        return {
-            label: 'Pending',
-            className: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
-        }
-    }
-    return {
-        label: 'Menunggu',
-        className: 'bg-amber-50 text-amber-700 border-amber-200/80',
-    }
-}
-
 function parseCatatanKlinis(raw?: string | null): CatatanKlinis | undefined {
     if (!raw) return undefined
     const trimmed = raw.trim()
@@ -127,18 +98,26 @@ function parseCatatanKlinis(raw?: string | null): CatatanKlinis | undefined {
     }
 }
 
-export function DataTable() {
+type DataTableProps = {
+    userAuth: User
+}
+
+export function DataTable(props: DataTableProps) {
     const navigate = useNavigate()
     const { searchParams, setSearchParams } = useReduceQueryParams()
 
     const rawStatus = searchParams.get('status_periksa')
     const validTabs: FilterTabId[] = ['belum', 'sudah', 'mutasi_ranap', 'semua']
-    const statusPeriksa: FilterTabId = validTabs.includes(rawStatus as FilterTabId)
-        ? (rawStatus as FilterTabId)
-        : 'semua'
+    const statusPeriksa: FilterTabId = validTabs.includes(rawStatus as FilterTabId) ? (rawStatus as FilterTabId) : 'semua'
 
     const page = Math.max(1, Number(searchParams.get('page') || 1))
     const perPage = Math.max(1, Number(searchParams.get('per_page') || 10))
+
+    // _LATER && _HARDCODED
+    const getDrId = props.userAuth.dr_id
+    const getPoliId = props.userAuth.poliklinik?.poli_id
+
+    // _LATER && _HARDCODED
     const tanggal = searchParams.get('tanggal') || '2019-07-23'
     const poliId = searchParams.get('poli_id') || 'PO03'
     const drId = searchParams.get('dr_id') || 'SPPD'
@@ -174,7 +153,7 @@ export function DataTable() {
         return () => clearTimeout(timer)
     }, [searchInput])
 
-    const updateQueryParams = (updates: { status_periksa?: FilterTabId; page?: number; per_page?: number }) => {
+    function updateQueryParams(updates: { status_periksa?: FilterTabId; page?: number; per_page?: number }) {
         setSearchParams((old) => ({
             ...Object.fromEntries(old),
             status_periksa: updates.status_periksa ?? statusPeriksa,
@@ -218,11 +197,12 @@ export function DataTable() {
         staleTime: 30 * 1000,
     })
 
-    const rows: Pasien[] = (response?.data ?? []).map((item: any) => {
+    const rows: PasienMedis[] = (response?.data ?? []).map((item: any) => {
         const penjaminRaw = String(item.tipe_pasien ?? 'Umum')
 
         return {
-            id: String(item.medis_id ?? ''),
+            medis_id: String(item.medis_id ?? ''),
+            pasien_id: String(item.pasien_id ?? ''),
             antri: String(item.no_antri ?? '-'),
             antrian: Number(item.antrian ?? 0),
             noRm: String(item.no_rm ?? '-'),
@@ -291,7 +271,13 @@ export function DataTable() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                    {isFetching && !isLoading && <Loader2 className="size-3.5 animate-spin text-muted-foreground" />}
+                    {isFetching && !isLoading && (
+                        <div className="flex items-center gap-1.5 text-muted-foreground text-xs mr-2">
+                            <Loader2 className="size-4 animate-spin" />
+                            Mengambil data...
+                        </div>
+                    )}
+
                     <div className="inline-flex items-center rounded-lg bg-muted p-0.5 select-none">
                         <Button
                             type="button"
@@ -347,12 +333,12 @@ export function DataTable() {
                             rows.map((pasien, index) => {
                                 const isBpjs = pasien.penjamin.toUpperCase() === 'BPJS'
                                 const isSelesai = pasien.statusAntri === 2 || statusPeriksa === 'sudah'
-                                const statusBadge = getStatusBadge(pasien.statusAntri, statusPeriksa)
+                                // const statusBadge = getStatusBadge(pasien.statusAntri, statusPeriksa)
 
                                 return (
                                     <TableRow
-                                        key={`${pasien.id}-${index}`}
-                                        onDoubleClick={() => navigate(`/dashboard/pasien/${pasien.noRm}`)}
+                                        key={`${pasien.pasien_id}-${index}`}
+                                        onDoubleClick={() => navigate(`/dashboard/pasien/${pasien.pasien_id}`)}
                                         className="cursor-pointer select-none"
                                     >
                                         {/* Antri */}
@@ -375,9 +361,7 @@ export function DataTable() {
                                                 <div className="text-sm tracking-tight text-neutral-800 truncate">
                                                     {pasien.nama}{' '}
                                                     {pasien.umur !== '-' && (
-                                                        <span className="font-normal text-neutral-500 text-xs">
-                                                            ({pasien.umur})
-                                                        </span>
+                                                        <span className="font-normal text-neutral-500 text-xs">({pasien.umur})</span>
                                                     )}
                                                 </div>
                                                 {(pasien.isPrioritas || pasien.belumTriase) && (
@@ -399,9 +383,7 @@ export function DataTable() {
 
                                         {/* Alamat */}
                                         <TableCell className="px-2.5">
-                                            <p className="text-xs text-neutral-600 max-w-52.5 truncate">
-                                                {pasien.alamat}
-                                            </p>
+                                            <p className="text-xs text-neutral-600 max-w-52.5 truncate">{pasien.alamat}</p>
                                         </TableCell>
 
                                         {/* Penjamin */}
@@ -426,11 +408,7 @@ export function DataTable() {
                                                         : 'bg-amber-50 text-amber-700 border-amber-200/80'
                                                 }`}
                                             >
-                                                <span
-                                                    className={`size-1.5 rounded-full ${
-                                                        isSelesai ? 'bg-teal-500' : 'bg-amber-500'
-                                                    }`}
-                                                />
+                                                <span className={`size-1.5 rounded-full ${isSelesai ? 'bg-teal-500' : 'bg-amber-500'}`} />
                                                 {pasien.antrian}
                                             </span>
                                         </TableCell>
@@ -449,9 +427,7 @@ export function DataTable() {
                                             {pasien.catatanKlinis && (
                                                 <div
                                                     className={`flex items-center gap-1.5 text-xs max-w-55 ${
-                                                        pasien.catatanKlinis.isAlergi
-                                                            ? 'text-red-600 font-medium'
-                                                            : 'text-neutral-600'
+                                                        pasien.catatanKlinis.isAlergi ? 'text-red-600 font-medium' : 'text-neutral-600'
                                                     }`}
                                                 >
                                                     {pasien.catatanKlinis.isAlergi && (
@@ -466,10 +442,7 @@ export function DataTable() {
                             })
                         ) : (
                             <TableRow>
-                                <TableCell
-                                    colSpan={8}
-                                    className="h-24 px-2.5 text-center text-xs text-muted-foreground"
-                                >
+                                <TableCell colSpan={8} className="h-24 px-2.5 text-center text-xs text-muted-foreground">
                                     Tidak ada data pasien.
                                 </TableCell>
                             </TableRow>

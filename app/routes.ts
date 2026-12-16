@@ -21,7 +21,7 @@ export default [
 
                 /** PASIEN DETAIL /:RMID */
                 layout('modules/pasien/detail/layouts/detail-pasien-layout.tsx', [
-                    ...prefix(':rmId', [
+                    ...prefix(':pasienId', [
                         index('modules/pasien/detail/pages/detail-pasien-page.tsx'),
 
                         /** REKAM-MEDIS */
@@ -31,10 +31,7 @@ export default [
 
                         /** ASSESMENT-AWAL */
                         layout('modules/pasien/detail/assesment-awal/layouts/assesment-awal-layout.tsx', [
-                            route(
-                                'assesment-awal',
-                                'modules/pasien/detail/assesment-awal/pages/assesment-awal-page.tsx',
-                            ),
+                            route('assesment-awal', 'modules/pasien/detail/assesment-awal/pages/assesment-awal-page.tsx'),
                         ]),
 
                         /** SURAT */
@@ -44,10 +41,7 @@ export default [
 
                         /** ENTRY-PEMERIKSAAN */
                         layout('modules/pasien/detail/entry-pemeriksaan/layouts/entry-pemeriksaan-layout.tsx', [
-                            route(
-                                'entry-pemeriksaan',
-                                'modules/pasien/detail/entry-pemeriksaan/pages/entry-pemeriksaan-page.tsx',
-                            ),
+                            route('entry-pemeriksaan', 'modules/pasien/detail/entry-pemeriksaan/pages/entry-pemeriksaan-page.tsx'),
                         ]),
                     ]),
                 ]),

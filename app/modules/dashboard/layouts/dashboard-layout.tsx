@@ -1,47 +1,9 @@
-import axios from 'axios'
 import { Fragment } from 'react'
-import { data, Link, Outlet, useLocation } from 'react-router'
+import { Link, Outlet, useLocation } from 'react-router'
 import { AppSidebar } from '~/components/shared/app-sidebar'
-import {
-    Breadcrumb,
-    BreadcrumbItem,
-    BreadcrumbLink,
-    BreadcrumbList,
-    BreadcrumbPage,
-    BreadcrumbSeparator,
-} from '~/components/ui/breadcrumb'
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '~/components/ui/breadcrumb'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '~/components/ui/sidebar'
-import { type ApiErrorResponse } from '~/lib/axios'
-import { ForbiddenException, HttpException } from '~/lib/exceptions'
-import { requireCurrentUser, requireUserGroupIds } from '~/lib/guards'
 import { formatSegment } from '~/lib/utils'
-
-// export async function clientLoader() {
-//     try {
-//         const user = await requireCurrentUser()
-//         if (!requireUserGroupIds(user, ['admin', 'dokter', 'rinap', 'rjalan'])) {
-//             throw new ForbiddenException("Unauthorized, you don't have access to this resources")
-//         }
-
-//         return { currentUser: user }
-//     } catch (error) {
-//         if (axios.isAxiosError<ApiErrorResponse>(error)) {
-//             if (error.response) {
-//                 throw data(error.response.data.message || 'Something went wrong', {
-//                     status: error.response.data.status_code || 500,
-//                 })
-//             }
-//         }
-
-//         if (error instanceof HttpException) {
-//             throw data(error.message || 'Something went wrong', {
-//                 status: error.status_code || 500,
-//             })
-//         }
-
-//         throw error
-//     }
-// }
 
 export default function DashboardLayout() {
     const { pathname } = useLocation()
@@ -58,10 +20,7 @@ export default function DashboardLayout() {
                         <Breadcrumb>
                             <BreadcrumbList>
                                 <BreadcrumbItem className="hidden md:block">
-                                    <BreadcrumbLink
-                                        className="text-[12.5px] tracking-tighter"
-                                        render={<Link to="/dashboard" />}
-                                    >
+                                    <BreadcrumbLink className="text-[12.5px] tracking-tighter" render={<Link to="/dashboard" />}>
                                         Dashboard
                                     </BreadcrumbLink>
                                 </BreadcrumbItem>
@@ -80,11 +39,7 @@ export default function DashboardLayout() {
                                                 ) : (
                                                     <BreadcrumbLink
                                                         className="text-[12.5px] tracking-tighter"
-                                                        render={
-                                                            <Link
-                                                                to={`/dashboard/${segments.slice(0, index + 1).join('/')}`}
-                                                            />
-                                                        }
+                                                        render={<Link to={`/dashboard/${segments.slice(0, index + 1).join('/')}`} />}
                                                     >
                                                         {formatSegment(segment)}
                                                     </BreadcrumbLink>
