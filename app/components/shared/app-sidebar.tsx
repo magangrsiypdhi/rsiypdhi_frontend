@@ -17,9 +17,7 @@ import {
 import { useMemo } from 'react'
 import { Link, useLocation } from 'react-router'
 import { NavMain, type NavItem } from '~/components/shared/nav-main'
-import { NavSecondary } from '~/components/shared/nav-secondary'
 import { NavUser } from '~/components/shared/nav-user'
-import { Skeleton } from '~/components/ui/skeleton'
 import {
     Sidebar,
     SidebarContent,
@@ -33,9 +31,10 @@ import {
     SidebarMenuItem,
     SidebarRail,
 } from '~/components/ui/sidebar'
+import { Skeleton } from '~/components/ui/skeleton'
 import { useTheme } from '~/hooks/use-theme'
-import { api, getErrorOnCatch } from '~/lib/axios'
-import type { DashboardRsMenu, User } from '~/lib/types'
+import { requireCurrentUser, requireDashboardListMenu } from '~/lib/guards'
+import type { DashboardRsMenu } from '~/lib/types'
 
 const iconByMenuPrefix: Record<string, LucideIcon> = {
     DASH: LayoutDashboardIcon,
@@ -146,33 +145,16 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         isError,
     } = useQuery({
         queryKey: ['dashboard-layout-sidebar'],
-        queryFn: async () => {
-            try {
-                const data = await api.get('/api/dashboard/layout/menu-items?formatter=tree')
-                return data.data as DashboardRsMenu[]
-            } catch (err) {
-                return getErrorOnCatch(err)
-            }
-        },
+        queryFn: async () => requireDashboardListMenu(),
     })
 
     const { data: currentUser } = useQuery({
         queryKey: ['current-user'],
-        queryFn: async () => {
-            try {
-                const response = await api.get('/api/auth/current-user')
-                return response.data as User
-            } catch {
-                return null
-            }
-        },
+        queryFn: async () => await requireCurrentUser(),
     })
 
     const navItems = useMemo(() => {
-        if (!Array.isArray(menuListData) || isError) {
-            return []
-        }
-
+        if (!Array.isArray(menuListData) || isError) return []
         return menuListData.map((menu) => mapMenuToNavItem(menu, pathname))
     }, [isError, menuListData, pathname])
 
@@ -189,11 +171,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" render={<Link to="/dashboard" />}>
                             <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-muted text-sidebar-primary-foreground">
-                                <img
-                                    src="/rsiy-pdhi-logo-1.png"
-                                    alt="Logo RSIY PDHI"
-                                    className="size-6 object-contain"
-                                />
+                                <img src="/rsiy-pdhi-logo-1.png" alt="Logo RSIY PDHI" className="size-6 object-contain" />
                             </div>
                             <div className="grid flex-1 text-left text-[12px] leading-tight text-sidebar-foreground">
                                 <span className="truncate font-medium">RSIY PDHI</span>
@@ -217,9 +195,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                             ) : (
                                 <MoonIcon className="size-4 text-sidebar-foreground" />
                             )}
-                            <span className="text-[13.5px] tracking-tighter text-sidebar-foreground">
-                                {isDark ? 'Mode Terang' : 'Mode Gelap'}
-                            </span>
+                            <span className="text-[13.5px] tracking-tighter text-sidebar-foreground">{isDark ? 'Mode Terang' : 'Mode Gelap'}</span>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>

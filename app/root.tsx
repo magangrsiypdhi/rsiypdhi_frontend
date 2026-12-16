@@ -1,13 +1,13 @@
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router'
 import { Toaster } from '~/components/ui/toast'
-
 import { QueryClientProvider } from '@tanstack/react-query'
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { ErrorPage } from '~/components/shared/error-page'
 import { TooltipProvider } from '~/components/ui/tooltip'
 import type { Route } from './+types/root'
 import './app.css'
-import { queryClient } from './lib/queryclient'
 import CurrentUserDebug from './components/debug/current-user-debug'
+import { queryClient } from './lib/queryclient'
 
 export const links: Route.LinksFunction = () => []
 
@@ -34,6 +34,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                         <Scripts />
                         <CurrentUserDebug />
                     </TooltipProvider>
+                    <ReactQueryDevtools initialIsOpen={true} />
                 </QueryClientProvider>
             </body>
         </html>

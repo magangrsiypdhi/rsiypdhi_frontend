@@ -2,12 +2,29 @@ import { format } from 'date-fns'
 import { id } from 'date-fns/locale'
 import { BadgeCheck, CalendarDays, FileCheck2, Hospital, Stethoscope } from 'lucide-react'
 import { useEffect } from 'react'
+import { data } from 'react-router'
 import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '~/components/ui/item'
+import { getErrorOnCatch } from '~/lib/axios'
+import { requireCurrentUser } from '~/lib/guards'
 import { useReduceQueryParams } from '~/lib/use-reduce-query-params'
 import { DataTable } from '../components/tables/table'
+import type { Route } from './+types/list-pasien-page'
 
-function ListPasienPage() {
+export async function clientLoader({ params }: Route.ClientLoaderArgs) {
+    try {
+        const user = await requireCurrentUser()
+        return { userAuth: user, params }
+    } catch (err) {
+        const errObject = getErrorOnCatch(err)
+        throw data(errObject.message || 'Something went wrong', {
+            status: errObject.status_code || 500,
+        })
+    }
+}
+
+function ListPasienPage({ params, loaderData }: Route.ComponentProps) {
     const { setSearchParams } = useReduceQueryParams()
+    const userAuth = loaderData.userAuth
 
     // REMOVE::FUTURE
     useEffect(() => {
@@ -31,7 +48,7 @@ function ListPasienPage() {
                         </ItemMedia>
                         <ItemContent>
                             <ItemTitle>Dokter Pemeriksa</ItemTitle>
-                            <ItemDescription>dr. Ahmad Fauzi Sp.PD</ItemDescription>
+                            <ItemDescription>{userAuth.dokter?.name ?? 'dr. Akhwan'}</ItemDescription>
                         </ItemContent>
                     </Item>
                     <Item variant="muted" size="xs" className="border border-border">
@@ -40,7 +57,7 @@ function ListPasienPage() {
                         </ItemMedia>
                         <ItemContent>
                             <ItemTitle>Poliklinik</ItemTitle>
-                            <ItemDescription>Poliklinik Penyakit Dalam</ItemDescription>
+                            <ItemDescription>{userAuth.poliklinik?.name ?? 'Poliklinik Penyakit'}</ItemDescription>
                         </ItemContent>
                     </Item>
                     <Item variant="muted" size="xs" className="border border-border">
@@ -62,7 +79,7 @@ function ListPasienPage() {
                         </ItemMedia>
                         <ItemContent>
                             <ItemTitle>Masa Berlaku STR</ItemTitle>
-                            <ItemDescription>{format(new Date(), 'dd MMM yyyy', { locale: id })}</ItemDescription>
+                            <ItemDescription>{userAuth.dokter?.exp_str ?? '-'}</ItemDescription>
                         </ItemContent>
                     </Item>
                     <Item variant="muted" size="xs" className="border border-border">
@@ -71,14 +88,14 @@ function ListPasienPage() {
                         </ItemMedia>
                         <ItemContent>
                             <ItemTitle>Masa Berlaku SIP</ItemTitle>
-                            <ItemDescription>{format(new Date(), 'dd MMM yyyy', { locale: id })}</ItemDescription>
+                            <ItemDescription>{userAuth.dokter?.exp_sip ?? '-'}</ItemDescription>
                         </ItemContent>
                     </Item>
                 </div>
             </div>
 
             {/* main */}
-            <DataTable />
+            <DataTable {...{ userAuth: loaderData.userAuth }} />
         </div>
     )
 }
