@@ -1,4 +1,5 @@
-import { Navigate, redirect } from 'react-router'
+import { useNavigate } from 'react-router'
+import { useEffect } from 'react'
 
 function ListPasienIndexPage() {
     const navigate = useNavigate()

@@ -52,15 +52,29 @@ export function DataTable() {
     }, [globalFilter])
 
     const rawTab = searchParams.get('periksa') as FilterTabId | null
-    const activeTab: FilterTabId =
-        rawTab && ['belum', 'sudah', 'mutasi', 'semua'].includes(rawTab) ? rawTab : 'belum'
+    const activeTab: FilterTabId = rawTab && ['belum', 'sudah', 'mutasi', 'semua'].includes(rawTab) ? rawTab : 'belum'
 
     const poliId = searchParams.get('poli_id') || undefined
     const drId = searchParams.get('dr_id') || undefined
     const tanggal = searchParams.get('tanggal') || undefined
 
-    const { data: response, isLoading, isFetching, isError, error } = useQuery({
-        queryKey: ['list-pasien', activeTab, pagination.pageIndex, pagination.pageSize, debouncedSearch, poliId, drId, tanggal],
+    const {
+        data: response,
+        isLoading,
+        isFetching,
+        isError,
+        error,
+    } = useQuery({
+        queryKey: [
+            'list-pasien',
+            activeTab,
+            pagination.pageIndex,
+            pagination.pageSize,
+            debouncedSearch,
+            poliId,
+            drId,
+            tanggal,
+        ],
         queryFn: ({ signal }) =>
             fetchData(
                 {
@@ -72,7 +86,7 @@ export function DataTable() {
                     drId,
                     tanggal,
                 },
-                signal
+                signal,
             ),
         staleTime: 1_000_000,
         gcTime: 60_000,
@@ -81,11 +95,7 @@ export function DataTable() {
 
     useEffect(() => {
         if (response?.counts) {
-            const total =
-                response.counts.belum +
-                response.counts.sudah +
-                response.counts.mutasi +
-                response.counts.semua
+            const total = response.counts.belum + response.counts.sudah + response.counts.mutasi + response.counts.semua
 
             if (total > 0 || !isFetching) {
                 setCachedCounts(response.counts)
@@ -186,7 +196,9 @@ export function DataTable() {
                             size="sm"
                             className="h-8 gap-1 px-2.5 text-xs"
                             disabled={pagination.pageIndex <= 0}
-                            onClick={() => setPagination((prev) => ({ ...prev, pageIndex: Math.max(0, prev.pageIndex - 1) }))}
+                            onClick={() =>
+                                setPagination((prev) => ({ ...prev, pageIndex: Math.max(0, prev.pageIndex - 1) }))
+                            }
                         >
                             <ChevronLeft className="size-4" />
                             Sebelumnya
@@ -278,7 +290,8 @@ function PasienTableContent({ activeTab, data, isLoading, isError, error }: Pasi
                                 {row.getVisibleCells().map((cell) => (
                                     <TableCell
                                         onDoubleClick={() => {
-                                            navigate(`/dashboard/pasien/${(row.original as Pasien).noRm}`)
+                                            const pasien = row.original as Pasien
+                                            navigate(`/dashboard/pasien/${pasien.pasienId}?medisId=${pasien.id}`)
                                         }}
                                         className="cursor-pointer px-2.5 select-none"
                                         key={cell.id}

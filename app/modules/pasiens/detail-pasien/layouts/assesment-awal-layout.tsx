@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useParams } from 'react-router'
 import { Card } from '~/components/ui/card'
 import { ScrollArea } from '~/components/ui/scroll-area'
 import { useReduceQueryParams } from '~/lib/use-reduce-query-params'
@@ -8,6 +9,7 @@ import { ASESMEN_AWAL_SECTION_IDS } from '../tabs/assesment-keperawatan/consts'
 import type { AsesmenAwalSectionId } from '../tabs/assesment-keperawatan/types'
 
 function RekamMedisLayout() {
+    const { rmId } = useParams<{ rmId: string }>()
     const { searchParams, setSearchParams } = useReduceQueryParams()
     const scrollContainerRef = useRef<HTMLDivElement>(null)
     const [scrollRoot, setScrollRoot] = useState<Element | null>(null)
@@ -26,6 +28,16 @@ function RekamMedisLayout() {
         })
     }
 
+    const handleSaveAsesmen = async () => {
+        // Dinonaktifkan sementara (mode baca data)
+        // const medisId = searchParams.get('medisId') ?? searchParams.get('medis_id') ?? undefined
+        // await apiInternal.post(`/webservice/rawat-jalan/pasien/${rmId}/pengkajian-keperawatan`, {
+        //     medisId,
+        //     ...payload,
+        // })
+        console.info('Mode baca aktif: simpan asesmen dikomentari sementara untuk RM:', rmId)
+    }
+
     return (
         <div className="grid h-full min-h-0 grid-cols-[280px_minmax(0,1fr)] gap-x-2">
             {/* Sidebar */}
@@ -34,6 +46,7 @@ function RekamMedisLayout() {
                 setSearchParams={setSearchParams}
                 activeSection={activeSection}
                 onSelectSection={handleSelectSection}
+                // onSave={handleSaveAsesmen}
             />
 
             {/* Main Content */}

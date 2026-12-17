@@ -9,6 +9,7 @@ export type CatatanKlinis = {
 
 export type Pasien = {
     id: string
+    pasienId: string
     antri: string
     noRm: string
     nama: string

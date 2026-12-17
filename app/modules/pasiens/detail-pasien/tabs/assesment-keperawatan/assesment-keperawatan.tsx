@@ -1,11 +1,9 @@
 import {
     Activity,
-    ArrowDownToLine,
     Baby,
     Brain,
     ChevronUp,
     ClipboardCheck,
-    Download,
     HeartHandshake,
     HeartPulse,
     Pill,
@@ -14,8 +12,8 @@ import {
     Stethoscope,
     UserCheck,
 } from 'lucide-react'
-import { type ReactNode, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { useParams, useSearchParams } from 'react-router'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
@@ -36,9 +34,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '~/components/ui/tabs'
 import { Textarea } from '~/components/ui/textarea'
 import { flaccGroups, nipsGroups, wongBakerOptions } from './consts'
+import { PengkajianKeperawatanSection } from './pengkajian-keperawatan-tab'
 import { PengkajianNutrisiResikoJatuhHdModal } from './pengkajian-nutrisi-resiko-jatuh-hd'
 import { PeresepanHdModal } from './peresepan-hd'
-import type { AsesmenAwalSectionId } from './types'
+import type { AsesmenAwalSectionId, PengkajianKeperawatanState } from './types'
 
 type Umur = 'anak' | 'dewasa'
 type PoliId = 'hd' | 'non-hd'
@@ -53,11 +52,31 @@ type SectionObserverProps = {
 type AssesmentKeperawatanTabProps = {
     scrollRoot?: Element | null
     onActiveSectionChange?: (sectionId: AsesmenAwalSectionId) => void
+    registerPengkajianGetter?: (getter: () => PengkajianKeperawatanState) => void
 }
 
-function SectionObserver({ id, children }: SectionObserverProps) {
+function SectionObserver({ id, root, onActive, children }: SectionObserverProps) {
+    const ref = useRef<HTMLElement>(null)
+
+    useEffect(() => {
+        const el = ref.current
+        if (!el || !onActive) return
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries[0]?.isIntersecting) {
+                    onActive(id)
+                }
+            },
+            { root, rootMargin: '-15% 0px -70% 0px', threshold: 0 },
+        )
+
+        observer.observe(el)
+        return () => observer.disconnect()
+    }, [id, root, onActive])
+
     return (
-        <section id={id} className="scroll-mt-3">
+        <section ref={ref} id={id} className="scroll-mt-3">
             {children}
         </section>
     )
@@ -94,7 +113,7 @@ function NyeriDanEdukasiFields() {
                             <TabsTrigger value="Tidak Nyeri">
                                 <span className="text-xs tracking-tight">Tidak Nyeri</span>
                             </TabsTrigger>
-                            <DialogTrigger>
+                            <DialogTrigger >
                                 <TabsTrigger value="Ada Nyeri">
                                     <span className="text-xs tracking-tight">Ada Nyeri</span>
                                 </TabsTrigger>
@@ -206,12 +225,12 @@ function NyeriDanEdukasiFields() {
                         </Tabs>
 
                         <DialogFooter>
-                            <DialogTrigger>
+                            <DialogTrigger >
                                 <Button type="button" variant="outline" size="xs" className="h-7 px-3 text-xs">
                                     Tutup
                                 </Button>
                             </DialogTrigger>
-                            <DialogTrigger>
+                            <DialogTrigger >
                                 <Button
                                     type="button"
                                     size="xs"
@@ -271,7 +290,7 @@ function AsesmenHemodialisisCard() {
             <CardContent className="flex flex-1 flex-col justify-between gap-3 p-3">
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     <Dialog>
-                        <DialogTrigger>
+                        <DialogTrigger >
                             <Button
                                 type="button"
                                 className="h-8 w-full rounded-lg bg-emerald-700 px-3 text-xs font-medium text-white hover:bg-emerald-800"
@@ -283,7 +302,7 @@ function AsesmenHemodialisisCard() {
                     </Dialog>
 
                     <Dialog>
-                        <DialogTrigger>
+                        <DialogTrigger >
                             <Button
                                 type="button"
                                 className="h-8 w-full rounded-lg bg-emerald-700 px-3 text-xs font-medium text-white hover:bg-emerald-800"
@@ -588,19 +607,19 @@ function RenderRisikoJatuh({ umur, poliId }: RenderRisikoJatuhProps) {
 export default function AssesmentKeperawatanTab({
     scrollRoot = null,
     onActiveSectionChange,
+    registerPengkajianGetter = () => {},
 }: AssesmentKeperawatanTabProps = {}) {
+    const { rmId = '' } = useParams<{ rmId: string }>()
     const [sp] = useSearchParams()
 
     const poliId = (sp.get('poli-id') ?? 'non-hd') as PoliId
     const umur = cekUmurPasienEnums(sp.get('umur'))
 
-    // State kondisional input
     const [masalahPerilaku, setMasalahPerilaku] = useState(false)
     const [tinggalDengan, setTinggalDengan] = useState<'Sendiri' | 'Keluarga' | 'Lainnya'>('Keluarga')
     const [nilaiKeyakinanKhusus, setNilaiKeyakinanKhusus] = useState(false)
     const [riwayatGangguanJiwa, setRiwayatGangguanJiwa] = useState(false)
     const [diagnosisSpiritualLainnya, setDiagnosisSpiritualLainnya] = useState(false)
-    const [metodeAnamnesis, setMetodeAnamnesis] = useState<'Autoanamnesis' | 'Alloanamnesis'>('Alloanamnesis')
 
     return (
         <div className="space-y-3 text-xs">
@@ -633,297 +652,13 @@ export default function AssesmentKeperawatanTab({
                 </CardContent>
             </Card>
 
-            {/* 1. PENGKAJIAN KEPERAWATAN & RIWAYAT ALERGI */}
+            {/* 1. PENGKAJIAN KEPERAWATAN (KELUHAN UTAMA) */}
             <SectionObserver
                 id="pengkajian-keperawatan-riwayat-alergi"
                 root={scrollRoot}
                 onActive={onActiveSectionChange}
             >
-                <Card className="gap-0 py-0 shadow-none">
-                    <CardHeader className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5">
-                        <div className="flex items-center gap-2">
-                            <ClipboardCheck className="size-4 shrink-0 text-muted-foreground" />
-                            <CardTitle className="text-sm font-medium">
-                                Pengkajian Keperawatan &amp; Riwayat Alergi
-                            </CardTitle>
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs text-muted-foreground">Metode anamnesis</span>
-                            <Tabs
-                                value={metodeAnamnesis}
-                                onValueChange={(v) => setMetodeAnamnesis(v as 'Autoanamnesis' | 'Alloanamnesis')}
-                                className="shrink-0"
-                            >
-                                <TabsList>
-                                    {(['Autoanamnesis', 'Alloanamnesis'] as const).map((metode) => (
-                                        <TabsTrigger key={metode} value={metode}>
-                                            <span className="text-xs tracking-tight">{metode}</span>
-                                        </TabsTrigger>
-                                    ))}
-                                </TabsList>
-                            </Tabs>
-                            {metodeAnamnesis === 'Alloanamnesis' && (
-                                <Input placeholder="Sumber anamnesa" className="h-7 w-36 text-xs" />
-                            )}
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="xs"
-                                className="h-7 shrink-0 border-emerald-600 px-2.5 text-xs font-medium text-emerald-700"
-                            >
-                                Subjektif terakhir
-                            </Button>
-                        </div>
-                    </CardHeader>
-
-                    <CardContent className="divide-y p-0">
-                        {/* Baris 1: Keluhan utama & Riwayat penyakit sekarang */}
-                        <div className="grid grid-cols-1 divide-y md:grid-cols-2 md:divide-x md:divide-y-0">
-                            <div className="space-y-2 p-3.5">
-                                <Label htmlFor="keluhan-utama" className="text-xs font-semibold text-foreground">
-                                    Keluhan utama <span className="text-red-500">*</span>
-                                </Label>
-                                <Textarea
-                                    id="keluhan-utama"
-                                    name="keluhan_utama"
-                                    placeholder="Keluhan utama pasien"
-                                    className="min-h-20 resize-y text-xs shadow-none"
-                                />
-                            </div>
-
-                            <div className="space-y-2 p-3.5">
-                                <Label
-                                    htmlFor="riwayat-penyakit-sekarang"
-                                    className="text-xs font-semibold text-foreground"
-                                >
-                                    Riwayat penyakit sekarang <span className="text-red-500">*</span>
-                                </Label>
-                                <Textarea
-                                    id="riwayat-penyakit-sekarang"
-                                    name="riwayat_penyakit_sekarang"
-                                    placeholder="Kronologi keluhan saat ini"
-                                    className="min-h-20 resize-y text-xs shadow-none"
-                                />
-                            </div>
-                        </div>
-
-                        {/* Baris 2: Riwayat Penyakit Dahulu & Riwayat Penyakit Keluarga */}
-                        <div className="grid grid-cols-1 divide-y md:grid-cols-2 md:divide-x md:divide-y-0">
-                            <div className="space-y-2.5 p-3.5">
-                                <div className="flex items-center justify-between gap-2">
-                                    <span className="text-xs font-semibold text-foreground">
-                                        Riwayat Penyakit Dahulu
-                                    </span>
-                                    <div className="flex items-center gap-3">
-                                        <button
-                                            type="button"
-                                            className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 hover:underline"
-                                        >
-                                            <Download className="size-3.5" />
-                                            Tarik data
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:underline"
-                                        >
-                                            <Plus className="size-3.5" />
-                                            Tambah
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <div className="overflow-x-auto">
-                                    <table className="w-full text-left text-xs">
-                                        <thead>
-                                            <tr className="border-b text-[11px] font-medium text-muted-foreground">
-                                                <th className="w-1/2 py-1.5 pr-3 font-medium">Penyakit</th>
-                                                <th className="w-1/2 py-1.5 pl-3 font-medium">Keterangan</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr>
-                                                <td
-                                                    colSpan={2}
-                                                    className="py-5 text-center text-xs text-muted-foreground"
-                                                >
-                                                    Belum ada riwayat penyakit dahulu
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-
-                            <div className="space-y-2.5 p-3.5">
-                                <div className="flex items-center justify-between gap-2">
-                                    <span className="text-xs font-semibold text-foreground">
-                                        Riwayat Penyakit Keluarga
-                                    </span>
-                                    <div className="flex items-center gap-3">
-                                        <button
-                                            type="button"
-                                            className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 hover:underline"
-                                        >
-                                            <Download className="size-3.5" />
-                                            Tarik data
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:underline"
-                                        >
-                                            <Plus className="size-3.5" />
-                                            Tambah
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <div className="overflow-x-auto">
-                                    <table className="w-full text-left text-xs">
-                                        <thead>
-                                            <tr className="border-b text-[11px] font-medium text-muted-foreground">
-                                                <th className="w-1/2 py-1.5 pr-3 font-medium">Penyakit</th>
-                                                <th className="w-1/2 py-1.5 pl-3 font-medium">Keterangan</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr>
-                                                <td
-                                                    colSpan={2}
-                                                    className="py-5 text-center text-xs text-muted-foreground"
-                                                >
-                                                    Belum ada riwayat penyakit keluarga
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Baris 3: Riwayat Alergi Obat & Makanan & Informasi lain */}
-                        <div className="grid grid-cols-1 divide-y md:grid-cols-2 md:divide-x md:divide-y-0">
-                            <div className="space-y-2.5 p-3.5">
-                                <div className="flex items-center justify-between gap-2">
-                                    <span className="text-xs font-semibold text-foreground">
-                                        Riwayat Alergi Obat &amp; Makanan
-                                    </span>
-                                    <div className="flex items-center gap-3">
-                                        <button
-                                            type="button"
-                                            className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 hover:underline"
-                                        >
-                                            <Download className="size-3.5" />
-                                            Tarik data
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:underline"
-                                        >
-                                            <Plus className="size-3.5" />
-                                            Tambah
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <div className="overflow-hidden rounded-md border border-emerald-200/80">
-                                    <table className="w-full text-left text-xs">
-                                        <thead className="bg-emerald-50/70">
-                                            <tr className="border-b border-emerald-200/80 text-[11px] font-semibold text-emerald-800">
-                                                <th className="w-1/3 px-3 py-2 font-semibold">Alergi / Info</th>
-                                                <th className="w-1/3 px-3 py-2 font-semibold">Reaksi Alergi</th>
-                                                <th className="w-1/3 px-3 py-2 font-semibold">Keterangan</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr>
-                                                <td
-                                                    colSpan={3}
-                                                    className="px-3 py-6 text-center text-xs text-muted-foreground"
-                                                >
-                                                    Belum ada catatan alergi atau informasi lain
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-
-                            <div className="flex flex-col space-y-2 p-3.5">
-                                <Label htmlFor="informasi-lain" className="text-xs font-semibold text-foreground">
-                                    Informasi lain
-                                </Label>
-                                <Textarea
-                                    id="informasi-lain"
-                                    name="informasi_lain"
-                                    placeholder="Informasi tambahan"
-                                    className="min-h-28 flex-1 resize-y text-xs shadow-none"
-                                />
-                            </div>
-                        </div>
-
-                        {/* Baris 4: Alat bantu & Cacat tubuh dan status fungsional (ADL) */}
-                        <div className="grid grid-cols-1 divide-y md:grid-cols-2 md:divide-x md:divide-y-0">
-                            <div className="space-y-2 p-3.5">
-                                <span className="block text-xs font-semibold text-foreground">Alat bantu</span>
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                    {(['Tidak', 'Tongkat', 'Kursi Roda'] as const).map((item, idx) => (
-                                        <label key={item} className="cursor-pointer">
-                                            <input
-                                                type="radio"
-                                                name="alat_bantu"
-                                                value={item}
-                                                defaultChecked={idx === 0}
-                                                className="peer sr-only"
-                                            />
-                                            <span className="inline-block rounded-md border border-border bg-background px-3 py-1 text-xs font-medium text-foreground transition-colors hover:bg-muted/50 peer-checked:border-emerald-700 peer-checked:bg-emerald-700 peer-checked:text-white">
-                                                {item}
-                                            </span>
-                                        </label>
-                                    ))}
-                                </div>
-                            </div>
-
-                            <div className="flex flex-wrap items-start justify-between gap-2 p-3.5">
-                                <div className="min-w-0 flex-1 space-y-2">
-                                    <span className="block text-xs font-semibold text-foreground">
-                                        Cacat tubuh dan status fungsional (ADL)
-                                    </span>
-                                    <div className="flex flex-wrap items-center gap-1.5">
-                                        {(['Tidak', 'Ada'] as const).map((status) => (
-                                            <label key={status} className="cursor-pointer">
-                                                <input
-                                                    type="radio"
-                                                    name="status_adl"
-                                                    value={status}
-                                                    defaultChecked={status === 'Ada'}
-                                                    className="peer sr-only"
-                                                />
-                                                <span className="inline-block rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-muted/50 peer-checked:border-emerald-700 peer-checked:bg-emerald-700 peer-checked:text-white">
-                                                    {status}
-                                                </span>
-                                            </label>
-                                        ))}
-                                        <Input
-                                            name="keterangan_adl"
-                                            placeholder="Keterangan kondisi atau ADL"
-                                            className="h-7 min-w-44 flex-1 text-xs shadow-none"
-                                        />
-                                    </div>
-                                </div>
-
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="sm"
-                                    className="h-7 shrink-0 border-emerald-600 px-3 text-xs font-medium text-emerald-700 hover:bg-emerald-50"
-                                >
-                                    Isi ADL
-                                </Button>
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
+                <PengkajianKeperawatanSection noRm={rmId} registerGetter={registerPengkajianGetter} />
             </SectionObserver>
 
             {/* 2. RISIKO JATUH, NYERI, EDUKASI & SKRINING GIZI */}
@@ -950,7 +685,6 @@ export default function AssesmentKeperawatanTab({
                     </CardHeader>
 
                     <CardContent className="grid grid-cols-1 divide-y p-0 lg:grid-cols-2 lg:divide-x lg:divide-y-0">
-                        {/* Kiri: Tindakan Keperawatan Mandiri */}
                         <div className="space-y-3 p-3">
                             <span className="block text-xs font-medium text-foreground">
                                 Tindakan keperawatan mandiri
@@ -975,7 +709,6 @@ export default function AssesmentKeperawatanTab({
                             </div>
                         </div>
 
-                        {/* Kanan: Diagnosis Keperawatan */}
                         <div className="space-y-3 p-3">
                             <div className="flex items-center justify-between gap-2">
                                 <span className="text-xs font-medium text-foreground">Diagnosis keperawatan</span>
@@ -1036,7 +769,6 @@ export default function AssesmentKeperawatanTab({
                     </CardHeader>
 
                     <CardContent className="grid grid-cols-1 divide-y p-0 lg:grid-cols-2 lg:divide-x lg:divide-y-0">
-                        {/* Kolom Kiri */}
                         <div className="space-y-3 p-3">
                             <span className="block text-xs font-medium text-foreground">Asesmen psikologis</span>
 
@@ -1122,7 +854,6 @@ export default function AssesmentKeperawatanTab({
                             </div>
                         </div>
 
-                        {/* Kolom Kanan */}
                         <div className="space-y-3 p-3">
                             <span className="block text-xs font-medium text-foreground">
                                 Dukungan spiritual &amp; kondisi ekonomi
@@ -1235,7 +966,6 @@ export default function AssesmentKeperawatanTab({
                     </CardHeader>
 
                     <CardContent className="grid grid-cols-1 divide-y p-0 lg:grid-cols-2 lg:divide-x lg:divide-y-0">
-                        {/* Kolom Kiri: Kemampuan Ibadah & Diagnosis Spiritual */}
                         <div className="space-y-3 p-3">
                             <div className="flex items-center justify-between gap-2">
                                 <span className="text-xs font-medium text-foreground">Kemampuan ibadah</span>
@@ -1325,7 +1055,6 @@ export default function AssesmentKeperawatanTab({
                             </div>
                         </div>
 
-                        {/* Kolom Kanan: Asesmen Tambahan */}
                         <div className="space-y-2.5 p-3">
                             <span className="block text-xs font-medium text-foreground">Asesmen tambahan</span>
 

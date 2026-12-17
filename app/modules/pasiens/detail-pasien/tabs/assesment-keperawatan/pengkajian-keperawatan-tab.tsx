@@ -1,5 +1,7 @@
+import { useQuery } from '@tanstack/react-query'
 import { ArrowDownToLine, ClipboardCheck, Plus, Trash2, X } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
+import { useParams, useSearchParams } from 'react-router'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
 import { Input } from '~/components/ui/input'
@@ -7,15 +9,33 @@ import { Label } from '~/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '~/components/ui/radio-group'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~/components/ui/table'
 import { Textarea } from '~/components/ui/textarea'
+import { apiInternal } from '~/lib/axios'
 import { FormAlergi } from '../../components/form-alergi'
 import type { PengkajianKeperawatanState } from './types'
 
 type PengkajianKeperawatanSectionProps = {
-    noRm: string
-    registerGetter: (getter: () => PengkajianKeperawatanState) => void
+    noRm?: string
+    registerGetter?: (getter: () => PengkajianKeperawatanState) => void
+}
+
+type PengkajianApiResponse = {
+    pasienId?: string
+    medisId?: string
+    keluhanUtama?: string
+    rps?: string
+    rpdList?: Array<{ id: string; penyakit: string; keterangan: string }>
+    rpkList?: Array<{ id: string; penyakit: string; keterangan: string }>
+    alergi?: string
+    informasiLain?: string
 }
 
 export function PengkajianKeperawatanSection({ noRm, registerGetter }: PengkajianKeperawatanSectionProps) {
+    const params = useParams<{ rmId?: string; pasienId?: string }>()
+    const [searchParams] = useSearchParams()
+
+    const targetId = noRm || params.rmId || params.pasienId || ''
+    const medisId = searchParams.get('medisId') ?? searchParams.get('medis_id') ?? undefined
+
     const [pengkajian, setPengkajian] = useState<PengkajianKeperawatanState>({
         keluhanUtama: '',
         riwayatSekarang: '',
@@ -37,21 +57,37 @@ export function PengkajianKeperawatanSection({ noRm, registerGetter }: Pengkajia
     })
 
     useEffect(() => {
-        registerGetter(() => pengkajian)
+        if (registerGetter) {
+            registerGetter(() => pengkajian)
+        }
     }, [pengkajian, registerGetter])
 
+    const { data, isFetching, refetch } = useQuery({
+        queryKey: ['pengkajian-keperawatan', targetId, medisId],
+        enabled: Boolean(targetId),
+        staleTime: 60_000,
+        refetchOnWindowFocus: false,
+        queryFn: async ({ signal }) => {
+            const res = await apiInternal.get(`/webservice/rawat-jalan/pasien/${targetId}/pengkajian-keperawatan`, {
+                params: medisId ? { medis_id: medisId } : undefined,
+                signal,
+            })
+            return (res?.data?.data ?? res?.data ?? res) as PengkajianApiResponse
+        },
+    })
+
     useEffect(() => {
-        let active = true
-        async function fetchPengkajian() {
-            // TODO: Tarik data pengkajian dari database berdasarkan noRm
-            // const res = await api.getPengkajian(noRm)
-            // if (active && res) setPengkajian(res)
-        }
-        fetchPengkajian()
-        return () => {
-            active = false
-        }
-    }, [noRm])
+        if (!data) return
+        setPengkajian((prev) => ({
+            ...prev,
+            keluhanUtama: data.keluhanUtama ?? '',
+            riwayatSekarang: data.rps ?? '',
+            rpdList: data.rpdList ?? [],
+            rpkList: data.rpkList ?? [],
+            alergi: data.alergi ?? '',
+            informasiLain: data.informasiLain ?? '',
+        }))
+    }, [data])
 
     const handleAlergiChange = useCallback((alergi: string) => setPengkajian((prev) => ({ ...prev, alergi })), [])
 
@@ -69,6 +105,7 @@ export function PengkajianKeperawatanSection({ noRm, registerGetter }: Pengkajia
             ],
             rpdPenyakit: '',
             rpdKeterangan: '',
+            isAddingRpd: false,
         }))
     }
 
@@ -89,12 +126,47 @@ export function PengkajianKeperawatanSection({ noRm, registerGetter }: Pengkajia
             isAddingRpk: false,
         }))
     }
+    async function handleTarikRpd() {
+        if (!targetId) return
+        const res = await apiInternal.get(`/webservice/rawat-jalan/pasien/${targetId}/pengkajian-keperawatan`, {
+            params: medisId ? { medis_id: medisId } : undefined,
+        })
+        const latest = (res?.data?.data ?? res?.data ?? res) as PengkajianApiResponse
+        if (!latest) return
 
-    function handleTarikSubjektifTerakhir() {
         setPengkajian((prev) => ({
             ...prev,
-            keluhanUtama: 'Nyeri ulu hati sejak 3 hari lalu disertai mual.',
-            riwayatSekarang: 'Keluhan muncul perlahan, memburuk setelah makan porsi besar atau makanan pedas/asam.',
+            rpdList: latest.rpdList?.length ? latest.rpdList : prev.rpdList,
+        }))
+    }
+
+    async function handleTarikRpk() {
+        if (!targetId) return
+        const res = await apiInternal.get(`/webservice/rawat-jalan/pasien/${targetId}/pengkajian-keperawatan`, {
+            params: medisId ? { medis_id: medisId } : undefined,
+        })
+        const latest = (res?.data?.data ?? res?.data ?? res) as PengkajianApiResponse
+        if (!latest) return
+
+        setPengkajian((prev) => ({
+            ...prev,
+            rpkList: latest.rpkList?.length ? latest.rpkList : prev.rpkList,
+        }))
+    }
+    async function handleTarikSubjektifTerakhir() {
+        if (!targetId) return
+        const res = await apiInternal.get(`/webservice/rawat-jalan/pasien/${targetId}/pengkajian-keperawatan`)
+        const latest = (res?.data?.data ?? res?.data ?? res) as PengkajianApiResponse
+        if (!latest) return
+
+        setPengkajian((prev) => ({
+            ...prev,
+            keluhanUtama: latest.keluhanUtama ?? prev.keluhanUtama,
+            riwayatSekarang: latest.rps ?? prev.riwayatSekarang,
+            rpdList: latest.rpdList?.length ? latest.rpdList : prev.rpdList,
+            rpkList: latest.rpkList?.length ? latest.rpkList : prev.rpkList,
+            alergi: latest.alergi ?? prev.alergi,
+            informasiLain: latest.informasiLain ?? prev.informasiLain,
         }))
     }
 
@@ -103,7 +175,7 @@ export function PengkajianKeperawatanSection({ noRm, registerGetter }: Pengkajia
             <CardHeader className="flex flex-col gap-3 border-b px-4 py-4 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
                 <div className="flex items-start gap-2.5">
                     <ClipboardCheck className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                    <CardTitle className="text-sm font-size:clamp(1.5rem, 4vw, 3rem) sm:text-base">
+                    <CardTitle className="text-sm font-semibold sm:text-base">
                         Pengkajian Keperawatan &amp; Riwayat Alergi
                     </CardTitle>
                 </div>
@@ -153,10 +225,11 @@ export function PengkajianKeperawatanSection({ noRm, registerGetter }: Pengkajia
                         type="button"
                         variant="outline"
                         size="sm"
+                        disabled={isFetching}
                         onClick={handleTarikSubjektifTerakhir}
                         className="h-9 w-full shrink-0 border-teal-700 text-sm text-teal-800 hover:bg-teal-50 hover:text-teal-900 sm:w-auto"
                     >
-                        Subjektif terakhir
+                        {isFetching ? 'Memuat...' : 'Subjektif terakhir'}
                     </Button>
                 </div>
             </CardHeader>
@@ -164,14 +237,14 @@ export function PengkajianKeperawatanSection({ noRm, registerGetter }: Pengkajia
             <CardContent className="space-y-5 p-4 sm:p-5">
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                     <div className="space-y-1.5">
-                        <Label htmlFor="keluhan-utama" className="text-sm  font-size:clamp(1.5rem, 4vw, 3rem)">
+                        <Label htmlFor="keluhan-utama" className="text-sm font-medium">
                             Keluhan utama <span className="text-red-500">*</span>
                         </Label>
                         <Textarea
                             id="keluhan-utama"
                             value={pengkajian.keluhanUtama}
                             onChange={(e) => setPengkajian((prev) => ({ ...prev, keluhanUtama: e.target.value }))}
-                            placeholder="Keluhan utama pasien"
+                            placeholder={isFetching ? 'Memuat keluhan utama...' : 'Keluhan utama pasien'}
                             className="min-h-24 resize-y text-sm placeholder:text-muted-foreground/60"
                         />
                     </div>
@@ -197,18 +270,7 @@ export function PengkajianKeperawatanSection({ noRm, registerGetter }: Pengkajia
                             <div className="flex items-center gap-3">
                                 <button
                                     type="button"
-                                    onClick={() =>
-                                        setPengkajian((prev) => ({
-                                            ...prev,
-                                            rpdList: [
-                                                {
-                                                    id: 'rpd-1',
-                                                    penyakit: 'Gastritis Erosif',
-                                                    keterangan: 'Riwayat pengobatan rawat jalan 2025',
-                                                },
-                                            ],
-                                        }))
-                                    }
+                                    onClick={handleTarikRpd}
                                     className="inline-flex cursor-pointer items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
                                 >
                                     <ArrowDownToLine className="size-3.5" />
@@ -330,18 +392,7 @@ export function PengkajianKeperawatanSection({ noRm, registerGetter }: Pengkajia
                             <div className="flex items-center gap-3">
                                 <button
                                     type="button"
-                                    onClick={() =>
-                                        setPengkajian((prev) => ({
-                                            ...prev,
-                                            rpkList: [
-                                                {
-                                                    id: 'rpk-1',
-                                                    penyakit: 'Hipertensi',
-                                                    keterangan: 'Ayah kandung',
-                                                },
-                                            ],
-                                        }))
-                                    }
+                                    onClick={handleTarikRpk}
                                     className="inline-flex cursor-pointer items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
                                 >
                                     <ArrowDownToLine className="size-3.5" />

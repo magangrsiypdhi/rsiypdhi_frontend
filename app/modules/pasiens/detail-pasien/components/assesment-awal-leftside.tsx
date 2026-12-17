@@ -69,9 +69,17 @@ type Props = {
     setSearchParams: SetURLSearchParams
     activeSection?: AsesmenAwalTabId
     onSelectSection?: (tabId: AsesmenAwalTabId) => void
+    onSave?: () => void
+    isSaving?: boolean
 }
 
-export default function AssesmentAwalLeftside({ searchParams, activeSection, onSelectSection }: Props) {
+export default function AssesmentAwalLeftside({
+    searchParams,
+    activeSection,
+    onSelectSection,
+    onSave,
+    isSaving,
+}: Props) {
     const activeId = activeSection ?? (searchParams.get('tab') as AsesmenAwalTabId | null) ?? asesmenAwalTabs[0].id
 
     function handleSelectSection(tabId: AsesmenAwalTabId) {
@@ -123,9 +131,15 @@ export default function AssesmentAwalLeftside({ searchParams, activeSection, onS
             </ScrollArea>
 
             <div className="shrink-0 p-2">
-                <Button type="button" size="xs" className="h-8 w-full justify-center gap-1.5 px-3 text-xs font-medium">
+                <Button
+                    type="button"
+                    size="xs"
+                    disabled={isSaving}
+                    onClick={onSave}
+                    className="h-8 w-full justify-center gap-1.5 px-3 text-xs font-medium"
+                >
                     <Save className="size-3.5" />
-                    Simpan asesmen
+                    {isSaving ? 'Menyimpan...' : 'Simpan asesmen'}
                 </Button>
             </div>
         </Card>
