@@ -19,7 +19,7 @@ import { Input } from '~/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~/components/ui/table'
 import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs'
 import { api } from '~/lib/axios'
-import type { User } from '~/lib/types'
+import type { UserAuth } from '~/lib/types'
 import { useReduceQueryParams } from '~/lib/use-reduce-query-params'
 
 export type CatatanKlinis = {
@@ -99,7 +99,7 @@ function parseCatatanKlinis(raw?: string | null): CatatanKlinis | undefined {
 }
 
 type DataTableProps = {
-    userAuth: User
+    userAuth: UserAuth
 }
 
 export function DataTable(props: DataTableProps) {
@@ -307,9 +307,20 @@ export function DataTable(props: DataTableProps) {
             </div>
 
             {/* Tabel Data */}
-            <div className="min-h-0 flex-1 overflow-auto rounded-lg border **:data-[slot=table-container]:overflow-visible">
+            <div className="relative min-h-0 flex-1 overflow-auto rounded-lg border **:data-[slot=table-container]:overflow-visible">
+                {/* Top Loading Bar saat refetch data (isFetching) */}
+                {isFetching && !isLoading && (
+                    <div
+                        role="progressbar"
+                        aria-label="Memperbarui data pasien"
+                        className="sticky top-0 left-0 z-20 h-0.5 w-full overflow-hidden bg-primary/15"
+                    >
+                        <div className="h-full w-1/3 animate-[loading-slide_1.1s_ease-in-out_infinite] bg-primary" />
+                    </div>
+                )}
+
                 <Table>
-                    <TableHeader className="sticky top-0 z-10 bg-muted">
+                    <TableHeader className={`sticky ${isFetching && !isLoading ? 'top-0.5' : 'top-0'} z-10 bg-muted`}>
                         <TableRow>
                             <TableHead className="px-4 text-sm tracking-tight">No Antri</TableHead>
                             <TableHead className="px-4 text-sm tracking-tight">No. RM</TableHead>
@@ -324,11 +335,34 @@ export function DataTable(props: DataTableProps) {
 
                     <TableBody>
                         {isLoading ? (
-                            <TableRow>
-                                <TableCell colSpan={8} className="h-24 text-center text-xs text-muted-foreground">
-                                    Memuat data pasien...
-                                </TableCell>
-                            </TableRow>
+                            Array.from({ length: 6 }).map((_, idx) => (
+                                <TableRow key={`skeleton-${idx}`} className="animate-pulse">
+                                    <TableCell className="px-2.5 py-3">
+                                        <div className="mx-auto h-5 w-7 rounded-md bg-muted" />
+                                    </TableCell>
+                                    <TableCell className="px-2.5 py-3">
+                                        <div className="h-4 w-16 rounded bg-muted" />
+                                    </TableCell>
+                                    <TableCell className="px-2.5 py-3">
+                                        <div className="flex flex-col gap-1.5">
+                                            <div className="h-4 w-36 rounded bg-muted" />
+                                            <div className="h-3 w-20 rounded bg-muted/70" />
+                                        </div>
+                                    </TableCell>
+                                    <TableCell className="px-2.5 py-3">
+                                        <div className="h-3.5 w-40 rounded bg-muted" />
+                                    </TableCell>
+                                    <TableCell className="px-2.5 py-3">
+                                        <div className="h-5 w-14 rounded-full bg-muted" />
+                                    </TableCell>
+                                    <TableCell className="px-2.5 py-3">
+                                        <div className="h-5 w-20 rounded-full bg-muted" />
+                                    </TableCell>
+                                    <TableCell className="px-2.5 py-3">
+                                        <div className="h-3.5 w-32 rounded bg-muted" />
+                                    </TableCell>
+                                </TableRow>
+                            ))
                         ) : rows.length > 0 ? (
                             rows.map((pasien, index) => {
                                 const isBpjs = pasien.penjamin.toUpperCase() === 'BPJS'
@@ -442,7 +476,7 @@ export function DataTable(props: DataTableProps) {
                             })
                         ) : (
                             <TableRow>
-                                <TableCell colSpan={8} className="h-24 px-2.5 text-center text-xs text-muted-foreground">
+                                <TableCell colSpan={7} className="h-24 px-2.5 text-center text-xs text-muted-foreground">
                                     Tidak ada data pasien.
                                 </TableCell>
                             </TableRow>

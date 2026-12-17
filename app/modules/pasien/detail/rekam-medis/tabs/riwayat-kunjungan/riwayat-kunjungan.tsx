@@ -9,7 +9,7 @@ import { Field, FieldLabel } from '~/components/ui/field'
 import { Item, ItemContent, ItemDescription, ItemGroup, ItemSeparator, ItemTitle } from '~/components/ui/item'
 import { ScrollArea } from '~/components/ui/scroll-area'
 import { api } from '~/lib/axios'
-import type { User } from '~/lib/types'
+import type { UserAuth } from '~/lib/types'
 import { cn } from '~/lib/utils'
 import { legend, stripe, visits } from './consts'
 import RenderDialogDocument from './dialog-document'
@@ -19,14 +19,12 @@ import type { RiwayatKunjunganItem } from './types'
 
 type RiwayatKunjunganProps = {
     pasienId: string
-    userAuth: User
+    userAuth: UserAuth
 }
 
 export function RiwayatKunjungan({ pasienId, userAuth }: RiwayatKunjunganProps) {
     const dokterId = userAuth.dr_id
     const [onlyMine, setOnlyMine] = useState(false)
-
-    console.log({ pasienId })
 
     const {
         data: riwayatKunjunganData,

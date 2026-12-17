@@ -33,7 +33,7 @@ import {
 } from '~/components/ui/sidebar'
 import { Skeleton } from '~/components/ui/skeleton'
 import { useTheme } from '~/hooks/use-theme'
-import { requireCurrentUser, requireDashboardListMenu } from '~/lib/guards'
+import { requireUserAuth, requireDashboardListMenu } from '~/lib/guards'
 import type { DashboardRsMenu } from '~/lib/types'
 
 const iconByMenuPrefix: Record<string, LucideIcon> = {
@@ -150,7 +150,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
     const { data: currentUser } = useQuery({
         queryKey: ['current-user'],
-        queryFn: async () => await requireCurrentUser(),
+        queryFn: async () => await requireUserAuth(),
     })
 
     const navItems = useMemo(() => {

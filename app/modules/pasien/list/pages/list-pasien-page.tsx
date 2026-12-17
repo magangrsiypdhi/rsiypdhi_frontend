@@ -1,18 +1,16 @@
-import { format } from 'date-fns'
-import { id } from 'date-fns/locale'
 import { BadgeCheck, CalendarDays, FileCheck2, Hospital, Stethoscope } from 'lucide-react'
 import { useEffect } from 'react'
 import { data } from 'react-router'
 import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '~/components/ui/item'
 import { getErrorOnCatch } from '~/lib/axios'
-import { requireCurrentUser } from '~/lib/guards'
+import { requireUserAuth } from '~/lib/guards'
 import { useReduceQueryParams } from '~/lib/use-reduce-query-params'
 import { DataTable } from '../components/tables/table'
 import type { Route } from './+types/list-pasien-page'
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
     try {
-        const user = await requireCurrentUser()
+        const user = await requireUserAuth()
         return { userAuth: user, params }
     } catch (err) {
         const errObject = getErrorOnCatch(err)

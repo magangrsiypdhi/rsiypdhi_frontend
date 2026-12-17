@@ -68,7 +68,7 @@ export type Dokter = {
     poliklinik?: Poliklinik | null
 }
 
-export type User = {
+export type UserAuth = {
     id: string
     user_id: string
     group_id: string
