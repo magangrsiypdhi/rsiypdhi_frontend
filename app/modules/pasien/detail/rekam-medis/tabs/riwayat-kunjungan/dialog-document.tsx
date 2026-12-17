@@ -1,14 +1,7 @@
 import { AlertTriangle, BedDouble, ClipboardList, FileText, Stethoscope } from 'lucide-react'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '~/components/ui/dialog'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '~/components/ui/dialog'
 import { Separator } from '~/components/ui/separator'
 
 export default function RenderDialogDocument() {
@@ -41,22 +34,14 @@ export default function RenderDialogDocument() {
                             <Badge className="rounded-md bg-emerald-700 px-2 py-0 text-[11px] font-medium text-white hover:bg-emerald-700">
                                 Rawat Inap
                             </Badge>
-                            <Badge
-                                variant="outline"
-                                className="rounded-md px-2 py-0 font-mono text-[11px] font-medium text-emerald-700"
-                            >
+                            <Badge variant="outline" className="rounded-md px-2 py-0 font-mono text-[11px] font-medium text-emerald-700">
                                 RI-20260718-0005
                             </Badge>
-                            <Badge
-                                variant="outline"
-                                className="rounded-md border-emerald-200 px-2 py-0 text-[11px] font-medium text-emerald-700"
-                            >
+                            <Badge variant="outline" className="rounded-md border-emerald-200 px-2 py-0 text-[11px] font-medium text-emerald-700">
                                 Membaik
                             </Badge>
                         </div>
-                        <DialogTitle className="pt-0.5 text-sm font-semibold tracking-tight text-foreground">
-                            Resume Medis Rawat Inap
-                        </DialogTitle>
+                        <DialogTitle className="pt-0.5 text-sm font-semibold tracking-tight text-foreground">Resume Medis Rawat Inap</DialogTitle>
                         <DialogDescription className="text-[11px] text-muted-foreground">
                             Bangsal Cempaka 3B • DPJP: dr. Hendra Wijaya, Sp.PD
                         </DialogDescription>
@@ -73,15 +58,11 @@ export default function RenderDialogDocument() {
                             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                                 <div>
                                     <span className="text-[11px] text-muted-foreground">Masuk: </span>
-                                    <span className="font-mono font-medium text-foreground tabular-nums">
-                                        2026-07-18 14:30
-                                    </span>
+                                    <span className="font-mono font-medium text-foreground tabular-nums">2026-07-18 14:30</span>
                                 </div>
                                 <div>
                                     <span className="text-[11px] text-muted-foreground">Keluar: </span>
-                                    <span className="font-mono font-medium text-foreground tabular-nums">
-                                        2026-07-21 10:00
-                                    </span>
+                                    <span className="font-mono font-medium text-foreground tabular-nums">2026-07-21 10:00</span>
                                 </div>
                                 <div>
                                     <span className="text-[11px] text-muted-foreground">Ruang: </span>
@@ -95,35 +76,26 @@ export default function RenderDialogDocument() {
                             <div className="flex items-center justify-between gap-2">
                                 <div className="flex items-center gap-1.5">
                                     <FileText className="size-3.5 shrink-0 text-emerald-700" />
-                                    <span className="font-semibold text-foreground">
-                                        Ringkasan Perjalanan Penyakit &amp; Pemeriksaan Fisik
-                                    </span>
+                                    <span className="font-semibold text-foreground">Ringkasan Perjalanan Penyakit &amp; Pemeriksaan Fisik</span>
                                 </div>
-                                <Badge
-                                    variant="outline"
-                                    className="rounded-md px-1.5 py-0 font-mono text-[10px] font-medium text-emerald-700"
-                                >
+                                <Badge variant="outline" className="rounded-md px-1.5 py-0 font-mono text-[10px] font-medium text-emerald-700">
                                     Klinis
                                 </Badge>
                             </div>
 
                             <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-[1.4fr_1fr]">
                                 <div>
-                                    <p className="text-[11px] font-semibold text-muted-foreground">
-                                        Perjalanan Penyakit
-                                    </p>
+                                    <p className="text-[11px] font-semibold text-muted-foreground">Perjalanan Penyakit</p>
                                     <p className="mt-0.5 text-foreground">
-                                        Pasien masuk dengan keluhan nyeri ulu hati hebat, mual, dan tidak dapat masuk
-                                        asupan oral sejak 3 hari lalu. Kondisi membaik setelah terapi cairan, PPI
-                                        intravena, dan edukasi diet lambung.
+                                        Pasien masuk dengan keluhan nyeri ulu hati hebat, mual, dan tidak dapat masuk asupan oral sejak 3 hari lalu.
+                                        Kondisi membaik setelah terapi cairan, PPI intravena, dan edukasi diet lambung.
                                     </p>
                                 </div>
 
                                 <div className="border-t pt-2 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-2.5">
                                     <p className="text-[11px] font-semibold text-muted-foreground">Pemeriksaan Fisik</p>
                                     <p className="mt-0.5 text-foreground">
-                                        TD: 128/82 mmHg · Nadi: 84 x/mnt · Suhu: 36.7 °C · RR: 18 x/mnt · SpO2: 99% ·
-                                        Nyeri tekan epigastrium (+).
+                                        TD: 128/82 mmHg · Nadi: 84 x/mnt · Suhu: 36.7 °C · RR: 18 x/mnt · SpO2: 99% · Nyeri tekan epigastrium (+).
                                     </p>
                                 </div>
                             </div>
@@ -134,14 +106,9 @@ export default function RenderDialogDocument() {
                             <div className="flex items-center justify-between gap-2">
                                 <div className="flex items-center gap-1.5">
                                     <Stethoscope className="size-3.5 shrink-0 text-emerald-700" />
-                                    <span className="font-semibold text-foreground">
-                                        Diagnosa Masuk &amp; Diagnosa Akhir
-                                    </span>
+                                    <span className="font-semibold text-foreground">Diagnosa Masuk &amp; Diagnosa Akhir</span>
                                 </div>
-                                <Badge
-                                    variant="outline"
-                                    className="rounded-md px-1.5 py-0 font-mono text-[10px] font-medium text-emerald-700"
-                                >
+                                <Badge variant="outline" className="rounded-md px-1.5 py-0 font-mono text-[10px] font-medium text-emerald-700">
                                     ICD-10
                                 </Badge>
                             </div>
@@ -167,22 +134,15 @@ export default function RenderDialogDocument() {
                             <div className="flex items-center justify-between gap-2">
                                 <div className="flex items-center gap-1.5">
                                     <ClipboardList className="size-3.5 shrink-0 text-emerald-700" />
-                                    <span className="font-semibold text-foreground">
-                                        Hasil Penunjang, Tindakan &amp; Terapi Pulang
-                                    </span>
+                                    <span className="font-semibold text-foreground">Hasil Penunjang, Tindakan &amp; Terapi Pulang</span>
                                 </div>
-                                <Badge
-                                    variant="outline"
-                                    className="rounded-md px-1.5 py-0 font-mono text-[10px] font-medium text-emerald-700"
-                                >
+                                <Badge variant="outline" className="rounded-md px-1.5 py-0 font-mono text-[10px] font-medium text-emerald-700">
                                     Tatalaksana
                                 </Badge>
                             </div>
 
                             <div>
-                                <p className="text-[11px] font-semibold text-muted-foreground">
-                                    Hasil Penunjang (Lab / Radiologi)
-                                </p>
+                                <p className="text-[11px] font-semibold text-muted-foreground">Hasil Penunjang (Lab / Radiologi)</p>
                                 <ul className="mt-0.5 list-disc space-y-0.5 pl-4 text-foreground">
                                     <li>Darah Lengkap: Hb 13.8 g/dL, Leukosit 7.400/uL, Trombosit 265.000/uL</li>
                                     <li>EKG 12 Lead: Sinus rhythm, HR 82 bpm, normal axis</li>
@@ -193,9 +153,7 @@ export default function RenderDialogDocument() {
 
                             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                                 <div>
-                                    <p className="text-[11px] font-semibold text-muted-foreground">
-                                        Tindakan &amp; Prosedur
-                                    </p>
+                                    <p className="text-[11px] font-semibold text-muted-foreground">Tindakan &amp; Prosedur</p>
                                     <ul className="mt-0.5 list-disc space-y-0.5 pl-4 text-foreground">
                                         <li>Pemeriksaan Dokter Spesialis Penyakit Dalam (TND-001)</li>
                                         <li>Pemeriksaan EKG 12 Lead (TND-014)</li>
@@ -204,9 +162,7 @@ export default function RenderDialogDocument() {
                                 </div>
 
                                 <div className="border-t pt-2 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-2.5">
-                                    <p className="text-[11px] font-semibold text-muted-foreground">
-                                        Terapi / Obat Pulang
-                                    </p>
+                                    <p className="text-[11px] font-semibold text-muted-foreground">Terapi / Obat Pulang</p>
                                     <ul className="mt-0.5 list-disc space-y-0.5 pl-4 font-mono text-[11px] text-foreground">
                                         <li>R/ Omeprazole 20 mg Caps No. XX — S 2 dd 1 caps</li>
                                         <li>R/ Sucralfate Suspensi 100 mL Fls No. I — S 3 dd 1 Cth</li>
@@ -221,9 +177,7 @@ export default function RenderDialogDocument() {
                             <div className="flex items-center justify-between gap-2">
                                 <div className="flex items-center gap-1.5">
                                     <AlertTriangle className="size-3.5 shrink-0 text-amber-700" />
-                                    <span className="font-semibold text-amber-950">
-                                        Instruksi Pulang &amp; Catatan Penting
-                                    </span>
+                                    <span className="font-semibold text-amber-950">Instruksi Pulang &amp; Catatan Penting</span>
                                 </div>
                                 <Badge
                                     variant="outline"
@@ -233,8 +187,8 @@ export default function RenderDialogDocument() {
                                 </Badge>
                             </div>
                             <p className="text-amber-950">
-                                Alergi Amoxicillin (ruam kulit &amp; gatal). Hindari obat golongan NSAID tanpa proteksi
-                                lambung, makan porsi kecil tapi sering, dan kontrol poli sesuai jadwal.
+                                Alergi Amoxicillin (ruam kulit &amp; gatal). Hindari obat golongan NSAID tanpa proteksi lambung, makan porsi kecil
+                                tapi sering, dan kontrol poli sesuai jadwal.
                             </p>
                         </div>
                     </div>

@@ -15,7 +15,7 @@ const pemeriksaanTabs: { id: PemeriksaanTabId; label: string; icon: LucideIcon }
 function DetailPasienLayout() {
     const navigate = useNavigate()
     const { pathname } = useLocation()
-    const { rmId } = useParams()
+    const { pasienId } = useParams()
 
     const activeTab = pathname.split('/')[4] ?? 'rekam-medis'
 
@@ -25,11 +25,7 @@ function DetailPasienLayout() {
                 <PatientBanner />
             </div>
 
-            <Tabs
-                value={activeTab}
-                onValueChange={(tab) => navigate(`/dashboard/pasien/${rmId}/${tab}`)}
-                className="shrink-0"
-            >
+            <Tabs value={activeTab} onValueChange={(tab) => navigate(`/dashboard/pasien/${pasienId}/${tab}`)} className="shrink-0">
                 <TabsList className="ring ring-black/10">
                     {pemeriksaanTabs.map(({ id, label, icon: Icon }) => (
                         <TabsTrigger key={id} value={id}>

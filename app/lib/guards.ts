@@ -1,17 +1,17 @@
 import { api } from './axios'
-import type { DashboardRsMenu, User } from './types'
+import type { DashboardRsMenu, UserAuth } from './types'
 
-export async function requireCurrentUser() {
+export async function requireUserAuth() {
     const response = await api.get('/api/auth/current-user')
-    return response.data as User
+    return response.data as UserAuth
 }
 
 type RequireUserGroupIds = {
     isExist: boolean
 }
 
-export function requireUserGroupIds(currentUser: User, roles: string[]): RequireUserGroupIds {
-    const isExist = currentUser.groups.some((group) => roles.includes(group.id))
+export function requireUserGroupIds(userAuth: UserAuth, roles: string[]): RequireUserGroupIds {
+    const isExist = userAuth.groups.some((group) => roles.includes(group.id))
     return { isExist }
 }
 

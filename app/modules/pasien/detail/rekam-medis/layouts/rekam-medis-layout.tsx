@@ -15,10 +15,7 @@ function RekamMedisLayout() {
 
     return (
         <div className="grid h-full min-h-0 grid-cols-[250px_minmax(0,1fr)] gap-x-2">
-            {/* Sidebar */}
             <RekamMedisLeftside searchParams={searchParams} setSearchParams={setSearchParams} />
-
-            {/* Main Content */}
             <Outlet />
         </div>
     )

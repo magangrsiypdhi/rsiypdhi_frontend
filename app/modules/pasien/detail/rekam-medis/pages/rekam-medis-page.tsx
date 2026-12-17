@@ -1,6 +1,6 @@
 import { data } from 'react-router'
 import { getErrorOnCatch } from '~/lib/axios'
-import { requireCurrentUser } from '~/lib/guards'
+import { requireUserAuth } from '~/lib/guards'
 import { useReduceQueryParams } from '~/lib/use-reduce-query-params'
 import Cppt from '../tabs/cppt/cppt'
 import FileScan from '../tabs/filescan/filescan'
@@ -11,7 +11,7 @@ import type { Route } from './+types/rekam-medis-page'
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
     try {
-        const user = await requireCurrentUser()
+        const user = await requireUserAuth()
         return { userAuth: user, params }
     } catch (err) {
         const errObject = getErrorOnCatch(err)
