@@ -1,17 +1,4 @@
-import {
-    AlertCircle,
-    Briefcase,
-    Building2,
-    CalendarClock,
-    CalendarDays,
-    ClipboardList,
-    FileCheck2,
-    FileText,
-    ShieldCheck,
-    Stethoscope,
-    User,
-    Users,
-} from 'lucide-react'
+import { Building2, CalendarClock, ShieldCheck, Stethoscope } from 'lucide-react'
 
 import { Avatar, AvatarFallback, AvatarImage } from '~/components/ui/avatar'
 import { Badge } from '~/components/ui/badge'
@@ -46,24 +33,14 @@ const visit = {
     doctor: 'dr. Andi Wijaya, Sp.PD',
 }
 
-function InfoField({
-    icon: Icon,
-    label,
-    children,
-}: {
-    icon: React.ComponentType<{ className?: string }>
-    label: string
-    children: React.ReactNode
-}) {
+function InfoField({ icon: Icon, label, children }: { icon: React.ComponentType<{ className?: string }>; label: string; children: React.ReactNode }) {
     return (
         <Field orientation="horizontal" className="gap-1.5 whitespace-nowrap">
             <FieldLabel className="flex-none! items-center gap-1 text-xs font-normal text-muted-foreground">
                 <Icon className="size-3.5 shrink-0" />
                 <span>{label}:</span>
             </FieldLabel>
-            <FieldContent className="flex-none flex-row items-center gap-1 text-xs font-medium">
-                {children}
-            </FieldContent>
+            <FieldContent className="flex-none flex-row items-center gap-1 text-xs font-medium">{children}</FieldContent>
         </Field>
     )
 }
@@ -109,14 +86,10 @@ export function PatientBanner() {
                     {/* Baris 1: Nama, RM, Status, Alergi & Aksi */}
                     <div className="flex flex-wrap items-center gap-2">
                         <h2 className="text-sm font-semibold">
-                            {patient.name}{' '}
-                            <span className="font-mono font-normal text-muted-foreground">({patient.rmNumber})</span>
+                            {patient.name} <span className="font-mono font-normal text-muted-foreground">({patient.rmNumber})</span>
                         </h2>
 
-                        <Badge
-                            variant="outline"
-                            className="h-5 border-emerald-200 bg-emerald-50 px-1.5 text-[10px] font-medium text-emerald-700"
-                        >
+                        <Badge variant="outline" className="h-5 border-emerald-200 bg-emerald-50 px-1.5 text-[10px] font-medium text-emerald-700">
                             Aktif
                         </Badge>
 
@@ -160,24 +133,15 @@ export function PatientBanner() {
                 {/* Kunjungan + Jadwal Operasi */}
                 <div className="flex shrink-0 flex-col gap-1.5">
                     <div className="flex gap-1">
-                        <Badge
-                            variant="outline"
-                            className="h-5 border-sky-200 bg-sky-50 px-1.5 text-[10px] text-sky-700"
-                        >
+                        <Badge variant="outline" className="h-5 border-sky-200 bg-sky-50 px-1.5 text-[10px] text-sky-700">
                             <Stethoscope className="size-3" />
                             {visit.type}
                         </Badge>
-                        <Badge
-                            variant="outline"
-                            className="h-5 border-emerald-200 bg-emerald-50 px-1.5 text-[10px] text-emerald-700"
-                        >
+                        <Badge variant="outline" className="h-5 border-emerald-200 bg-emerald-50 px-1.5 text-[10px] text-emerald-700">
                             <ShieldCheck className="size-3" />
                             {visit.category}
                         </Badge>
-                        <Badge
-                            variant="outline"
-                            className="h-5 border-orange-200 bg-orange-50 px-1.5 text-[10px] text-orange-700"
-                        >
+                        <Badge variant="outline" className="h-5 border-orange-200 bg-orange-50 px-1.5 text-[10px] text-orange-700">
                             <Building2 className="size-3" />
                             {visit.unit}
                         </Badge>
