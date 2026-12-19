@@ -180,7 +180,7 @@ export function DataTable(props: DataTableProps) {
             },
         ],
         queryFn: async () => {
-            const res = await api.get('/api/rawat-jalan/pasien/list', {
+            const res = await api.get('/api/rawat_jalan/pasien/list', {
                 params: {
                     status_periksa: statusPeriksa,
                     tanggal,

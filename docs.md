@@ -82,12 +82,12 @@ app/
 | -------------------------------------------- | ------------------------- |
 | `/`                                          | Landing page              |
 | `/login`                                     | Login                     |
-| `/ganti-password`                            | Ganti password            |
+| `/ganti_password`                            | Ganti password            |
 | `/dashboard`                                 | Dashboard                 |
 | `/dashboard/pasien/list`                     | Daftar pasien             |
-| `/dashboard/pasien/:rmId`                    | Detail rekam medis pasien |
-| `/dashboard/pasien/:rmId/tambah-rekam-medis` | Form tambah rekam medis   |
-| `/dashboard/pasien/:rmId/assesment-awal`     | Asesmen awal rawat jalan  |
+| `/dashboard/pasien/:pasien_id`               | Detail rekam medis pasien |
+| `/dashboard/pasien/:pasien_id/tambah_rekam_medis` | Form tambah rekam medis   |
+| `/dashboard/pasien/:pasien_id/assesment_awal`     | Asesmen awal rawat jalan  |
 
 Route didefinisikan di `app/routes.ts`.
 
@@ -105,7 +105,7 @@ Route didefinisikan di `app/routes.ts`.
 - Data server memakai TanStack Query (`useQuery` / `useMutation`).
 - Menu sidebar diambil dari:
     ```
-    GET /api/dashboard/layout/menu-items?formatter=tree
+    GET /api/dashboard/layout/menu_items?formatter=tree
     ```
     Response sudah berbentuk tree dengan field `children`, jadi tidak perlu parsing level lagi.
 - Endpoint menu memerlukan sesi login (Sanctum). Daftar menu belum difilter berdasarkan role; middleware role hanya membatasi akses ke endpoint.
@@ -116,7 +116,7 @@ Route didefinisikan di `app/routes.ts`.
 - Pesan error kredensial dibuat generik oleh backend, jadi frontend cukup menampilkan `message` dari response.
 - Setelah login sukses, redirect ditentukan dari `data.roles`:
     - role `dokter` → `/dashboard/pasien/list?lyt=true`
-    - role `perawat` → `/dashboard/pasien/135157/assesment-awal`
+    - role `perawat` → `/dashboard/pasien/135157/assesment_awal`
     - role lain → `/dashboard`
 - Status `423` berarti akun terkunci setelah 3 percobaan login gagal.
 

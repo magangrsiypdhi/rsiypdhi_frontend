@@ -130,8 +130,8 @@ export default function RenderRiwayatPasienDetail(props: RenderRiwayatPasienDeta
     } = useQuery({
         queryKey: ['detail-riwayat-kunjungan', props.pasienId, props.trxId, props.rawat, props.drId],
         queryFn: async () => {
-            const response = await api.get<DetailRiwayatKunjungan>(`/api/rawat-jalan/pasien/${props.pasienId}/${props.trxId}/detail-kunjungan`, {
-                params: { rawat: props.rawat, dr_id: props.drId },
+            const response = await api.get<DetailRiwayatKunjungan>(`/api/rawat_jalan/pasien/${props.pasienId}/rekam_medis/detail_kunjungan`, {
+                params: { trx_id: props.trxId, rawat: props.rawat, dr_id: props.drId },
             })
             return response.data
         },
@@ -142,12 +142,9 @@ export default function RenderRiwayatPasienDetail(props: RenderRiwayatPasienDeta
         queryFn: async () => {
             // _HARDCODED trx_id
             const HARDCODED_trx_id = '051000006514201311182042'
-            const response = await api.get<PenunjangMedisLabRadiologi>(
-                `/api/rawat-jalan/pasien/${props.pasienId}/${HARDCODED_trx_id}/lab-radiologi`,
-                {
-                    params: { rawat: props.rawat },
-                },
-            )
+            const response = await api.get<PenunjangMedisLabRadiologi>(`/api/rawat_jalan/pasien/${props.pasienId}/rekam_medis/lab_radiologi`, {
+                params: { trx_id: HARDCODED_trx_id, rawat: props.rawat },
+            })
             return response.data
         },
     })

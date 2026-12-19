@@ -9,7 +9,7 @@ function SuratLayout() {
     useEffect(() => {
         setSearchParams((old) => ({
             ...Object.fromEntries(old),
-            tab: 'surat-keterangan-sakit',
+            tab: 'surat_keterangan_sakit',
         }))
     }, [])
 

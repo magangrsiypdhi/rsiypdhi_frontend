@@ -46,7 +46,7 @@ type Section = 'menus' | 'routes' | 'groups' | 'profile'
 type AppRouteItem = {
     path: string
     label: string
-    group: 'Public & Auth' | 'Dashboard' | 'Pasien' | 'Detail Pasien (:rmId)'
+    group: 'Public & Auth' | 'Dashboard' | 'Pasien' | 'Detail Pasien (:pasien_id)'
     file: string
 }
 
@@ -54,7 +54,7 @@ const APP_ROUTES: AppRouteItem[] = [
     { path: '/', label: 'Landing / Index', group: 'Public & Auth', file: 'index.tsx' },
     { path: '/login', label: 'Login', group: 'Public & Auth', file: 'modules/auth/pages/login-page.tsx' },
     {
-        path: '/ganti-password',
+        path: '/ganti_password',
         label: 'Ganti Password',
         group: 'Public & Auth',
         file: 'modules/auth/pages/ganti-password-page.tsx',
@@ -73,33 +73,33 @@ const APP_ROUTES: AppRouteItem[] = [
         file: 'modules/pasien/list/pages/list-pasien-page.tsx',
     },
     {
-        path: '/dashboard/pasien/:rmId',
+        path: '/dashboard/pasien/:pasien_id',
         label: 'Detail Pasien',
-        group: 'Detail Pasien (:rmId)',
+        group: 'Detail Pasien (:pasien_id)',
         file: 'modules/pasien/detail/pages/detail-pasien-page.tsx',
     },
     {
-        path: '/dashboard/pasien/:rmId/rekam-medis',
+        path: '/dashboard/pasien/:pasien_id/rekam_medis',
         label: 'Rekam Medis',
-        group: 'Detail Pasien (:rmId)',
+        group: 'Detail Pasien (:pasien_id)',
         file: 'modules/pasien/detail/rekam-medis/pages/rekam-medis-page.tsx',
     },
     {
-        path: '/dashboard/pasien/:rmId/assesment-awal',
+        path: '/dashboard/pasien/:pasien_id/assesment_awal',
         label: 'Assesment Awal',
-        group: 'Detail Pasien (:rmId)',
+        group: 'Detail Pasien (:pasien_id)',
         file: 'modules/pasien/detail/assesment-awal/pages/assesment-awal-page.tsx',
     },
     {
-        path: '/dashboard/pasien/:rmId/surat',
+        path: '/dashboard/pasien/:pasien_id/surat',
         label: 'Surat',
-        group: 'Detail Pasien (:rmId)',
+        group: 'Detail Pasien (:pasien_id)',
         file: 'modules/pasien/detail/surat/pages/surat-page.tsx',
     },
     {
-        path: '/dashboard/pasien/:rmId/entry-pemeriksaan',
+        path: '/dashboard/pasien/:pasien_id/entry_pemeriksaan',
         label: 'Entry Pemeriksaan',
-        group: 'Detail Pasien (:rmId)',
+        group: 'Detail Pasien (:pasien_id)',
         file: 'modules/pasien/detail/entry-pemeriksaan/pages/entry-pemeriksaan-page.tsx',
     },
 ]
@@ -212,7 +212,7 @@ export default function CurrentUserDebug() {
 
     function resolvePath(rawPath: string) {
         const cleanRmId = sampleRmId.trim() || 'RM-000001'
-        return rawPath.replace(':rmId', encodeURIComponent(cleanRmId))
+        return rawPath.replace(':pasien_id', encodeURIComponent(cleanRmId))
     }
 
     function handleCopy(targetPath: string) {
@@ -244,12 +244,12 @@ export default function CurrentUserDebug() {
                             />
                         </div>
                         <div className="flex items-center gap-1.5 rounded-lg border bg-muted/40 px-2">
-                            <span className="text-[10px] font-medium text-muted-foreground">:rmId</span>
+                            <span className="text-[10px] font-medium text-muted-foreground">:pasien_id</span>
                             <input
                                 type="text"
                                 value={sampleRmId}
                                 onChange={(e) => setSampleRmId(e.target.value)}
-                                aria-label="Nilai sample untuk parameter :rmId"
+                                aria-label="Nilai sample untuk parameter :pasien_id"
                                 className="h-7 w-28 bg-transparent font-mono text-[11px] outline-none"
                             />
                         </div>

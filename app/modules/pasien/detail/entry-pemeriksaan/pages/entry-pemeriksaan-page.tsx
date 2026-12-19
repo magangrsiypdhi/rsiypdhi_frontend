@@ -14,18 +14,18 @@ const DEFAULT_TAB: BagianPengisianId = 'anamnesa'
 
 const VALID_TABS: BagianPengisianId[] = [
     'anamnesa',
-    'vital-sign',
-    'permasalahan-medis',
-    'diagnosa-prosedur',
-    'resep-obat',
-    'tata-laksana',
-    'tindakan-billing',
-    'catatan-penting-status',
-    'penunjang-histori',
+    'vital_sign',
+    'permasalahan_medis',
+    'diagnosa_prosedur',
+    'resep_obat',
+    'tata_laksana',
+    'tindakan_billing',
+    'catatan_penting_status',
+    'penunjang_histori',
 ]
 
 function resolveTab(tab: string | null): BagianPengisianId {
-    if (tab === 'anamnesa-fisik') return 'anamnesa'
+    if (tab === 'anamnesa_fisik') return 'anamnesa'
     if (tab && VALID_TABS.includes(tab as BagianPengisianId)) {
         return tab as BagianPengisianId
     }
@@ -39,21 +39,21 @@ function EntryPemeriksaanPage() {
     switch (activeTab) {
         case 'anamnesa':
             return <Anamnesa />
-        case 'vital-sign':
+        case 'vital_sign':
             return <VitalSign />
-        case 'permasalahan-medis':
+        case 'permasalahan_medis':
             return <PermasalahanMedis />
-        case 'diagnosa-prosedur':
+        case 'diagnosa_prosedur':
             return <DiagnosaProsedur />
-        case 'resep-obat':
+        case 'resep_obat':
             return <ResepObat />
-        case 'tata-laksana':
+        case 'tata_laksana':
             return <TataLaksana />
-        case 'tindakan-billing':
+        case 'tindakan_billing':
             return <TindakanBilling />
-        case 'catatan-penting-status':
+        case 'catatan_penting_status':
             return <CatatanPentingStatus />
-        case 'penunjang-histori':
+        case 'penunjang_histori':
             return <PenunjangHistori />
     }
 }

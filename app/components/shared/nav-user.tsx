@@ -89,7 +89,7 @@ export function NavUser({
                         </DropdownMenuGroup>
                         <DropdownMenuSeparator />
                         <DropdownMenuGroup>
-                            <DropdownMenuItem render={<Link to="/ganti-password" />}>
+                            <DropdownMenuItem render={<Link to="/ganti_password" />}>
                                 <KeyRoundIcon className="text-popover-foreground" />
                                 Ganti Password
                             </DropdownMenuItem>

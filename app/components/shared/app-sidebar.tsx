@@ -110,7 +110,7 @@ const secondaryItems = [
     },
     {
         title: 'Ganti Password',
-        url: '/ganti-password',
+        url: '/ganti_password',
         icon: <KeyRoundIcon className="size-4 text-sidebar-foreground" />,
     },
 ]

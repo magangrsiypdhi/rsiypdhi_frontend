@@ -35,7 +35,7 @@ export function RiwayatKunjungan({ pasienId, userAuth }: RiwayatKunjunganProps) 
         queryFn: async () => {
             const response = await api.get(
                 // _HARDCODED PAGE & PER_PAGE
-                `/api/rawat-jalan/pasien/${pasienId}/riwayat-kunjungan?dr_id=${onlyMine ? dokterId : ''}&page=1&per_page=100`,
+                `/api/rawat_jalan/pasien/${pasienId}/rekam_medis/riwayat_kunjungan?dr_id=${onlyMine ? dokterId : ''}&page=1&per_page=100`,
             )
             return response.data as RiwayatKunjunganItem[]
         },

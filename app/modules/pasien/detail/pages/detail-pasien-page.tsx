@@ -7,11 +7,11 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
 }
 
 function DetailPasienPage({ params }: Route.ComponentProps) {
-    const { rmId } = useParams()
+    const { pasien_id } = useParams()
     const navigate = useNavigate()
 
     useEffect(() => {
-        navigate(`/dashboard/pasien/${params.pasienId}/rekam-medis`)
+        navigate(`/dashboard/pasien/${params.pasien_id}/rekam_medis`)
     }, [])
 
     return null

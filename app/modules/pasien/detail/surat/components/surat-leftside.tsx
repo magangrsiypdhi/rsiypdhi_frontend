@@ -24,28 +24,28 @@ import { ScrollArea } from '~/components/ui/scroll-area'
 import { cn } from '~/lib/utils'
 
 export type SuratLainnyaSubTabId =
-    | 'surat-kematian'
-    | 'surat-pengantar-audiometri'
-    | 'surat-pengantar-echo'
-    | 'surat-pengantar-eeg'
-    | 'surat-pengantar-holter'
-    | 'surat-pengantar-spirometri'
-    | 'surat-pengantar-treadmill'
+    | 'surat_kematian'
+    | 'surat_pengantar_audiometri'
+    | 'surat_pengantar_echo'
+    | 'surat_pengantar_eeg'
+    | 'surat_pengantar_holter'
+    | 'surat_pengantar_spirometri'
+    | 'surat_pengantar_treadmill'
 
-export type SkdpSubTabId = 'skdp' | 'skdp-offline' | 'skdp-online' | 'history-skdp-rs' | 'riwayat-sep' | 'rujukan-fktp'
+export type SkdpSubTabId = 'skdp' | 'skdp_offline' | 'skdp_online' | 'history_skdp_rs' | 'riwayat_sep' | 'rujukan_fktp'
 
 export type KunjunganTabId =
-    | 'surat-keterangan-sakit'
-    | 'surat-keterangan-sehat'
-    | 'surat-rujukan'
-    | 'surat-keterangan-emergency'
-    | 'form-pesanan-pasien-prb'
-    | 'surat-rujuk-internal'
-    | 'surat-perintah-mondok'
-    | 'kesehatan-jiwa'
+    | 'surat_keterangan_sakit'
+    | 'surat_keterangan_sehat'
+    | 'surat_rujukan'
+    | 'surat_keterangan_emergency'
+    | 'form_pesanan_pasien_prb'
+    | 'surat_rujuk_internal'
+    | 'surat_perintah_mondok'
+    | 'kesehatan_jiwa'
     | 'lainnya'
     | 'konsultasi'
-    | 'discharge-planning'
+    | 'discharge_planning'
     | SkdpSubTabId
     | SuratLainnyaSubTabId
 
@@ -59,19 +59,19 @@ export type KunjunganTabItem = {
 
 export const kunjunganTabs: KunjunganTabItem[] = [
     {
-        id: 'surat-keterangan-sakit',
+        id: 'surat_keterangan_sakit',
         label: 'Surat Keterangan Sakit',
         icon: FileHeart,
         completed: true,
     },
     {
-        id: 'surat-keterangan-sehat',
+        id: 'surat_keterangan_sehat',
         label: 'Surat Keterangan Sehat',
         icon: ClipboardCheck,
         completed: true,
     },
     {
-        id: 'surat-rujukan',
+        id: 'surat_rujukan',
         label: 'Surat Rujukan',
         icon: CalendarCheck,
         completed: false,
@@ -83,61 +83,61 @@ export const kunjunganTabs: KunjunganTabItem[] = [
         completed: false,
     },
     {
-        id: 'skdp-offline',
+        id: 'skdp_offline',
         label: 'SKDP Offline',
         icon: CalendarPlus,
         completed: false,
     },
     {
-        id: 'skdp-online',
+        id: 'skdp_online',
         label: 'SKDP Online',
         icon: FileClock,
         completed: false,
     },
     {
-        id: 'history-skdp-rs',
+        id: 'history_skdp_rs',
         label: 'History SKDP',
         icon: FileClock,
         completed: false,
     },
     {
-        id: 'riwayat-sep',
+        id: 'riwayat_sep',
         label: 'Riwayat Sep',
         icon: FileClock,
         completed: false,
     },
     {
-        id: 'rujukan-fktp',
+        id: 'rujukan_fktp',
         label: 'Rujukan FKTP',
         icon: FileClock,
         completed: false,
     },
     {
-        id: 'surat-keterangan-emergency',
+        id: 'surat_keterangan_emergency',
         label: 'Surat Keterangan Emergency',
         icon: Siren,
         completed: false,
     },
     {
-        id: 'form-pesanan-pasien-prb',
+        id: 'form_pesanan_pasien_prb',
         label: 'Form Pesanan pasien PRB',
         icon: Pill,
         completed: false,
     },
     {
-        id: 'surat-rujuk-internal',
+        id: 'surat_rujuk_internal',
         label: 'Surat Rujuk Internal',
         icon: ArrowRightLeft,
         completed: false,
     },
     {
-        id: 'surat-perintah-mondok',
+        id: 'surat_perintah_mondok',
         label: 'Surat Perintah Mondok',
         icon: BedDouble,
         completed: false,
     },
     {
-        id: 'kesehatan-jiwa',
+        id: 'kesehatan_jiwa',
         label: 'Kesehatan Jiwa',
         icon: Brain,
         completed: false,
@@ -149,7 +149,7 @@ export const kunjunganTabs: KunjunganTabItem[] = [
         completed: false,
     },
     {
-        id: 'discharge-planning',
+        id: 'discharge_planning',
         label: 'Discharge Planning',
         icon: ClipboardList,
         completed: false,
@@ -161,43 +161,43 @@ export const kunjunganTabs: KunjunganTabItem[] = [
         completed: false,
         children: [
             {
-                id: 'surat-kematian',
+                id: 'surat_kematian',
                 label: 'Surat Kematian',
                 icon: FileText,
                 completed: false,
             },
             {
-                id: 'surat-pengantar-audiometri',
+                id: 'surat_pengantar_audiometri',
                 label: 'Surat Pengantar Audiometri',
                 icon: FileText,
                 completed: false,
             },
             {
-                id: 'surat-pengantar-echo',
+                id: 'surat_pengantar_echo',
                 label: 'Surat Pengantar Echo',
                 icon: FileText,
                 completed: false,
             },
             {
-                id: 'surat-pengantar-eeg',
+                id: 'surat_pengantar_eeg',
                 label: 'Surat Pengantar EEG',
                 icon: FileText,
                 completed: false,
             },
             {
-                id: 'surat-pengantar-holter',
+                id: 'surat_pengantar_holter',
                 label: 'Surat Pengantar Holter',
                 icon: FileText,
                 completed: false,
             },
             {
-                id: 'surat-pengantar-spirometri',
+                id: 'surat_pengantar_spirometri',
                 label: 'Surat Pengantar Spirometri',
                 icon: FileText,
                 completed: false,
             },
             {
-                id: 'surat-pengantar-treadmill',
+                id: 'surat_pengantar_treadmill',
                 label: 'Surat Pengantar Treadmill',
                 icon: FileText,
                 completed: false,

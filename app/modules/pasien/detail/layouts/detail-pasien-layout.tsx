@@ -3,21 +3,21 @@ import { Outlet, useLocation, useNavigate, useParams } from 'react-router'
 import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs'
 import { PatientBanner } from '../components/banner-pasien'
 
-type PemeriksaanTabId = 'entry-pemeriksaan' | 'assesment-awal' | 'rekam-medis' | 'surat'
+type PemeriksaanTabId = 'entry_pemeriksaan' | 'assesment_awal' | 'rekam_medis' | 'surat'
 
 const pemeriksaanTabs: { id: PemeriksaanTabId; label: string; icon: LucideIcon }[] = [
-    { id: 'rekam-medis', label: 'Rekam Medis', icon: FileText },
-    { id: 'assesment-awal', label: 'Assesmen Awal', icon: BookAIcon },
+    { id: 'rekam_medis', label: 'Rekam Medis', icon: FileText },
+    { id: 'assesment_awal', label: 'Assesmen Awal', icon: BookAIcon },
     { id: 'surat', label: 'Surat', icon: FileSignature },
-    { id: 'entry-pemeriksaan', label: 'Entry Pemeriksaan', icon: ClipboardPen },
+    { id: 'entry_pemeriksaan', label: 'Entry Pemeriksaan', icon: ClipboardPen },
 ]
 
 function DetailPasienLayout() {
     const navigate = useNavigate()
     const { pathname } = useLocation()
-    const { pasienId } = useParams()
+    const { pasien_id } = useParams()
 
-    const activeTab = pathname.split('/')[4] ?? 'rekam-medis'
+    const activeTab = pathname.split('/')[4] ?? 'rekam_medis'
 
     return (
         <div className="flex min-h-0 flex-1 flex-col gap-y-2 overflow-hidden p-3">
@@ -25,7 +25,7 @@ function DetailPasienLayout() {
                 <PatientBanner />
             </div>
 
-            <Tabs value={activeTab} onValueChange={(tab) => navigate(`/dashboard/pasien/${pasienId}/${tab}`)} className="shrink-0">
+            <Tabs value={activeTab} onValueChange={(tab) => navigate(`/dashboard/pasien/${pasien_id}/${tab}`)} className="shrink-0">
                 <TabsList className="ring ring-black/10">
                     {pemeriksaanTabs.map(({ id, label, icon: Icon }) => (
                         <TabsTrigger key={id} value={id}>

@@ -24,14 +24,14 @@ import { cn } from '~/lib/utils'
 
 export type BagianPengisianId =
     | 'anamnesa'
-    | 'vital-sign'
-    | 'permasalahan-medis'
-    | 'diagnosa-prosedur'
-    | 'resep-obat'
-    | 'tata-laksana'
-    | 'tindakan-billing'
-    | 'catatan-penting-status'
-    | 'penunjang-histori'
+    | 'vital_sign'
+    | 'permasalahan_medis'
+    | 'diagnosa_prosedur'
+    | 'resep_obat'
+    | 'tata_laksana'
+    | 'tindakan_billing'
+    | 'catatan_penting_status'
+    | 'penunjang_histori'
 
 export type DiagnosaItem = {
     id: string
@@ -258,18 +258,18 @@ type BagianPengisianItem = {
 
 const VALID_BAGIAN_IDS: BagianPengisianId[] = [
     'anamnesa',
-    'vital-sign',
-    'permasalahan-medis',
-    'diagnosa-prosedur',
-    'resep-obat',
-    'tata-laksana',
-    'tindakan-billing',
-    'catatan-penting-status',
-    'penunjang-histori',
+    'vital_sign',
+    'permasalahan_medis',
+    'diagnosa_prosedur',
+    'resep_obat',
+    'tata_laksana',
+    'tindakan_billing',
+    'catatan_penting_status',
+    'penunjang_histori',
 ]
 
 function resolveActiveTab(tabParam: string | null): BagianPengisianId {
-    if (!tabParam || tabParam === 'anamnesa-fisik') return 'anamnesa'
+    if (!tabParam || tabParam === 'anamnesa_fisik') return 'anamnesa'
     if (VALID_BAGIAN_IDS.includes(tabParam as BagianPengisianId)) {
         return tabParam as BagianPengisianId
     }
@@ -304,42 +304,42 @@ export default function EntryPemeriksaanLeftside({
                 icon: ClipboardList,
             },
             {
-                id: 'vital-sign',
+                id: 'vital_sign',
                 label: 'Vital Sign',
                 icon: HeartPulse,
             },
             {
-                id: 'permasalahan-medis',
+                id: 'permasalahan_medis',
                 label: 'Permasalahan Medis',
                 icon: AlertCircle,
             },
             {
-                id: 'diagnosa-prosedur',
+                id: 'diagnosa_prosedur',
                 label: 'Diagnosa & Prosedur',
                 icon: Stethoscope,
             },
             {
-                id: 'resep-obat',
+                id: 'resep_obat',
                 label: 'Resep Obat',
                 icon: Pill,
             },
             {
-                id: 'tata-laksana',
+                id: 'tata_laksana',
                 label: isPoliRehab ? 'Tata Laksana KFR' : 'Tata Laksana',
                 icon: FileCheck2,
             },
             {
-                id: 'tindakan-billing',
+                id: 'tindakan_billing',
                 label: 'Tindakan Billing',
                 icon: Activity,
             },
             {
-                id: 'catatan-penting-status',
+                id: 'catatan_penting_status',
                 label: 'Catatan Penting & Status',
                 icon: FileText,
             },
             {
-                id: 'penunjang-histori',
+                id: 'penunjang_histori',
                 label: 'Penunjang & Histori',
                 icon: FolderOpen,
             },
