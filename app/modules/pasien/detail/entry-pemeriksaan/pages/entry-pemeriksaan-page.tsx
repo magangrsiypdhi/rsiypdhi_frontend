@@ -1,6 +1,6 @@
 import { useReduceQueryParams } from '~/lib/use-reduce-query-params'
 import type { BagianPengisianId } from '../components/entry-pemeriksaan-leftside'
-import Anamnesa from '../tabs/anamnesa'
+import Anamnesa from '../tabs/anamnesa/anamnesa'
 import CatatanPentingStatus from '../tabs/catatan-penting-status'
 import DiagnosaProsedur from '../tabs/diagnosa-procedure'
 import PenunjangHistori from '../tabs/penunjang-history'
