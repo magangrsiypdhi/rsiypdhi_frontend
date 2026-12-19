@@ -198,6 +198,7 @@ export const PatientBanner = memo(function PatientBanner() {
                         {patient.insurance} {patient.cardNo}
                     </span>
                     <span className="font-mono font-medium text-foreground">SEP: {visit.noSep}</span>
+                    
                 </div>
 
                 {/* Ringkasan transaksi */}

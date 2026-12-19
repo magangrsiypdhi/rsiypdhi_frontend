@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router'
 import { Card } from '~/components/ui/card'
 import { ScrollArea } from '~/components/ui/scroll-area'
@@ -14,6 +14,12 @@ function RekamMedisLayout() {
     const scrollContainerRef = useRef<HTMLDivElement>(null)
     const [scrollRoot, setScrollRoot] = useState<Element | null>(null)
     const [activeSection, setActiveSection] = useState<AsesmenAwalSectionId>(ASESMEN_AWAL_SECTION_IDS[0])
+    const [isSaving, setIsSaving] = useState(false)
+    const saveHandlerRef = useRef<(() => Promise<void>) | null>(null)
+
+    const registerSaveHandler = useCallback((handler: () => Promise<void>) => {
+        saveHandlerRef.current = handler
+    }, [])
 
     useEffect(() => {
         const viewport = scrollContainerRef.current?.querySelector('[data-slot="scroll-area-viewport"]') ?? null
@@ -29,13 +35,7 @@ function RekamMedisLayout() {
     }
 
     const handleSaveAsesmen = async () => {
-        // Dinonaktifkan sementara (mode baca data)
-        // const medisId = searchParams.get('medisId') ?? searchParams.get('medis_id') ?? undefined
-        // await apiInternal.post(`/webservice/rawat-jalan/pasien/${rmId}/pengkajian-keperawatan`, {
-        //     medisId,
-        //     ...payload,
-        // })
-        console.info('Mode baca aktif: simpan asesmen dikomentari sementara untuk RM:', rmId)
+        await saveHandlerRef.current?.()
     }
 
     return (
@@ -46,14 +46,20 @@ function RekamMedisLayout() {
                 setSearchParams={setSearchParams}
                 activeSection={activeSection}
                 onSelectSection={handleSelectSection}
-                // onSave={handleSaveAsesmen}
+                onSave={handleSaveAsesmen}
+                isSaving={isSaving}
             />
 
             {/* Main Content */}
             <Card ref={scrollContainerRef} className="min-h-0 overflow-hidden py-0 shadow-none ring-0">
                 <ScrollArea className="h-full">
                     <div className="p-px">
-                        <AssesmentKeperawatanTab scrollRoot={scrollRoot} onActiveSectionChange={setActiveSection} />
+                        <AssesmentKeperawatanTab
+                            scrollRoot={scrollRoot}
+                            onActiveSectionChange={setActiveSection}
+                            onRegisterSave={registerSaveHandler}
+                            onSavingChange={setIsSaving}
+                        />
                     </div>
                 </ScrollArea>
             </Card>

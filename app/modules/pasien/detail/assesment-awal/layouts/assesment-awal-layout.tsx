@@ -1,0 +1,64 @@
+import { useEffect, useRef, useState } from 'react'
+import { useParams } from 'react-router'
+import { Card } from '~/components/ui/card'
+import { ScrollArea } from '~/components/ui/scroll-area'
+import { useReduceQueryParams } from '~/lib/use-reduce-query-params'
+import AssesmentAwalLeftside from '../components/assesment-awal-leftside'
+import AssesmentKeperawatan from '../scrollable-tab/assesment-keperawatan'
+import { ASESMEN_AWAL_SECTION_IDS } from '../scrollable-tab/consts'
+import type { AsesmenAwalSectionId } from '../scrollable-tab/types'
+
+function RekamMedisLayout() {
+    const { rmId } = useParams<{ rmId: string }>()
+    const { searchParams, setSearchParams } = useReduceQueryParams()
+    const scrollContainerRef = useRef<HTMLDivElement>(null)
+    const [scrollRoot, setScrollRoot] = useState<Element | null>(null)
+    const [activeSection, setActiveSection] = useState<AsesmenAwalSectionId>(ASESMEN_AWAL_SECTION_IDS[0])
+
+    useEffect(() => {
+        const viewport = scrollContainerRef.current?.querySelector('[data-slot="scroll-area-viewport"]') ?? null
+        setScrollRoot(viewport)
+    }, [])
+
+    const handleSelectSection = (sectionId: AsesmenAwalSectionId) => {
+        setActiveSection(sectionId)
+        document.getElementById(sectionId)?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start',
+        })
+    }
+
+    const handleSaveAsesmen = async () => {
+        // Dinonaktifkan sementara (mode baca data)
+        // const medisId = searchParams.get('medisId') ?? searchParams.get('medis_id') ?? undefined
+        // await apiInternal.post(`/webservice/rawat-jalan/pasien/${rmId}/pengkajian-keperawatan`, {
+        //     medisId,
+        //     ...payload,
+        // })
+        console.info('Mode baca aktif: simpan asesmen dikomentari sementara untuk RM:', rmId)
+    }
+
+    return (
+        <div className="grid h-full min-h-0 grid-cols-[280px_minmax(0,1fr)] gap-x-2">
+            {/* Sidebar */}
+            <AssesmentAwalLeftside
+                searchParams={searchParams}
+                setSearchParams={setSearchParams}
+                activeSection={activeSection}
+                onSelectSection={handleSelectSection}
+                // onSave={handleSaveAsesmen}
+            />
+
+            {/* Main Content */}
+            <Card ref={scrollContainerRef} className="min-h-0 overflow-hidden py-0 shadow-none ring-0">
+                <ScrollArea className="h-full">
+                    <div className="p-px">
+                        <AssesmentKeperawatan scrollRoot={scrollRoot} onActiveSectionChange={setActiveSection} />
+                    </div>
+                </ScrollArea>
+            </Card>
+        </div>
+    )
+}
+
+export default RekamMedisLayout

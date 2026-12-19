@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowDownToLine, ClipboardCheck, Plus, Trash2, X } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router'
@@ -15,7 +15,18 @@ import type { PengkajianKeperawatanState } from './types'
 
 type PengkajianKeperawatanSectionProps = {
     noRm?: string
+    medisId?: string
     registerGetter?: (getter: () => PengkajianKeperawatanState) => void
+}
+
+type BannerCacheShape = {
+    patient?: {
+        pasienId?: string
+        allergies?: string[]
+    }
+    visit?: {
+        transactionNo?: string
+    }
 }
 
 type PengkajianApiResponse = {
@@ -27,14 +38,24 @@ type PengkajianApiResponse = {
     rpkList?: Array<{ id: string; penyakit: string; keterangan: string }>
     alergi?: string
     informasiLain?: string
+    metodeAnamnesa?: PengkajianKeperawatanState['metodeAnamnesa']
+    sumberAnamnesa?: string
+    alatBantu?: PengkajianKeperawatanState['alatBantu']
+    cacatAdl?: PengkajianKeperawatanState['cacatAdl']
+    cacatAdlKeterangan?: string
 }
 
 export function PengkajianKeperawatanSection({ noRm, registerGetter }: PengkajianKeperawatanSectionProps) {
+    const queryClient = useQueryClient()
     const params = useParams<{ rmId?: string; pasienId?: string }>()
     const [searchParams] = useSearchParams()
 
     const targetId = noRm || params.rmId || params.pasienId || ''
-    const medisId = searchParams.get('medisId') ?? searchParams.get('medis_id') ?? undefined
+    const medisIdParam = searchParams.get('medisId') ?? searchParams.get('medis_id') ?? undefined
+
+    const bannerCache = queryClient.getQueryData<BannerCacheShape>(['banner-pasien', targetId])
+    const medisId = medisIdParam || bannerCache?.visit?.transactionNo || undefined
+    const pasienId = bannerCache?.patient?.pasienId || targetId
 
     const [pengkajian, setPengkajian] = useState<PengkajianKeperawatanState>({
         keluhanUtama: '',
@@ -63,13 +84,13 @@ export function PengkajianKeperawatanSection({ noRm, registerGetter }: Pengkajia
     }, [pengkajian, registerGetter])
 
     const { data, isFetching, refetch } = useQuery({
-        queryKey: ['pengkajian-keperawatan', targetId, medisId],
-        enabled: Boolean(targetId),
+        queryKey: ['pengkajian-keperawatan', pasienId, medisId],
+        enabled: Boolean(pasienId && medisId),
         staleTime: 60_000,
         refetchOnWindowFocus: false,
         queryFn: async ({ signal }) => {
-            const res = await apiInternal.get(`/webservice/rawat-jalan/pasien/${targetId}/pengkajian-keperawatan`, {
-                params: medisId ? { medis_id: medisId } : undefined,
+            const res = await apiInternal.get(`/webservice/rawat-jalan/pasien/${pasienId}/pengkajian-keperawatan`, {
+                params: { medis_id: medisId },
                 signal,
             })
             return (res?.data?.data ?? res?.data ?? res) as PengkajianApiResponse
@@ -77,6 +98,7 @@ export function PengkajianKeperawatanSection({ noRm, registerGetter }: Pengkajia
     })
 
     useEffect(() => {
+        const bannerAlergi = bannerCache?.patient?.allergies?.join(', ') ?? ''
         if (!data) return
         setPengkajian((prev) => ({
             ...prev,
@@ -84,10 +106,15 @@ export function PengkajianKeperawatanSection({ noRm, registerGetter }: Pengkajia
             riwayatSekarang: data.rps ?? '',
             rpdList: data.rpdList ?? [],
             rpkList: data.rpkList ?? [],
-            alergi: data.alergi ?? '',
+            alergi: data.alergi ?? bannerAlergi,
             informasiLain: data.informasiLain ?? '',
+            metodeAnamnesa: data.metodeAnamnesa ?? prev.metodeAnamnesa,
+            sumberAnamnesa: data.sumberAnamnesa ?? '',
+            alatBantu: data.alatBantu ?? prev.alatBantu,
+            cacatAdl: data.cacatAdl ?? prev.cacatAdl,
+            cacatAdlKeterangan: data.cacatAdlKeterangan ?? '',
         }))
-    }, [data])
+    }, [data, bannerCache?.patient?.allergies])
 
     const handleAlergiChange = useCallback((alergi: string) => setPengkajian((prev) => ({ ...prev, alergi })), [])
 
@@ -126,36 +153,12 @@ export function PengkajianKeperawatanSection({ noRm, registerGetter }: Pengkajia
             isAddingRpk: false,
         }))
     }
-    async function handleTarikRpd() {
-        if (!targetId) return
-        const res = await apiInternal.get(`/webservice/rawat-jalan/pasien/${targetId}/pengkajian-keperawatan`, {
-            params: medisId ? { medis_id: medisId } : undefined,
-        })
-        const latest = (res?.data?.data ?? res?.data ?? res) as PengkajianApiResponse
-        if (!latest) return
 
-        setPengkajian((prev) => ({
-            ...prev,
-            rpdList: latest.rpdList?.length ? latest.rpdList : prev.rpdList,
-        }))
-    }
-
-    async function handleTarikRpk() {
-        if (!targetId) return
-        const res = await apiInternal.get(`/webservice/rawat-jalan/pasien/${targetId}/pengkajian-keperawatan`, {
-            params: medisId ? { medis_id: medisId } : undefined,
-        })
-        const latest = (res?.data?.data ?? res?.data ?? res) as PengkajianApiResponse
-        if (!latest) return
-
-        setPengkajian((prev) => ({
-            ...prev,
-            rpkList: latest.rpkList?.length ? latest.rpkList : prev.rpkList,
-        }))
-    }
     async function handleTarikSubjektifTerakhir() {
-        if (!targetId) return
-        const res = await apiInternal.get(`/webservice/rawat-jalan/pasien/${targetId}/pengkajian-keperawatan`)
+        if (!pasienId || !medisId) return
+        const res = await apiInternal.get(`/webservice/rawat-jalan/pasien/${pasienId}/pengkajian-keperawatan`, {
+            params: { medis_id: medisId },
+        })
         const latest = (res?.data?.data ?? res?.data ?? res) as PengkajianApiResponse
         if (!latest) return
 
@@ -270,7 +273,7 @@ export function PengkajianKeperawatanSection({ noRm, registerGetter }: Pengkajia
                             <div className="flex items-center gap-3">
                                 <button
                                     type="button"
-                                    onClick={handleTarikRpd}
+                                    onClick={() => refetch()}
                                     className="inline-flex cursor-pointer items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
                                 >
                                     <ArrowDownToLine className="size-3.5" />
@@ -392,7 +395,7 @@ export function PengkajianKeperawatanSection({ noRm, registerGetter }: Pengkajia
                             <div className="flex items-center gap-3">
                                 <button
                                     type="button"
-                                    onClick={handleTarikRpk}
+                                    onClick={() => refetch()}
                                     className="inline-flex cursor-pointer items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
                                 >
                                     <ArrowDownToLine className="size-3.5" />

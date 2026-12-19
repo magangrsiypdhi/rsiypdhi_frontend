@@ -1,17 +1,62 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ShieldAlert, Stethoscope } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useState, type ComponentProps, type Dispatch, type SetStateAction } from 'react'
+import {
+    useCallback,
+    useEffect,
+    useMemo,
+    useState,
+    type ComponentProps,
+    type Dispatch,
+    type SetStateAction,
+} from 'react'
+import { useParams, useSearchParams } from 'react-router'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
 import { Checkbox } from '~/components/ui/checkbox'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '~/components/ui/radio-group'
+import { apiInternal } from '~/lib/axios'
 import { cn } from '~/lib/utils'
 import { FormNyeri } from '../../components/form-nyeri'
 import { PengkajianNutrisiResikoJatuhHdModal } from '../../components/pengkajian-nutrisi-resiko-jatuh-hd'
 import { PeresepanHdModal } from '../../components/peresepan-hd'
 import { wongBakerOptions } from './consts'
 import type { NyeriEdukasiState, RisikoJatuhState, SkriningGiziState } from './types'
+
+type BannerCacheShape = {
+    patient?: {
+        age?: string
+        ageYears?: number | null
+        pasienId?: string
+    }
+    visit?: {
+        unit?: string
+        poliId?: string
+        transactionNo?: string
+        isHd?: boolean
+        jenisGizi?: 'anak' | 'dewasa'
+        jenisRisikoJatuh?: 'anak' | 'dewasa' | 'hd'
+    }
+}
+
+type RisikoJatuhGiziApiResponse = {
+    meta?: {
+        medisId?: string
+        pasienId?: string
+    }
+    risikoJatuh?: {
+        pegangPenopang?: boolean
+        berjalanTidakSeimbang?: boolean
+        humptyDumptyScore?: string
+        hasil?: string
+    }
+    skriningGizi?: Partial<SkriningGiziState> & {
+        skor?: number
+        keterangan?: string
+    }
+    hemodialisis?: Record<string, unknown> | null
+}
 
 function getPatientAgeInYears(age: string): number | null {
     const normalizedAge = age.toLowerCase()
@@ -164,11 +209,7 @@ type NyeriEdukasiControlsProps = {
     onKeluhanChange: (value: string) => void
 }
 
-function NyeriEdukasiControls({
-    nyeriEdukasi,
-    setNyeriEdukasi,
-    onKeluhanChange,
-}: NyeriEdukasiControlsProps) {
+function NyeriEdukasiControls({ nyeriEdukasi, setNyeriEdukasi, onKeluhanChange }: NyeriEdukasiControlsProps) {
     return (
         <div className="space-y-3 border-t pt-3">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-1">
@@ -224,10 +265,7 @@ function NyeriEdukasiControls({
                                 return (
                                     <div key={value} className="flex items-center gap-1.5">
                                         <RadioGroupItem value={value} id={id} />
-                                        <Label
-                                            htmlFor={id}
-                                            className="cursor-pointer text-sm font-normal"
-                                        >
+                                        <Label htmlFor={id} className="cursor-pointer text-sm font-normal">
                                             {value}
                                         </Label>
                                     </div>
@@ -259,25 +297,66 @@ export type RisikoJatuhSectionOutput = {
     risikoJatuh: RisikoJatuhState
     skriningGizi: SkriningGiziState
     nyeriEdukasi: NyeriEdukasiState
+    giziAssessment: {
+        jenis: 'dewasa' | 'anak'
+        skor: number
+        keterangan: string
+        kesimpulan: string
+    }
 }
 
 type RisikoJatuhDewasaSectionProps = {
     noRm: string
+    medisId?: string
     umurPasien: string
     poliId: string
     risikoJatuh: RisikoJatuhState
     setRisikoJatuh: Dispatch<SetStateAction<RisikoJatuhState>>
     registerGetter: (getter: () => RisikoJatuhSectionOutput) => void
+    resikoTinggi?: boolean
+    onKondisiKhususChange?: (checked: boolean) => void
 }
 
 export function RisikoJatuhDewasaSection({
     noRm,
+    medisId: medisIdProp,
     umurPasien,
     poliId,
     risikoJatuh,
     setRisikoJatuh,
     registerGetter,
+    resikoTinggi,
+    onKondisiKhususChange,
 }: RisikoJatuhDewasaSectionProps) {
+    const queryClient = useQueryClient()
+    const params = useParams<{ rmId?: string; pasienId?: string }>()
+    const [searchParams] = useSearchParams()
+
+    const targetId = noRm || params.rmId || params.pasienId || ''
+    const medisIdParam = searchParams.get('medisId') ?? searchParams.get('medis_id') ?? undefined
+
+    const { data: rawBannerCache } = useQuery<BannerCacheShape | { data?: BannerCacheShape }>({
+        queryKey: ['banner-pasien', targetId],
+        enabled: Boolean(targetId),
+        staleTime: 60_000,
+        refetchOnWindowFocus: false,
+        queryFn: async ({ signal }) => {
+            const res = await apiInternal.get(`/webservice/rawat-jalan/pasien/${targetId}/banner`, {
+                params: medisIdParam ? { medis_id: medisIdParam } : undefined,
+                signal,
+            })
+            return (res?.data?.data ?? res?.data ?? res) as BannerCacheShape
+        },
+    })
+
+    const bannerCache: BannerCacheShape | undefined =
+        rawBannerCache && 'data' in rawBannerCache && rawBannerCache.data
+            ? rawBannerCache.data
+            : (rawBannerCache as BannerCacheShape | undefined)
+
+    const medisId = medisIdProp || medisIdParam || bannerCache?.visit?.transactionNo || undefined
+    const pasienId = bannerCache?.patient?.pasienId || targetId
+
     const [skriningGizi, setSkriningGizi] = useState<SkriningGiziState>({
         anakTampakKurus: false,
         anakPenurunanBeratBadan: false,
@@ -318,30 +397,105 @@ export function RisikoJatuhDewasaSection({
     const [peresepanHdOpen, setPeresepanHdOpen] = useState(false)
 
     useEffect(() => {
-        registerGetter(() => ({
-            risikoJatuh,
-            skriningGizi,
-            nyeriEdukasi,
-        }))
-    }, [risikoJatuh, skriningGizi, nyeriEdukasi, registerGetter])
+        if (typeof resikoTinggi === 'boolean') {
+            setSkriningGizi((prev) =>
+                prev.kondisiKhusus === resikoTinggi ? prev : { ...prev, kondisiKhusus: resikoTinggi },
+            )
+        }
+    }, [resikoTinggi])
+
+    const { data: sectionData } = useQuery({
+        queryKey: ['risiko-jatuh-gizi', pasienId, medisId],
+        enabled: Boolean(pasienId && medisId),
+        staleTime: 60_000,
+        refetchOnWindowFocus: false,
+        queryFn: async ({ signal }) => {
+            const res = await apiInternal.get(`/webservice/rawat-jalan/pasien/${pasienId}/risiko-jatuh-gizi`, {
+                params: { medis_id: medisId },
+                signal,
+            })
+            return (res?.data?.data ?? res?.data ?? res) as RisikoJatuhGiziApiResponse
+        },
+    })
 
     useEffect(() => {
-        let active = true
-        async function fetchRisikoJatuhGiziNyeri() {
-            // TODO: Tarik data risiko jatuh, gizi, nyeri berdasarkan noRm saat section ini di-mount
+        if (!sectionData) return
+
+        const rj = sectionData.risikoJatuh
+        if (rj) {
+            const rawScore = rj.humptyDumptyScore
+            const mappedHdScore: RisikoJatuhState['humptyDumptyScore'] =
+                rawScore === '>=12' || rawScore === '<12' ? rawScore : ''
+
+            setRisikoJatuh((prev) => ({
+                ...prev,
+                pegangPenopang: Boolean(rj.pegangPenopang),
+                berjalanTidakSeimbang: Boolean(rj.berjalanTidakSeimbang),
+                humptyDumptyScore: mappedHdScore,
+                langkahPencegahan: prev.langkahPencegahan || rj.hasil || '',
+            }))
         }
-        fetchRisikoJatuhGiziNyeri()
-        return () => {
-            active = false
+
+        const gizi = sectionData.skriningGizi
+        if (gizi) {
+            setSkriningGizi((prev) => ({
+                ...prev,
+                terlihatKurus: Boolean(gizi.terlihatKurus),
+                pakaianLonggar: Boolean(gizi.pakaianLonggar),
+                kehilanganBb: Boolean(gizi.kehilanganBb),
+                penurunanAsupan: Boolean(gizi.penurunanAsupan),
+                lemahLelah: Boolean(gizi.lemahLelah),
+                penyakitPerubahanMakan: Boolean(gizi.penyakitPerubahanMakan),
+                anakTampakKurus: Boolean(gizi.anakTampakKurus),
+                anakPenurunanBeratBadan: Boolean(gizi.anakPenurunanBeratBadan),
+                anakDiareMuntah: Boolean(gizi.anakDiareMuntah),
+                anakKondisiBerisikoMalnutrisi: Boolean(gizi.anakKondisiBerisikoMalnutrisi),
+                kondisiKhusus: Boolean(gizi.kondisiKhusus),
+                rujukAhliGizi: Boolean(gizi.rujukAhliGizi),
+            }))
         }
-    }, [noRm])
+    }, [sectionData, setRisikoJatuh])
+
+    const saveResikoTinggiMutation = useMutation({
+        mutationFn: async (checked: boolean) => {
+            if (!pasienId || !medisId) return
+            await apiInternal.post(`/webservice/rawat-jalan/pasien/${pasienId}/asesmen-keperawatan/resiko-tinggi`, {
+                medisId,
+                resikoTinggi: checked,
+            })
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['asesmen-keperawatan', pasienId, medisId] })
+            queryClient.invalidateQueries({ queryKey: ['risiko-jatuh-gizi', pasienId, medisId] })
+        },
+    })
 
     const isBerisikoJatuh = risikoJatuh.pegangPenopang || risikoJatuh.berjalanTidakSeimbang
-    const umurPasienTahun = useMemo(() => getPatientAgeInYears(umurPasien), [umurPasien])
-    const isPasienDewasa = umurPasienTahun !== null && umurPasienTahun > 17
-    const isPoliHemodialisis = ['HEMODIALIS', 'HEMODIALISIS'].includes(poliId.trim().toUpperCase())
 
-    const skorGizi = isPasienDewasa
+    const umurPasienTahun = useMemo(() => {
+        if (typeof bannerCache?.patient?.ageYears === 'number') {
+            return bannerCache.patient.ageYears
+        }
+        return getPatientAgeInYears(bannerCache?.patient?.age ?? umurPasien)
+    }, [bannerCache?.patient?.ageYears, bannerCache?.patient?.age, umurPasien])
+
+    const resolvedPoliId = bannerCache?.visit?.poliId ?? poliId
+    const isPoliHemodialisis =
+        bannerCache?.visit?.isHd === true ||
+        bannerCache?.visit?.jenisRisikoJatuh === 'hd' ||
+        ['HEMODIALIS', 'HEMODIALISIS'].includes(resolvedPoliId.trim().toUpperCase())
+
+    const isGiziDewasa =
+        bannerCache?.visit?.jenisGizi !== undefined
+            ? bannerCache.visit.jenisGizi === 'dewasa'
+            : umurPasienTahun !== null && umurPasienTahun > 18
+
+    const isRisikoJatuhDewasa =
+        bannerCache?.visit?.jenisRisikoJatuh !== undefined
+            ? bannerCache.visit.jenisRisikoJatuh === 'dewasa'
+            : umurPasienTahun !== null && umurPasienTahun > 18
+
+    const skorGizi = isGiziDewasa
         ? [
               skriningGizi.terlihatKurus,
               skriningGizi.pakaianLonggar,
@@ -355,9 +509,23 @@ export function RisikoJatuhDewasaSection({
           (skriningGizi.anakDiareMuntah ? 1 : 0) +
           (skriningGizi.anakKondisiBerisikoMalnutrisi ? 1 : 0)
 
-    const hasilSkriningGizi = getNutritionAssessment(isPasienDewasa, skorGizi)
-    const pertanyaanGizi = isPasienDewasa ? PERTANYAAN_GIZI_DEWASA : PERTANYAAN_GIZI_ANAK
+    const hasilSkriningGizi = getNutritionAssessment(isGiziDewasa, skorGizi)
+    const pertanyaanGizi = isGiziDewasa ? PERTANYAAN_GIZI_DEWASA : PERTANYAAN_GIZI_ANAK
     const computedNyeri = useMemo(() => getCalculatedScore(nyeriEdukasi), [nyeriEdukasi])
+
+    useEffect(() => {
+        registerGetter(() => ({
+            risikoJatuh,
+            skriningGizi,
+            nyeriEdukasi,
+            giziAssessment: {
+                jenis: isGiziDewasa ? 'dewasa' : 'anak',
+                skor: skorGizi,
+                keterangan: hasilSkriningGizi.status,
+                kesimpulan: hasilSkriningGizi.conclusion,
+            },
+        }))
+    }, [risikoJatuh, skriningGizi, nyeriEdukasi, isGiziDewasa, skorGizi, hasilSkriningGizi.status, hasilSkriningGizi.conclusion, registerGetter])
 
     const handleKeluhanNyeriChange = useCallback(
         (value: string) => {
@@ -408,13 +576,7 @@ export function RisikoJatuhDewasaSection({
 
     return (
         <>
-            <div
-                className={cn(
-                    isPoliHemodialisis
-                        ? 'grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5'
-                        : 'space-y-4',
-                )}
-            >
+            <div className={cn(isPoliHemodialisis ? 'grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5' : 'space-y-4')}>
                 {isPoliHemodialisis && (
                     <Card className="flex h-full flex-col gap-0 py-0 shadow-none">
                         <CardHeader className="px-4 py-4 sm:px-5">
@@ -460,7 +622,7 @@ export function RisikoJatuhDewasaSection({
                                         <CardTitle className="text-sm font-medium sm:text-base">
                                             {umurPasienTahun === null
                                                 ? 'Risiko Jatuh'
-                                                : isPasienDewasa
+                                                : isRisikoJatuhDewasa
                                                   ? 'Risiko Jatuh Dewasa'
                                                   : 'Risiko Jatuh Anak · Humpty Dumpty'}
                                         </CardTitle>
@@ -472,7 +634,7 @@ export function RisikoJatuhDewasaSection({
                                         'shrink-0 text-xs font-medium',
                                         umurPasienTahun === null
                                             ? 'text-amber-700'
-                                            : isPasienDewasa
+                                            : isRisikoJatuhDewasa
                                               ? isBerisikoJatuh
                                                   ? 'text-red-700'
                                                   : 'text-green-700'
@@ -485,7 +647,7 @@ export function RisikoJatuhDewasaSection({
                                 >
                                     {umurPasienTahun === null
                                         ? 'Umur tidak tersedia'
-                                        : isPasienDewasa
+                                        : isRisikoJatuhDewasa
                                           ? isBerisikoJatuh
                                               ? 'Berisiko'
                                               : 'Tidak Berisiko'
@@ -502,7 +664,7 @@ export function RisikoJatuhDewasaSection({
                                     <p className="text-sm text-muted-foreground">
                                         Umur pasien belum tersedia. Risiko jatuh belum dapat ditampilkan.
                                     </p>
-                                ) : isPasienDewasa ? (
+                                ) : isRisikoJatuhDewasa ? (
                                     <div className="space-y-3 leading-relaxed">
                                         <div className="flex items-start gap-2.5">
                                             <Checkbox
@@ -543,9 +705,7 @@ export function RisikoJatuhDewasaSection({
                                 ) : (
                                     <>
                                         <div className="space-y-2">
-                                            <span className="text-sm font-medium">
-                                                Skor Humpty Dumpty
-                                            </span>
+                                            <span className="text-sm font-medium">Skor Humpty Dumpty</span>
                                             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                                 <Button
                                                     type="button"
@@ -608,14 +768,12 @@ export function RisikoJatuhDewasaSection({
                                 <Stethoscope className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                                 <div className="space-y-0.5">
                                     <CardTitle className="text-sm font-medium sm:text-base">
-                                        {isPasienDewasa ? 'Skrining Gizi pada Dewasa' : 'Skrining Gizi Anak'}
+                                        {isGiziDewasa ? 'Skrining Gizi pada Dewasa' : 'Skrining Gizi Anak'}
                                     </CardTitle>
                                 </div>
                             </div>
 
-                            <span className="shrink-0 text-xs text-muted-foreground">
-                                Skor: {skorGizi}
-                            </span>
+                            <span className="shrink-0 text-xs text-muted-foreground">Skor: {skorGizi}</span>
                         </CardHeader>
 
                         <CardContent className="flex flex-1 flex-col gap-4 p-4 sm:p-5">
@@ -642,9 +800,7 @@ export function RisikoJatuhDewasaSection({
 
                             <div className="flex flex-col gap-2 border-t pt-3 sm:flex-row sm:items-start sm:justify-between">
                                 <div className="space-y-1">
-                                    <p className="text-sm font-medium text-foreground">
-                                        {hasilSkriningGizi.status}
-                                    </p>
+                                    <p className="text-sm font-medium text-foreground">{hasilSkriningGizi.status}</p>
                                     <p className="text-sm leading-relaxed text-muted-foreground">
                                         {hasilSkriningGizi.conclusion}
                                     </p>
@@ -671,16 +827,17 @@ export function RisikoJatuhDewasaSection({
                                 <div className="flex items-center gap-2">
                                     <Checkbox
                                         id="gizi-khusus"
-                                        checked={skriningGizi.kondisiKhusus}
-                                        onCheckedChange={(v) =>
-                                            setSkriningGizi((prev) => ({ ...prev, kondisiKhusus: v === true }))
-                                        }
+                                        checked={resikoTinggi ?? skriningGizi.kondisiKhusus}
+                                        disabled={!medisId || saveResikoTinggiMutation.isPending}
+                                        onCheckedChange={(v) => {
+                                            const checked = v === true
+                                            setSkriningGizi((prev) => ({ ...prev, kondisiKhusus: checked }))
+                                            onKondisiKhususChange?.(checked)
+                                            saveResikoTinggiMutation.mutate(checked)
+                                        }}
                                         className="cursor-pointer"
                                     />
-                                    <Label
-                                        htmlFor="gizi-khusus"
-                                        className="cursor-pointer text-sm font-normal"
-                                    >
+                                    <Label htmlFor="gizi-khusus" className="cursor-pointer text-sm font-normal">
                                         Pasien Kondisi Khusus
                                     </Label>
                                 </div>
