@@ -1,5 +1,5 @@
 import { Plus, Save, ShieldAlert, Stethoscope, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
@@ -40,7 +40,7 @@ export type PengkajianNutrisiResikoJatuhHdState = {
     caraBerjalan: CaraBerjalanOpsi
     statusMental: StatusMentalOpsi
     skorRisikoJatuh: number
-    kategoriRisikoJatuh: 'Risiko Rendah' | 'Risiko Sedang' | 'Risiko Tinggi'
+    kategoriRisikoJatuh: 'Tidak Berisiko' | 'Risiko Rendah' | 'Risiko Tinggi'
 }
 
 export type PengkajianNutrisiResikoJatuhHdProps = {
@@ -48,6 +48,7 @@ export type PengkajianNutrisiResikoJatuhHdProps = {
     onOpenChange: (open: boolean) => void
     initialData?: Partial<PengkajianNutrisiResikoJatuhHdState>
     onSimpan?: (data: PengkajianNutrisiResikoJatuhHdState) => void
+    onChange?: (data: PengkajianNutrisiResikoJatuhHdState) => void
 }
 
 const PENURUNAN_BB_OPTIONS: Array<{ value: PenurunanBbOpsi; label: string; score: number }> = [
@@ -65,8 +66,8 @@ const ALAT_BANTU_OPTIONS: Array<{ value: AlatBantuOpsi; label: string; score: nu
 
 const CARA_BERJALAN_OPTIONS: Array<{ value: CaraBerjalanOpsi; label: string; score: number }> = [
     { value: 'normal', label: 'Normal/bedrest/imobilitas', score: 0 },
-    { value: 'lemah', label: 'Lemah', score: 10 },
-    { value: 'terganggu', label: 'Terganggu', score: 20 },
+    { value: 'lemah', label: 'Lemah', score: 15 },
+    { value: 'terganggu', label: 'Terganggu', score: 30 },
 ]
 
 const STATUS_MENTAL_OPTIONS: Array<{ value: StatusMentalOpsi; label: string; score: number }> = [
@@ -79,14 +80,17 @@ function hitungSkorNutrisi(
 ) {
     const skorPerubahan =
         state.perubahanBb === 'Ya'
-            ? (PENURUNAN_BB_OPTIONS.find((item) => item.value === state.jumlahPenurunanBb)?.score ?? 1)
+            ? 2 + (PENURUNAN_BB_OPTIONS.find((item) => item.value === state.jumlahPenurunanBb)?.score ?? 1)
             : 0
     const skorIntake = state.intakeKurang === 'Ya' ? 1 : 0
     const skor = skorPerubahan + skorIntake
 
     return {
         skor,
-        status: skor >= 2 ? 'Perlu konsultasi dengan ahli gizi' : 'Tidak berisiko malnutrisi',
+        status:
+            skor >= 4
+                ? 'Perlu konsultasi dengan ahli gizi'
+                : 'Tidak perlu konsultasi dengan ahli gizi',
     }
 }
 
@@ -99,13 +103,13 @@ function hitungSkorRisikoJatuh(
     const skorRiwayat = state.riwayatJatuh === 'Ya' ? 25 : 0
     const skorDiagnosis = state.diagnosisSekunder === 'Ya' ? 15 : 0
     const skorAlatBantu = ALAT_BANTU_OPTIONS.find((item) => item.value === state.alatBantuJalan)?.score ?? 0
-    const skorHeparin = state.terapiHeparin === 'Ya' ? 20 : 0
+    const skorHeparin = state.terapiHeparin === 'Ya' ? 25 : 0
     const skorBerjalan = CARA_BERJALAN_OPTIONS.find((item) => item.value === state.caraBerjalan)?.score ?? 0
     const skorMental = STATUS_MENTAL_OPTIONS.find((item) => item.value === state.statusMental)?.score ?? 0
 
     const skor = skorRiwayat + skorDiagnosis + skorAlatBantu + skorHeparin + skorBerjalan + skorMental
     const kategori: PengkajianNutrisiResikoJatuhHdState['kategoriRisikoJatuh'] =
-        skor >= 45 ? 'Risiko Tinggi' : skor >= 25 ? 'Risiko Sedang' : 'Risiko Rendah'
+        skor > 44 ? 'Risiko Tinggi' : skor > 24 ? 'Risiko Rendah' : 'Tidak Berisiko'
 
     return { skor, kategori }
 }
@@ -115,6 +119,7 @@ export function PengkajianNutrisiResikoJatuhHdModal({
     onOpenChange,
     initialData,
     onSimpan,
+    onChange,
 }: PengkajianNutrisiResikoJatuhHdProps) {
     const [form, setForm] = useState<
         Omit<
@@ -122,9 +127,9 @@ export function PengkajianNutrisiResikoJatuhHdModal({
             'skorNutrisi' | 'statusNutrisi' | 'skorRisikoJatuh' | 'kategoriRisikoJatuh'
         >
     >({
-        perubahanBb: initialData?.perubahanBb ?? 'Ya',
-        jumlahPenurunanBb: initialData?.jumlahPenurunanBb ?? '10-15',
-        intakeKurang: initialData?.intakeKurang ?? 'Ya',
+        perubahanBb: initialData?.perubahanBb ?? 'Tidak',
+        jumlahPenurunanBb: initialData?.jumlahPenurunanBb ?? '0.5-5',
+        intakeKurang: initialData?.intakeKurang ?? 'Tidak',
         intervensiInput: '',
         daftarIntervensi: initialData?.daftarIntervensi ?? [
             { id: 'int-1', uraian: 'Mengangkat balutan dan plester perekat' },
@@ -142,6 +147,16 @@ export function PengkajianNutrisiResikoJatuhHdModal({
 
     const nutrisi = hitungSkorNutrisi(form)
     const risikoJatuh = hitungSkorRisikoJatuh(form)
+
+    useEffect(() => {
+        onChange?.({
+            ...form,
+            skorNutrisi: nutrisi.skor,
+            statusNutrisi: nutrisi.status,
+            skorRisikoJatuh: risikoJatuh.skor,
+            kategoriRisikoJatuh: risikoJatuh.kategori,
+        })
+    }, [form, nutrisi.skor, nutrisi.status, risikoJatuh.skor, risikoJatuh.kategori, onChange])
 
     function handleTambahIntervensi() {
         const nilai = form.intervensiInput.trim()
@@ -192,7 +207,7 @@ export function PengkajianNutrisiResikoJatuhHdModal({
                                     variant="outline"
                                     className={cn(
                                         'shrink-0 rounded-md px-2 py-0 text-[11px] font-medium',
-                                        nutrisi.skor >= 2 ? 'text-amber-700' : 'text-emerald-500',
+                                        nutrisi.skor >= 4 ? 'text-amber-700' : 'text-emerald-500',
                                     )}
                                 >
                                     Skor: {nutrisi.skor}
@@ -287,10 +302,10 @@ export function PengkajianNutrisiResikoJatuhHdModal({
                                         variant="outline"
                                         className={cn(
                                             'shrink-0 rounded-md px-2 py-0 text-[11px] font-medium',
-                                            nutrisi.skor >= 2 ? 'text-amber-700' : 'text-emerald-500',
+                                            nutrisi.skor >= 4 ? 'text-amber-700' : 'text-emerald-500',
                                         )}
                                     >
-                                        {nutrisi.skor >= 2 ? 'Konsul Gizi' : 'Normal'}
+                                        {nutrisi.skor >= 4 ? 'Konsul Gizi' : 'Normal'}
                                     </Badge>
                                 </div>
                             </CardContent>
@@ -395,7 +410,7 @@ export function PengkajianNutrisiResikoJatuhHdModal({
                                     'shrink-0 rounded-md px-2 py-0 text-[11px] font-medium',
                                     risikoJatuh.kategori === 'Risiko Tinggi'
                                         ? 'text-red-700'
-                                        : risikoJatuh.kategori === 'Risiko Sedang'
+                                        : risikoJatuh.kategori === 'Risiko Rendah'
                                           ? 'text-amber-700'
                                           : 'text-emerald-500',
                                 )}
@@ -568,7 +583,7 @@ export function PengkajianNutrisiResikoJatuhHdModal({
                                         'shrink-0 rounded-md px-2 py-0 text-[11px] font-medium',
                                         risikoJatuh.kategori === 'Risiko Tinggi'
                                             ? 'text-red-700'
-                                            : risikoJatuh.kategori === 'Risiko Sedang'
+                                            : risikoJatuh.kategori === 'Risiko Rendah'
                                               ? 'text-amber-700'
                                               : 'text-emerald-500',
                                     )}

@@ -19,7 +19,10 @@ import { RadioGroup, RadioGroupItem } from '~/components/ui/radio-group'
 import { apiInternal } from '~/lib/axios'
 import { cn } from '~/lib/utils'
 import { FormNyeri } from '../../components/form-nyeri'
-import { PengkajianNutrisiResikoJatuhHdModal } from '../../components/pengkajian-nutrisi-resiko-jatuh-hd'
+import {
+    PengkajianNutrisiResikoJatuhHdModal,
+    type PengkajianNutrisiResikoJatuhHdState,
+} from '../../components/pengkajian-nutrisi-resiko-jatuh-hd'
 import { PeresepanHdModal } from '../../components/peresepan-hd'
 import { wongBakerOptions } from './consts'
 import type { NyeriEdukasiState, RisikoJatuhState, SkriningGiziState } from './types'
@@ -55,7 +58,7 @@ type RisikoJatuhGiziApiResponse = {
         skor?: number
         keterangan?: string
     }
-    hemodialisis?: Record<string, unknown> | null
+    hemodialisis?: Partial<PengkajianNutrisiResikoJatuhHdState> | null
 }
 
 function getPatientAgeInYears(age: string): number | null {
@@ -303,6 +306,7 @@ export type RisikoJatuhSectionOutput = {
         keterangan: string
         kesimpulan: string
     }
+    asesmenHd: PengkajianNutrisiResikoJatuhHdState | null
 }
 
 type RisikoJatuhDewasaSectionProps = {
@@ -395,6 +399,7 @@ export function RisikoJatuhDewasaSection({
 
     const [pengkajianNutrisiResikoJatuhHdOpen, setPengkajianNutrisiResikoJatuhHdOpen] = useState(false)
     const [peresepanHdOpen, setPeresepanHdOpen] = useState(false)
+    const [asesmenHd, setAsesmenHd] = useState<PengkajianNutrisiResikoJatuhHdState | null>(null)
 
     useEffect(() => {
         if (typeof resikoTinggi === 'boolean') {
@@ -454,6 +459,27 @@ export function RisikoJatuhDewasaSection({
                 rujukAhliGizi: Boolean(gizi.rujukAhliGizi),
             }))
         }
+
+        const hd = sectionData.hemodialisis
+        if (hd) {
+            setAsesmenHd((prev) => ({
+                perubahanBb: hd.perubahanBb ?? prev?.perubahanBb ?? 'Tidak',
+                jumlahPenurunanBb: hd.jumlahPenurunanBb ?? prev?.jumlahPenurunanBb ?? '0.5-5',
+                intakeKurang: hd.intakeKurang ?? prev?.intakeKurang ?? 'Tidak',
+                skorNutrisi: hd.skorNutrisi ?? 0,
+                statusNutrisi: hd.statusNutrisi ?? 'Tidak perlu konsultasi dengan ahli gizi',
+                intervensiInput: '',
+                daftarIntervensi: hd.daftarIntervensi ?? prev?.daftarIntervensi ?? [],
+                riwayatJatuh: hd.riwayatJatuh ?? prev?.riwayatJatuh ?? 'Tidak',
+                diagnosisSekunder: hd.diagnosisSekunder ?? prev?.diagnosisSekunder ?? 'Tidak',
+                alatBantuJalan: hd.alatBantuJalan ?? prev?.alatBantuJalan ?? 'normal',
+                terapiHeparin: hd.terapiHeparin ?? prev?.terapiHeparin ?? 'Tidak',
+                caraBerjalan: hd.caraBerjalan ?? prev?.caraBerjalan ?? 'normal',
+                statusMental: hd.statusMental ?? prev?.statusMental ?? 'sesuai',
+                skorRisikoJatuh: hd.skorRisikoJatuh ?? 0,
+                kategoriRisikoJatuh: hd.kategoriRisikoJatuh ?? 'Tidak Berisiko',
+            }))
+        }
     }, [sectionData, setRisikoJatuh])
 
     const saveResikoTinggiMutation = useMutation({
@@ -480,10 +506,7 @@ export function RisikoJatuhDewasaSection({
     }, [bannerCache?.patient?.ageYears, bannerCache?.patient?.age, umurPasien])
 
     const resolvedPoliId = bannerCache?.visit?.poliId ?? poliId
-    const isPoliHemodialisis =
-        bannerCache?.visit?.isHd === true ||
-        bannerCache?.visit?.jenisRisikoJatuh === 'hd' ||
-        ['HEMODIALIS', 'HEMODIALISIS'].includes(resolvedPoliId.trim().toUpperCase())
+    const isPoliHemodialisis = resolvedPoliId.trim().toUpperCase() === 'HEMODIALIS'
 
     const isGiziDewasa =
         bannerCache?.visit?.jenisGizi !== undefined
@@ -524,8 +547,19 @@ export function RisikoJatuhDewasaSection({
                 keterangan: hasilSkriningGizi.status,
                 kesimpulan: hasilSkriningGizi.conclusion,
             },
+            asesmenHd,
         }))
-    }, [risikoJatuh, skriningGizi, nyeriEdukasi, isGiziDewasa, skorGizi, hasilSkriningGizi.status, hasilSkriningGizi.conclusion, registerGetter])
+    }, [
+        risikoJatuh,
+        skriningGizi,
+        nyeriEdukasi,
+        isGiziDewasa,
+        skorGizi,
+        hasilSkriningGizi.status,
+        hasilSkriningGizi.conclusion,
+        asesmenHd,
+        registerGetter,
+    ])
 
     const handleKeluhanNyeriChange = useCallback(
         (value: string) => {
@@ -875,6 +909,9 @@ export function RisikoJatuhDewasaSection({
                 <PengkajianNutrisiResikoJatuhHdModal
                     open={pengkajianNutrisiResikoJatuhHdOpen}
                     onOpenChange={setPengkajianNutrisiResikoJatuhHdOpen}
+                    initialData={asesmenHd ?? undefined}
+                    onChange={setAsesmenHd}
+                    onSimpan={setAsesmenHd}
                 />
             )}
 

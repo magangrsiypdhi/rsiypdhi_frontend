@@ -55,6 +55,7 @@ type BannerCacheShape = {
     visit?: {
         transactionNo?: string
         isHd?: boolean
+        poliId?: string
     }
 }
 
@@ -170,7 +171,7 @@ export default function AssesmentKeperawatanTab({
 
     const pasienId = bannerCache?.patient?.pasienId || rmId
     const medisId = medisIdProp || medisIdParam || bannerCache?.visit?.transactionNo || undefined
-    const isHd = bannerCache?.visit?.isHd === true
+    const isHd = bannerCache?.visit?.poliId?.trim().toUpperCase() === 'HEMODIALIS'
 
     const [risikoJatuh, setRisikoJatuh] = useState<RisikoJatuhState>({
         pegangPenopang: false,
@@ -402,6 +403,7 @@ export default function AssesmentKeperawatanTab({
                 {
                     medisId,
                     isHd,
+                    ...(isHd ? { asesmenHd: risiko.asesmenHd } : {}),
                     pengkajianKeperawatan: pengkajian,
                     risikoJatuhGizi: {
                         risikoJatuh: {
