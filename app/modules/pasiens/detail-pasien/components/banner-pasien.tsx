@@ -36,10 +36,10 @@ type BannerResponse = {
 
 const SummaryField = memo(function SummaryField({ label, value }: { label: string; value: string }) {
     return (
-        <Field orientation="horizontal" className="justify-between gap-3 whitespace-nowrap">
-            <FieldLabel className="flex-none! text-xs font-normal text-muted-foreground">{label}</FieldLabel>
-            <FieldContent className="flex-none text-xs font-medium">{value}</FieldContent>
-        </Field>
+        <div className="flex items-center justify-between gap-4 whitespace-nowrap">
+            <span className="shrink-0 text-xs font-normal text-muted-foreground">{label}</span>
+            <span className="text-right text-xs font-medium">{value}</span>
+        </div>
     )
 })
 
@@ -73,7 +73,7 @@ export const PatientBanner = memo(function PatientBanner() {
                         weightKg: 0,
                         address: '...',
                         heightCm: 0,
-                        insurance: String(found.penjamin ?? 'UMUM'),
+                        insurance: String(found.penjamin ?? '_'),
                         cardNo: '',
                         birthDate: '...',
                         age: String(found.umur ?? '0 th'),
@@ -81,10 +81,10 @@ export const PatientBanner = memo(function PatientBanner() {
                         allergies: alergiText ? [alergiText] : [],
                     },
                     visit: {
-                        unit: 'Poli Anak',
+                        unit: '_',
                         noSep: '-',
-                        date: '1 Des 2026',
-                        doctor: 'dr. Andi Wijaya, Sp.PD',
+                        date: '_',
+                        doctor: '_',
                     },
                 }
             }
@@ -198,16 +198,15 @@ export const PatientBanner = memo(function PatientBanner() {
                         {patient.insurance} {patient.cardNo}
                     </span>
                     <span className="font-mono font-medium text-foreground">SEP: {visit.noSep}</span>
-                    
                 </div>
 
                 {/* Ringkasan transaksi */}
-                <div className="shrink-0 rounded-md border bg-background/60 px-2.5 py-1.5 lg:w-60">
-                    <FieldGroup className="gap-0.5">
+                <div className="w-fit min-w-60 shrink-0 rounded-md border bg-background/60 px-2.5 py-1.5">
+                    <div className="flex flex-col gap-0.5">
                         <SummaryField label="Tanggal" value={visit.date} />
                         <SummaryField label="Dokter" value={visit.doctor} />
                         <SummaryField label="Poli" value={visit.unit} />
-                    </FieldGroup>
+                    </div>
                 </div>
             </CardContent>
         </Card>

@@ -250,14 +250,22 @@ export default function AssesmentKeperawatanTab({
         setRekonsiliasiList(Array.isArray(asesmenData.rekonsiliasiList) ? asesmenData.rekonsiliasiList : [])
     }, [asesmenData])
 
+    const [debouncedKeywordDiagnosa, setDebouncedKeywordDiagnosa] = useState('')
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setDebouncedKeywordDiagnosa(keywordDiagnosa.trim())
+        }, 300)
+        return () => clearTimeout(timer)
+    }, [keywordDiagnosa])
+
     const { data: masterDiagnosaList = [], isFetching: isFetchingMaster } = useQuery({
-        queryKey: ['master-diagnosa-keperawatan', keywordDiagnosa],
+        queryKey: ['master-diagnosa-keperawatan', debouncedKeywordDiagnosa],
         enabled: isAddingDiagnosa,
         staleTime: 60_000,
         refetchOnWindowFocus: false,
         queryFn: async ({ signal }) => {
             const res = await apiInternal.get('/webservice/rawat-jalan/master-diagnosa-keperawatan', {
-                params: keywordDiagnosa.trim() ? { q: keywordDiagnosa.trim() } : undefined,
+                params: debouncedKeywordDiagnosa ? { q: debouncedKeywordDiagnosa } : undefined,
                 signal,
             })
             const payload = res?.data?.data ?? res?.data ?? res
@@ -346,13 +354,16 @@ export default function AssesmentKeperawatanTab({
     const addDiagnosaMutation = useMutation({
         mutationFn: async (item: MasterDiagnosaItem) => {
             if (!pasienId || !medisId) throw new Error('medisId belum tersedia.')
-            const res = await apiInternal.post(`/webservice/rawat-jalan/pasien/${pasienId}/asesmen-keperawatan/diagnosa`, {
-                medisId,
-                diagnosa: item.name,
-                penyakitId: item.id,
-                idTemplate: item.idTemplate || item.id,
-                isHd,
-            })
+            const res = await apiInternal.post(
+                `/webservice/rawat-jalan/pasien/${pasienId}/asesmen-keperawatan/diagnosa`,
+                {
+                    medisId,
+                    diagnosa: item.name,
+                    penyakitId: item.id,
+                    idTemplate: item.idTemplate || item.id,
+                    isHd,
+                },
+            )
             return res?.data?.data ?? res?.data ?? res
         },
         onSuccess: () => {
@@ -398,62 +409,56 @@ export default function AssesmentKeperawatanTab({
             const tindakan = getRegisteredState(tindakanGetterRef.current, 'tindakan mandiri')
             const risikoTinggi = getRegisteredState(resikoTinggiGetterRef.current, 'risiko tinggi')
 
-            await apiInternal.post(
-                `/webservice/rawat-jalan/pasien/${pasienId}/asesmen-keperawatan/simpan-semua`,
-                {
-                    medisId,
-                    isHd,
-                    ...(isHd ? { asesmenHd: risiko.asesmenHd } : {}),
-                    pengkajianKeperawatan: pengkajian,
-                    risikoJatuhGizi: {
-                        risikoJatuh: {
-                            ...risiko.risikoJatuh,
-                            tindakan: risiko.risikoJatuh.langkahPencegahan,
-                        },
-                        skriningGizi: {
-                            ...risiko.skriningGizi,
-                            ...risiko.giziAssessment,
-                        },
-                        nyeri: {
-                            nyeri: risiko.nyeriEdukasi.keluhanNyeri === 'Ada Nyeri' ? 'ya' : 'tidak',
-                            metode: risiko.nyeriEdukasi.metodeSkala,
-                            nilai: String(risiko.nyeriEdukasi.skorNyeri),
-                            keterangan: '',
-                        },
-                        kebutuhanEdukasi: {
-                            ada:
-                                risiko.nyeriEdukasi.kebutuhanEdukasi === 'Ada Kebutuhan'
-                                    ? 'ada'
-                                    : 'tidak',
-                            keterangan: risiko.nyeriEdukasi.kebutuhanEdukasiKeterangan,
-                        },
+            await apiInternal.post(`/webservice/rawat-jalan/pasien/${pasienId}/asesmen-keperawatan/simpan-semua`, {
+                medisId,
+                isHd,
+                ...(isHd ? { asesmenHd: risiko.asesmenHd } : {}),
+                pengkajianKeperawatan: pengkajian,
+                risikoJatuhGizi: {
+                    risikoJatuh: {
+                        ...risiko.risikoJatuh,
+                        tindakan: risiko.risikoJatuh.langkahPencegahan,
                     },
-                    asesmenPsikologis: {
-                        assPsikologis: psikologis.psikososial.emosi.toLowerCase(),
-                        masalahPerilaku: psikologis.psikososial.masalahPerilaku,
-                        masalahPerilakuKeterangan: psikologis.psikososial.masalahPerilakuKeterangan,
-                        riwayatGangguanJiwa: psikologis.psikososial.riwayatGangguanJiwa,
-                        riwayatKeluargaGangguanJiwa: psikologis.psikososial.riwayatKeluargaGangguanJiwa,
-                        hubunganKeluargaBaik: psikologis.psikososial.hubunganKeluargaBaik,
-                        tempatTinggal: psikologis.psikososial.tempatTinggal.toLowerCase(),
-                        tempatTinggalKeterangan: psikologis.psikososial.tempatTinggalKeterangan,
-                        statusEkonomi: psikologis.psikososial.statusEkonomi.toLowerCase(),
-                        bimbinganSpiritual: psikologis.psikososial.bimbinganSpiritual,
-                        bimbinganIbadah: psikologis.psikososial.bimbinganIbadah,
-                        nilaiKebudayaanKhusus: psikologis.psikososial.nilaiKebudayaanKhusus,
-                        nilaiKeyakinanKeterangan: psikologis.psikososial.nilaiKebudayaanKhususKeterangan,
-                        riwayatPengobatan: psikologis.riwayatPengobatan,
-                        obatDipakai: psikologis.obatDipakai,
+                    skriningGizi: {
+                        ...risiko.skriningGizi,
+                        ...risiko.giziAssessment,
                     },
-                    pengkajianSpiritual: spiritual,
-                    asesmenLanjutan: {
-                        ...asesmenLanjutan,
-                        tindakanResikoJatuh: risiko.risikoJatuh.langkahPencegahan,
+                    nyeri: {
+                        nyeri: risiko.nyeriEdukasi.keluhanNyeri === 'Ada Nyeri' ? 'ya' : 'tidak',
+                        metode: risiko.nyeriEdukasi.metodeSkala,
+                        nilai: String(risiko.nyeriEdukasi.skorNyeri),
+                        keterangan: '',
                     },
-                    tindakanMandiri: tindakan,
-                    resikoTinggi: risikoTinggi,
+                    kebutuhanEdukasi: {
+                        ada: risiko.nyeriEdukasi.kebutuhanEdukasi === 'Ada Kebutuhan' ? 'ada' : 'tidak',
+                        keterangan: risiko.nyeriEdukasi.kebutuhanEdukasiKeterangan,
+                    },
                 },
-            )
+                asesmenPsikologis: {
+                    assPsikologis: psikologis.psikososial.emosi.toLowerCase(),
+                    masalahPerilaku: psikologis.psikososial.masalahPerilaku,
+                    masalahPerilakuKeterangan: psikologis.psikososial.masalahPerilakuKeterangan,
+                    riwayatGangguanJiwa: psikologis.psikososial.riwayatGangguanJiwa,
+                    riwayatKeluargaGangguanJiwa: psikologis.psikososial.riwayatKeluargaGangguanJiwa,
+                    hubunganKeluargaBaik: psikologis.psikososial.hubunganKeluargaBaik,
+                    tempatTinggal: psikologis.psikososial.tempatTinggal.toLowerCase(),
+                    tempatTinggalKeterangan: psikologis.psikososial.tempatTinggalKeterangan,
+                    statusEkonomi: psikologis.psikososial.statusEkonomi.toLowerCase(),
+                    bimbinganSpiritual: psikologis.psikososial.bimbinganSpiritual,
+                    bimbinganIbadah: psikologis.psikososial.bimbinganIbadah,
+                    nilaiKebudayaanKhusus: psikologis.psikososial.nilaiKebudayaanKhusus,
+                    nilaiKeyakinanKeterangan: psikologis.psikososial.nilaiKebudayaanKhususKeterangan,
+                    riwayatPengobatan: psikologis.riwayatPengobatan,
+                    obatDipakai: psikologis.obatDipakai,
+                },
+                pengkajianSpiritual: spiritual,
+                asesmenLanjutan: {
+                    ...asesmenLanjutan,
+                    tindakanResikoJatuh: risiko.risikoJatuh.langkahPencegahan,
+                },
+                tindakanMandiri: tindakan,
+                resikoTinggi: risikoTinggi,
+            })
         },
         onSuccess: async () => {
             await Promise.all([
@@ -547,9 +552,13 @@ export default function AssesmentKeperawatanTab({
                                 {keywordObat.trim().length > 0 && (
                                     <div className="absolute z-10 mt-1 max-h-40 w-full overflow-y-auto rounded border bg-background shadow">
                                         {isFetchingObat ? (
-                                            <p className="p-2 text-center text-[11px] text-muted-foreground">Mencari obat...</p>
+                                            <p className="p-2 text-center text-[11px] text-muted-foreground">
+                                                Mencari obat...
+                                            </p>
                                         ) : masterObatList.length === 0 ? (
-                                            <p className="p-2 text-center text-[11px] text-muted-foreground">Obat tidak ditemukan</p>
+                                            <p className="p-2 text-center text-[11px] text-muted-foreground">
+                                                Obat tidak ditemukan
+                                            </p>
                                         ) : (
                                             masterObatList.map((item) => (
                                                 <button
@@ -562,7 +571,9 @@ export default function AssesmentKeperawatanTab({
                                                     className="flex w-full cursor-pointer items-center justify-between gap-2 border-b px-2 py-1.5 text-left text-xs last:border-b-0 hover:bg-muted/60"
                                                 >
                                                     <span>{item.itemName}</span>
-                                                    <span className="text-[11px] text-muted-foreground">Stok: {item.qtyStock}</span>
+                                                    <span className="text-[11px] text-muted-foreground">
+                                                        Stok: {item.qtyStock}
+                                                    </span>
                                                 </button>
                                             ))
                                         )}
@@ -596,9 +607,15 @@ export default function AssesmentKeperawatanTab({
                         <Table>
                             <TableHeader>
                                 <TableRow className="hover:bg-transparent">
-                                    <TableHead className="h-8 px-2 text-xs font-medium text-muted-foreground">Nama Obat</TableHead>
-                                    <TableHead className="h-8 px-2 text-xs font-medium text-muted-foreground">Dosis</TableHead>
-                                    <TableHead className="h-8 px-2 text-xs font-medium text-muted-foreground">Penggunaan Terakhir</TableHead>
+                                    <TableHead className="h-8 px-2 text-xs font-medium text-muted-foreground">
+                                        Nama Obat
+                                    </TableHead>
+                                    <TableHead className="h-8 px-2 text-xs font-medium text-muted-foreground">
+                                        Dosis
+                                    </TableHead>
+                                    <TableHead className="h-8 px-2 text-xs font-medium text-muted-foreground">
+                                        Penggunaan Terakhir
+                                    </TableHead>
                                     <TableHead className="h-8 w-8 px-1" />
                                 </TableRow>
                             </TableHeader>
@@ -608,7 +625,9 @@ export default function AssesmentKeperawatanTab({
                                         <TableRow key={item.idObat}>
                                             <TableCell className="px-2 py-2 text-xs">{item.namaObat}</TableCell>
                                             <TableCell className="px-2 py-2 text-xs">{item.dosis}</TableCell>
-                                            <TableCell className="px-2 py-2 text-xs">{item.penggunaanTerakhir}</TableCell>
+                                            <TableCell className="px-2 py-2 text-xs">
+                                                {item.penggunaanTerakhir}
+                                            </TableCell>
                                             <TableCell className="px-1 py-1">
                                                 <Button
                                                     type="button"
@@ -625,7 +644,10 @@ export default function AssesmentKeperawatanTab({
                                     ))
                                 ) : (
                                     <TableRow className="hover:bg-transparent">
-                                        <TableCell colSpan={4} className="py-4 text-center text-xs text-muted-foreground">
+                                        <TableCell
+                                            colSpan={4}
+                                            className="py-4 text-center text-xs text-muted-foreground"
+                                        >
                                             Belum ada daftar obat rekonsiliasi
                                         </TableCell>
                                     </TableRow>
@@ -641,11 +663,7 @@ export default function AssesmentKeperawatanTab({
                 root={scrollRoot}
                 onActive={onActiveSectionChange}
             >
-                <PengkajianKeperawatanSection
-                    noRm={rmId}
-                    medisId={medisId}
-                    registerGetter={registerPengkajianGetter}
-                />
+                <PengkajianKeperawatanSection noRm={rmId} medisId={medisId} registerGetter={registerPengkajianGetter} />
             </SectionObserver>
 
             <SectionObserver id="risiko-jatuh-nyeri-edukasi" root={scrollRoot} onActive={onActiveSectionChange}>
@@ -841,19 +859,11 @@ export default function AssesmentKeperawatanTab({
                 root={scrollRoot}
                 onActive={onActiveSectionChange}
             >
-                <AsesmenPsikologisSection
-                    noRm={rmId}
-                    medisId={medisId}
-                    registerGetter={registerPsikologisGetter}
-                />
+                <AsesmenPsikologisSection noRm={rmId} medisId={medisId} registerGetter={registerPsikologisGetter} />
             </SectionObserver>
 
             <SectionObserver id="pengkajian-spiritual-tambahan" root={scrollRoot} onActive={onActiveSectionChange}>
-                <PengkajianSpiritualSection
-                    noRm={rmId}
-                    medisId={medisId}
-                    registerGetter={registerSpiritualGetter}
-                />
+                <PengkajianSpiritualSection noRm={rmId} medisId={medisId} registerGetter={registerSpiritualGetter} />
             </SectionObserver>
 
             <SectionObserver id="asesmen-lanjutan-pencegahan-risiko" root={scrollRoot} onActive={onActiveSectionChange}>
