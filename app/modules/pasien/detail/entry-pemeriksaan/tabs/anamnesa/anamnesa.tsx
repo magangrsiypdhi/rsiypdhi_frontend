@@ -1,8 +1,7 @@
 import { useForm } from '@tanstack/react-form'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ClipboardList, Hand, Plus, Save, Sparkles, Stethoscope } from 'lucide-react'
-import { useEffect, useState } from 'react'
-
+import { useState } from 'react'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
@@ -15,101 +14,90 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~
 import { Textarea } from '~/components/ui/textarea'
 import { toast } from '~/components/ui/toast'
 import { api } from '~/lib/axios'
-
-import type { AnamnesaFormValues, GetAnamnesaResponse } from './types'
-import { initialValues, mapAnamnesa } from './utils'
-
-type AlergiJenis = 'Obat' | 'Makanan' | 'Lainnya'
-
-type RiwayatAlergiItem = {
-    id: string
-    jenis: AlergiJenis
-    alergen: string
-    reaksi: string
-    keterangan: string
-}
-
-const pasienId = '122600008679'
-const trxId = '122600008679202612111002'
-
-const pemeriksaanFisikFields = [
-    { name: 'kepala', label: 'Kepala' },
-    { name: 'leher', label: 'Leher' },
-    { name: 'thorax', label: 'Thorax' },
-    { name: 'cor', label: 'Cor (Jantung)' },
-    { name: 'pulmo', label: 'Pulmo (Paru)' },
-    { name: 'abdomen', label: 'Abdomen' },
-    { name: 'ekstremitas', label: 'Ekstremitas' },
-    { name: 'statusLokalis', label: 'Status Lokalis' },
-    { name: 'statusMental', label: 'Status Mental' },
-    { name: 'pemeriksaanLain', label: 'Pemeriksaan Lain' },
-] as const
+import type { AlergiJenis, AnamnesaFormValues, GetAnamnesaResponse, RiwayatAlergiItem } from './types'
+import { useParams, useSearchParams } from 'react-router'
+import { initialValues, mapAnamnesa, mapAnamnesaPayload } from './utils'
 
 export default function Anamnesa() {
-    // _FUTURE: State lokal sementara untuk riwayat alergi (belum terhubung ke payload backend).
-    const [alergiOpen, setAlergiOpen] = useState(false)
-    const [daftarAlergi, setDaftarAlergi] = useState<RiwayatAlergiItem[]>([])
-    const [jenisAlergi, setJenisAlergi] = useState<AlergiJenis>('Obat')
-    const [alergen, setAlergen] = useState('')
-    const [reaksi, setReaksi] = useState('')
-    const [keterangan, setKeterangan] = useState('')
-    const queryClient = useQueryClient()
+    const { pasien_id } = useParams()
+    const [s] = useSearchParams()
 
-    // GET ANAMNESA
-    const { data: anamnesaData, isLoading: anamnesaDataLoading } = useQuery({
+    // _HARDCODED trx_id
+    const pasienId = pasien_id ?? ''
+    const trxId = s.get('trx_id') ?? '122600008679202612111002'
+
+    const {
+        data: anamnesaData,
+        isPending,
+        isError,
+    } = useQuery({
         queryKey: ['get-anamnesa', pasienId, trxId],
+
         queryFn: async () => {
             const response = await api.get<GetAnamnesaResponse['data']>(`/api/rawat_jalan/pasien/${pasienId}/entry_pemeriksaan/anamnesa`, {
-                params: {
-                    trx_id: trxId,
-                    list_riwayat_subyear: 15,
-                },
+                params: { trx_id: trxId, list_riwayat_subyear: 15 },
             })
 
             return response.data.anamnesa_data
         },
     })
 
-    // POST ANAMNESA
+    if (isPending) {
+        return <div className="p-4 text-xs text-muted-foreground">Memuat data anamnesa...</div>
+    }
+
+    if (isError) {
+        return <div className="p-4 text-xs text-destructive">Gagal memuat data anamnesa.</div>
+    }
+
+    return (
+        <AnamnesaForm
+            key={`${pasienId}-${trxId}`}
+            pasienId={pasienId}
+            trxId={trxId}
+            defaultValues={anamnesaData ? mapAnamnesa(anamnesaData) : initialValues}
+        />
+    )
+}
+
+type AnamnesaFormProps = {
+    pasienId: string
+    trxId: string
+    defaultValues: AnamnesaFormValues
+}
+
+function AnamnesaForm({ pasienId, trxId, defaultValues }: AnamnesaFormProps) {
+    const queryClient = useQueryClient()
+
+    // Riwayat alergi sementara, belum terhubung ke backend.
+    const [alergiOpen, setAlergiOpen] = useState(false)
+    const [daftarAlergi, setDaftarAlergi] = useState<RiwayatAlergiItem[]>([])
+    const [jenisAlergi, setJenisAlergi] = useState<AlergiJenis>('Obat')
+    const [alergen, setAlergen] = useState('')
+    const [reaksi, setReaksi] = useState('')
+    const [keterangan, setKeterangan] = useState('')
+
     const { mutateAsync, isPending } = useMutation({
         mutationKey: ['save-anamnesa', pasienId, trxId],
+
         mutationFn: async (payload: AnamnesaFormValues) => {
-            const { subjektif, objektif } = payload
-
-            // _FUTURE: alergi belum dikirim ke backend.
-            const requestPayload = {
-                keluhan_utama: subjektif.keluhanUtama,
-                rps: subjektif.rps,
-                rpd: subjektif.rpd,
-                rpk: subjektif.rpk,
-                informasi_lain: subjektif.informasiLain,
-
-                kepala: objektif.kepala,
-                leher: objektif.leher,
-                thorax: objektif.thorax,
-                cor: objektif.cor,
-                pulmo: objektif.pulmo,
-                abdomen: objektif.abdomen,
-                ekstremitas: objektif.ekstremitas,
-                status_lokalis: objektif.statusLokalis,
-                pemeriksaan_lain: objektif.pemeriksaanLain,
-                status_mental: objektif.statusMental,
-            }
-
+            const requestPayload = mapAnamnesaPayload(payload)
             const response = await api.post(`/api/rawat_jalan/pasien/${pasienId}/entry_pemeriksaan/anamnesa`, requestPayload, {
                 params: { trx_id: trxId },
             })
 
             return response.data
         },
+
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['get-anamnesa'] })
+            queryClient.invalidateQueries({
+                queryKey: ['get-anamnesa', pasienId, trxId],
+            })
         },
     })
 
-    // TANSTACK FORM
     const form = useForm({
-        defaultValues: initialValues,
+        defaultValues,
 
         onSubmit: async ({ value }) => {
             try {
@@ -128,14 +116,6 @@ export default function Anamnesa() {
         },
     })
 
-    // Isi form setelah GET berhasil.
-    useEffect(() => {
-        if (anamnesaData) {
-            form.reset(mapAnamnesa(anamnesaData))
-        }
-    }, [anamnesaData, form])
-
-    // Isi pemeriksaan fisik normal standar.
     const handleIsiNormalStandar = () => {
         form.setFieldValue('objektif.kepala', 'Normocephal')
         form.setFieldValue('objektif.leher', 'Tidak ada pembesaran KGB')
@@ -159,6 +139,7 @@ export default function Anamnesa() {
                 type: 'error',
                 description: 'Nama pemicu alergi dan reaksi wajib diisi',
             })
+
             return
         }
 
@@ -177,9 +158,18 @@ export default function Anamnesa() {
         setAlergiOpen(false)
     }
 
-    if (anamnesaDataLoading) {
-        return <div className="p-4 text-xs text-muted-foreground">Memuat data anamnesa...</div>
-    }
+    const pemeriksaanFisikFields = [
+        { name: 'kepala', label: 'Kepala' },
+        { name: 'leher', label: 'Leher' },
+        { name: 'thorax', label: 'Thorax' },
+        { name: 'cor', label: 'Cor (Jantung)' },
+        { name: 'pulmo', label: 'Pulmo (Paru)' },
+        { name: 'abdomen', label: 'Abdomen' },
+        { name: 'ekstremitas', label: 'Ekstremitas' },
+        { name: 'statusLokalis', label: 'Status Lokalis' },
+        { name: 'statusMental', label: 'Status Mental' },
+        { name: 'pemeriksaanLain', label: 'Pemeriksaan Lain' },
+    ] as const
 
     return (
         <form
@@ -190,8 +180,7 @@ export default function Anamnesa() {
                 void form.handleSubmit()
             }}
         >
-            {/* SUBMIT */}
-            <div className="flex justify-end mr-4">
+            <div className="mr-4 flex justify-end">
                 <Button type="submit" disabled={isPending} className="gap-2 bg-emerald-700 text-white hover:bg-emerald-800">
                     <Save className="size-4" />
                     {isPending ? 'Menyimpan...' : 'Simpan Data'}
@@ -216,7 +205,6 @@ export default function Anamnesa() {
                 <Separator />
 
                 <CardContent className="space-y-3 p-0">
-                    {/* KELUHAN UTAMA & RPS */}
                     <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                         <form.Field
                             name="subjektif.keluhanUtama"
@@ -257,7 +245,6 @@ export default function Anamnesa() {
 
                     <Separator />
 
-                    {/* RPD & RPK */}
                     <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                         <form.Field
                             name="subjektif.rpd"
@@ -298,9 +285,8 @@ export default function Anamnesa() {
 
                     <Separator />
 
-                    {/* ALERGI & INFORMASI LAIN */}
                     <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-                        {/* _FUTURE: RIWAYAT ALERGI OBAT & MAKANAN */}
+                        {/* RIWAYAT ALERGI */}
                         <section className="space-y-2">
                             <div className="flex items-center justify-between gap-2">
                                 <span className="text-xs font-semibold text-foreground">Riwayat Alergi Obat &amp; Makanan</span>
@@ -309,7 +295,10 @@ export default function Anamnesa() {
                                     open={alergiOpen}
                                     onOpenChange={(open) => {
                                         setAlergiOpen(open)
-                                        if (!open) resetAlergiDraft()
+
+                                        if (!open) {
+                                            resetAlergiDraft()
+                                        }
                                     }}
                                 >
                                     <DialogTrigger
@@ -336,6 +325,7 @@ export default function Anamnesa() {
                                                 <DialogTitle className="text-sm font-semibold text-primary-foreground">
                                                     Tambah Alergi Pasien
                                                 </DialogTitle>
+
                                                 <DialogDescription className="text-[11px] text-primary-foreground/80">
                                                     Pencatatan riwayat pemicu &amp; alergi obat/non-obat
                                                 </DialogDescription>
@@ -344,31 +334,30 @@ export default function Anamnesa() {
 
                                         <div className="space-y-3 bg-background p-4">
                                             <div className="space-y-1">
-                                                <Label htmlFor="alergi-jenis" className="text-xs font-medium">
-                                                    Jenis Alergi <span className="text-destructive">*</span>
-                                                </Label>
+                                                <Label htmlFor="alergi-jenis">Jenis Alergi *</Label>
 
-                                                <Select value={jenisAlergi} onValueChange={(val) => setJenisAlergi(val as AlergiJenis)}>
+                                                <Select
+                                                    value={jenisAlergi}
+                                                    onValueChange={(value) => {
+                                                        if (value === 'Obat' || value === 'Makanan' || value === 'Lainnya') {
+                                                            setJenisAlergi(value)
+                                                        }
+                                                    }}
+                                                >
                                                     <SelectTrigger id="alergi-jenis" className="h-8 w-full text-xs">
                                                         <SelectValue placeholder="Pilih jenis alergi" />
                                                     </SelectTrigger>
 
                                                     <SelectContent>
-                                                        <SelectItem value="Obat" className="text-xs">
-                                                            Obat
-                                                        </SelectItem>
-                                                        <SelectItem value="Makanan" className="text-xs">
-                                                            Makanan
-                                                        </SelectItem>
-                                                        <SelectItem value="Lainnya" className="text-xs">
-                                                            Lainnya
-                                                        </SelectItem>
+                                                        <SelectItem value="Obat">Obat</SelectItem>
+                                                        <SelectItem value="Makanan">Makanan</SelectItem>
+                                                        <SelectItem value="Lainnya">Lainnya</SelectItem>
                                                     </SelectContent>
                                                 </Select>
                                             </div>
 
                                             <div className="space-y-1">
-                                                <Label htmlFor="alergi-pemicu" className="text-xs font-medium text-emerald-700">
+                                                <Label htmlFor="alergi-pemicu">
                                                     {jenisAlergi === 'Obat' ? 'Pilih Obat / Vaksin' : `Nama Pemicu (${jenisAlergi})`}
                                                 </Label>
 
@@ -376,21 +365,15 @@ export default function Anamnesa() {
                                                     id="alergi-pemicu"
                                                     value={alergen}
                                                     onChange={(e) => setAlergen(e.target.value)}
-                                                    placeholder={
-                                                        jenisAlergi === 'Obat' ? 'Pilih Obat / Injeksi / Vaksin...' : 'Masukkan nama pemicu alergi...'
-                                                    }
+                                                    placeholder="Masukkan nama pemicu alergi..."
                                                     className="h-8 text-xs"
                                                 />
-
-                                                <p className="text-[11px] text-muted-foreground">Masukkan nama pemicu alergi.</p>
                                             </div>
 
                                             <Separator />
 
                                             <div className="space-y-1">
-                                                <Label htmlFor="alergi-reaksi" className="text-xs font-medium">
-                                                    Reaksi Alergi / Catatan Efek Klinis <span className="text-destructive">*</span>
-                                                </Label>
+                                                <Label htmlFor="alergi-reaksi">Reaksi Alergi / Catatan Efek Klinis *</Label>
 
                                                 <Textarea
                                                     id="alergi-reaksi"
@@ -403,9 +386,7 @@ export default function Anamnesa() {
                                             </div>
 
                                             <div className="space-y-1">
-                                                <Label htmlFor="alergi-keterangan" className="text-xs font-medium">
-                                                    Keterangan Tambahan
-                                                </Label>
+                                                <Label htmlFor="alergi-keterangan">Keterangan Tambahan</Label>
 
                                                 <Textarea
                                                     id="alergi-keterangan"
@@ -430,7 +411,7 @@ export default function Anamnesa() {
                                                 className="h-8 gap-1.5 bg-primary px-3 text-xs text-primary-foreground hover:bg-primary/90"
                                             >
                                                 <Save className="size-3.5" />
-                                                <span>Simpan Alergi</span>
+                                                Simpan Alergi
                                             </Button>
                                         </DialogFooter>
                                     </DialogContent>
@@ -467,9 +448,7 @@ export default function Anamnesa() {
                                 </Table>
                             </div>
                         </section>
-                        {/* END _FUTURE: RIWAYAT ALERGI */}
 
-                        {/* INFORMASI LAIN */}
                         <form.Field
                             name="subjektif.informasiLain"
                             children={(field) => (

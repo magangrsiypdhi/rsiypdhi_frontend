@@ -32,9 +32,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
                         <Toaster />
                         <ScrollRestoration />
                         <Scripts />
-                        <CurrentUserDebug />
+                        {/* <CurrentUserDebug /> */}
                     </TooltipProvider>
-                    <ReactQueryDevtools initialIsOpen={true} />
+                    {/* <ReactQueryDevtools initialIsOpen={true} /> */}
                 </QueryClientProvider>
             </body>
         </html>

@@ -1,4 +1,4 @@
-import type { AnamnesaData, AnamnesaFormValues } from './types'
+import type { AnamnesaData, AnamnesaFormValues, SaveAnamnesaPayload } from './types'
 
 export const initialValues: AnamnesaFormValues = {
     subjektif: {
@@ -23,7 +23,11 @@ export const initialValues: AnamnesaFormValues = {
     },
 }
 
-export function mapAnamnesa(data: AnamnesaData): AnamnesaFormValues {
+export function mapAnamnesa(data: AnamnesaData | null): AnamnesaFormValues {
+    if (!data) {
+        return initialValues
+    }
+
     return {
         subjektif: {
             keluhanUtama: data.keluhan_utama ?? '',
@@ -45,5 +49,28 @@ export function mapAnamnesa(data: AnamnesaData): AnamnesaFormValues {
             statusMental: data.status_mental ?? '',
             pemeriksaanLain: data.pemeriksaan_lain ?? '',
         },
+    }
+}
+
+export function mapAnamnesaPayload(values: AnamnesaFormValues): SaveAnamnesaPayload {
+    const { subjektif, objektif } = values
+
+    return {
+        keluhan_utama: subjektif.keluhanUtama,
+        rps: subjektif.rps,
+        rpd: subjektif.rpd,
+        rpk: subjektif.rpk,
+        informasi_lain: subjektif.informasiLain,
+
+        kepala: objektif.kepala,
+        leher: objektif.leher,
+        thorax: objektif.thorax,
+        cor: objektif.cor,
+        pulmo: objektif.pulmo,
+        abdomen: objektif.abdomen,
+        ekstremitas: objektif.ekstremitas,
+        status_lokalis: objektif.statusLokalis,
+        status_mental: objektif.statusMental,
+        pemeriksaan_lain: objektif.pemeriksaanLain,
     }
 }

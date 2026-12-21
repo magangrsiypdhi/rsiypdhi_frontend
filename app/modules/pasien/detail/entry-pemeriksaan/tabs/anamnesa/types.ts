@@ -22,13 +22,37 @@ export type AnamnesaFormValues = {
 }
 
 export type AnamnesaData = {
-    source: string
-    trx_id: string
+    keluhan_utama?: string | null
+    rps?: string | null
+    rpd?: string | null
+    rpk?: string | null
+    informasi_lain?: string | null
+
+    kepala?: string | null
+    leher?: string | null
+    thorax?: string | null
+    cor?: string | null
+    pulmo?: string | null
+    abdomen?: string | null
+    ekstremitas?: string | null
+    status_lokalis?: string | null
+    status_mental?: string | null
+    pemeriksaan_lain?: string | null
+}
+
+export type GetAnamnesaResponse = {
+    data: {
+        anamnesa_data: AnamnesaData | null
+    }
+}
+
+export type SaveAnamnesaPayload = {
     keluhan_utama: string
     rps: string
     rpd: string
     rpk: string
     informasi_lain: string
+
     kepala: string
     leher: string
     thorax: string
@@ -37,18 +61,16 @@ export type AnamnesaData = {
     abdomen: string
     ekstremitas: string
     status_lokalis: string
-    pemeriksaan_lain: string
     status_mental: string
+    pemeriksaan_lain: string
 }
 
-export type AnamnesaResponseData = {
-    anamnesa_data: AnamnesaData
-}
+export type AlergiJenis = 'Obat' | 'Makanan' | 'Lainnya'
 
-export type GetAnamnesaResponse = {
-    ok: boolean
-    status_code: number
-    message: string
-    data: AnamnesaResponseData
-    meta: Record<string, never>
+export type RiwayatAlergiItem = {
+    id: string
+    jenis: AlergiJenis
+    alergen: string
+    reaksi: string
+    keterangan: string
 }
