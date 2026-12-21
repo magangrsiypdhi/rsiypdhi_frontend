@@ -6,7 +6,7 @@ import { Item, ItemContent, ItemMedia, ItemTitle } from '~/components/ui/item'
 import { ScrollArea } from '~/components/ui/scroll-area'
 import { cn } from '~/lib/utils'
 
-type KunjunganTabId = 'resume-medis' | 'lab-radiologi' | 'cppt' | 'file-scan' | 'icare-bpjs' | 'riwayat-kunjungan'
+type KunjunganTabId = 'resume_medis' | 'lab_radiologi' | 'cppt' | 'file_scan' | 'icare_bpjs' | 'riwayat_kunjungan'
 
 type KunjunganTabItem = {
     id: KunjunganTabId
@@ -17,19 +17,19 @@ type KunjunganTabItem = {
 
 const kunjunganTabs: KunjunganTabItem[] = [
     {
-        id: 'riwayat-kunjungan',
+        id: 'riwayat_kunjungan',
         label: 'Riwayat Kunjungan',
         icon: History,
         completed: true,
     },
     {
-        id: 'resume-medis',
+        id: 'resume_medis',
         label: 'Resume Medis',
         icon: FileSpreadsheet,
         completed: true,
     },
     // {
-    //     id: 'lab-radiologi',
+    //     id: 'lab_radiologi',
     //     label: 'Lab & Radiologi',
     //     icon: FlaskConical,
     //     completed: false,
@@ -41,13 +41,13 @@ const kunjunganTabs: KunjunganTabItem[] = [
         completed: false,
     },
     {
-        id: 'file-scan',
+        id: 'file_scan',
         label: 'File Scan',
         icon: FileScan,
         completed: false,
     },
     {
-        id: 'icare-bpjs',
+        id: 'icare_bpjs',
         label: 'iCare BPJS',
         icon: ShieldCheck,
         completed: false,
@@ -67,7 +67,7 @@ export default function RekamMedisLeftside({ searchParams, setSearchParams }: Pr
             <ScrollArea className="min-h-0 flex-1">
                 <div className="flex flex-col p-1.5">
                     {kunjunganTabs
-                        .filter((tab) => tab.id !== 'resume-medis')
+                        .filter((tab) => tab.id !== 'resume_medis')
                         .map((tab) => {
                             const Icon = tab.icon
                             const isActive = activeId === tab.id

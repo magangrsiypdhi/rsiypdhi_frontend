@@ -27,7 +27,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                         <Toaster />
                         <ScrollRestoration />
                         <Scripts />
-                        <CurrentUserDebug />
+                        {/* <CurrentUserDebug /> */}
                     </TooltipProvider>
                 </QueryClientProvider>
             </body>

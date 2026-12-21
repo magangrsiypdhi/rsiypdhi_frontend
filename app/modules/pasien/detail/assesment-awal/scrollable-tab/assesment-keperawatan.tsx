@@ -639,7 +639,7 @@ export default function AssesmentKeperawatan({
 
             {/* 1. PENGKAJIAN KEPERAWATAN (KELUHAN UTAMA) */}
             <SectionObserver
-                id="pengkajian-keperawatan-riwayat-alergi"
+                id="pengkajian_keperawatan_riwayat_alergi"
                 root={scrollRoot}
                 onActive={onActiveSectionChange}
             >
@@ -647,14 +647,14 @@ export default function AssesmentKeperawatan({
             </SectionObserver>
 
             {/* 2. RISIKO JATUH, NYERI, EDUKASI & SKRINING GIZI */}
-            <SectionObserver id="risiko-jatuh-nyeri-edukasi" root={scrollRoot} onActive={onActiveSectionChange}>
+            <SectionObserver id="risiko_jatuh_nyeri_edukasi" root={scrollRoot} onActive={onActiveSectionChange}>
                 <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                     <RenderRisikoJatuh umur={umur} poliId={poliId} />
                 </div>
             </SectionObserver>
 
             {/* 4. TINDAKAN KEPERAWATAN MANDIRI & DIAGNOSIS KEPERAWATAN */}
-            <SectionObserver id="tindakan-diagnosa-keperawatan" root={scrollRoot} onActive={onActiveSectionChange}>
+            <SectionObserver id="tindakan_diagnosa_keperawatan" root={scrollRoot} onActive={onActiveSectionChange}>
                 <Card className="gap-0 py-0 shadow-none">
                     <CardHeader className="flex flex-row items-center justify-between gap-2 px-3 py-2.5">
                         <div className="flex flex-wrap items-center gap-2">
@@ -890,7 +890,7 @@ export default function AssesmentKeperawatan({
             </SectionObserver>
 
             {/* 6. PENGKAJIAN SPIRITUAL & ASESMEN SPIRITUAL TAMBAHAN */}
-            <SectionObserver id="pengkajian-spiritual-tambahan" root={scrollRoot} onActive={onActiveSectionChange}>
+            <SectionObserver id="pengkajian_spiritual_tambahan" root={scrollRoot} onActive={onActiveSectionChange}>
                 <Card className="gap-0 py-0 shadow-none">
                     <CardHeader className="flex flex-row items-center justify-between gap-2 px-3 py-2.5">
                         <div className="flex flex-wrap items-center gap-2">
@@ -1008,7 +1008,7 @@ export default function AssesmentKeperawatan({
             </SectionObserver>
 
             {/* 7. ASESMEN LANJUTAN & PENCEGAHAN RISIKO */}
-            <SectionObserver id="asesmen-lanjutan-pencegahan-risiko" root={scrollRoot} onActive={onActiveSectionChange}>
+            <SectionObserver id="asesmen_lanjutan_pencegahan_risiko" root={scrollRoot} onActive={onActiveSectionChange}>
                 <Card className="gap-0 py-0 shadow-none">
                     <CardContent className="space-y-3 p-3">
                         <div className="space-y-1.5">

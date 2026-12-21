@@ -54,6 +54,21 @@ export type ApiErrorResponse = {
     errors?: Record<string, string[]>
 }
 
+export type PaginationMeta = {
+    total: number
+    page: number
+    per_page: number
+    last_page: number
+}
+
+export type ApiSuccessResponse<T> = {
+    ok: boolean
+    status_code: number
+    message: string
+    data: T
+    meta: PaginationMeta
+}
+
 export function getErrorOnCatch(error: unknown): ApiErrorResponse {
     if (axios.isAxiosError<ApiErrorResponse>(error)) {
         if (error.response?.data) return error.response.data

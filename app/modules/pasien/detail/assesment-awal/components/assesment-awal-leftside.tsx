@@ -27,37 +27,37 @@ type AsesmenAwalTabItem = {
 
 const asesmenAwalTabs: AsesmenAwalTabItem[] = [
     {
-        id: 'pengkajian-keperawatan-riwayat-alergi',
+        id: 'pengkajian_keperawatan_riwayat_alergi',
         label: 'Pengkajian Keperawatan',
         icon: ClipboardCheck,
         completed: true,
     },
     {
-        id: 'risiko-jatuh-nyeri-edukasi',
+        id: 'risiko_jatuh_nyeri_edukasi',
         label: 'Risiko Jatuh, Nyeri & Edukasi',
         icon: ShieldAlert,
         completed: true,
     },
     {
-        id: 'tindakan-diagnosa-keperawatan',
+        id: 'tindakan_diagnosa_keperawatan',
         label: 'Tindakan Keperawatan Mandiri',
         icon: FileSpreadsheet,
         completed: false,
     },
     {
-        id: 'asesmen-psikologis-psikososial-ekonomi',
+        id: 'asesmen_psikologis_psikososial_ekonomi',
         label: 'Asesmen Psikologis',
         icon: Brain,
         completed: false,
     },
     {
-        id: 'pengkajian-spiritual-tambahan',
+        id: 'pengkajian_spiritual_tambahan',
         label: 'Pengkajian Spiritual',
         icon: HeartHandshake,
         completed: false,
     },
     {
-        id: 'asesmen-lanjutan-pencegahan-risiko',
+        id: 'asesmen_lanjutan_pencegahan_risiko',
         label: 'Asesmen Lanjutan',
         icon: FileText,
         completed: false,
