@@ -259,15 +259,21 @@ export default function AssesmentKeperawatanTab({
     }, [keywordDiagnosa])
 
     const { data: masterDiagnosaList = [], isFetching: isFetchingMaster } = useQuery({
-        queryKey: ['master-diagnosa-keperawatan', debouncedKeywordDiagnosa],
-        enabled: isAddingDiagnosa,
+        queryKey: ['master-diagnosa-keperawatan', pasienId, medisId, keywordDiagnosa],
+        enabled: isAddingDiagnosa && Boolean(pasienId),
         staleTime: 60_000,
         refetchOnWindowFocus: false,
         queryFn: async ({ signal }) => {
-            const res = await apiInternal.get('/webservice/rawat-jalan/master-diagnosa-keperawatan', {
-                params: debouncedKeywordDiagnosa ? { q: debouncedKeywordDiagnosa } : undefined,
-                signal,
-            })
+            const res = await apiInternal.get(
+                `/webservice/rawat-jalan/pasien/${pasienId}/master-diagnosa-keperawatan`,
+                {
+                    params: {
+                        ...(medisId ? { medis_id: medisId } : {}),
+                        ...(keywordDiagnosa.trim() ? { q: keywordDiagnosa.trim() } : {}),
+                    },
+                    signal,
+                },
+            )
             const payload = res?.data?.data ?? res?.data ?? res
             return Array.isArray(payload) ? (payload as MasterDiagnosaItem[]) : []
         },
@@ -335,19 +341,6 @@ export default function AssesmentKeperawatanTab({
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['asesmen-keperawatan', pasienId, medisId] })
             queryClient.invalidateQueries({ queryKey: ['asesmen-psikososial', pasienId, medisId] })
-        },
-    })
-
-    const saveTindakanMutation = useMutation({
-        mutationFn: async () => {
-            if (!pasienId || !medisId) return
-            await apiInternal.post(`/webservice/rawat-jalan/pasien/${pasienId}/asesmen-keperawatan/tindakan-mandiri`, {
-                medisId,
-                tindakanKeperawatanMandiri: tindakanMandiri,
-            })
-        },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['asesmen-keperawatan', pasienId, medisId] })
         },
     })
 
@@ -703,16 +696,6 @@ export default function AssesmentKeperawatanTab({
                                 <span className="block text-xs font-medium text-foreground">
                                     Tindakan keperawatan mandiri
                                 </span>
-                                <Button
-                                    type="button"
-                                    size="xs"
-                                    variant="outline"
-                                    disabled={!medisId || saveTindakanMutation.isPending}
-                                    onClick={() => saveTindakanMutation.mutate()}
-                                    className="h-7 px-2.5 text-xs"
-                                >
-                                    {saveTindakanMutation.isPending ? 'Menyimpan...' : 'Simpan'}
-                                </Button>
                             </div>
 
                             <div className="space-y-1.5">

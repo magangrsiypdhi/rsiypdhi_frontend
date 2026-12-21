@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { ChevronDown, ChevronUp, HeartHandshake } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router'
@@ -82,7 +82,6 @@ export function PengkajianSpiritualSection({
     medisId: medisIdProp,
     registerGetter,
 }: PengkajianSpiritualSectionProps) {
-    const queryClient = useQueryClient()
     const params = useParams<{ rmId?: string; pasienId?: string }>()
     const [searchParams] = useSearchParams()
 
@@ -173,28 +172,6 @@ export function PengkajianSpiritualSection({
             kondisiSekaratulMaut: hasTambahan('Kondisi sekaratul maut'),
         }))
     }, [apiData])
-
-    const saveMutation = useMutation({
-        mutationFn: async () => {
-            if (!pasienId || !medisId) return
-
-            const tambahanSpiritual = TAMBAHAN_OPTIONS.filter(([key]) => spiritual[key]).map(([, label]) => label)
-
-            await apiInternal.post(`/webservice/rawat-jalan/pasien/${pasienId}/pengkajian-spiritual`, {
-                medisId,
-                baligh: spiritual.baligh,
-                halanganIbadah: spiritual.halanganIbadah,
-                thoharohBerwudhu: spiritual.thoharohBerwudhu,
-                posisiSholat: spiritual.posisiSholat.toLowerCase(),
-                diagnosaSpiritual: mapDiagnosisToApi(spiritual.diagnosisSpiritual),
-                diagnosaSpiritualLainnya: spiritual.diagnosisSpiritualLainnya,
-                tambahanSpiritual,
-            })
-        },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['pengkajian-spiritual', pasienId, medisId] })
-        },
-    })
 
     return (
         <Card className="gap-0 py-0 shadow-none">
@@ -347,16 +324,6 @@ export function PengkajianSpiritualSection({
                     <div className="space-y-4 border-t pt-4 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
                         <div className="flex items-center justify-between gap-2">
                             <span className="text-sm font-medium text-foreground">Asesmen tambahan</span>
-                            <Button
-                                type="button"
-                                size="sm"
-                                variant="outline"
-                                disabled={!medisId || saveMutation.isPending}
-                                onClick={() => saveMutation.mutate()}
-                                className="h-8 px-3 text-xs"
-                            >
-                                {saveMutation.isPending ? 'Menyimpan...' : 'Simpan Spiritual'}
-                            </Button>
                         </div>
 
                         <div className="space-y-2.5 pt-0.5">

@@ -53,9 +53,25 @@ type RisikoJatuhGiziApiResponse = {
         berjalanTidakSeimbang?: boolean
         humptyDumptyScore?: string
         hasil?: string
+        jenis?: string
+        nilai?: string
+        keterangan?: string
+        tindakan?: string
     }
     skriningGizi?: Partial<SkriningGiziState> & {
+        jenis?: string
         skor?: number
+        keterangan?: string
+        kesimpulan?: string
+    }
+    nyeri?: {
+        nyeri?: string
+        metode?: string
+        nilai?: string
+        keterangan?: string
+    }
+    kebutuhanEdukasi?: {
+        ada?: string
         keterangan?: string
     }
     hemodialisis?: Partial<PengkajianNutrisiResikoJatuhHdState> | null
@@ -437,7 +453,7 @@ export function RisikoJatuhDewasaSection({
                 pegangPenopang: Boolean(rj.pegangPenopang),
                 berjalanTidakSeimbang: Boolean(rj.berjalanTidakSeimbang),
                 humptyDumptyScore: mappedHdScore,
-                langkahPencegahan: prev.langkahPencegahan || rj.hasil || '',
+                langkahPencegahan: rj.tindakan || rj.hasil || prev.langkahPencegahan || '',
             }))
         }
 
@@ -457,6 +473,25 @@ export function RisikoJatuhDewasaSection({
                 anakKondisiBerisikoMalnutrisi: Boolean(gizi.anakKondisiBerisikoMalnutrisi),
                 kondisiKhusus: Boolean(gizi.kondisiKhusus),
                 rujukAhliGizi: Boolean(gizi.rujukAhliGizi),
+            }))
+        }
+
+        const nyeriApi = sectionData.nyeri
+        const edukasiApi = sectionData.kebutuhanEdukasi
+        if (nyeriApi || edukasiApi) {
+            setNyeriEdukasi((prev) => ({
+                ...prev,
+                keluhanNyeri:
+                    nyeriApi?.nyeri?.toLowerCase() === 'ya' || nyeriApi?.nyeri?.toLowerCase() === 'ada'
+                        ? 'Ada Nyeri'
+                        : 'Tidak Nyeri',
+                skorNyeri: nyeriApi?.nilai ? Number(nyeriApi.nilai) || 0 : 0,
+                numericScore: nyeriApi?.nilai ?? '',
+                kebutuhanEdukasi:
+                    edukasiApi?.ada?.toLowerCase() === 'ya' || edukasiApi?.ada?.toLowerCase() === 'ada'
+                        ? 'Ada Kebutuhan'
+                        : 'Tidak Ada',
+                kebutuhanEdukasiKeterangan: edukasiApi?.keterangan ?? '',
             }))
         }
 
@@ -518,7 +553,7 @@ export function RisikoJatuhDewasaSection({
             ? bannerCache.visit.jenisRisikoJatuh === 'dewasa'
             : umurPasienTahun !== null && umurPasienTahun > 18
 
-    const skorGizi = isGiziDewasa
+    const skorGiziCheckbox = isGiziDewasa
         ? [
               skriningGizi.terlihatKurus,
               skriningGizi.pakaianLonggar,
@@ -532,7 +567,10 @@ export function RisikoJatuhDewasaSection({
           (skriningGizi.anakDiareMuntah ? 1 : 0) +
           (skriningGizi.anakKondisiBerisikoMalnutrisi ? 1 : 0)
 
+    const skorGizi = skorGiziCheckbox > 0 ? skorGiziCheckbox : (sectionData?.skriningGizi?.skor ?? 0)
     const hasilSkriningGizi = getNutritionAssessment(isGiziDewasa, skorGizi)
+    const statusGiziTampil = sectionData?.skriningGizi?.keterangan || hasilSkriningGizi.status
+    const kesimpulanGiziTampil = sectionData?.skriningGizi?.kesimpulan || hasilSkriningGizi.conclusion
     const pertanyaanGizi = isGiziDewasa ? PERTANYAAN_GIZI_DEWASA : PERTANYAAN_GIZI_ANAK
     const computedNyeri = useMemo(() => getCalculatedScore(nyeriEdukasi), [nyeriEdukasi])
 
@@ -544,8 +582,8 @@ export function RisikoJatuhDewasaSection({
             giziAssessment: {
                 jenis: isGiziDewasa ? 'dewasa' : 'anak',
                 skor: skorGizi,
-                keterangan: hasilSkriningGizi.status,
-                kesimpulan: hasilSkriningGizi.conclusion,
+                keterangan: statusGiziTampil,
+                kesimpulan: kesimpulanGiziTampil,
             },
             asesmenHd,
         }))
@@ -555,8 +593,8 @@ export function RisikoJatuhDewasaSection({
         nyeriEdukasi,
         isGiziDewasa,
         skorGizi,
-        hasilSkriningGizi.status,
-        hasilSkriningGizi.conclusion,
+        statusGiziTampil,
+        kesimpulanGiziTampil,
         asesmenHd,
         registerGetter,
     ])
@@ -834,9 +872,9 @@ export function RisikoJatuhDewasaSection({
 
                             <div className="flex flex-col gap-2 border-t pt-3 sm:flex-row sm:items-start sm:justify-between">
                                 <div className="space-y-1">
-                                    <p className="text-sm font-medium text-foreground">{hasilSkriningGizi.status}</p>
+                                    <p className="text-sm font-medium text-foreground">{statusGiziTampil}</p>
                                     <p className="text-sm leading-relaxed text-muted-foreground">
-                                        {hasilSkriningGizi.conclusion}
+                                        {kesimpulanGiziTampil}
                                     </p>
                                 </div>
                                 <span

@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router'
 import { Button } from '~/components/ui/button'
@@ -89,7 +89,6 @@ export function AsesmenPsikologisSection({
     medisId: medisIdProp,
     registerGetter,
 }: AsesmenPsikologisSectionProps) {
-    const queryClient = useQueryClient()
     const params = useParams<{ rmId?: string; pasienId?: string }>()
     const [searchParams] = useSearchParams()
 
@@ -182,33 +181,6 @@ export function AsesmenPsikologisSection({
         setRiwayatPengobatan(Boolean(apiData.riwayatPengobatan))
         setObatDipakai(apiData.obatDipakai ?? '')
     }, [apiData])
-
-    const saveMutation = useMutation({
-        mutationFn: async () => {
-            if (!pasienId || !medisId) return
-            await apiInternal.post(`/webservice/rawat-jalan/pasien/${pasienId}/asesmen-psikososial`, {
-                medisId,
-                assPsikologis: psikososial.emosi.toLowerCase(),
-                masalahPerilaku: psikososial.masalahPerilaku,
-                masalahPerilakuKeterangan: psikososial.masalahPerilakuKeterangan,
-                gangguanJiwa: psikososial.riwayatGangguanJiwa,
-                keluargaGangguanJiwa: psikososial.riwayatKeluargaGangguanJiwa,
-                hubDenganKeluarga: psikososial.hubunganKeluargaBaik ? 'baik' : 'tidak baik',
-                tempatTinggal: psikososial.tempatTinggal.toLowerCase(),
-                tempatTinggalKeterangan: psikososial.tempatTinggalKeterangan,
-                statusEkonomi: psikososial.statusEkonomi.toLowerCase(),
-                bimbinganSpiritual: psikososial.bimbinganSpiritual,
-                bimbinganIbadah: psikososial.bimbinganIbadah,
-                nilaiKeyakinan: psikososial.nilaiKebudayaanKhusus,
-                nilaiKeyakinanKeterangan: psikososial.nilaiKebudayaanKhususKeterangan,
-                riwayatPengobatan,
-                obatDipakai,
-            })
-        },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['asesmen-psikososial', pasienId, medisId] })
-        },
-    })
 
     return (
         <Card className="gap-0 py-0 shadow-none">
@@ -329,19 +301,6 @@ export function AsesmenPsikologisSection({
                     </div>
 
                     <div className="space-y-4">
-                        <div className="flex items-center justify-end">
-                            <Button
-                                type="button"
-                                size="sm"
-                                variant="outline"
-                                disabled={!medisId || saveMutation.isPending}
-                                onClick={() => saveMutation.mutate()}
-                                className="h-8 px-3 text-xs"
-                            >
-                                {saveMutation.isPending ? 'Menyimpan...' : 'Simpan Psikososial'}
-                            </Button>
-                        </div>
-
                         <div className="space-y-2.5">
                             <div className="flex items-center gap-2">
                                 <Checkbox
