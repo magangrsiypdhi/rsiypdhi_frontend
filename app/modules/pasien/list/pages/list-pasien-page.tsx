@@ -1,3 +1,4 @@
+import { format } from 'date-fns'
 import { useEffect } from 'react'
 import { data } from 'react-router'
 import { getErrorOnCatch } from '~/lib/axios'
@@ -20,17 +21,43 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
 }
 
 function ListPasienPage({ loaderData }: Route.ComponentProps) {
-    const { setSearchParams } = useReduceQueryParams()
     const userAuth = loaderData.userAuth
 
-    // REMOVE::FUTURE
+    const { searchParams, setSearchParams } = useReduceQueryParams()
+
+    const queryParamsObject = {
+        dokterId: searchParams.get('dokter_id') || null,
+        poliId: searchParams.get('poli_id') || null,
+        tanggal: searchParams.get('tanggal') || null,
+        statusPeriksa: searchParams.get('status_periksa') || null,
+        page: Number(searchParams.get('page')) || null,
+        perPage: Number(searchParams.get('per_page')) || null,
+    }
+
     useEffect(() => {
+        // _HARDCODED INITIAL DATA FOR DEVELOPMENT
         setSearchParams((old) => {
+            old.set('dokter_id', 'SPPD')
+            old.set('poli_id', 'PO03')
+            old.set('tanggal', '2026-12-11')
+
             old.set('status_periksa', 'semua')
             old.set('page', '1')
             old.set('per_page', '10')
             return old
         })
+
+        // _FINALCODE LATER
+        // setSearchParams((old) => {
+        //     old.set('dokter_id', loaderData.userAuth.dr_id ?? '')
+        //     old.set('poli_id', loaderData.userAuth.poliklinik?.poli_id ?? '')
+        //     old.set('tanggal', format(new Date(), 'yyyy-MM-dd'))
+
+        //     old.set('status_periksa', 'semua')
+        //     old.set('page', '1')
+        //     old.set('per_page', '10')
+        //     return old
+        // })
     }, [])
 
     return (
@@ -42,7 +69,7 @@ function ListPasienPage({ loaderData }: Route.ComponentProps) {
                 expStr={userAuth.dokter?.exp_str}
                 expSip={userAuth.dokter?.exp_sip}
             />
-            <DataTable userAuth={userAuth} />
+            <DataTable userAuth={userAuth} setSearchParams={setSearchParams} queryParamsObject={queryParamsObject} />
         </div>
     )
 }

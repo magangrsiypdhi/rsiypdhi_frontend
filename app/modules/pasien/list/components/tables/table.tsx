@@ -1,7 +1,8 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { format } from 'date-fns'
 import { AlertCircleIcon, ChevronLeft, ChevronRight, Search, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, type SetURLSearchParams } from 'react-router'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { Input } from '~/components/ui/input'
@@ -10,7 +11,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~
 import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs'
 import { api, type ApiSuccessResponse } from '~/lib/axios'
 import type { UserAuth } from '~/lib/types'
-import { useReduceQueryParams } from '~/lib/use-reduce-query-params'
 import type { FilterTabId, Pasien, PasienMedis } from './types'
 import { COLUMNS, FILTER_TABS, parseCatatanKlinis, PER_PAGE_OPTIONS, TONE, toTitleCase } from './utils'
 
@@ -100,33 +100,35 @@ function TablePagination({ page, perPage, lastPage, total, canNext, onPageChange
 }
 
 type DataTableProps = {
+    setSearchParams: SetURLSearchParams
+    queryParamsObject: {
+        dokterId: string | null
+        poliId: string | null
+        tanggal: Date | string | null
+        statusPeriksa: string | null
+        page: number | null
+        perPage: number | null
+    }
+
     userAuth: UserAuth
 }
 
 export function DataTable(props: DataTableProps) {
     const navigate = useNavigate()
-    const { searchParams, setSearchParams } = useReduceQueryParams()
 
-    const rawStatus = searchParams.get('status_periksa')
+    const getStatusPeriksa = props.queryParamsObject.statusPeriksa
     const validTabs: FilterTabId[] = ['belum', 'sudah', 'mutasi_ranap', 'semua']
-    const statusPeriksa: FilterTabId = validTabs.includes(rawStatus as FilterTabId) ? (rawStatus as FilterTabId) : 'semua'
+    const statusPeriksa: FilterTabId = validTabs.includes(getStatusPeriksa as FilterTabId) ? (getStatusPeriksa as FilterTabId) : 'semua'
 
-    const page = Math.max(1, Number(searchParams.get('page')) || 1)
-    const perPage = Math.max(1, Number(searchParams.get('per_page')) || 10)
-
-    // _HARDCODED
-    const getDrId = props.userAuth.dr_id
-    const getPoliId = props.userAuth.poliklinik?.poli_id
-    const tanggal = searchParams.get('tanggal') || '2019-07-23'
-    const poliId = searchParams.get('poli_id') || 'PO03'
-    const drId = searchParams.get('dr_id') || 'SPPD'
+    const page = Math.max(1, Number(props.queryParamsObject.page || 1))
+    const perPage = Math.max(1, Number(props.queryParamsObject.perPage || 10))
 
     const [searchInput, setSearchInput] = useState('')
     const [debouncedSearch, setDebouncedSearch] = useState('')
 
     useEffect(() => {
-        if (!searchParams.get('status_periksa') || !searchParams.get('page') || !searchParams.get('per_page')) {
-            setSearchParams((old) => ({
+        if (!props.queryParamsObject.statusPeriksa || !props.queryParamsObject.page || !props.queryParamsObject.perPage) {
+            props.setSearchParams((old) => ({
                 ...Object.fromEntries(old),
                 status_periksa: statusPeriksa,
                 page: String(page),
@@ -140,7 +142,7 @@ export function DataTable(props: DataTableProps) {
             const nextSearch = searchInput.trim()
             if (nextSearch !== debouncedSearch) {
                 setDebouncedSearch(nextSearch)
-                setSearchParams((old) => ({
+                props.setSearchParams((old) => ({
                     ...Object.fromEntries(old),
                     status_periksa: statusPeriksa,
                     page: '1',
@@ -153,7 +155,7 @@ export function DataTable(props: DataTableProps) {
     }, [searchInput])
 
     function updateQueryParams(updates: { status_periksa?: FilterTabId; page?: number; per_page?: number }) {
-        setSearchParams((old) => ({
+        props.setSearchParams((old) => ({
             ...Object.fromEntries(old),
             status_periksa: updates.status_periksa ?? statusPeriksa,
             page: String(updates.page ?? page),
@@ -170,24 +172,24 @@ export function DataTable(props: DataTableProps) {
             'pasien-list',
             {
                 status_periksa: statusPeriksa,
-                tanggal,
-                poli_id: poliId,
-                dr_id: drId,
+                tanggal: props.queryParamsObject.tanggal,
+                poli_id: props.queryParamsObject.poliId,
+                dr_id: props.queryParamsObject.dokterId,
                 search: debouncedSearch,
-                page,
-                per_page: perPage,
+                page: props.queryParamsObject.page,
+                per_page: props.queryParamsObject.perPage,
             },
         ],
         queryFn: async () => {
             const response = (await api.get('/api/rawat_jalan/pasien/list', {
                 params: {
                     status_periksa: statusPeriksa,
-                    tanggal: tanggal,
-                    poli_id: poliId,
-                    dr_id: drId,
+                    tanggal: props.queryParamsObject.tanggal || format(new Date(), 'yyyy-MM-dd'),
+                    poli_id: props.queryParamsObject.poliId || '',
+                    dr_id: props.queryParamsObject.dokterId || '',
                     search: debouncedSearch || undefined,
-                    page: page,
-                    per_page: perPage,
+                    page: props.queryParamsObject.page || 1,
+                    per_page: props.queryParamsObject.perPage || 10,
                 },
             })) as ApiSuccessResponse<Pasien[]>
 
