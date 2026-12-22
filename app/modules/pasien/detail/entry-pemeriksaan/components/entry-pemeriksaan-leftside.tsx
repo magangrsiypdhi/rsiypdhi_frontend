@@ -24,15 +24,14 @@ import { cn } from '~/lib/utils'
 
 export type BagianPengisianId =
     | 'anamnesa'
-    | 'vital-sign'
-    | 'permasalahan-medis'
-    | 'diagnosa-prosedur'
-    | 'resep-obat'
-    | 'layanan-fisik-rehabilitasi'
-    | 'tata-laksana'
-    | 'tindakan-billing'
-    | 'catatan-penting-status'
-    | 'penunjang-histori'
+    | 'vital_sign'
+    | 'permasalahan_medis'
+    | 'diagnosa_prosedur'
+    | 'resep_obat'
+    | 'tata_laksana'
+    | 'tindakan_billing'
+    | 'catatan_penting_status'
+    | 'penunjang_histori'
 
 export type DiagnosaItem = {
     id: string
@@ -151,7 +150,6 @@ export type PemeriksaanUIState = {
     rehabTindakan: string
     rehabFrekuensi: string
     rehabSuspekPenyakitKerja: 'Ya' | 'Tidak'
-    rehabSuspekPenyakitKerjaDetail: string
 
     // 7. Tindakan Billing
     tindakanList: TindakanItem[]
@@ -239,7 +237,6 @@ export const initialPemeriksaanState: PemeriksaanUIState = {
     rehabTindakan: '',
     rehabFrekuensi: '',
     rehabSuspekPenyakitKerja: 'Tidak',
-    rehabSuspekPenyakitKerjaDetail: '',
 
     tindakanList: [],
 
@@ -261,15 +258,14 @@ type BagianPengisianItem = {
 
 const VALID_BAGIAN_IDS: BagianPengisianId[] = [
     'anamnesa',
-    'vital-sign',
-    'permasalahan-medis',
-    'diagnosa-prosedur',
-    'resep-obat',
-    'layanan-fisik-rehabilitasi',
-    'tata-laksana',
-    'tindakan-billing',
-    'catatan-penting-status',
-    'penunjang-histori',
+    'vital_sign',
+    'permasalahan_medis',
+    'diagnosa_prosedur',
+    'resep_obat',
+    'tata_laksana',
+    'tindakan_billing',
+    'catatan_penting_status',
+    'penunjang_histori',
 ]
 
 function resolveActiveTab(tabParam: string | null): BagianPengisianId {
@@ -328,12 +324,7 @@ export default function EntryPemeriksaanLeftside({
                 icon: Pill,
             },
             {
-                id: 'layanan-fisik-rehabilitasi',
-                label: 'Layanan Fisik Rehabilitasi',
-                icon: HeartPulse,
-            },
-            {
-                id: 'tata-laksana',
+                id: 'tata_laksana',
                 label: isPoliRehab ? 'Tata Laksana KFR' : 'Tata Laksana',
                 icon: FileCheck2,
             },

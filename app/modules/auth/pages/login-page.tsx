@@ -8,7 +8,7 @@ import { Card, CardContent } from '~/components/ui/card'
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '~/components/ui/field'
 import { Input } from '~/components/ui/input'
 import { toast } from '~/components/ui/toast'
-import { apiInternal, getErrorOnCatch } from '~/lib/axios'
+import { api, getErrorOnCatch } from '~/lib/axios'
 import { appVersion } from '~/lib/constants'
 
 export default function LoginPage() {
@@ -36,8 +36,8 @@ export default function LoginPage() {
             }
 
             try {
-                await apiInternal.get('/sanctum/csrf-cookie')
-                await apiInternal.post('/api/auth/login', {
+                await api.get('/sanctum/csrf-cookie')
+                await api.post('/webservice/auth/login', {
                     user_id: value.user_id.trim(),
                     password: value.password,
                     hcaptcha_token: hcaptcha.token,

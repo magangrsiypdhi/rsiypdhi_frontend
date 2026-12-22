@@ -10,6 +10,13 @@ export type RiwayatItem = {
     keterangan: string
 }
 
+export type AlergiItem = {
+    id: string
+    alergiInfo: string
+    pemicu: string
+    keterangan: string
+}
+
 export type DiagnosaKepItem = {
     id: string
     kode: string
@@ -59,10 +66,6 @@ export type RisikoJatuhState = {
 }
 
 export type SkriningGiziState = {
-    anakTampakKurus: boolean
-    anakPenurunanBeratBadan: boolean
-    anakDiareMuntah: boolean
-    anakKondisiBerisikoMalnutrisi: boolean
     terlihatKurus: boolean
     pakaianLonggar: boolean
     kehilanganBb: boolean
@@ -114,7 +117,7 @@ export type TindakanDiagnosaState = {
     isOpen: boolean
     uraianTindakan: string
     catatanMasalah: string
-    isAddingDiagnosa: boolean
+    kodeInput: string
     diagnosisInput: string
     daftarDiagnosa: DiagnosaKepItem[]
 }

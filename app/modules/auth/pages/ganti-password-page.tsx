@@ -9,16 +9,16 @@ import { Card, CardContent } from '~/components/ui/card'
 import { Field, FieldDescription, FieldLabel } from '~/components/ui/field'
 import { Input } from '~/components/ui/input'
 import { toast } from '~/components/ui/toast'
-import { apiInternal, getErrorOnCatch, type ApiErrorResponse } from '~/lib/axios'
+import { api, getErrorOnCatch, type ApiErrorResponse } from '~/lib/axios'
 import { appVersion } from '~/lib/constants'
 import { ForbiddenException, HttpException } from '~/lib/exceptions'
-import { requireCurrentUser, requireUserGroupIds } from '~/lib/guards'
-import type { User } from '~/lib/types'
+import { requireUserAuth, requireUserGroupIds } from '~/lib/guards'
+import type { UserAuth } from '~/lib/types'
 import type { Route } from './+types/ganti-password-page'
 
 export async function clientLoader() {
     try {
-        const user = await requireCurrentUser()
+        const user = await requireUserAuth()
         if (!requireUserGroupIds(user, ['admin', 'dokter', 'rinap', 'rjalan'])) {
             throw new ForbiddenException("Unauthorized, you don't have access to this resources")
         }
@@ -44,7 +44,7 @@ export async function clientLoader() {
 }
 
 export default function GantiPasswordPage({ loaderData }: Route.ComponentProps) {
-    const user = loaderData?.currentUser as User
+    const user = loaderData?.currentUser as UserAuth
     const navigate = useNavigate()
     const hcaptchaRef = useRef<HCaptcha>(null)
 
@@ -79,8 +79,8 @@ export default function GantiPasswordPage({ loaderData }: Route.ComponentProps) 
             }
 
             try {
-                await apiInternal.get('/sanctum/csrf-cookie')
-                await apiInternal.post('/api/auth/ganti-password', {
+                await api.get('/sanctum/csrf-cookie')
+                await api.post('/api/auth/ganti_password', {
                     password: value.password,
                     password_confirmation: value.password_confirmation,
                     hcaptcha_token: hcaptcha.token,
@@ -91,7 +91,7 @@ export default function GantiPasswordPage({ loaderData }: Route.ComponentProps) 
                     description: 'Password berhasil diubah.',
                 })
 
-                await apiInternal.post('/api/auth/logout')
+                await api.post('/api/auth/logout')
 
                 form.reset()
                 hcaptchaRef.current?.resetCaptcha()
@@ -162,17 +162,11 @@ export default function GantiPasswordPage({ loaderData }: Route.ComponentProps) 
                             >
                                 <div className="flex flex-col items-start gap-2 text-center">
                                     <div className="flex items-center gap-2">
-                                        <img
-                                            src="/rsiy-pdhi-logo-1.png"
-                                            alt="Logo RSIY PDHI"
-                                            className="h-10 w-auto object-contain"
-                                        />
+                                        <img src="/rsiy-pdhi-logo-1.png" alt="Logo RSIY PDHI" className="h-10 w-auto object-contain" />
                                         <h1 className="text-xl font-medium">SIMRS Rsiy Pdhi</h1>
                                     </div>
 
-                                    <p className="text-balance text-muted-foreground">
-                                        Ubah password akun SIMRS RSIY-PDHI Anda
-                                    </p>
+                                    <p className="text-balance text-muted-foreground">Ubah password akun SIMRS RSIY-PDHI Anda</p>
                                 </div>
 
                                 <Field>
@@ -206,9 +200,7 @@ export default function GantiPasswordPage({ loaderData }: Route.ComponentProps) 
                                                 required
                                             />
 
-                                            <FieldDescription>
-                                                Password yang pernah digunakan tidak dapat dipakai kembali.
-                                            </FieldDescription>
+                                            <FieldDescription>Password yang pernah digunakan tidak dapat dipakai kembali.</FieldDescription>
                                         </Field>
                                     )}
                                 </form.Field>
@@ -274,8 +266,8 @@ export default function GantiPasswordPage({ loaderData }: Route.ComponentProps) 
 
                                 <div className="border-t pt-4 md:hidden">
                                     <p className="text-sm leading-relaxed text-balance text-muted-foreground">
-                                        Assalamu&apos;alaikum. Semoga Allah Subhanahu wa Ta&apos;ala senantiasa
-                                        memberikan kesehatan, kesembuhan, dan keberkahan bagi kita semua.
+                                        Assalamu&apos;alaikum. Semoga Allah Subhanahu wa Ta&apos;ala senantiasa memberikan kesehatan, kesembuhan, dan
+                                        keberkahan bagi kita semua.
                                     </p>
                                 </div>
                             </form>
@@ -301,8 +293,8 @@ export default function GantiPasswordPage({ loaderData }: Route.ComponentProps) 
 
                                 <div className="absolute inset-x-0 bottom-0 p-8 text-white">
                                     <p className="text-sm leading-relaxed text-balance">
-                                        Assalamu&apos;alaikum. Semoga Allah Subhanahu wa Ta&apos;ala senantiasa
-                                        memberikan kesehatan, kesembuhan, dan keberkahan bagi kita semua.
+                                        Assalamu&apos;alaikum. Semoga Allah Subhanahu wa Ta&apos;ala senantiasa memberikan kesehatan, kesembuhan, dan
+                                        keberkahan bagi kita semua.
                                     </p>
                                 </div>
                             </div>

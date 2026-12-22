@@ -8,7 +8,6 @@ import { ASESMEN_AWAL_SECTION_IDS } from '../scrollable-tab/consts'
 import type { AsesmenAwalSectionId } from '../scrollable-tab/types'
 
 function RekamMedisLayout() {
-    const { rmId } = useParams<{ rmId: string }>()
     const { searchParams, setSearchParams } = useReduceQueryParams()
     const scrollContainerRef = useRef<HTMLDivElement>(null)
     const [scrollRoot, setScrollRoot] = useState<Element | null>(null)

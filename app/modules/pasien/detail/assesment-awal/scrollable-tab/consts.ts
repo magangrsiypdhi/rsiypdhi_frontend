@@ -1,14 +1,13 @@
 import type { FlaccScores, NipsScores } from './types'
 
 export const ASESMEN_AWAL_SECTION_IDS = [
-    'pengkajian-keperawatan-riwayat-alergi',
-    'risiko-jatuh-nyeri-edukasi',
-    'pengkajian-nyeri-kebutuhan-edukasi',
-    'risiko-jatuh-dewasa',
-    'tindakan-diagnosa-keperawatan',
-    'asesmen-psikologis-psikososial-ekonomi',
-    'pengkajian-spiritual-tambahan',
-    'asesmen-lanjutan-pencegahan-risiko',
+    'pengkajian_keperawatan_riwayat_alergi',
+    'risiko_jatuh_nyeri_edukasi',
+    'pengkajian_nyeri_kebutuhan_edukasi',
+    'tindakan_diagnosa_keperawatan',
+    'asesmen_psikologis_psikososial_ekonomi',
+    'pengkajian_spiritual_tambahan',
+    'asesmen_lanjutan_pencegahan_risiko',
 ] as const
 
 export const SECTION_OBSERVER_THRESHOLDS = [0, 0.1, 0.25, 0.5, 0.75, 1]
