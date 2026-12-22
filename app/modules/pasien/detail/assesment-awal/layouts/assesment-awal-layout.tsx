@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Card } from '~/components/ui/card'
 import { ScrollArea } from '~/components/ui/scroll-area'
 import { useReduceQueryParams } from '~/lib/use-reduce-query-params'
@@ -12,6 +12,12 @@ function RekamMedisLayout() {
     const scrollContainerRef = useRef<HTMLDivElement>(null)
     const [scrollRoot, setScrollRoot] = useState<Element | null>(null)
     const [activeSection, setActiveSection] = useState<AsesmenAwalSectionId>(ASESMEN_AWAL_SECTION_IDS[0])
+    const [isSaving, setIsSaving] = useState(false)
+    const saveHandlerRef = useRef<(() => Promise<void>) | null>(null)
+
+    const registerSaveHandler = useCallback((handler: () => Promise<void>) => {
+        saveHandlerRef.current = handler
+    }, [])
 
     useEffect(() => {
         const viewport = scrollContainerRef.current?.querySelector('[data-slot="scroll-area-viewport"]') ?? null
@@ -26,6 +32,10 @@ function RekamMedisLayout() {
         })
     }
 
+    const handleSaveAsesmen = async () => {
+        await saveHandlerRef.current?.()
+    }
+
     return (
         <div className="grid h-full min-h-0 grid-cols-[280px_minmax(0,1fr)] gap-x-2">
             {/* Sidebar */}
@@ -34,13 +44,20 @@ function RekamMedisLayout() {
                 setSearchParams={setSearchParams}
                 activeSection={activeSection}
                 onSelectSection={handleSelectSection}
+                onSave={handleSaveAsesmen}
+                isSaving={isSaving}
             />
 
             {/* Main Content */}
             <Card ref={scrollContainerRef} className="min-h-0 overflow-hidden py-0 shadow-none ring-0">
                 <ScrollArea className="h-full">
                     <div className="p-px">
-                        <AssesmentKeperawatan scrollRoot={scrollRoot} onActiveSectionChange={setActiveSection} />
+                        <AssesmentKeperawatan
+                            scrollRoot={scrollRoot}
+                            onActiveSectionChange={setActiveSection}
+                            onRegisterSave={registerSaveHandler}
+                            onSavingChange={setIsSaving}
+                        />
                     </div>
                 </ScrollArea>
             </Card>
