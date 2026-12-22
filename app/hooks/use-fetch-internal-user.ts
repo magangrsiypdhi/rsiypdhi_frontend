@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { api, getErrorOnCatch } from '~/lib/axios'
-import { HttpException } from '~/lib/exceptions'
+import { api } from '~/lib/axios'
 import type { DashboardRsMenu, UserAuth } from '~/lib/types'
 
 export function useFetchInternalUser() {
