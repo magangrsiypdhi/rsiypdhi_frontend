@@ -13,6 +13,8 @@ import { appVersion } from '~/lib/constants'
 
 export default function LoginPage() {
     const navigate = useNavigate()
+    // LOGIN_WITH_CHAPTCHA=true -> skip hCaptcha on login (must match backend env).
+    const skipHCaptcha = import.meta.env.VITE_LOGIN_WITH_CHAPTCHA === 'true'
     const hcaptchaRef = useRef<HCaptcha>(null)
     const [hcaptcha, setHCaptcha] = useState<{ token: string | null; error: string }>({
         token: null,
@@ -30,7 +32,7 @@ export default function LoginPage() {
             password: '',
         },
         onSubmit: async ({ value }) => {
-            if (!hcaptcha.token) {
+            if (!skipHCaptcha && !hcaptcha.token) {
                 setHCaptcha((prev) => ({ ...prev, error: 'Silakan selesaikan verifikasi hCaptcha terlebih dahulu.' }))
                 return
             }
@@ -40,13 +42,15 @@ export default function LoginPage() {
                 await api.post('/api/auth/login', {
                     user_id: value.user_id.trim(),
                     password: value.password,
-                    hcaptcha_token: hcaptcha.token,
+                    ...(skipHCaptcha ? {} : { hcaptcha_token: hcaptcha.token }),
                 })
 
                 navigate('/dashboard/pasien/list')
             } catch (error) {
-                hcaptchaRef.current?.resetCaptcha()
-                setHCaptcha((prev) => ({ ...prev, token: null }))
+                if (!skipHCaptcha) {
+                    hcaptchaRef.current?.resetCaptcha()
+                    setHCaptcha((prev) => ({ ...prev, token: null }))
+                }
 
                 const getErrorData = getErrorOnCatch(error)
                 if (getErrorData.status_code === 429) {
@@ -180,22 +184,24 @@ export default function LoginPage() {
                                     )}
                                 </form.Field>
 
-                                <Field>
-                                    <HCaptcha
-                                        ref={hcaptchaRef}
-                                        sitekey={import.meta.env.VITE_HCAPTCHA_SITE_KEY}
-                                        onVerify={(token) => {
-                                            setHCaptcha({ token, error: '' })
-                                        }}
-                                        onExpire={() => setHCaptcha((prev) => ({ ...prev, token: null }))}
-                                        onError={() => setHCaptcha((prev) => ({ ...prev, token: null }))}
-                                    />
-                                    {hcaptcha.error && (
-                                        <FieldDescription role="alert" className="text-destructive">
-                                            {hcaptcha.error}
-                                        </FieldDescription>
-                                    )}
-                                </Field>
+                                {!skipHCaptcha && (
+                                    <Field>
+                                        <HCaptcha
+                                            ref={hcaptchaRef}
+                                            sitekey={import.meta.env.VITE_HCAPTCHA_SITE_KEY}
+                                            onVerify={(token) => {
+                                                setHCaptcha({ token, error: '' })
+                                            }}
+                                            onExpire={() => setHCaptcha((prev) => ({ ...prev, token: null }))}
+                                            onError={() => setHCaptcha((prev) => ({ ...prev, token: null }))}
+                                        />
+                                        {hcaptcha.error && (
+                                            <FieldDescription role="alert" className="text-destructive">
+                                                {hcaptcha.error}
+                                            </FieldDescription>
+                                        )}
+                                    </Field>
+                                )}
 
                                 {loginAttempt.toManyReqAttempt && (
                                     <FieldDescription role="alert" className="text-destructive">
