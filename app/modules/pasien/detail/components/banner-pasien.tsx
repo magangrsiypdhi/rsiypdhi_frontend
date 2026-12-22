@@ -6,85 +6,129 @@ import { Avatar, AvatarFallback, AvatarImage } from '~/components/ui/avatar'
 import { Badge } from '~/components/ui/badge'
 import { ButtonGroup, ButtonGroupText } from '~/components/ui/button-group'
 import { Card, CardContent } from '~/components/ui/card'
-import { Field, FieldContent, FieldGroup, FieldLabel } from '~/components/ui/field'
-import { apiInternal } from '~/lib/axios'
+import { api } from '~/lib/axios'
+import { parseCatatanKlinis } from '../../list/components/tables/utils'
+
+type BannerPatient = {
+    pasien_id: string
+    name: string
+    rm_number: string
+    address: string
+    religion: string
+    weight_kg: number
+    height_cm: number
+    insurance: string
+    birth_date: string
+    age: string
+    age_years: number | null
+    gender: string
+    allergies: string[]
+    avatar_url: string
+    occupation: string
+    card_no: string
+    status: string
+}
+
+type BannerVisit = {
+    type: string
+    category: string
+    unit: string
+    poli_id: string
+    poli_name: string
+    dr_id: string
+    transaction_no: string
+    no_sep: string
+    date: string
+    doctor: string
+    is_hd: boolean
+    jenis_gizi: string
+    jenis_risiko_jatuh: string
+}
 
 type BannerResponse = {
-    patient: {
-        pasienId: string
-        name: string
-        rmNumber: string
-        address: string
-        avatarUrl: string
-        religion: string
-        weightKg: number
-        heightCm: number
-        insurance: string
-        cardNo: string
-        birthDate: string
-        age: string
-        gender: string
-        allergies: string[]
-    }
-    visit: {
-        unit: string
-        noSep: string
-        date: string
-        doctor: string
-    }
+    patient: BannerPatient
+    visit: BannerVisit
+}
+
+type BannerListCacheItem = {
+    no_rm?: string
+    pasien_id?: string
+    name?: string
+    address?: string
+    tipe_pasien?: string
+    umur?: string
+    catatan?: string
 }
 
 const SummaryField = memo(function SummaryField({ label, value }: { label: string; value: string }) {
     return (
-        <Field orientation="horizontal" className="justify-between gap-3 whitespace-nowrap">
-            <FieldLabel className="flex-none! text-xs font-normal text-muted-foreground">{label}</FieldLabel>
-            <FieldContent className="flex-none text-xs font-medium">{value}</FieldContent>
-        </Field>
+        <div className="flex items-center justify-between gap-4 whitespace-nowrap">
+            <span className="shrink-0 text-xs font-normal text-muted-foreground">{label}</span>
+            <span className="text-right text-xs font-medium">{value}</span>
+        </div>
     )
 })
 
 export const PatientBanner = memo(function PatientBanner() {
-    const params = useParams<{ rmId?: string; pasienId?: string }>()
+    const params = useParams<{ pasien_id?: string; rmId?: string; pasienId?: string }>()
     const [searchParams] = useSearchParams()
-    const targetId = params.rmId ?? params.pasienId
-    const medisId = searchParams.get('medisId') ?? searchParams.get('medis_id') ?? undefined
+    const targetId = params.pasien_id ?? params.rmId ?? params.pasienId
+    const medisId =
+        searchParams.get('trx_id') ?? searchParams.get('medisId') ?? searchParams.get('medis_id') ?? undefined
     const queryClient = useQueryClient()
 
     const placeholderData = useMemo<BannerResponse | undefined>(() => {
         if (!targetId) return undefined
 
-        const cachedLists = queryClient.getQueriesData<{ data?: Array<Record<string, any>> }>({
+        const cachedLists = queryClient.getQueriesData<{ data?: BannerListCacheItem[] }>({
             queryKey: ['pasien-list'],
         })
 
         for (const [, listResponse] of cachedLists) {
             const found = listResponse?.data?.find(
-                (item) => String(item.noRm) === targetId || String(item.pasienId) === targetId,
+                (item) => String(item.no_rm) === targetId || String(item.pasien_id) === targetId,
             )
             if (found) {
-                const alergiText = found.catatanKlinis?.teks?.replace(/^Alergi:\s*/i, '')
+                const alergiText = parseCatatanKlinis(found.catatan)?.teks.replace(/^Alergi:\s*/i, '')
+                const insurance =
+                    String(found.tipe_pasien ?? 'Umum').toUpperCase() === 'BPJS'
+                        ? 'BPJS'
+                        : String(found.tipe_pasien ?? 'Umum')
+
                 return {
                     patient: {
-                        pasienId: String(found.pasienId ?? targetId),
-                        name: String(found.nama ?? 'Memuat...'),
-                        rmNumber: String(found.noRm ?? targetId),
-                        avatarUrl: '',
+                        pasien_id: String(found.pasien_id ?? targetId),
+                        name: String(found.name ?? 'Memuat...'),
+                        rm_number: String(found.no_rm ?? targetId),
+                        address: String(found.address ?? '...'),
                         religion: '...',
-                        weightKg: 0,
-                        address: '...',
-                        heightCm: 0,
-                        insurance: String(found.penjamin ?? 'UMUM'),
-                        cardNo: '',
-                        birthDate: '...',
+                        weight_kg: 0,
+                        height_cm: 0,
+                        insurance,
+                        birth_date: '...',
                         age: String(found.umur ?? '0 th'),
+                        age_years: null,
                         gender: '...',
                         allergies: alergiText ? [alergiText] : [],
+                        avatar_url: '',
+                        occupation: '...',
+                        card_no: '',
+                        status: 'Aktif',
                     },
                     visit: {
-                        unit: 'Poli Anak',
-                        noSep: '-',
-                        date: '1 Des 2026',
-                        doctor: 'dr. Andi Wijaya, Sp.PD',
+                        type: 'Rawat Jalan',
+                        category: 'Umum',
+                        unit: '_',
+                        poli_id: '',
+                        poli_name: '',
+                        dr_id: '',
+                        transaction_no: '-',
+                        no_sep: '-',
+                        date: '_',
+                        doctor: '_',
+                        is_hd: false,
+                        jenis_gizi: 'dewasa',
+                        jenis_risiko_jatuh: 'dewasa',
                     },
                 }
             }
@@ -100,12 +144,12 @@ export const PatientBanner = memo(function PatientBanner() {
         gcTime: 15 * 60_000,
         refetchOnWindowFocus: false,
         queryFn: async ({ signal }) => {
-            const res = await apiInternal.get(`/webservice/rawat-jalan/pasien/${targetId}/banner`, {
+            const response = await api.get<BannerResponse>(`/api/rawat_jalan/pasien/${targetId}/banner`, {
                 params: medisId ? { medis_id: medisId } : undefined,
                 signal,
             })
-            const payload = res?.data?.data ?? res?.data ?? res
-            return payload as BannerResponse
+
+            return response.data
         },
     })
 
@@ -151,7 +195,7 @@ export const PatientBanner = memo(function PatientBanner() {
                 <div className="flex shrink-0 flex-col items-center gap-1">
                     <div className="relative">
                         <Avatar className="size-12">
-                            <AvatarImage src={patient.avatarUrl} alt={patient.name} />
+                            <AvatarImage src={patient.avatar_url} alt={patient.name} />
                             <AvatarFallback className="text-xs">{initials || 'PS'}</AvatarFallback>
                         </Avatar>
                         <Badge className="absolute -bottom-1.5 left-1/2 h-4 -translate-x-1/2 px-1.5 text-[10px] text-white">
@@ -159,8 +203,8 @@ export const PatientBanner = memo(function PatientBanner() {
                         </Badge>
                     </div>
                     <ButtonGroup className="mt-1">
-                        <ButtonGroupText className="h-5 px-1.5 text-[10px]">{patient.weightKg}kg</ButtonGroupText>
-                        <ButtonGroupText className="h-5 px-1.5 text-[10px]">{patient.heightCm}cm</ButtonGroupText>
+                        <ButtonGroupText className="h-5 px-1.5 text-[10px]">{patient.weight_kg}kg</ButtonGroupText>
+                        <ButtonGroupText className="h-5 px-1.5 text-[10px]">{patient.height_cm}cm</ButtonGroupText>
                     </ButtonGroup>
                 </div>
 
@@ -169,7 +213,7 @@ export const PatientBanner = memo(function PatientBanner() {
                     {/* Baris 1: Nama, RM, Alergi */}
                     <div className="flex flex-wrap items-center gap-2">
                         <span className="font-medium text-foreground capitalize">{patient.name} </span>
-                        <span className="font-mono font-normal text-muted-foreground">({patient.rmNumber})</span>
+                        <span className="font-mono font-normal text-muted-foreground">({patient.rm_number})</span>
 
                         <Badge variant="destructive" className="h-5 px-1.5 text-[10px]">
                             Alergi:{' '}
@@ -182,7 +226,7 @@ export const PatientBanner = memo(function PatientBanner() {
                         <span className="font-medium text-foreground">{patient.gender}</span>
                         <span>•</span>
                         <span>
-                            {patient.birthDate} ({patient.age})
+                            {patient.birth_date} ({patient.age})
                         </span>
                     </div>
 
@@ -195,18 +239,18 @@ export const PatientBanner = memo(function PatientBanner() {
                 {/* Penjamin & SEP */}
                 <div className="flex shrink-0 flex-col gap-1.5">
                     <span className="font-mono font-medium text-foreground">
-                        {patient.insurance} {patient.cardNo}
+                        {patient.insurance} {patient.card_no}
                     </span>
-                    <span className="font-mono font-medium text-foreground">SEP: {visit.noSep}</span>
+                    <span className="font-mono font-medium text-foreground">SEP: {visit.no_sep}</span>
                 </div>
 
                 {/* Ringkasan transaksi */}
-                <div className="shrink-0 rounded-md border bg-background/60 px-2.5 py-1.5 lg:w-60">
-                    <FieldGroup className="gap-0.5">
+                <div className="w-fit min-w-60 shrink-0 rounded-md border bg-background/60 px-2.5 py-1.5">
+                    <div className="flex flex-col gap-0.5">
                         <SummaryField label="Tanggal" value={visit.date} />
                         <SummaryField label="Dokter" value={visit.doctor} />
                         <SummaryField label="Poli" value={visit.unit} />
-                    </FieldGroup>
+                    </div>
                 </div>
             </CardContent>
         </Card>

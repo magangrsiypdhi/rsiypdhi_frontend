@@ -1,33 +1,96 @@
-import { ShieldAlert, Stethoscope } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useState, type ComponentProps, type Dispatch, type SetStateAction } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Activity, ShieldAlert, Stethoscope } from 'lucide-react'
+import {
+    useCallback,
+    useEffect,
+    useMemo,
+    useState,
+    type ComponentProps,
+    type Dispatch,
+    type SetStateAction,
+} from 'react'
+import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
 import { Checkbox } from '~/components/ui/checkbox'
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from '~/components/ui/dialog'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
-import { RadioGroup, RadioGroupItem } from '~/components/ui/radio-group'
-import { cn } from '~/lib/utils'
-import { FormNyeri } from '../../components/form-nyeri'
-import { PengkajianNutrisiResikoJatuhHdModal } from '../../components/pengkajian-nutrisi-resiko-jatuh-hd'
-import { PeresepanHdModal } from '../../components/peresepan-hd'
-import { wongBakerOptions } from './consts'
-import type { NyeriEdukasiState, RisikoJatuhState, SkriningGiziState } from './types'
+import { Separator } from '~/components/ui/separator'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '~/components/ui/tabs'
+import { api } from '~/lib/axios'
+import { flaccGroups, nipsGroups, wongBakerOptions } from './consts'
+import { PengkajianNutrisiResikoJatuhHdModal } from './pengkajian-nutrisi-resiko-jatuh-hd'
+import { PeresepanHdModal } from './peresepan-hd'
+import type {
+    NyeriEdukasiState,
+    PoliId,
+    RisikoJatuhGiziResponse,
+    RisikoJatuhSectionOutput,
+    RisikoJatuhState,
+    SkriningGiziState,
+    Umur,
+} from './types'
 
-function getPatientAgeInYears(age: string): number | null {
-    const normalizedAge = age.toLowerCase()
-    const years = normalizedAge.match(/(\d+(?:[.,]\d+)?)\s*(?:thn|tahun|th)\b/)
-    const months = normalizedAge.match(/(\d+(?:[.,]\d+)?)\s*(?:bln|bulan|bl)\b/)
-    const monthValue = months ? Number(months[1].replace(',', '.')) : 0
+type RisikoJatuhDewasaSectionProps = {
+    pasienId: string
+    medisId: string
+    umur: Umur
+    poliId: PoliId
+    risikoJatuh: RisikoJatuhState
+    setRisikoJatuh: Dispatch<SetStateAction<RisikoJatuhState>>
+    registerGetter?: (getter: () => RisikoJatuhSectionOutput) => void
+    resikoTinggi?: boolean
+    onKondisiKhususChange?: (checked: boolean) => void
+}
 
-    if (years) return Number(years[1].replace(',', '.')) + monthValue / 12
-    if (months) return monthValue / 12
+const INITIAL_SKRINING_GIZI: SkriningGiziState = {
+    terlihatKurus: false,
+    pakaianLonggar: false,
+    kehilanganBb: false,
+    penurunanAsupan: false,
+    lemahLelah: false,
+    penyakitPerubahanMakan: false,
+    anakTampakKurus: false,
+    anakPenurunanBeratBadan: false,
+    anakDiareMuntah: false,
+    anakKondisiBerisikoMalnutrisi: false,
+    kondisiKhusus: false,
+    rujukAhliGizi: false,
+}
 
-    const numericAge = Number(normalizedAge.trim())
-    return Number.isFinite(numericAge) ? numericAge : null
+const INITIAL_NYERI_EDUKASI: NyeriEdukasiState = {
+    tampilkanPanelNyeri: false,
+    keluhanNyeri: 'Tidak Nyeri',
+    skorNyeri: 0,
+    kebutuhanEdukasi: 'Tidak Ada',
+    kebutuhanEdukasiKeterangan: '',
+    modalNyeriOpen: false,
+    metodeSkala: 'Numeric',
+    numericScore: '',
+    wongBakerScore: 0,
+    flacc: { face: 0, legs: 0, activity: 0, cry: 0, consolability: 0 },
+    nips: {
+        facialExpression: 0,
+        cry: 0,
+        breathingPatterns: 0,
+        arms: 0,
+        legs: 0,
+        stateOfArousal: 0,
+    },
 }
 
 function getHumptyDumptyEducation(isHighRisk: boolean): string {
-    const supervision = 'Memberikan edukasi kepada keluarga untuk selalu mendampingi pasien dan membantu mobilisasi.'
+    const supervision =
+        'Memberikan edukasi kepada keluarga untuk selalu mendampingi pasien dan membantu mobilisasi.'
     const safeTransport =
         'Jika pasien menggunakan kursi roda/brancard, pastikan roda terkunci dan pengaman brancard selalu dinaikkan.'
 
@@ -41,11 +104,7 @@ function getHumptyDumptyEducation(isHighRisk: boolean): string {
 function getNutritionAssessment(
     isAdult: boolean,
     score: number,
-): {
-    status: string
-    conclusion: string
-    riskLevel: 'low' | 'medium' | 'high'
-} {
+): { status: string; conclusion: string; riskLevel: 'low' | 'medium' | 'high' } {
     if (isAdult) {
         return score >= 3
             ? {
@@ -87,10 +146,7 @@ function getNutritionAssessment(
     }
 }
 
-function getCalculatedScore(state: NyeriEdukasiState): {
-    score: number
-    statusText: string
-} {
+function getCalculatedScore(state: NyeriEdukasiState): { score: number; statusText: string } {
     if (state.metodeSkala === 'Numeric') {
         const parsed = Number(state.numericScore)
         const hasValue = state.numericScore.trim() !== '' && !Number.isNaN(parsed)
@@ -104,19 +160,17 @@ function getCalculatedScore(state: NyeriEdukasiState): {
     if (state.metodeSkala === 'Wong-Baker') {
         const option = wongBakerOptions.find((o) => o.score === state.wongBakerScore)
         const label = option ? option.label.split(' - ')[1] : 'Tidak Sakit'
-        return {
-            score: state.wongBakerScore,
-            statusText: label,
-        }
+        return { score: state.wongBakerScore, statusText: label }
     }
 
     if (state.metodeSkala === 'FLACC') {
         const score =
-            state.flacc.face + state.flacc.legs + state.flacc.activity + state.flacc.cry + state.flacc.consolability
-        return {
-            score,
-            statusText: score === 0 ? 'Tidak Nyeri' : 'Ada Nyeri',
-        }
+            state.flacc.face +
+            state.flacc.legs +
+            state.flacc.activity +
+            state.flacc.cry +
+            state.flacc.consolability
+        return { score, statusText: score === 0 ? 'Tidak Nyeri' : 'Ada Nyeri' }
     }
 
     const score =
@@ -127,262 +181,324 @@ function getCalculatedScore(state: NyeriEdukasiState): {
         state.nips.legs +
         state.nips.stateOfArousal
 
-    return {
-        score,
-        statusText: score === 0 ? 'Tidak Perlu Intervensi' : 'Perlu Intervensi',
-    }
+    return { score, statusText: score === 0 ? 'Tidak Perlu Intervensi' : 'Perlu Intervensi' }
 }
 
-const PERTANYAAN_GIZI_DEWASA: Array<[keyof SkriningGiziState, string]> = [
-    ['terlihatKurus', 'Apakah pasien terlihat kurus?'],
-    ['pakaianLonggar', 'Apakah pakaian terasa lebih longgar?'],
-    ['kehilanganBb', 'Apakah akhir-akhir ini pasien kehilangan berat badan secara tidak sengaja (3-6 bulan terakhir)?'],
-    ['penurunanAsupan', 'Apakah asupan makan pasien menurun selama 1 minggu terakhir?'],
-    ['lemahLelah', 'Apakah pasien merasa lemah, lelah, atau tidak bertenaga?'],
-    [
-        'penyakitPerubahanMakan',
-        'Apakah pasien menderita penyakit yang mengakibatkan perubahan jumlah atau jenis makanan?',
-    ],
-]
-
-const PERTANYAAN_GIZI_ANAK: Array<[keyof SkriningGiziState, string]> = [
-    ['anakTampakKurus', 'Apakah pasien tampak kurus? (Skor 2)'],
-    ['anakPenurunanBeratBadan', 'Apakah terdapat penurunan berat badan selama satu bulan terakhir? (Skor 1)'],
-    [
-        'anakDiareMuntah',
-        'Apakah terdapat diare ≥ 5 kali/hari atau muntah > 3 kali/hari dalam seminggu terakhir? (Skor 1)',
-    ],
-    [
-        'anakKondisiBerisikoMalnutrisi',
-        'Apakah terdapat penyakit atau keadaan yang membuat pasien berisiko mengalami malnutrisi? (Skor 1)',
-    ],
-]
-
-type NyeriEdukasiControlsProps = {
+type NyeriDanEdukasiFieldsProps = {
     nyeriEdukasi: NyeriEdukasiState
     setNyeriEdukasi: Dispatch<SetStateAction<NyeriEdukasiState>>
-    onKeluhanChange: (value: string) => void
 }
 
-function NyeriEdukasiControls({
-    nyeriEdukasi,
-    setNyeriEdukasi,
-    onKeluhanChange,
-}: NyeriEdukasiControlsProps) {
+function NyeriDanEdukasiFields({ nyeriEdukasi, setNyeriEdukasi }: NyeriDanEdukasiFieldsProps) {
+    const computedNyeri = useMemo(() => getCalculatedScore(nyeriEdukasi), [nyeriEdukasi])
+
+    function handleKeluhanChange(value: string) {
+        const nextValue = value === 'Ada Nyeri' ? 'Ada Nyeri' : 'Tidak Nyeri'
+        setNyeriEdukasi((prev) => ({
+            ...prev,
+            keluhanNyeri: nextValue,
+            skorNyeri: nextValue === 'Ada Nyeri' ? computedNyeri.score : 0,
+            modalNyeriOpen: nextValue === 'Ada Nyeri',
+        }))
+    }
+
+    function handleTerapkanSkor() {
+        setNyeriEdukasi((prev) => {
+            const nextComputed = getCalculatedScore(prev)
+            return {
+                ...prev,
+                skorNyeri: nextComputed.score,
+                keluhanNyeri: nextComputed.score > 0 ? 'Ada Nyeri' : 'Tidak Nyeri',
+                modalNyeriOpen: false,
+            }
+        })
+    }
+
     return (
-        <div className="space-y-3 border-t pt-3">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-1">
-                <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-center justify-between gap-1.5">
-                        <span className="text-sm font-medium text-foreground">Keluhan nyeri</span>
-                        <span className="text-xs text-muted-foreground">Skor {nyeriEdukasi.skorNyeri}</span>
-                    </div>
-                    <RadioGroup
-                        value={nyeriEdukasi.keluhanNyeri}
-                        onValueChange={onKeluhanChange}
-                        className="flex flex-wrap items-center gap-3"
+        <div className="space-y-3">
+            <Separator />
+
+            {/* Keluhan Nyeri */}
+            <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-medium text-foreground">Keluhan nyeri</span>
+                    <Badge
+                        variant="outline"
+                        className="rounded-md px-2 py-0.5 text-[11px] font-medium text-emerald-700"
                     >
-                        {(['Tidak Nyeri', 'Ada Nyeri'] as const).map((value, index) => {
-                            const id = `keluhan-nyeri-${index}`
-                            return (
-                                <div key={value} className="flex items-center gap-1.5">
-                                    <RadioGroupItem
-                                        value={value}
-                                        id={id}
-                                        onClick={() => {
-                                            if (value === 'Ada Nyeri' && nyeriEdukasi.keluhanNyeri === value) {
-                                                setNyeriEdukasi((prev) => ({ ...prev, modalNyeriOpen: true }))
-                                            }
-                                        }}
-                                    />
-                                    <Label htmlFor={id} className="cursor-pointer text-sm font-normal">
-                                        {value}
-                                    </Label>
-                                </div>
-                            )
-                        })}
-                    </RadioGroup>
+                        Skor {nyeriEdukasi.skorNyeri}
+                    </Badge>
                 </div>
 
-                <div className="space-y-1.5">
-                    <span className="block text-sm font-medium text-foreground">
-                        Kebutuhan edukasi pasien dan keluarga
-                    </span>
-                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                        <RadioGroup
-                            value={nyeriEdukasi.kebutuhanEdukasi}
-                            onValueChange={(value) =>
+                <Dialog
+                    open={nyeriEdukasi.modalNyeriOpen}
+                    onOpenChange={(open) => setNyeriEdukasi((prev) => ({ ...prev, modalNyeriOpen: open }))}
+                >
+                    <Tabs
+                        value={nyeriEdukasi.keluhanNyeri}
+                        onValueChange={handleKeluhanChange}
+                        className="shrink-0"
+                    >
+                        <TabsList>
+                            <TabsTrigger value="Tidak Nyeri">
+                                <span className="text-xs tracking-tight">Tidak Nyeri</span>
+                            </TabsTrigger>
+                            <TabsTrigger value="Ada Nyeri">
+                                <span className="text-xs tracking-tight">Ada Nyeri</span>
+                            </TabsTrigger>
+                        </TabsList>
+                    </Tabs>
+
+                    {/* MODAL METODE SKALA NYERI (NUMERIC, WONG-BAKER, FLACC, NIPS) */}
+                    <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-4xl">
+                        <DialogHeader className="flex flex-row items-start justify-between gap-2 space-y-0 pr-6">
+                            <div className="space-y-0.5">
+                                <DialogTitle className="text-sm font-medium">Metode Skala Nyeri</DialogTitle>
+                                <DialogDescription className="text-xs">
+                                    Pilih instrumen pengukuran nyeri yang sesuai dengan usia dan kondisi pasien
+                                </DialogDescription>
+                            </div>
+
+                            <Badge
+                                variant="outline"
+                                className="shrink-0 rounded-md px-2.5 py-0.5 text-[11px] font-medium text-amber-700"
+                            >
+                                Skor {computedNyeri.score} · {computedNyeri.statusText}
+                            </Badge>
+                        </DialogHeader>
+
+                        <Tabs
+                            value={nyeriEdukasi.metodeSkala}
+                            onValueChange={(v) =>
                                 setNyeriEdukasi((prev) => ({
                                     ...prev,
-                                    kebutuhanEdukasi: value === 'Ada Kebutuhan' ? 'Ada Kebutuhan' : 'Tidak Ada',
+                                    metodeSkala: v as NyeriEdukasiState['metodeSkala'],
                                 }))
                             }
-                            className="flex flex-wrap items-center gap-3"
+                            className="space-y-3"
                         >
-                            {(['Tidak Ada', 'Ada Kebutuhan'] as const).map((value, index) => {
-                                const id = `kebutuhan-edukasi-${index}`
-                                return (
-                                    <div key={value} className="flex items-center gap-1.5">
-                                        <RadioGroupItem value={value} id={id} />
-                                        <Label
-                                            htmlFor={id}
-                                            className="cursor-pointer text-sm font-normal"
+                            <TabsList className="shrink-0">
+                                {(['Numeric', 'Wong-Baker', 'FLACC', 'NIPS'] as const).map((metode) => (
+                                    <TabsTrigger key={metode} value={metode}>
+                                        <span className="text-xs tracking-tight">{metode}</span>
+                                    </TabsTrigger>
+                                ))}
+                            </TabsList>
+
+                            {/* 1. NUMERIC */}
+                            <TabsContent value="Numeric" className="mt-0">
+                                <div className="flex items-center gap-3">
+                                    <Input
+                                        type="number"
+                                        min={0}
+                                        max={10}
+                                        placeholder="0 - 10"
+                                        value={nyeriEdukasi.numericScore}
+                                        onChange={(e) =>
+                                            setNyeriEdukasi((prev) => ({ ...prev, numericScore: e.target.value }))
+                                        }
+                                        className="h-8 w-24 text-xs"
+                                    />
+                                    <Label className="text-xs font-medium text-foreground">
+                                        Masukkan skor nyeri (0 hingga 10)
+                                    </Label>
+                                </div>
+                            </TabsContent>
+
+                            {/* 2. WONG-BAKER */}
+                            <TabsContent value="Wong-Baker" className="mt-0">
+                                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-6">
+                                    {wongBakerOptions.map((item) => (
+                                        <button
+                                            key={item.score}
+                                            type="button"
+                                            onClick={() =>
+                                                setNyeriEdukasi((prev) => ({ ...prev, wongBakerScore: item.score }))
+                                            }
+                                            className={`cursor-pointer rounded-md border px-2.5 py-2 text-center text-xs font-medium transition-colors ${
+                                                nyeriEdukasi.wongBakerScore === item.score
+                                                    ? 'border-emerald-700 bg-emerald-700 text-white'
+                                                    : 'text-foreground hover:bg-muted/50'
+                                            }`}
                                         >
-                                            {value}
-                                        </Label>
-                                    </div>
-                                )
-                            })}
-                        </RadioGroup>
-                        {nyeriEdukasi.kebutuhanEdukasi === 'Ada Kebutuhan' && (
-                            <Input
-                                value={nyeriEdukasi.kebutuhanEdukasiKeterangan}
-                                onChange={(event) =>
-                                    setNyeriEdukasi((prev) => ({
-                                        ...prev,
-                                        kebutuhanEdukasiKeterangan: event.target.value,
-                                    }))
-                                }
-                                placeholder="Jelaskan kebutuhan edukasi"
-                                aria-label="Keterangan kebutuhan edukasi"
-                                className="h-9 w-full text-sm placeholder:text-muted-foreground/60 sm:w-56"
-                            />
-                        )}
-                    </div>
+                                            {item.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            </TabsContent>
+
+                            {/* 3. FLACC */}
+                            <TabsContent value="FLACC" className="mt-0">
+                                <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                                    {flaccGroups.map((group) => (
+                                        <div key={group.key} className="space-y-2">
+                                            <p className="text-xs font-medium text-foreground">{group.title}</p>
+                                            <div className="space-y-1.5">
+                                                {group.options.map((opt) => (
+                                                    <button
+                                                        key={opt.value}
+                                                        type="button"
+                                                        onClick={() =>
+                                                            setNyeriEdukasi((prev) => ({
+                                                                ...prev,
+                                                                flacc: { ...prev.flacc, [group.key]: opt.value },
+                                                            }))
+                                                        }
+                                                        className={`w-full cursor-pointer rounded-md border px-2.5 py-1.5 text-left text-xs transition-colors ${
+                                                            nyeriEdukasi.flacc[group.key] === opt.value
+                                                                ? 'border-emerald-700 bg-emerald-700 text-white'
+                                                                : 'text-foreground hover:bg-muted/50'
+                                                        }`}
+                                                    >
+                                                        {opt.label}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </TabsContent>
+
+                            {/* 4. NIPS */}
+                            <TabsContent value="NIPS" className="mt-0">
+                                <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                                    {nipsGroups.map((group) => (
+                                        <div key={group.key} className="space-y-2">
+                                            <p className="text-xs font-medium text-foreground">{group.title}</p>
+                                            <div className="flex flex-wrap gap-1.5">
+                                                {group.options.map((opt) => (
+                                                    <button
+                                                        key={opt.value}
+                                                        type="button"
+                                                        onClick={() =>
+                                                            setNyeriEdukasi((prev) => ({
+                                                                ...prev,
+                                                                nips: { ...prev.nips, [group.key]: opt.value },
+                                                            }))
+                                                        }
+                                                        className={`cursor-pointer rounded-md border px-2.5 py-1.5 text-left text-xs transition-colors ${
+                                                            nyeriEdukasi.nips[group.key] === opt.value
+                                                                ? 'border-emerald-700 bg-emerald-700 text-white'
+                                                                : 'text-foreground hover:bg-muted/50'
+                                                        }`}
+                                                    >
+                                                        {opt.label}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </TabsContent>
+                        </Tabs>
+
+                        <DialogFooter>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="xs"
+                                onClick={() => setNyeriEdukasi((prev) => ({ ...prev, modalNyeriOpen: false }))}
+                                className="h-7 px-3 text-xs"
+                            >
+                                Tutup
+                            </Button>
+                            <Button
+                                type="button"
+                                size="xs"
+                                onClick={handleTerapkanSkor}
+                                className="h-7 bg-emerald-700 px-3 text-xs text-white hover:bg-emerald-800"
+                            >
+                                Terapkan Skor
+                            </Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
+            </div>
+
+            {/* Kebutuhan Edukasi Pasien & Keluarga */}
+            <div className="space-y-1.5">
+                <span className="block text-xs font-medium text-foreground">
+                    Kebutuhan edukasi pasien &amp; keluarga
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                    <Tabs
+                        value={nyeriEdukasi.kebutuhanEdukasi}
+                        onValueChange={(v) =>
+                            setNyeriEdukasi((prev) => ({
+                                ...prev,
+                                kebutuhanEdukasi: v === 'Ada Kebutuhan' ? 'Ada Kebutuhan' : 'Tidak Ada',
+                            }))
+                        }
+                        className="shrink-0"
+                    >
+                        <TabsList>
+                            <TabsTrigger value="Tidak Ada">
+                                <span className="text-xs tracking-tight">Tidak Ada</span>
+                            </TabsTrigger>
+                            <TabsTrigger value="Ada Kebutuhan">
+                                <span className="text-xs tracking-tight">Ada Kebutuhan</span>
+                            </TabsTrigger>
+                        </TabsList>
+                    </Tabs>
+
+                    {nyeriEdukasi.kebutuhanEdukasi === 'Ada Kebutuhan' && (
+                        <Input
+                            aria-label="Keterangan kebutuhan edukasi"
+                            value={nyeriEdukasi.kebutuhanEdukasiKeterangan}
+                            onChange={(e) =>
+                                setNyeriEdukasi((prev) => ({
+                                    ...prev,
+                                    kebutuhanEdukasiKeterangan: e.target.value,
+                                }))
+                            }
+                            placeholder="Sebutkan kebutuhan edukasi pasien & keluarga"
+                            className="h-8 min-w-44 flex-1 text-xs"
+                        />
+                    )}
                 </div>
             </div>
         </div>
     )
 }
 
-export type RisikoJatuhSectionOutput = {
-    risikoJatuh: RisikoJatuhState
-    skriningGizi: SkriningGiziState
-    nyeriEdukasi: NyeriEdukasiState
-}
-
-type RisikoJatuhDewasaSectionProps = {
-    noRm: string
-    umurPasien: string
-    poliId: string
+type RenderRisikoJatuhProps = {
+    umur: Umur
+    poliId: PoliId
     risikoJatuh: RisikoJatuhState
     setRisikoJatuh: Dispatch<SetStateAction<RisikoJatuhState>>
-    registerGetter: (getter: () => RisikoJatuhSectionOutput) => void
+    skriningGizi: SkriningGiziState
+    setSkriningGizi: Dispatch<SetStateAction<SkriningGiziState>>
+    nyeriEdukasi: NyeriEdukasiState
+    setNyeriEdukasi: Dispatch<SetStateAction<NyeriEdukasiState>>
+    isGiziDewasa: boolean
+    skorGizi: number
+    hasilSkriningGizi: ReturnType<typeof getNutritionAssessment>
+    resikoTinggi?: boolean
+    onKondisiKhususChange?: (checked: boolean) => void
+    onToggleResikoTinggi: (checked: boolean) => void
+    isSavingResikoTinggi: boolean
+    canSimpanResikoTinggi: boolean
 }
 
-export function RisikoJatuhDewasaSection({
-    noRm,
-    umurPasien,
+function RenderRisikoJatuh({
+    umur,
     poliId,
     risikoJatuh,
     setRisikoJatuh,
-    registerGetter,
-}: RisikoJatuhDewasaSectionProps) {
-    const [skriningGizi, setSkriningGizi] = useState<SkriningGiziState>({
-        anakTampakKurus: false,
-        anakPenurunanBeratBadan: false,
-        anakDiareMuntah: false,
-        anakKondisiBerisikoMalnutrisi: false,
-        terlihatKurus: false,
-        pakaianLonggar: false,
-        kehilanganBb: false,
-        penurunanAsupan: false,
-        lemahLelah: false,
-        penyakitPerubahanMakan: false,
-        kondisiKhusus: false,
-        rujukAhliGizi: false,
-    })
-
-    const [nyeriEdukasi, setNyeriEdukasi] = useState<NyeriEdukasiState>({
-        tampilkanPanelNyeri: false,
-        keluhanNyeri: 'Tidak Nyeri',
-        skorNyeri: 0,
-        kebutuhanEdukasi: 'Tidak Ada',
-        kebutuhanEdukasiKeterangan: '',
-        modalNyeriOpen: false,
-        metodeSkala: 'Numeric',
-        numericScore: '',
-        wongBakerScore: 0,
-        flacc: { face: 0, legs: 0, activity: 0, cry: 0, consolability: 0 },
-        nips: {
-            facialExpression: 0,
-            cry: 0,
-            breathingPatterns: 0,
-            arms: 0,
-            legs: 0,
-            stateOfArousal: 0,
-        },
-    })
-
-    const [pengkajianNutrisiResikoJatuhHdOpen, setPengkajianNutrisiResikoJatuhHdOpen] = useState(false)
-    const [peresepanHdOpen, setPeresepanHdOpen] = useState(false)
-
-    useEffect(() => {
-        registerGetter(() => ({
-            risikoJatuh,
-            skriningGizi,
-            nyeriEdukasi,
-        }))
-    }, [risikoJatuh, skriningGizi, nyeriEdukasi, registerGetter])
-
-    useEffect(() => {
-        let active = true
-        async function fetchRisikoJatuhGiziNyeri() {
-            // TODO: Tarik data risiko jatuh, gizi, nyeri berdasarkan noRm saat section ini di-mount
-        }
-        fetchRisikoJatuhGiziNyeri()
-        return () => {
-            active = false
-        }
-    }, [noRm])
-
+    skriningGizi,
+    setSkriningGizi,
+    nyeriEdukasi,
+    setNyeriEdukasi,
+    isGiziDewasa,
+    skorGizi,
+    hasilSkriningGizi,
+    resikoTinggi,
+    onKondisiKhususChange,
+    onToggleResikoTinggi,
+    isSavingResikoTinggi,
+    canSimpanResikoTinggi,
+}: RenderRisikoJatuhProps) {
     const isBerisikoJatuh = risikoJatuh.pegangPenopang || risikoJatuh.berjalanTidakSeimbang
-    const umurPasienTahun = useMemo(() => getPatientAgeInYears(umurPasien), [umurPasien])
-    const isPasienDewasa = umurPasienTahun !== null && umurPasienTahun > 17
-    const isPoliHemodialisis = ['HEMODIALIS', 'HEMODIALISIS'].includes(poliId.trim().toUpperCase())
-
-    const skorGizi = isPasienDewasa
-        ? [
-              skriningGizi.terlihatKurus,
-              skriningGizi.pakaianLonggar,
-              skriningGizi.kehilanganBb,
-              skriningGizi.penurunanAsupan,
-              skriningGizi.lemahLelah,
-              skriningGizi.penyakitPerubahanMakan,
-          ].filter(Boolean).length
-        : (skriningGizi.anakTampakKurus ? 2 : 0) +
-          (skriningGizi.anakPenurunanBeratBadan ? 1 : 0) +
-          (skriningGizi.anakDiareMuntah ? 1 : 0) +
-          (skriningGizi.anakKondisiBerisikoMalnutrisi ? 1 : 0)
-
-    const hasilSkriningGizi = getNutritionAssessment(isPasienDewasa, skorGizi)
-    const pertanyaanGizi = isPasienDewasa ? PERTANYAAN_GIZI_DEWASA : PERTANYAAN_GIZI_ANAK
-    const computedNyeri = useMemo(() => getCalculatedScore(nyeriEdukasi), [nyeriEdukasi])
-
-    const handleKeluhanNyeriChange = useCallback(
-        (value: string) => {
-            const nextValue = value === 'Ada Nyeri' ? 'Ada Nyeri' : 'Tidak Nyeri'
-            setNyeriEdukasi((prev) => ({
-                ...prev,
-                keluhanNyeri: nextValue,
-                skorNyeri: nextValue === 'Ada Nyeri' ? computedNyeri.score : 0,
-                modalNyeriOpen: nextValue === 'Ada Nyeri',
-            }))
-        },
-        [computedNyeri.score],
-    )
-
-    const handleSimpanModalNyeri = () => {
-        setNyeriEdukasi((prev) => {
-            const nextComputed = getCalculatedScore(prev)
-            return {
-                ...prev,
-                skorNyeri: nextComputed.score,
-                keluhanNyeri: nextComputed.score > 0 ? 'Ada Nyeri' : prev.keluhanNyeri,
-                modalNyeriOpen: false,
-            }
-        })
-    }
 
     function handleToggleRisikoJatuh(field: 'pegangPenopang' | 'berjalanTidakSeimbang', checked: boolean) {
         setRisikoJatuh((prev) => {
@@ -406,322 +522,520 @@ export function RisikoJatuhDewasaSection({
         }))
     }
 
+    const giziRiskBadgeClass =
+        hasilSkriningGizi.riskLevel === 'high'
+            ? 'text-red-700'
+            : hasilSkriningGizi.riskLevel === 'medium'
+              ? 'text-amber-700'
+              : 'text-emerald-700'
+
+    const giziRiskLabel =
+        hasilSkriningGizi.riskLevel === 'high'
+            ? 'Risiko Tinggi'
+            : hasilSkriningGizi.riskLevel === 'medium'
+              ? 'Risiko Sedang'
+              : 'Risiko Rendah'
+
+    const pertanyaanGizi = isGiziDewasa
+        ? ([
+              ['terlihatKurus', 'Apakah pasien terlihat kurus?'],
+              ['pakaianLonggar', 'Apakah pakaian terasa lebih longgar?'],
+              [
+                  'kehilanganBb',
+                  'Apakah akhir-akhir ini pasien kehilangan berat badan secara tidak sengaja (3-6 bulan terakhir)?',
+              ],
+              ['penurunanAsupan', 'Apakah asupan makan pasien menurun selama 1 minggu terakhir?'],
+              ['lemahLelah', 'Apakah pasien merasa lemah, lelah, atau tidak bertenaga?'],
+              [
+                  'penyakitPerubahanMakan',
+                  'Apakah pasien menderita penyakit yang mengakibatkan perubahan jumlah atau jenis makanan?',
+              ],
+          ] as const)
+        : ([
+              ['anakTampakKurus', 'Apakah pasien tampak kurus? (Skor 2)'],
+              [
+                  'anakPenurunanBeratBadan',
+                  'Apakah terdapat penurunan berat badan selama satu bulan terakhir? (Skor 1)',
+              ],
+              [
+                  'anakDiareMuntah',
+                  'Apakah terdapat diare ≥ 5 kali/hari atau muntah > 3 kali/hari dalam seminggu terakhir? (Skor 1)',
+              ],
+              [
+                  'anakKondisiBerisikoMalnutrisi',
+                  'Apakah terdapat penyakit atau keadaan yang membuat pasien berisiko mengalami malnutrisi? (Skor 1)',
+              ],
+          ] as const)
+
     return (
         <>
-            <div
-                className={cn(
-                    isPoliHemodialisis
-                        ? 'grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5'
-                        : 'space-y-4',
-                )}
-            >
-                {isPoliHemodialisis && (
-                    <Card className="flex h-full flex-col gap-0 py-0 shadow-none">
-                        <CardHeader className="px-4 py-4 sm:px-5">
-                            <CardTitle className="text-sm font-medium sm:text-base">Asesmen hemodialisis</CardTitle>
-                        </CardHeader>
-                        <CardContent className="flex flex-1 flex-col gap-4 p-4 sm:p-5">
-                            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    onClick={() => setPengkajianNutrisiResikoJatuhHdOpen(true)}
-                                    className="h-auto min-h-10 whitespace-normal px-3 py-2 text-center text-sm font-normal"
-                                >
-                                    Pengkajian Nutrisi dan Risiko Jatuh HD
-                                </Button>
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    onClick={() => setPeresepanHdOpen(true)}
-                                    className="h-auto min-h-10 whitespace-normal px-3 py-2 text-center text-sm font-normal"
-                                >
-                                    Peresepan HD
-                                </Button>
-                            </div>
-                            <div className="mt-auto">
-                                <NyeriEdukasiControls
-                                    nyeriEdukasi={nyeriEdukasi}
-                                    setNyeriEdukasi={setNyeriEdukasi}
-                                    onKeluhanChange={handleKeluhanNyeriChange}
-                                />
-                            </div>
-                        </CardContent>
-                    </Card>
-                )}
+            {/* KIRI: RISIKO JATUH / ASESMEN HD */}
+            {poliId === 'hd' ? (
+                <Card className="flex min-w-0 flex-col gap-0 py-0 shadow-none">
+                    <CardHeader className="flex flex-row items-center justify-between gap-2 px-3 py-2.5">
+                        <div className="flex items-center gap-2">
+                            <Activity className="size-4 shrink-0 text-muted-foreground" />
+                            <CardTitle className="text-sm font-medium">Asesmen Hemodialisis</CardTitle>
+                        </div>
+                    </CardHeader>
 
-                <div className={cn('grid grid-cols-1 gap-3.5', !isPoliHemodialisis && 'lg:grid-cols-2 lg:gap-4')}>
-                    {!isPoliHemodialisis && (
-                        <Card className="flex h-full min-w-0 flex-col gap-0 py-0 shadow-none">
-                            <CardHeader className="flex flex-wrap items-start justify-between gap-2 px-4 py-4 sm:px-5">
-                                <div className="flex items-start gap-2.5">
-                                    <ShieldAlert className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                                    <div className="space-y-0.5">
-                                        <CardTitle className="text-sm font-medium sm:text-base">
-                                            {umurPasienTahun === null
-                                                ? 'Risiko Jatuh'
-                                                : isPasienDewasa
-                                                  ? 'Risiko Jatuh Dewasa'
-                                                  : 'Risiko Jatuh Anak · Humpty Dumpty'}
-                                        </CardTitle>
-                                    </div>
-                                </div>
-
-                                <span
-                                    className={cn(
-                                        'shrink-0 text-xs font-medium',
-                                        umurPasienTahun === null
-                                            ? 'text-amber-700'
-                                            : isPasienDewasa
-                                              ? isBerisikoJatuh
-                                                  ? 'text-red-700'
-                                                  : 'text-green-700'
-                                              : risikoJatuh.humptyDumptyScore === ''
-                                                ? 'text-amber-700'
-                                                : risikoJatuh.humptyDumptyScore === '>=12'
-                                                  ? 'text-red-700'
-                                                  : 'text-green-700',
-                                    )}
-                                >
-                                    {umurPasienTahun === null
-                                        ? 'Umur tidak tersedia'
-                                        : isPasienDewasa
-                                          ? isBerisikoJatuh
-                                              ? 'Berisiko'
-                                              : 'Tidak Berisiko'
-                                          : risikoJatuh.humptyDumptyScore === ''
-                                            ? 'Belum dinilai'
-                                            : risikoJatuh.humptyDumptyScore === '>=12'
-                                              ? 'Risiko Tinggi'
-                                              : 'Risiko Rendah'}
-                                </span>
-                            </CardHeader>
-
-                            <CardContent className="flex flex-1 flex-col justify-between gap-4 p-4 sm:p-5">
-                                {umurPasienTahun === null ? (
-                                    <p className="text-sm text-muted-foreground">
-                                        Umur pasien belum tersedia. Risiko jatuh belum dapat ditampilkan.
-                                    </p>
-                                ) : isPasienDewasa ? (
-                                    <div className="space-y-3 leading-relaxed">
-                                        <div className="flex items-start gap-2.5">
-                                            <Checkbox
-                                                id="rj-penopang"
-                                                checked={risikoJatuh.pegangPenopang}
-                                                onCheckedChange={(v) =>
-                                                    handleToggleRisikoJatuh('pegangPenopang', v === true)
-                                                }
-                                                className="mt-0.5 cursor-pointer"
-                                            />
-                                            <Label
-                                                htmlFor="rj-penopang"
-                                                className="cursor-pointer text-sm font-normal leading-relaxed"
-                                            >
-                                                Apakah pasien memegang pinggiran kursi/meja/benda lain sebagai penopang
-                                                saat akan duduk?
-                                            </Label>
-                                        </div>
-
-                                        <div className="flex items-start gap-2.5">
-                                            <Checkbox
-                                                id="rj-seimbang"
-                                                checked={risikoJatuh.berjalanTidakSeimbang}
-                                                onCheckedChange={(v) =>
-                                                    handleToggleRisikoJatuh('berjalanTidakSeimbang', v === true)
-                                                }
-                                                className="mt-0.5 cursor-pointer"
-                                            />
-                                            <Label
-                                                htmlFor="rj-seimbang"
-                                                className="cursor-pointer text-sm font-normal leading-relaxed"
-                                            >
-                                                Cara berjalan pasien saat akan duduk di kursi. Apakah pasien tampak
-                                                tidak seimbang/sempoyongan/limbung?
-                                            </Label>
-                                        </div>
-                                    </div>
-                                ) : (
-                                    <>
-                                        <div className="space-y-2">
-                                            <span className="text-sm font-medium">
-                                                Skor Humpty Dumpty
-                                            </span>
-                                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                                                <Button
-                                                    type="button"
-                                                    variant="outline"
-                                                    onClick={() => handleHumptyDumptyScoreChange('>=12')}
-                                                    className={cn(
-                                                        'h-auto min-h-10 justify-start whitespace-normal p-2.5 text-left text-sm',
-                                                        risikoJatuh.humptyDumptyScore === '>=12' &&
-                                                            'border-red-600 font-semibold text-red-700',
-                                                    )}
-                                                >
-                                                    Skor ≥ 12 (Risiko Tinggi)
-                                                </Button>
-                                                <Button
-                                                    type="button"
-                                                    variant="outline"
-                                                    onClick={() => handleHumptyDumptyScoreChange('<12')}
-                                                    className={cn(
-                                                        'h-auto min-h-10 justify-start whitespace-normal p-2.5 text-left text-sm',
-                                                        risikoJatuh.humptyDumptyScore === '<12' &&
-                                                            'border-green-700 font-medium text-green-800',
-                                                    )}
-                                                >
-                                                    Skor &lt; 12 (Risiko Rendah)
-                                                </Button>
-                                            </div>
-                                            <p className="text-xs text-muted-foreground">
-                                                Risiko tinggi: skor ≥ 12 · Risiko rendah: skor &lt; 12
-                                            </p>
-                                        </div>
-                                        <div className="border-t pt-3">
-                                            <p className="text-sm font-medium text-foreground">
-                                                Kesimpulan risiko jatuh anak
-                                            </p>
-                                            {risikoJatuh.humptyDumptyScore === '' ? (
-                                                <p className="mt-1 text-xs text-muted-foreground">
-                                                    Pilih kategori skor untuk menentukan langkah pencegahan.
-                                                </p>
-                                            ) : (
-                                                <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
-                                                    {getHumptyDumptyEducation(risikoJatuh.humptyDumptyScore === '>=12')}
-                                                </p>
-                                            )}
-                                        </div>
-                                    </>
-                                )}
-
-                                <NyeriEdukasiControls
-                                    nyeriEdukasi={nyeriEdukasi}
-                                    setNyeriEdukasi={setNyeriEdukasi}
-                                    onKeluhanChange={handleKeluhanNyeriChange}
-                                />
-                            </CardContent>
-                        </Card>
-                    )}
-
-                    <Card className="flex min-w-0 flex-col gap-0 py-0 shadow-none">
-                        <CardHeader className="flex flex-wrap items-start justify-between gap-2 px-4 py-4 sm:px-5">
-                            <div className="flex items-start gap-2.5">
-                                <Stethoscope className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                                <div className="space-y-0.5">
-                                    <CardTitle className="text-sm font-medium sm:text-base">
-                                        {isPasienDewasa ? 'Skrining Gizi pada Dewasa' : 'Skrining Gizi Anak'}
-                                    </CardTitle>
-                                </div>
-                            </div>
-
-                            <span className="shrink-0 text-xs text-muted-foreground">
-                                Skor: {skorGizi}
-                            </span>
-                        </CardHeader>
-
-                        <CardContent className="flex flex-1 flex-col gap-4 p-4 sm:p-5">
-                            <div className="space-y-3 leading-relaxed">
-                                {pertanyaanGizi.map(([key, text]) => (
-                                    <div key={key} className="flex items-start gap-2.5">
-                                        <Checkbox
-                                            id={`gizi-${key}`}
-                                            checked={skriningGizi[key]}
-                                            onCheckedChange={(v) =>
-                                                setSkriningGizi((prev) => ({ ...prev, [key]: v === true }))
-                                            }
-                                            className="mt-0.5 cursor-pointer"
-                                        />
-                                        <Label
-                                            htmlFor={`gizi-${key}`}
-                                            className="cursor-pointer text-sm font-normal leading-relaxed"
-                                        >
-                                            {text}
-                                        </Label>
-                                    </div>
-                                ))}
-                            </div>
-
-                            <div className="flex flex-col gap-2 border-t pt-3 sm:flex-row sm:items-start sm:justify-between">
-                                <div className="space-y-1">
-                                    <p className="text-sm font-medium text-foreground">
-                                        {hasilSkriningGizi.status}
-                                    </p>
-                                    <p className="text-sm leading-relaxed text-muted-foreground">
-                                        {hasilSkriningGizi.conclusion}
-                                    </p>
-                                </div>
-                                <span
-                                    className={cn(
-                                        'shrink-0 text-xs font-medium',
-                                        hasilSkriningGizi.riskLevel === 'high'
-                                            ? 'text-red-700'
-                                            : hasilSkriningGizi.riskLevel === 'medium'
-                                              ? 'text-amber-700'
-                                              : 'text-green-700',
-                                    )}
-                                >
-                                    {hasilSkriningGizi.riskLevel === 'high'
-                                        ? 'Risiko Tinggi'
-                                        : hasilSkriningGizi.riskLevel === 'medium'
-                                          ? 'Risiko Sedang'
-                                          : 'Risiko Rendah'}
-                                </span>
-                            </div>
-
-                            <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 px-0.5">
-                                <div className="flex items-center gap-2">
-                                    <Checkbox
-                                        id="gizi-khusus"
-                                        checked={skriningGizi.kondisiKhusus}
-                                        onCheckedChange={(v) =>
-                                            setSkriningGizi((prev) => ({ ...prev, kondisiKhusus: v === true }))
-                                        }
-                                        className="cursor-pointer"
-                                    />
-                                    <Label
-                                        htmlFor="gizi-khusus"
-                                        className="cursor-pointer text-sm font-normal"
+                    <CardContent className="flex flex-1 flex-col justify-between gap-3 p-3">
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                            <Dialog>
+                                <DialogTrigger>
+                                    <Button
+                                        type="button"
+                                        className="h-8 w-full rounded-lg bg-emerald-700 px-3 text-xs font-medium text-white hover:bg-emerald-800"
                                     >
-                                        Pasien Kondisi Khusus
-                                    </Label>
-                                </div>
+                                        Pengkajian Nutrisi dan Risiko Jatuh HD
+                                    </Button>
+                                </DialogTrigger>
+                                <PengkajianNutrisiResikoJatuhHdModal />
+                            </Dialog>
 
-                                <div className="flex items-center gap-2">
-                                    <Checkbox
-                                        id="gizi-rujuk"
-                                        checked={skriningGizi.rujukAhliGizi}
-                                        onCheckedChange={(v) =>
-                                            setSkriningGizi((prev) => ({ ...prev, rujukAhliGizi: v === true }))
-                                        }
-                                        className="cursor-pointer"
-                                    />
-                                    <Label htmlFor="gizi-rujuk" className="cursor-pointer text-sm font-normal">
-                                        Rekomendasi Rujuk Ahli Gizi
-                                    </Label>
+                            <Dialog>
+                                <DialogTrigger>
+                                    <Button
+                                        type="button"
+                                        className="h-8 w-full rounded-lg bg-emerald-700 px-3 text-xs font-medium text-white hover:bg-emerald-800"
+                                    >
+                                        Peresepan HD
+                                    </Button>
+                                </DialogTrigger>
+                                <PeresepanHdModal />
+                            </Dialog>
+                        </div>
+
+                        <NyeriDanEdukasiFields nyeriEdukasi={nyeriEdukasi} setNyeriEdukasi={setNyeriEdukasi} />
+                    </CardContent>
+                </Card>
+            ) : umur === 'anak' ? (
+                <Card className="flex min-w-0 flex-col gap-0 py-0 shadow-none">
+                    <CardHeader className="flex flex-row items-center justify-between gap-2 px-3 py-2.5">
+                        <div className="flex items-center gap-2">
+                            <ShieldAlert className="size-4 shrink-0 text-muted-foreground" />
+                            <CardTitle className="text-sm font-medium">Risiko Jatuh Anak · Humpty Dumpty</CardTitle>
+                        </div>
+
+                        <Badge
+                            variant="outline"
+                            className={`shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium ${
+                                risikoJatuh.humptyDumptyScore === ''
+                                    ? 'text-amber-700'
+                                    : risikoJatuh.humptyDumptyScore === '>=12'
+                                      ? 'text-red-700'
+                                      : 'text-emerald-700'
+                            }`}
+                        >
+                            {risikoJatuh.humptyDumptyScore === ''
+                                ? 'Belum dinilai'
+                                : risikoJatuh.humptyDumptyScore === '>=12'
+                                  ? 'Risiko Tinggi'
+                                  : 'Risiko Rendah'}
+                        </Badge>
+                    </CardHeader>
+
+                    <CardContent className="flex flex-1 flex-col justify-between gap-3 p-3">
+                        <div className="space-y-2.5">
+                            <div className="space-y-1.5">
+                                <span className="block text-xs font-medium text-foreground">Skor Humpty Dumpty</span>
+                                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        onClick={() => handleHumptyDumptyScoreChange('>=12')}
+                                        className={`h-8 justify-start rounded-lg px-3 text-xs font-medium ${
+                                            risikoJatuh.humptyDumptyScore === '>=12'
+                                                ? 'border-red-600 font-semibold text-red-700'
+                                                : 'text-foreground'
+                                        }`}
+                                    >
+                                        Skor ≥ 12 (Risiko Tinggi)
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        onClick={() => handleHumptyDumptyScoreChange('<12')}
+                                        className={`h-8 justify-start rounded-lg px-3 text-xs font-medium ${
+                                            risikoJatuh.humptyDumptyScore === '<12'
+                                                ? 'border-green-700 font-medium text-green-800'
+                                                : 'text-foreground'
+                                        }`}
+                                    >
+                                        Skor &lt; 12 (Risiko Rendah)
+                                    </Button>
                                 </div>
+                                <p className="text-[11px] text-muted-foreground">
+                                    Risiko tinggi: skor ≥ 12 · Risiko rendah: skor &lt; 12
+                                </p>
                             </div>
-                        </CardContent>
-                    </Card>
-                </div>
-            </div>
 
-            {nyeriEdukasi.modalNyeriOpen && (
-                <FormNyeri
-                    nyeriEdukasi={nyeriEdukasi}
-                    setNyeriEdukasi={setNyeriEdukasi as ComponentProps<typeof FormNyeri>['setNyeriEdukasi']}
-                    computedNyeri={computedNyeri}
-                    onSimpan={handleSimpanModalNyeri}
-                    onClose={() => setNyeriEdukasi((prev) => ({ ...prev, modalNyeriOpen: false }))}
-                />
+                            <div className="space-y-0.5 rounded-lg border p-3">
+                                <p className="text-xs font-medium text-foreground">Kesimpulan risiko jatuh anak</p>
+                                {risikoJatuh.humptyDumptyScore === '' ? (
+                                    <p className="text-[11px] text-muted-foreground">
+                                        Pilih kategori skor untuk menentukan langkah pencegahan.
+                                    </p>
+                                ) : (
+                                    <p className="whitespace-pre-line text-[11px] leading-relaxed text-muted-foreground">
+                                        {getHumptyDumptyEducation(risikoJatuh.humptyDumptyScore === '>=12')}
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+
+                        <NyeriDanEdukasiFields nyeriEdukasi={nyeriEdukasi} setNyeriEdukasi={setNyeriEdukasi} />
+                    </CardContent>
+                </Card>
+            ) : (
+                <Card className="flex min-w-0 flex-col gap-0 py-0 shadow-none">
+                    <CardHeader className="flex flex-row items-center justify-between gap-2 px-3 py-2.5">
+                        <div className="flex items-center gap-2">
+                            <ShieldAlert className="size-4 shrink-0 text-muted-foreground" />
+                            <CardTitle className="text-sm font-medium">Risiko Jatuh Dewasa</CardTitle>
+                        </div>
+
+                        <Badge
+                            variant="outline"
+                            className={`shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium ${
+                                isBerisikoJatuh ? 'text-red-700' : 'text-emerald-700'
+                            }`}
+                        >
+                            {isBerisikoJatuh ? 'Berisiko' : 'Tidak Berisiko'}
+                        </Badge>
+                    </CardHeader>
+
+                    <CardContent className="flex flex-1 flex-col justify-between gap-3 p-3">
+                        <div className="space-y-2.5 leading-relaxed">
+                            <div className="flex items-start gap-2">
+                                <Checkbox
+                                    id="rj-penopang"
+                                    checked={risikoJatuh.pegangPenopang}
+                                    onCheckedChange={(v) => handleToggleRisikoJatuh('pegangPenopang', v === true)}
+                                    className="mt-0.5 cursor-pointer"
+                                />
+                                <Label htmlFor="rj-penopang" className="cursor-pointer text-xs font-normal">
+                                    Apakah pasien memegang pinggiran kursi/meja/benda lain sebagai penopang saat akan
+                                    duduk?
+                                </Label>
+                            </div>
+
+                            <div className="flex items-start gap-2">
+                                <Checkbox
+                                    id="rj-seimbang"
+                                    checked={risikoJatuh.berjalanTidakSeimbang}
+                                    onCheckedChange={(v) => handleToggleRisikoJatuh('berjalanTidakSeimbang', v === true)}
+                                    className="mt-0.5 cursor-pointer"
+                                />
+                                <Label htmlFor="rj-seimbang" className="cursor-pointer text-xs font-normal">
+                                    Cara berjalan pasien saat akan duduk di kursi. Apakah pasien tampak tidak
+                                    seimbang/sempoyongan/limbung?
+                                </Label>
+                            </div>
+                        </div>
+
+                        <NyeriDanEdukasiFields nyeriEdukasi={nyeriEdukasi} setNyeriEdukasi={setNyeriEdukasi} />
+                    </CardContent>
+                </Card>
             )}
 
-            {pengkajianNutrisiResikoJatuhHdOpen && (
-                <PengkajianNutrisiResikoJatuhHdModal
-                    open={pengkajianNutrisiResikoJatuhHdOpen}
-                    onOpenChange={setPengkajianNutrisiResikoJatuhHdOpen}
-                />
-            )}
+            {/* KANAN: SKRINING GIZI */}
+            <Card className="flex min-w-0 flex-col gap-0 py-0 shadow-none">
+                <CardHeader className="flex flex-row items-center justify-between gap-2 px-3 py-2.5">
+                    <div className="flex items-center gap-2">
+                        <Stethoscope className="size-4 shrink-0 text-muted-foreground" />
+                        <CardTitle className="text-sm font-medium">
+                            {isGiziDewasa ? 'Skrining Gizi pada Dewasa' : 'Skrining Gizi Anak'}
+                        </CardTitle>
+                    </div>
 
-            {peresepanHdOpen && <PeresepanHdModal open={peresepanHdOpen} onOpenChange={setPeresepanHdOpen} />}
+                    <Badge
+                        variant="outline"
+                        className="shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium text-emerald-700"
+                    >
+                        Skor: {skorGizi}
+                    </Badge>
+                </CardHeader>
+
+                <CardContent className="flex flex-1 flex-col justify-between gap-3 p-3">
+                    <div className="space-y-2 leading-relaxed">
+                        {pertanyaanGizi.map(([key, text]) => (
+                            <div key={key} className="flex items-start gap-2">
+                                <Checkbox
+                                    id={`gizi-${key}`}
+                                    checked={skriningGizi[key]}
+                                    onCheckedChange={(v) =>
+                                        setSkriningGizi((prev) => ({ ...prev, [key]: v === true }))
+                                    }
+                                    className="mt-0.5 cursor-pointer"
+                                />
+                                <Label htmlFor={`gizi-${key}`} className="cursor-pointer text-xs font-normal">
+                                    {text}
+                                </Label>
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="space-y-3">
+                        <div className="flex items-center justify-between gap-2 rounded-lg border p-3">
+                            <div className="space-y-0.5">
+                                <p className="text-xs font-medium text-foreground">{hasilSkriningGizi.status}</p>
+                                <p className="text-[11px] text-muted-foreground">{hasilSkriningGizi.conclusion}</p>
+                            </div>
+                            <Badge
+                                variant="outline"
+                                className={`shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium ${giziRiskBadgeClass}`}
+                            >
+                                {giziRiskLabel}
+                            </Badge>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-4 px-1">
+                            <div className="flex items-center gap-2">
+                                <Checkbox
+                                    id="gizi-khusus"
+                                    checked={resikoTinggi ?? skriningGizi.kondisiKhusus}
+                                    disabled={!canSimpanResikoTinggi || isSavingResikoTinggi}
+                                    onCheckedChange={(v) => {
+                                        const checked = v === true
+                                        setSkriningGizi((prev) => ({ ...prev, kondisiKhusus: checked }))
+                                        onKondisiKhususChange?.(checked)
+                                        onToggleResikoTinggi(checked)
+                                    }}
+                                    className="cursor-pointer"
+                                />
+                                <Label htmlFor="gizi-khusus" className="cursor-pointer text-xs font-normal text-red-600">
+                                    Pasien Kondisi Khusus
+                                </Label>
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                                <Checkbox
+                                    id="gizi-rujuk"
+                                    checked={skriningGizi.rujukAhliGizi}
+                                    onCheckedChange={(v) =>
+                                        setSkriningGizi((prev) => ({ ...prev, rujukAhliGizi: v === true }))
+                                    }
+                                    className="cursor-pointer"
+                                />
+                                <Label htmlFor="gizi-rujuk" className="cursor-pointer text-xs font-normal">
+                                    Rekomendasi Rujuk Ahli Gizi
+                                </Label>
+                            </div>
+                        </div>
+                    </div>
+                </CardContent>
+            </Card>
         </>
+    )
+}
+
+export function RisikoJatuhDewasaSection({
+    pasienId,
+    medisId,
+    umur,
+    poliId,
+    risikoJatuh,
+    setRisikoJatuh,
+    registerGetter,
+    resikoTinggi,
+    onKondisiKhususChange,
+}: RisikoJatuhDewasaSectionProps) {
+    const queryClient = useQueryClient()
+
+    const [skriningGizi, setSkriningGizi] = useState<SkriningGiziState>(INITIAL_SKRINING_GIZI)
+    const [nyeriEdukasi, setNyeriEdukasi] = useState<NyeriEdukasiState>(INITIAL_NYERI_EDUKASI)
+    const [asesmenHd, setAsesmenHd] = useState<Record<string, unknown> | null>(null)
+
+    useEffect(() => {
+        if (typeof resikoTinggi === 'boolean') {
+            setSkriningGizi((prev) =>
+                prev.kondisiKhusus === resikoTinggi ? prev : { ...prev, kondisiKhusus: resikoTinggi },
+            )
+        }
+    }, [resikoTinggi])
+
+    const { data } = useQuery({
+        queryKey: ['risiko-jatuh-gizi', pasienId, medisId],
+        enabled: Boolean(pasienId && medisId),
+        staleTime: 60_000,
+        refetchOnWindowFocus: false,
+        queryFn: async ({ signal }) => {
+            const response = await api.get<RisikoJatuhGiziResponse>(
+                `/api/rawat_jalan/pasien/${pasienId}/asesmen_awal/risiko_jatuh_gizi`,
+                { params: { medis_id: medisId }, signal },
+            )
+
+            return response.data
+        },
+    })
+
+    useEffect(() => {
+        if (!data) return
+
+        const rj = data.risiko_jatuh
+        if (rj) {
+            const rawScore = String(rj.humpty_dumpty_score ?? '').trim()
+            const mappedHdScore: RisikoJatuhState['humptyDumptyScore'] =
+                rawScore === '1' || rawScore === '>=12'
+                    ? '>=12'
+                    : rawScore === '0' || rawScore === '<12'
+                      ? '<12'
+                      : ''
+
+            setRisikoJatuh((prev) => ({
+                ...prev,
+                pegangPenopang: Boolean(rj.pegang_penopang),
+                berjalanTidakSeimbang: Boolean(rj.berjalan_tidak_seimbang),
+                humptyDumptyScore: mappedHdScore,
+                langkahPencegahan: prev.langkahPencegahan || rj.hasil || '',
+            }))
+        }
+
+        const gizi = data.skrining_gizi
+        if (gizi) {
+            setSkriningGizi((prev) => ({
+                ...prev,
+                terlihatKurus: Boolean(gizi.terlihat_kurus),
+                pakaianLonggar: Boolean(gizi.pakaian_longgar),
+                kehilanganBb: Boolean(gizi.kehilangan_bb),
+                penurunanAsupan: Boolean(gizi.penurunan_asupan),
+                lemahLelah: Boolean(gizi.lemah_lelah),
+                penyakitPerubahanMakan: Boolean(gizi.penyakit_perubahan_makan),
+                anakTampakKurus: Boolean(gizi.anak_tampak_kurus),
+                anakPenurunanBeratBadan: Boolean(gizi.anak_penurunan_berat_badan),
+                anakDiareMuntah: Boolean(gizi.anak_diare_muntah),
+                anakKondisiBerisikoMalnutrisi: Boolean(gizi.anak_kondisi_berisiko_malnutrisi),
+                kondisiKhusus: Boolean(gizi.kondisi_khusus),
+                rujukAhliGizi: Boolean(gizi.rujuk_ahli_gizi),
+            }))
+        }
+
+        const nyeri = data.nyeri
+        if (nyeri) {
+            const nyeriLower = (nyeri.nyeri ?? '').trim().toLowerCase()
+            const isAdaNyeri = ['ya', 'ada', 'ada nyeri'].includes(nyeriLower)
+            const metode = nyeri.metode
+            const nilaiNumber = Number(nyeri.nilai)
+
+            setNyeriEdukasi((prev) => ({
+                ...prev,
+                keluhanNyeri: isAdaNyeri ? 'Ada Nyeri' : 'Tidak Nyeri',
+                skorNyeri: Number.isFinite(nilaiNumber) ? nilaiNumber : prev.skorNyeri,
+                metodeSkala:
+                    metode === 'Numeric' || metode === 'Wong-Baker' || metode === 'FLACC' || metode === 'NIPS'
+                        ? metode
+                        : prev.metodeSkala,
+                numericScore:
+                    metode === 'Numeric' && typeof nyeri.nilai === 'string' ? nyeri.nilai : prev.numericScore,
+                wongBakerScore:
+                    metode === 'Wong-Baker' && [0, 2, 4, 6, 8, 10].includes(nilaiNumber)
+                        ? (nilaiNumber as NyeriEdukasiState['wongBakerScore'])
+                        : prev.wongBakerScore,
+            }))
+        }
+
+        const edukasi = data.kebutuhan_edukasi
+        if (edukasi) {
+            const edukasiLower = (edukasi.ada ?? '').trim().toLowerCase()
+            const isAdaEdukasi = ['ada', 'ada kebutuhan'].includes(edukasiLower)
+
+            setNyeriEdukasi((prev) => ({
+                ...prev,
+                kebutuhanEdukasi: isAdaEdukasi ? 'Ada Kebutuhan' : 'Tidak Ada',
+                kebutuhanEdukasiKeterangan: edukasi.keterangan ?? prev.kebutuhanEdukasiKeterangan,
+            }))
+        }
+
+        const hd = data.hemodialisis
+        if (hd) setAsesmenHd(hd)
+    }, [data, setRisikoJatuh])
+
+    const saveResikoTinggiMutation = useMutation({
+        mutationFn: async (checked: boolean) => {
+            if (!pasienId || !medisId) return
+
+            await api.post(`/api/rawat_jalan/pasien/${pasienId}/asesmen_awal/keperawatan/resiko_tinggi`, {
+                medis_id: medisId,
+                resiko_tinggi: checked,
+            })
+        },
+        onSuccess: () => {
+            void queryClient.invalidateQueries({ queryKey: ['asesmen-keperawatan', pasienId, medisId] })
+            void queryClient.invalidateQueries({ queryKey: ['risiko-jatuh-gizi', pasienId, medisId] })
+        },
+    })
+
+    const isGiziDewasa = umur === 'dewasa'
+
+    const skorGizi = isGiziDewasa
+        ? [
+              skriningGizi.terlihatKurus,
+              skriningGizi.pakaianLonggar,
+              skriningGizi.kehilanganBb,
+              skriningGizi.penurunanAsupan,
+              skriningGizi.lemahLelah,
+              skriningGizi.penyakitPerubahanMakan,
+          ].filter(Boolean).length
+        : (skriningGizi.anakTampakKurus ? 2 : 0) +
+          (skriningGizi.anakPenurunanBeratBadan ? 1 : 0) +
+          (skriningGizi.anakDiareMuntah ? 1 : 0) +
+          (skriningGizi.anakKondisiBerisikoMalnutrisi ? 1 : 0)
+
+    const hasilSkriningGizi = getNutritionAssessment(isGiziDewasa, skorGizi)
+
+    useEffect(() => {
+        registerGetter?.(() => ({
+            risikoJatuh,
+            skriningGizi,
+            nyeriEdukasi,
+            giziAssessment: {
+                jenis: isGiziDewasa ? 'dewasa' : 'anak',
+                skor: skorGizi,
+                keterangan: hasilSkriningGizi.status,
+                kesimpulan: hasilSkriningGizi.conclusion,
+            },
+            asesmenHd,
+        }))
+    }, [
+        risikoJatuh,
+        skriningGizi,
+        nyeriEdukasi,
+        isGiziDewasa,
+        skorGizi,
+        hasilSkriningGizi.status,
+        hasilSkriningGizi.conclusion,
+        asesmenHd,
+        registerGetter,
+    ])
+
+    const handleToggleResikoTinggi = useCallback(
+        (checked: boolean) => {
+            saveResikoTinggiMutation.mutate(checked)
+        },
+        [saveResikoTinggiMutation],
+    )
+
+    return (
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+            <RenderRisikoJatuh
+                umur={umur}
+                poliId={poliId}
+                risikoJatuh={risikoJatuh}
+                setRisikoJatuh={setRisikoJatuh}
+                skriningGizi={skriningGizi}
+                setSkriningGizi={setSkriningGizi}
+                nyeriEdukasi={nyeriEdukasi}
+                setNyeriEdukasi={setNyeriEdukasi}
+                isGiziDewasa={isGiziDewasa}
+                skorGizi={skorGizi}
+                hasilSkriningGizi={hasilSkriningGizi}
+                resikoTinggi={resikoTinggi}
+                onKondisiKhususChange={onKondisiKhususChange}
+                onToggleResikoTinggi={handleToggleResikoTinggi}
+                isSavingResikoTinggi={saveResikoTinggiMutation.isPending}
+                canSimpanResikoTinggi={Boolean(pasienId && medisId)}
+            />
+        </div>
     )
 }

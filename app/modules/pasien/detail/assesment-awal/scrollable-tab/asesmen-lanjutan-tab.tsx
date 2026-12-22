@@ -1,21 +1,53 @@
+import { useQuery } from '@tanstack/react-query'
 import { Activity, Baby, HeartPulse, Stethoscope, UserCheck } from 'lucide-react'
-import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
+import { type Dispatch, type SetStateAction, useEffect, useState } from 'react'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent } from '~/components/ui/card'
 import { Label } from '~/components/ui/label'
+import { Separator } from '~/components/ui/separator'
 import { Textarea } from '~/components/ui/textarea'
+import { api } from '~/lib/axios'
 import { cn } from '~/lib/utils'
-import type { AsesmenLanjutanState, RisikoJatuhState } from './types'
+import type { AsesmenLanjutanResponse, AsesmenLanjutanState, RisikoJatuhState } from './types'
 
 type AsesmenLanjutanSectionProps = {
-    noRm: string
+    pasienId: string
+    medisId: string
     risikoJatuh: RisikoJatuhState
     setRisikoJatuh: Dispatch<SetStateAction<RisikoJatuhState>>
-    registerGetter: (getter: () => AsesmenLanjutanState) => void
+    registerGetter?: (getter: () => AsesmenLanjutanState) => void
+}
+
+const TEKS_RISIKO_RENDAH = [
+    'Memberikan edukasi kepada keluarga untuk selalu mendampingi pasien, membantu untuk mobilisasi.',
+    'Jika pasien menggunakan kursi roda/brandcard pastikan roda terkunci dan pengaman brancard selalu dinaikan.',
+].join('\n')
+
+const TEKS_RISIKO_TINGGI = [
+    'Memberikan edukasi kepada keluarga untuk selalu mendampingi pasien, membantu untuk mobilisasi.',
+    'Jika pasien menggunakan kursi roda/brandcard pastikan roda terkunci dan pengaman brancard selalu dinaikan.',
+    'Dan memasangkan tanda resiko jatuh (kalung kuning) serta menjelaskan bahwa kalung tersebut harus selalu dipakai hingga selesai administrasi rawat jalan',
+].join('\n')
+
+function buildAutoLangkahPencegahan(risikoJatuh: RisikoJatuhState): string {
+    const scoreRaw = String(risikoJatuh.humptyDumptyScore ?? '').trim()
+    if (scoreRaw !== '') {
+        const score = Number(scoreRaw)
+        if (!Number.isNaN(score)) {
+            return score >= 12 ? TEKS_RISIKO_TINGGI : TEKS_RISIKO_RENDAH
+        }
+    }
+
+    const checkedCount = (risikoJatuh.pegangPenopang ? 1 : 0) + (risikoJatuh.berjalanTidakSeimbang ? 1 : 0)
+
+    if (checkedCount === 2) return TEKS_RISIKO_TINGGI
+    if (checkedCount === 1) return TEKS_RISIKO_RENDAH
+    return ''
 }
 
 export function AsesmenLanjutanSection({
-    noRm,
+    pasienId,
+    medisId,
     risikoJatuh,
     setRisikoJatuh,
     registerGetter,
@@ -25,28 +57,64 @@ export function AsesmenLanjutanSection({
     })
 
     useEffect(() => {
-        registerGetter(() => asesmenLanjutan)
+        registerGetter?.(() => asesmenLanjutan)
     }, [asesmenLanjutan, registerGetter])
 
+    const { data: apiData, isFetching } = useQuery({
+        queryKey: ['asesmen-lanjutan', pasienId, medisId],
+        enabled: Boolean(pasienId && medisId),
+        staleTime: 60_000,
+        refetchOnWindowFocus: false,
+        queryFn: async ({ signal }) => {
+            const response = await api.get<AsesmenLanjutanResponse>(
+                `/api/rawat_jalan/pasien/${pasienId}/asesmen_awal/lanjutan`,
+                { params: { medis_id: medisId }, signal },
+            )
+
+            return response.data
+        },
+    })
+
     useEffect(() => {
-        let active = true
-        async function fetchAsesmenLanjutan() {
-            // TODO: Tarik data asesmen lanjutan dari database berdasarkan noRm
-            // const res = await api.getAsesmenLanjutan(noRm)
-            // if (active && res) setAsesmenLanjutan(res)
+        if (!apiData) return
+        if (apiData.tindakan_resiko_jatuh !== undefined) {
+            setRisikoJatuh((prev) => ({
+                ...prev,
+                langkahPencegahan: apiData.tindakan_resiko_jatuh ?? '',
+            }))
         }
-        fetchAsesmenLanjutan()
-        return () => {
-            active = false
+    }, [apiData, setRisikoJatuh])
+
+    useEffect(() => {
+        const autoText = buildAutoLangkahPencegahan(risikoJatuh)
+        if (autoText !== '' && risikoJatuh.langkahPencegahan !== autoText) {
+            setRisikoJatuh((prev) => ({ ...prev, langkahPencegahan: autoText }))
         }
-    }, [noRm])
+    }, [
+        risikoJatuh.pegangPenopang,
+        risikoJatuh.berjalanTidakSeimbang,
+        risikoJatuh.humptyDumptyScore,
+        risikoJatuh.langkahPencegahan,
+        setRisikoJatuh,
+    ])
+
+    const isSubAsesmenEnabled = apiData?.is_saved === true
 
     return (
         <Card className="gap-0 py-0 shadow-none">
-            <CardContent className="space-y-5 p-4 sm:p-5">
-                <div className="space-y-2">
-                    <h3 className="text-sm font-medium text-foreground">Formulir sub-asesmen spesialis</h3>
-                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+            <CardContent className="space-y-3 p-3">
+                <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                        <span className="block text-xs font-medium text-foreground">
+                            Formulir sub-asesmen spesialis
+                        </span>
+                        {!isSubAsesmenEnabled && (
+                            <span className="text-[11px] text-muted-foreground">
+                                {isFetching ? 'Memuat status...' : 'Simpan asesmen terlebih dahulu untuk mengaktifkan'}
+                            </span>
+                        )}
+                    </div>
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
                         {(
                             [
                                 ['Kebidanan', Stethoscope],
@@ -57,12 +125,14 @@ export function AsesmenLanjutanSection({
                             ] as const
                         ).map(([label, Icon]) => {
                             const active = asesmenLanjutan.subAsesmenAktif === label
+
                             return (
                                 <Button
                                     key={label}
                                     type="button"
                                     variant="outline"
-                                    size="sm"
+                                    size="xs"
+                                    disabled={!isSubAsesmenEnabled}
                                     onClick={() =>
                                         setAsesmenLanjutan((prev) => ({
                                             ...prev,
@@ -73,17 +143,16 @@ export function AsesmenLanjutanSection({
                                         }))
                                     }
                                     className={cn(
-                                        'h-9 justify-center gap-2 px-2.5 text-sm font-normal',
-                                        active && 'border-teal-700 bg-teal-50 text-teal-900',
+                                        'h-8 justify-center gap-1.5 text-xs font-medium',
+                                        active
+                                            ? 'border-teal-700 bg-teal-50 text-teal-900'
+                                            : 'text-foreground',
                                     )}
                                 >
                                     <Icon
-                                        className={cn(
-                                            'size-4 shrink-0',
-                                            active ? 'text-teal-800' : 'text-muted-foreground',
-                                        )}
+                                        className={cn('size-3.5 shrink-0', active ? 'text-teal-800' : 'text-muted-foreground')}
                                     />
-                                    <span className="truncate">{label}</span>
+                                    {label}
                                 </Button>
                             )
                         })}
@@ -91,23 +160,29 @@ export function AsesmenLanjutanSection({
                 </div>
 
                 <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-center justify-between gap-1.5">
-                        <Label htmlFor="langkah-pencegahan" className="text-sm font-medium">
+                    <div className="flex items-center justify-between gap-2">
+                        <Label htmlFor="langkah-pencegahan" className="text-xs font-medium">
                             Langkah pencegahan risiko jatuh
                         </Label>
-                        <span className="text-xs text-muted-foreground">
-                            Terisi otomatis saat risiko dipilih
-                        </span>
+                        <span className="text-[11px] text-muted-foreground">Terisi otomatis saat risiko dipilih</span>
                     </div>
                     <Textarea
                         id="langkah-pencegahan"
                         value={risikoJatuh.langkahPencegahan}
                         onChange={(e) => setRisikoJatuh((prev) => ({ ...prev, langkahPencegahan: e.target.value }))}
                         placeholder="Terisi saat risiko jatuh dipilih, atau tulis langkah pencegahan"
-                        className="min-h-24 resize-y text-sm placeholder:text-muted-foreground/60"
+                        className="min-h-20 text-xs"
                     />
                 </div>
 
+                <Separator />
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                    <p className="text-[11px] text-muted-foreground">
+                        Pastikan keluhan utama, riwayat penyakit sekarang, dan skrining risiko telah terisi sebelum
+                        menyimpan.
+                    </p>
+                </div>
             </CardContent>
         </Card>
     )

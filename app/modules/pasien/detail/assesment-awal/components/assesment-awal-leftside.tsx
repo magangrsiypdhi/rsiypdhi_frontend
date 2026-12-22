@@ -73,13 +73,7 @@ type Props = {
     isSaving?: boolean
 }
 
-export default function AssesmentAwalLeftside({
-    searchParams,
-    activeSection,
-    onSelectSection,
-    onSave,
-    isSaving,
-}: Props) {
+export default function AssesmentAwalLeftside({ searchParams, activeSection, onSelectSection, onSave, isSaving }: Props) {
     const activeId = activeSection ?? (searchParams.get('tab') as AsesmenAwalTabId | null) ?? asesmenAwalTabs[0].id
 
     function handleSelectSection(tabId: AsesmenAwalTabId) {
