@@ -80,7 +80,7 @@ export default function GantiPasswordPage({ loaderData }: Route.ComponentProps) 
 
             try {
                 await api.get('/sanctum/csrf-cookie')
-                await api.post('/api/auth/ganti-password', {
+                await api.post('/api/auth/ganti_password', {
                     password: value.password,
                     password_confirmation: value.password_confirmation,
                     hcaptcha_token: hcaptcha.token,

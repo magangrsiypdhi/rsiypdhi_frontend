@@ -27,37 +27,37 @@ type AsesmenAwalTabItem = {
 
 const asesmenAwalTabs: AsesmenAwalTabItem[] = [
     {
-        id: 'pengkajian-keperawatan-riwayat-alergi',
+        id: 'pengkajian_keperawatan_riwayat_alergi',
         label: 'Pengkajian Keperawatan',
         icon: ClipboardCheck,
         completed: true,
     },
     {
-        id: 'risiko-jatuh-nyeri-edukasi',
+        id: 'risiko_jatuh_nyeri_edukasi',
         label: 'Risiko Jatuh, Nyeri & Edukasi',
         icon: ShieldAlert,
         completed: true,
     },
     {
-        id: 'tindakan-diagnosa-keperawatan',
+        id: 'tindakan_diagnosa_keperawatan',
         label: 'Tindakan Keperawatan Mandiri',
         icon: FileSpreadsheet,
         completed: false,
     },
     {
-        id: 'asesmen-psikologis-psikososial-ekonomi',
+        id: 'asesmen_psikologis_psikososial_ekonomi',
         label: 'Asesmen Psikologis',
         icon: Brain,
         completed: false,
     },
     {
-        id: 'pengkajian-spiritual-tambahan',
+        id: 'pengkajian_spiritual_tambahan',
         label: 'Pengkajian Spiritual',
         icon: HeartHandshake,
         completed: false,
     },
     {
-        id: 'asesmen-lanjutan-pencegahan-risiko',
+        id: 'asesmen_lanjutan_pencegahan_risiko',
         label: 'Asesmen Lanjutan',
         icon: FileText,
         completed: false,
@@ -69,9 +69,11 @@ type Props = {
     setSearchParams: SetURLSearchParams
     activeSection?: AsesmenAwalTabId
     onSelectSection?: (tabId: AsesmenAwalTabId) => void
+    onSave?: () => void
+    isSaving?: boolean
 }
 
-export default function AssesmentAwalLeftside({ searchParams, activeSection, onSelectSection }: Props) {
+export default function AssesmentAwalLeftside({ searchParams, activeSection, onSelectSection, onSave, isSaving }: Props) {
     const activeId = activeSection ?? (searchParams.get('tab') as AsesmenAwalTabId | null) ?? asesmenAwalTabs[0].id
 
     function handleSelectSection(tabId: AsesmenAwalTabId) {
@@ -123,9 +125,15 @@ export default function AssesmentAwalLeftside({ searchParams, activeSection, onS
             </ScrollArea>
 
             <div className="shrink-0 p-2">
-                <Button type="button" size="xs" className="h-8 w-full justify-center gap-1.5 px-3 text-xs font-medium">
+                <Button
+                    type="button"
+                    size="xs"
+                    disabled={isSaving}
+                    onClick={onSave}
+                    className="h-8 w-full justify-center gap-1.5 px-3 text-xs font-medium"
+                >
                     <Save className="size-3.5" />
-                    Simpan asesmen
+                    {isSaving ? 'Menyimpan...' : 'Simpan asesmen'}
                 </Button>
             </div>
         </Card>

@@ -10,7 +10,7 @@ export default function DashboardLayout() {
     const segments = pathname.split('/').filter((path) => path !== '' && path !== 'dashboard')
 
     return (
-        <SidebarProvider className="h-svh overflow-hidden">
+        <SidebarProvider defaultOpen={false} className="h-svh overflow-hidden">
             <AppSidebar variant="inset" />
 
             <SidebarInset className="min-h-0 overflow-hidden shadow-none! border">

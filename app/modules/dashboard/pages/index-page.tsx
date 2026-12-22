@@ -123,9 +123,7 @@ function DashboardIndexPage() {
                             <CardHeader>
                                 <CardDescription>{item.title}</CardDescription>
                                 <CardAction>
-                                    <div
-                                        className={`flex size-8 items-center justify-center rounded-md ${item.iconClassName}`}
-                                    >
+                                    <div className={`flex size-8 items-center justify-center rounded-md ${item.iconClassName}`}>
                                         <Icon className="size-4" />
                                     </div>
                                 </CardAction>
@@ -199,20 +197,14 @@ function DashboardIndexPage() {
                             {doctorSchedules.map((schedule, index) => (
                                 <li
                                     key={`${schedule.time}-${schedule.doctor}`}
-                                    className={`flex items-start gap-3 py-2.5 ${
-                                        index !== doctorSchedules.length - 1 ? 'border-b' : ''
-                                    }`}
+                                    className={`flex items-start gap-3 py-2.5 ${index !== doctorSchedules.length - 1 ? 'border-b' : ''}`}
                                 >
                                     <div className="flex w-11 shrink-0 items-center justify-center rounded-md bg-muted px-1.5 py-1">
-                                        <span className="text-[0.6875rem] font-semibold tabular-nums">
-                                            {schedule.time}
-                                        </span>
+                                        <span className="text-[0.6875rem] font-semibold tabular-nums">{schedule.time}</span>
                                     </div>
                                     <div className="min-w-0 flex-1">
                                         <p className="truncate text-xs font-medium">{schedule.doctor}</p>
-                                        <p className="truncate text-[0.6875rem] text-muted-foreground">
-                                            {schedule.poli}
-                                        </p>
+                                        <p className="truncate text-[0.6875rem] text-muted-foreground">{schedule.poli}</p>
                                     </div>
                                     <Badge variant="secondary" className="shrink-0">
                                         {schedule.patients} pasien

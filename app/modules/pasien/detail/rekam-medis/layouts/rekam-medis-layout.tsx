@@ -9,7 +9,7 @@ function RekamMedisLayout() {
     useEffect(() => {
         setSearchParams((old) => ({
             ...Object.fromEntries(old),
-            tab: 'riwayat-kunjungan',
+            tab: 'riwayat_kunjungan',
         }))
     }, [])
 

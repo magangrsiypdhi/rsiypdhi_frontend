@@ -22,35 +22,35 @@ function SuratPage() {
     if (!activeTab) return null
 
     switch (activeTab) {
-        case 'surat-keterangan-sakit':
+        case 'surat_keterangan_sakit':
             return <KeteranganSakit />
-        case 'surat-keterangan-sehat':
+        case 'surat_keterangan_sehat':
             return <KeteranganSehat />
-        case 'surat-keterangan-emergency':
+        case 'surat_keterangan_emergency':
             return <KeteranganEmergency />
         case 'skdp':
             return <Skdp />
-        case 'skdp-offline':
+        case 'skdp_offline':
             return <SkdpOffline />
-        case 'skdp-online':
+        case 'skdp_online':
             return <SkdpOnline />
-        case 'history-skdp-rs':
+        case 'history_skdp_rs':
             return <HistorySkdpRs />
-        case 'riwayat-sep':
+        case 'riwayat_sep':
             return <RiwayatSep />
-        case 'rujukan-fktp':
+        case 'rujukan_fktp':
             return <RujukanFktp />
-        case 'discharge-planning':
+        case 'discharge_planning':
             return <DischargePlanning />
-        case 'kesehatan-jiwa':
+        case 'kesehatan_jiwa':
             return <KesehatanJiwa />
-        case 'surat-perintah-mondok':
+        case 'surat_perintah_mondok':
             return <SuratPerintahMondok />
-        case 'surat-rujuk-internal':
+        case 'surat_rujuk_internal':
             return <RujukInternal />
-        case 'surat-pengantar-audiometri':
+        case 'surat_pengantar_audiometri':
             return <PengantarAudiometri />
-        case 'surat-kematian':
+        case 'surat_kematian':
             return <SuratKematian />
     }
 }

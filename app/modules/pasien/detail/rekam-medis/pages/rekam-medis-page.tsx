@@ -24,20 +24,20 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
 function RekamPage({ params, loaderData }: Route.ComponentProps) {
     const { searchParams } = useReduceQueryParams()
     const activeTab = searchParams.get('tab')
-    const pasienId = params.pasienId
+    const pasienId = params.pasien_id
 
     if (!activeTab) return null
 
     switch (activeTab) {
-        case 'riwayat-kunjungan':
+        case 'riwayat_kunjungan':
             return <RiwayatKunjungan pasienId={pasienId} userAuth={loaderData.userAuth} />
-        case 'lab-radiologi':
+        case 'lab_radiologi':
             return <LabRadiologi />
         case 'cppt':
             return <Cppt />
-        case 'file-scan':
+        case 'file_scan':
             return <FileScan />
-        case 'icare-bpjs':
+        case 'icare_bpjs':
             return <ICareBpjs />
     }
 }

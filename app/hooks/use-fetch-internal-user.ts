@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { api, getErrorOnCatch } from '~/lib/axios'
-import { HttpException } from '~/lib/exceptions'
-import type { DashboardRsMenu, User } from '~/lib/types'
+import { api } from '~/lib/axios'
+import type { DashboardRsMenu, UserAuth } from '~/lib/types'
 
 export function useFetchInternalUser() {
     const {
@@ -12,8 +11,8 @@ export function useFetchInternalUser() {
     } = useQuery({
         queryKey: ['internal-user'],
         queryFn: async () => {
-            const response = await api.get('/api/auth/current-user')
-            return response.data as User
+            const response = await api.get('/api/auth/current_user')
+            return response.data as UserAuth
         },
     })
 
@@ -25,7 +24,7 @@ export function useFetchInternalUser() {
     } = useQuery({
         queryKey: ['dashboard-layout-sidebar'],
         queryFn: async () => {
-            const response = await api.get('/api/dashboard/layout/menu-items?formatter=tree')
+            const response = await api.get('/api/dashboard/layout/menu_items?formatter=tree')
             return response.data as DashboardRsMenu[]
         },
     })

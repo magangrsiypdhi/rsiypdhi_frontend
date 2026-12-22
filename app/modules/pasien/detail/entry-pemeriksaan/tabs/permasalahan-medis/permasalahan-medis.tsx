@@ -1,4 +1,7 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ClipboardCheck, Plus, Target, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { useParams, useSearchParams } from 'react-router'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
@@ -7,10 +10,130 @@ import { Label } from '~/components/ui/label'
 import { Separator } from '~/components/ui/separator'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~/components/ui/table'
 import { Textarea } from '~/components/ui/textarea'
-import { HARDCODED_PEMERIKSAAN_STATE } from './mock-data'
+import { toast } from '~/components/ui/toast'
+import { api } from '~/lib/axios'
+import type { AddPermasalahanMedisPayload, DeletePermasalahanMedisPayload, GetPermasalahanMedisResponse } from './types'
 
 export default function PermasalahanMedis() {
-    const state = HARDCODED_PEMERIKSAAN_STATE
+    const { pasien_id } = useParams()
+    const [s] = useSearchParams()
+    const queryClient = useQueryClient()
+
+    // _HARDCODED fallback
+    const pasienId = pasien_id ?? '041100002794'
+    const trxId = s.get('trx_id') ?? '051000006514201311182042'
+
+    const [namaMasalah, setNamaMasalah] = useState('')
+    const [sasaran, setSasaran] = useState('')
+    const [deletingId, setDeletingId] = useState<number | null>(null)
+
+    const { data, isPending, isError } = useQuery({
+        queryKey: ['get-permasalahan-medis', pasienId, trxId],
+        queryFn: async () => {
+            const response = await api.get<GetPermasalahanMedisResponse>(`/api/rawat_jalan/pasien/${pasienId}/entry_pemeriksaan/permasalahan_medis`, {
+                params: { trx_id: trxId },
+            })
+
+            return response.data
+        },
+    })
+
+    const { mutateAsync: addMasalah, isPending: isAdding } = useMutation({
+        mutationKey: ['add-permasalahan-medis', pasienId, trxId],
+        mutationFn: async (payload: AddPermasalahanMedisPayload) => {
+            const response = await api.post(`/api/rawat_jalan/pasien/${pasienId}/entry_pemeriksaan/permasalahan_medis`, payload, {
+                params: { trx_id: trxId },
+            })
+
+            return response.data
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({
+                queryKey: ['get-permasalahan-medis', pasienId, trxId],
+            })
+        },
+    })
+
+    const { mutateAsync: deleteMasalah } = useMutation({
+        mutationKey: ['delete-permasalahan-medis', pasienId, trxId],
+        mutationFn: async (payload: DeletePermasalahanMedisPayload) => {
+            const response = await api.post(`/api/rawat_jalan/pasien/${pasienId}/entry_pemeriksaan/permasalahan_medis/delete`, payload, {
+                params: { trx_id: trxId },
+            })
+
+            return response.data
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({
+                queryKey: ['get-permasalahan-medis', pasienId, trxId],
+            })
+        },
+    })
+
+    const handleTambah = async () => {
+        if (!namaMasalah.trim()) {
+            toast.add({
+                type: 'error',
+                description: 'Nama permasalahan medis wajib diisi',
+            })
+
+            return
+        }
+
+        try {
+            await addMasalah({
+                nama_masalah: namaMasalah.trim(),
+                sasaran: sasaran.trim(),
+            })
+
+            setNamaMasalah('')
+            setSasaran('')
+
+            toast.add({
+                type: 'success',
+                description: 'Berhasil menambahkan permasalahan medis',
+            })
+        } catch {
+            toast.add({
+                type: 'error',
+                description: 'Gagal menambahkan permasalahan medis',
+            })
+        }
+    }
+
+    const handleHapus = async (id: number) => {
+        setDeletingId(id)
+
+        try {
+            await deleteMasalah({
+                trx_id: trxId,
+                id,
+            })
+
+            toast.add({
+                type: 'success',
+                description: 'Berhasil menghapus permasalahan medis',
+            })
+        } catch {
+            toast.add({
+                type: 'error',
+                description: 'Gagal menghapus permasalahan medis',
+            })
+        } finally {
+            setDeletingId(null)
+        }
+    }
+
+    if (isPending) {
+        return <div className="p-4 text-xs text-muted-foreground">Memuat data permasalahan medis...</div>
+    }
+
+    if (isError) {
+        return <div className="p-4 text-xs text-destructive">Gagal memuat data permasalahan medis.</div>
+    }
+
+    const items = data?.items ?? []
+    const tolakUkur = data?.summary?.tolak_ukur ?? ''
 
     return (
         <div className="space-y-3 p-px text-xs">
@@ -23,7 +146,7 @@ export default function PermasalahanMedis() {
                     </CardTitle>
                     <CardAction>
                         <Badge variant="outline" className="font-mono text-[11px] text-emerald-700">
-                            {state.masalahList.length} Masalah
+                            {items.length} Masalah
                         </Badge>
                     </CardAction>
                 </CardHeader>
@@ -38,6 +161,8 @@ export default function PermasalahanMedis() {
                             </Label>
                             <Input
                                 id="pm-nama-masalah"
+                                value={namaMasalah}
+                                onChange={(e) => setNamaMasalah(e.target.value)}
                                 placeholder="Contoh: Nyeri akut epigastrium..."
                                 className="h-8 text-xs"
                             />
@@ -49,6 +174,8 @@ export default function PermasalahanMedis() {
                             </Label>
                             <Input
                                 id="pm-sasaran-terapi"
+                                value={sasaran}
+                                onChange={(e) => setSasaran(e.target.value)}
                                 placeholder="Otomatis terisi jika dikosongkan..."
                                 className="h-8 text-xs"
                             />
@@ -58,10 +185,12 @@ export default function PermasalahanMedis() {
                             <Button
                                 type="button"
                                 size="xs"
+                                disabled={isAdding}
+                                onClick={() => void handleTambah()}
                                 className="h-8 w-full gap-1 bg-emerald-700 text-xs font-medium text-white hover:bg-emerald-800"
                             >
                                 <Plus className="size-3.5" />
-                                <span>Tambah</span>
+                                <span>{isAdding ? 'Menambah...' : 'Tambah'}</span>
                             </Button>
                         </div>
                     </div>
@@ -70,33 +199,25 @@ export default function PermasalahanMedis() {
                         <Table>
                             <TableHeader className="bg-muted/40">
                                 <TableRow className="hover:bg-transparent">
-                                    <TableHead className="h-8 px-2.5 text-xs font-semibold">
-                                        Permasalahan Medis
-                                    </TableHead>
+                                    <TableHead className="h-8 px-2.5 text-xs font-semibold">Permasalahan Medis</TableHead>
                                     <TableHead className="h-8 px-2.5 text-xs font-semibold">Sasaran</TableHead>
-                                    {state.masalahList.length > 0 && (
-                                        <TableHead className="h-8 w-12 px-2 text-center text-xs font-semibold">
-                                            Aksi
-                                        </TableHead>
-                                    )}
+                                    {items.length > 0 && <TableHead className="h-8 w-12 px-2 text-center text-xs font-semibold">Aksi</TableHead>}
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {state.masalahList.length > 0 ? (
-                                    state.masalahList.map((item) => (
+                                {items.length > 0 ? (
+                                    items.map((item) => (
                                         <TableRow key={item.id}>
-                                            <TableCell className="px-2.5 py-1.5 text-xs font-medium">
-                                                {item.masalah}
-                                            </TableCell>
-                                            <TableCell className="px-2.5 py-1.5 text-xs text-muted-foreground">
-                                                {item.sasaran}
-                                            </TableCell>
+                                            <TableCell className="px-2.5 py-1.5 text-xs font-medium">{item.nama_masalah}</TableCell>
+                                            <TableCell className="px-2.5 py-1.5 text-xs text-muted-foreground">{item.sasaran}</TableCell>
                                             <TableCell className="px-2 py-1.5 text-center">
                                                 <Button
                                                     type="button"
                                                     variant="ghost"
                                                     size="icon-xs"
-                                                    aria-label={`Hapus permasalahan ${item.masalah}`}
+                                                    disabled={deletingId === item.id}
+                                                    onClick={() => void handleHapus(item.id)}
+                                                    aria-label={`Hapus permasalahan ${item.nama_masalah}`}
                                                     className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                                                 >
                                                     <Trash2 className="size-3.5" />
@@ -106,10 +227,7 @@ export default function PermasalahanMedis() {
                                     ))
                                 ) : (
                                     <TableRow className="hover:bg-transparent">
-                                        <TableCell
-                                            colSpan={2}
-                                            className="h-16 text-center text-xs text-muted-foreground"
-                                        >
+                                        <TableCell colSpan={2} className="h-16 text-center text-xs text-muted-foreground">
                                             Belum ada permasalahan medis ditambahkan.
                                         </TableCell>
                                     </TableRow>
@@ -144,7 +262,8 @@ export default function PermasalahanMedis() {
                         <Textarea
                             id="pm-tolak-ukur"
                             rows={3}
-                            defaultValue={state.tolakUkur}
+                            value={tolakUkur}
+                            readOnly
                             placeholder="Ringkasan target perbaikan klinis pasien..."
                             className="min-h-20 resize-y text-xs leading-relaxed"
                         />

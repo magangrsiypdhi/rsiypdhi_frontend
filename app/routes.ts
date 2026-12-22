@@ -3,13 +3,13 @@ import { type RouteConfig, index, layout, prefix, route } from '@react-router/de
 export default [
     index('index.tsx'),
 
-    /** AUTH */
+    /** AUTH && LAYOUT - NO GUARDS */
     layout('modules/auth/layouts/auth-layout.tsx', [
         route('login', 'modules/auth/pages/login-page.tsx'),
-        route('ganti-password', 'modules/auth/pages/ganti-password-page.tsx'),
+        route('ganti_password', 'modules/auth/pages/ganti-password-page.tsx'),
     ]),
 
-    /** DASHBOARD */
+    /** DASHBOARD && LAYOUT - NO GUARDS */
     layout('modules/dashboard/layouts/dashboard-layout.tsx', [
         ...prefix('dashboard', [
             index('modules/dashboard/pages/index-page.tsx'),
@@ -17,21 +17,21 @@ export default [
             /** PASIEN */
             ...prefix('pasien', [
                 index('modules/pasien/list/pages/index-page.tsx'),
-                route('list', 'modules/pasien/list/pages/list-pasien-page.tsx'),
+                route('list', 'modules/pasien/list/pages/list-pasien-page.tsx'), // GUARDS
 
-                /** PASIEN DETAIL /:RMID */
+                /** PASIEN DETAIL /:PASIEN_ID */
                 layout('modules/pasien/detail/layouts/detail-pasien-layout.tsx', [
-                    ...prefix(':pasienId', [
+                    ...prefix(':pasien_id', [
                         index('modules/pasien/detail/pages/detail-pasien-page.tsx'),
 
                         /** REKAM-MEDIS */
                         layout('modules/pasien/detail/rekam-medis/layouts/rekam-medis-layout.tsx', [
-                            route('rekam-medis', 'modules/pasien/detail/rekam-medis/pages/rekam-medis-page.tsx'),
+                            route('rekam_medis', 'modules/pasien/detail/rekam-medis/pages/rekam-medis-page.tsx'),
                         ]),
 
                         /** ASSESMENT-AWAL */
                         layout('modules/pasien/detail/assesment-awal/layouts/assesment-awal-layout.tsx', [
-                            route('assesment-awal', 'modules/pasien/detail/assesment-awal/pages/assesment-awal-page.tsx'),
+                            route('assesment_awal', 'modules/pasien/detail/assesment-awal/pages/assesment-awal-page.tsx'),
                         ]),
 
                         /** SURAT */
@@ -41,7 +41,7 @@ export default [
 
                         /** ENTRY-PEMERIKSAAN */
                         layout('modules/pasien/detail/entry-pemeriksaan/layouts/entry-pemeriksaan-layout.tsx', [
-                            route('entry-pemeriksaan', 'modules/pasien/detail/entry-pemeriksaan/pages/entry-pemeriksaan-page.tsx'),
+                            route('entry_pemeriksaan', 'modules/pasien/detail/entry-pemeriksaan/pages/entry-pemeriksaan-page.tsx'),
                         ]),
                     ]),
                 ]),
