@@ -39,7 +39,7 @@ export default function LoginPage() {
 
             try {
                 await api.get('/sanctum/csrf-cookie')
-                await api.post('/webservice/auth/login', {
+                await api.post('/api/auth/login', {
                     user_id: value.user_id.trim(),
                     password: value.password,
                     ...(skipHCaptcha ? {} : { hcaptcha_token: hcaptcha.token }),
