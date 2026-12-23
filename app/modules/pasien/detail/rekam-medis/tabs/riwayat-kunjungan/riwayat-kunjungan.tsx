@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { format } from 'date-fns'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Fragment, useEffect, useState } from 'react'
+import { RiwayatKunjunganSkeleton } from '~/components/loading-skeletons'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { Card, CardHeader, CardTitle } from '~/components/ui/card'
@@ -17,7 +18,6 @@ import type { UserAuth } from '~/lib/types'
 import { cn } from '~/lib/utils'
 import { legend, stripe } from './consts'
 import RenderDialogDocument from './dialog-document'
-import { RiwayatKunjunganLoadingSkeleton } from './loading-skeleton'
 import RenderRiwayatPasienDetail from './riwayat-kunjungan-detail'
 import type { RiwayatKunjunganItem } from './types'
 
@@ -97,7 +97,7 @@ export function RiwayatKunjungan({ pasienId, userAuth }: RiwayatKunjunganProps) 
 
             {isLoading || isFetching ? (
                 <div className="min-h-0 flex-1 px-2 py-1">
-                    <RiwayatKunjunganLoadingSkeleton />
+                    <RiwayatKunjunganSkeleton />
                 </div>
             ) : isError ? (
                 <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2 px-3 text-xs text-muted-foreground">

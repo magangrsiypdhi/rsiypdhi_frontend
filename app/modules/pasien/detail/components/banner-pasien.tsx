@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { memo, useMemo } from 'react'
 import { useParams, useSearchParams } from 'react-router'
 
+import { BannerPasienSkeleton } from '~/components/loading-skeletons'
 import { Avatar, AvatarFallback, AvatarImage } from '~/components/ui/avatar'
 import { Badge } from '~/components/ui/badge'
 import { ButtonGroup, ButtonGroupText } from '~/components/ui/button-group'
@@ -164,7 +165,7 @@ export const PatientBanner = memo(function PatientBanner() {
     }
 
     if (isLoading && !data) {
-        return <div className="h-22 animate-pulse rounded-xl border bg-muted/40" />
+        return <BannerPasienSkeleton />
     }
 
     if ((isError && !data) || !data?.patient) {

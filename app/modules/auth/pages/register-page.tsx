@@ -19,7 +19,7 @@ import { Input } from '~/components/ui/input'
 export default function RegisterPage() {
     return (
         <div className="flex min-h-screen w-full items-center justify-center">
-            <form className="w-full max-w-xl rounded-md bg-white p-8">
+            <form className="w-full max-w-xl rounded-md bg-white p-8 dark:bg-gray-900">
                 <FieldGroup>
                     <FieldSet>
                         <FieldLegend>RSIY PDHI</FieldLegend>

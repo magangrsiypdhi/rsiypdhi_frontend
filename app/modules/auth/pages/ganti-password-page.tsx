@@ -9,6 +9,7 @@ import { Card, CardContent } from '~/components/ui/card'
 import { Field, FieldDescription, FieldLabel } from '~/components/ui/field'
 import { Input } from '~/components/ui/input'
 import { toast } from '~/components/ui/toast'
+import { useTheme } from '~/hooks/use-theme'
 import { api, getErrorOnCatch, type ApiErrorResponse } from '~/lib/axios'
 import { appVersion } from '~/lib/constants'
 import { ForbiddenException, HttpException } from '~/lib/exceptions'
@@ -46,6 +47,7 @@ export async function clientLoader() {
 export default function GantiPasswordPage({ loaderData }: Route.ComponentProps) {
     const user = loaderData?.currentUser as UserAuth
     const navigate = useNavigate()
+    const { isDark } = useTheme()
     const hcaptchaRef = useRef<HCaptcha>(null)
 
     const [hcaptcha, setHCaptcha] = useState<{
@@ -121,8 +123,8 @@ export default function GantiPasswordPage({ loaderData }: Route.ComponentProps) 
     })
 
     return (
-        <div className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden bg-slate-50 p-6 md:p-10">
-            {/* Background Effect - Light Mode */}
+        <div className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden bg-slate-50 p-6 dark:bg-slate-950 md:p-10">
+            {/* Background Effect */}
             <div className="pointer-events-none absolute inset-0 z-0">
                 <SideRays
                     rayColor1="#F59E0B"
@@ -142,7 +144,7 @@ export default function GantiPasswordPage({ loaderData }: Route.ComponentProps) 
                     dust={0}
                     mouseInfluence={0.5}
                     intro
-                    lightMode={true}
+                    lightMode={!isDark}
                     opacity={0.85}
                 />
             </div>
@@ -150,7 +152,7 @@ export default function GantiPasswordPage({ loaderData }: Route.ComponentProps) 
             {/* Konten Utama Ganti Password */}
             <div className="relative z-10 w-full max-w-sm md:max-w-4xl">
                 <div className="flex flex-col gap-6">
-                    <Card className="overflow-hidden border-slate-200/80 bg-white/90 p-0 backdrop-blur-md">
+                    <Card className="overflow-hidden border-slate-200/80 bg-white/90 p-0 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/90">
                         <CardContent className="grid p-0 md:grid-cols-2">
                             <form
                                 className="flex flex-col gap-y-4 p-6"
@@ -230,6 +232,7 @@ export default function GantiPasswordPage({ loaderData }: Route.ComponentProps) 
                                     <HCaptcha
                                         ref={hcaptchaRef}
                                         sitekey={import.meta.env.VITE_HCAPTCHA_SITE_KEY}
+                                        theme={isDark ? 'dark' : 'light'}
                                         onVerify={(token) => {
                                             setHCaptcha({ token, error: '' })
                                         }}

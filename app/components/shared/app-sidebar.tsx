@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link, useLocation } from 'react-router'
+import { SidebarMenuSkeletonList } from '~/components/loading-skeletons'
 import { NavMain, type NavItem } from '~/components/shared/nav-main'
 import { NavUser } from '~/components/shared/nav-user'
 import {
@@ -31,7 +32,6 @@ import {
     SidebarMenuItem,
     SidebarRail,
 } from '~/components/ui/sidebar'
-import { Skeleton } from '~/components/ui/skeleton'
 import { useTheme } from '~/hooks/use-theme'
 import { requireUserAuth, requireDashboardListMenu } from '~/lib/guards'
 import type { DashboardRsMenu } from '~/lib/types'
@@ -115,26 +115,6 @@ const secondaryItems = [
     },
 ]
 
-function MenuSkeleton() {
-    return (
-        <SidebarGroup>
-            <SidebarGroupLabel className="text-[12px] text-sidebar-foreground">Menu Utama</SidebarGroupLabel>
-            <SidebarGroupContent>
-                <SidebarMenu>
-                    {Array.from({ length: 6 }).map((_, index) => (
-                        <SidebarMenuItem key={index}>
-                            <div className="flex h-8 items-center gap-2 rounded-md px-2">
-                                <Skeleton className="size-4 rounded" />
-                                <Skeleton className="h-3 flex-1" />
-                            </div>
-                        </SidebarMenuItem>
-                    ))}
-                </SidebarMenu>
-            </SidebarGroupContent>
-        </SidebarGroup>
-    )
-}
-
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     const { pathname } = useLocation()
     const { isDark, toggleTheme } = useTheme()
@@ -186,7 +166,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 </SidebarMenu>
             </SidebarHeader>
             <SidebarContent>
-                {isLoading ? <MenuSkeleton /> : <NavMain items={navItems} />}
+                {isLoading ? <SidebarMenuSkeletonList /> : <NavMain items={navItems} />}
                 {/* <NavSecondary items={secondaryItems} className="mt-auto" /> */}
             </SidebarContent>
 
