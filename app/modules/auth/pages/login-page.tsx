@@ -8,11 +8,13 @@ import { Card, CardContent } from '~/components/ui/card'
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '~/components/ui/field'
 import { Input } from '~/components/ui/input'
 import { toast } from '~/components/ui/toast'
+import { useTheme } from '~/hooks/use-theme'
 import { api, getErrorOnCatch } from '~/lib/axios'
 import { appVersion } from '~/lib/constants'
 
 export default function LoginPage() {
     const navigate = useNavigate()
+    const { isDark } = useTheme()
     // LOGIN_WITH_CHAPTCHA=true -> skip hCaptcha on login (must match backend env).
     const skipHCaptcha = import.meta.env.VITE_LOGIN_WITH_CHAPTCHA === 'true'
     const hcaptchaRef = useRef<HCaptcha>(null)
@@ -93,8 +95,8 @@ export default function LoginPage() {
     }, [loginAttempt.toManyReqAttempt])
 
     return (
-        <div className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden bg-slate-50 p-6 md:p-10">
-            {/* Background Effect - Light Mode */}
+        <div className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden bg-background md:p-10">
+            {/* Background Effect */}
             <div className="pointer-events-none absolute inset-0 z-0">
                 <SideRays
                     rayColor1="#F59E0B"
@@ -114,7 +116,7 @@ export default function LoginPage() {
                     dust={0}
                     mouseInfluence={0.5}
                     intro
-                    lightMode={true}
+                    lightMode={!isDark}
                     opacity={0.85}
                 />
             </div>
@@ -122,7 +124,7 @@ export default function LoginPage() {
             {/* Konten Utama Login */}
             <div className="relative z-10 w-full max-w-sm md:max-w-4xl">
                 <div className="flex flex-col gap-6">
-                    <Card className="overflow-hidden border-slate-200/80 bg-white/90 p-0 backdrop-blur-md">
+                    <Card className="overflow-hidden bg-background p-0 backdrop-blur-md">
                         <CardContent className="grid p-0 md:grid-cols-2">
                             <form
                                 className="flex flex-col gap-y-4 p-6"
@@ -134,16 +136,10 @@ export default function LoginPage() {
                             >
                                 <div className="flex flex-col items-start gap-2 text-center">
                                     <div className="flex items-center gap-2">
-                                        <img
-                                            src="/rsiy-pdhi-logo-1.png"
-                                            alt="Logo RSIY PDHI"
-                                            className="h-10 w-auto object-contain"
-                                        />
+                                        <img src="/rsiy-pdhi-logo-1.png" alt="Logo RSIY PDHI" className="h-10 w-auto object-contain" />
                                         <h1 className="text-xl font-medium">SIMRS Rsiy Pdhi</h1>
                                     </div>
-                                    <p className="text-balance text-muted-foreground">
-                                        Masuk untuk mengakses SIMRS RSIY-PDHI
-                                    </p>
+                                    <p className="text-balance text-muted-foreground">Masuk untuk mengakses SIMRS RSIY-PDHI</p>
                                 </div>
 
                                 <form.Field name="user_id">
@@ -189,6 +185,7 @@ export default function LoginPage() {
                                         <HCaptcha
                                             ref={hcaptchaRef}
                                             sitekey={import.meta.env.VITE_HCAPTCHA_SITE_KEY}
+                                            theme={isDark ? 'dark' : 'light'}
                                             onVerify={(token) => {
                                                 setHCaptcha({ token, error: '' })
                                             }}
@@ -205,8 +202,7 @@ export default function LoginPage() {
 
                                 {loginAttempt.toManyReqAttempt && (
                                     <FieldDescription role="alert" className="text-destructive">
-                                        Terlalu banyak percobaan masuk. Silakan coba lagi dalam{' '}
-                                        {loginAttempt.reqAttemptRetry} detik.
+                                        Terlalu banyak percobaan masuk. Silakan coba lagi dalam {loginAttempt.reqAttemptRetry} detik.
                                     </FieldDescription>
                                 )}
 
@@ -219,14 +215,7 @@ export default function LoginPage() {
                                 <Field>
                                     <form.Subscribe selector={(state) => state.isSubmitting}>
                                         {(isSubmitting) => (
-                                            <Button
-                                                type="submit"
-                                                disabled={
-                                                    isSubmitting ||
-                                                    loginAttempt.toManyReqAttempt ||
-                                                    loginAttempt.isLocked
-                                                }
-                                            >
+                                            <Button type="submit" disabled={isSubmitting || loginAttempt.toManyReqAttempt || loginAttempt.isLocked}>
                                                 {isSubmitting
                                                     ? 'Memproses...'
                                                     : loginAttempt.isLocked
@@ -241,8 +230,8 @@ export default function LoginPage() {
 
                                 <div className="border-t pt-4 md:hidden">
                                     <p className="text-sm leading-relaxed text-balance text-muted-foreground">
-                                        Assalamu&apos;alaikum. Semoga Allah Subhanahu wa Ta&apos;ala senantiasa
-                                        memberikan kesehatan, kesembuhan, dan keberkahan bagi kita semua.
+                                        Assalamu&apos;alaikum. Semoga Allah Subhanahu wa Ta&apos;ala senantiasa memberikan kesehatan, kesembuhan, dan
+                                        keberkahan bagi kita semua.
                                     </p>
                                 </div>
                             </form>
@@ -264,8 +253,8 @@ export default function LoginPage() {
                                 </div>
                                 <div className="absolute inset-x-0 bottom-0 p-8 text-white">
                                     <p className="text-sm leading-relaxed text-balance">
-                                        Assalamu&apos;alaikum. Semoga Allah Subhanahu wa Ta&apos;ala senantiasa
-                                        memberikan kesehatan, kesembuhan, dan keberkahan bagi kita semua.
+                                        Assalamu&apos;alaikum. Semoga Allah Subhanahu wa Ta&apos;ala senantiasa memberikan kesehatan, kesembuhan, dan
+                                        keberkahan bagi kita semua.
                                     </p>
                                 </div>
                             </div>

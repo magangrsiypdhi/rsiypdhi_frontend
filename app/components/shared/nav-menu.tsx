@@ -29,7 +29,6 @@ import {
 } from '~/components/ui/sidebar'
 import { cn } from '~/lib/utils'
 import type { DashboardRsMenu } from '~/lib/types'
-import { Skeleton } from '~/components/ui/skeleton'
 
 const iconByMenuPrefix: Record<string, LucideIcon> = {
     DASH: LayoutDashboardIcon,
@@ -215,20 +214,4 @@ export function NavMenu({ items }: { items: DashboardRsMenu[] }) {
     )
 }
 
-export function NavMenuSkeleton() {
-    return (
-        <SidebarGroup>
-            <SidebarGroupLabel>Daftar Halaman</SidebarGroupLabel>
-            <SidebarMenu>
-                {Array.from({ length: 6 }).map((_, index) => (
-                    <SidebarMenuItem key={index}>
-                        <div className="flex h-7 items-center gap-1.5 rounded-md px-2">
-                            <Skeleton className="size-3 rounded-md" />
-                            <Skeleton className="h-3 flex-1" />
-                        </div>
-                    </SidebarMenuItem>
-                ))}
-            </SidebarMenu>
-        </SidebarGroup>
-    )
-}
+export { NavMenuSkeleton } from '~/components/loading-skeletons'
