@@ -9,6 +9,7 @@ import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs'
 import { Textarea } from '~/components/ui/textarea'
 import { toast } from '~/components/ui/toast'
 import { api } from '~/lib/axios'
+import { FormAlergi } from '../../components/form-alergi'
 import type {
     PengkajianKeperawatanLatestResponse,
     PengkajianKeperawatanResponse,
@@ -33,11 +34,7 @@ const INITIAL_PENGKAJIAN: PengkajianKeperawatanState = {
     isAddingRpk: false,
     rpkPenyakit: '',
     rpkKeterangan: '',
-    alergiList: [],
-    isAddingAlergi: false,
-    alergiNama: '',
-    alergiPemicu: '',
-    alergiKet: '',
+    alergi: '',
     informasiLain: '',
     metodeAnamnesa: 'Auto Anamnesa',
     sumberAnamnesa: '',
@@ -58,6 +55,7 @@ export function PengkajianKeperawatanSection({
     registerGetter,
 }: PengkajianKeperawatanSectionProps) {
     const [pengkajian, setPengkajian] = useState<PengkajianKeperawatanState>(INITIAL_PENGKAJIAN)
+    const [isPullingLatest, setIsPullingLatest] = useState(false)
 
     useEffect(() => {
         registerGetter?.(() => pengkajian)
@@ -87,6 +85,7 @@ export function PengkajianKeperawatanSection({
             riwayatSekarang: data.rps ?? '',
             rpdList: data.rpd_list ?? [],
             rpkList: data.rpk_list ?? [],
+            alergi: data.alergi ?? prev.alergi,
             informasiLain: data.informasi_lain ?? '',
             metodeAnamnesa: data.metode_anamnesa ?? prev.metodeAnamnesa,
             sumberAnamnesa: data.sumber_anamnesa ?? '',
@@ -100,18 +99,28 @@ export function PengkajianKeperawatanSection({
         if (!pasienId || !medisId) return
 
         if (!drId.trim()) {
-            toast.add({ type: 'error', description: 'Parameter dr_id belum tersedia untuk menarik subjektif terakhir.' })
+            toast.add({
+                type: 'error',
+                description: 'Parameter dr_id belum tersedia untuk menarik subjektif terakhir.',
+            })
 
             return
         }
 
+        setIsPullingLatest(true)
         try {
             const response = await api.get<PengkajianKeperawatanLatestResponse>(
                 `/api/rawat_jalan/pasien/${pasienId}/asesmen_awal/pengkajian_keperawatan/latest`,
                 { params: { dr_id: drId, exclude_medis_id: medisId } },
             )
             const latest = response.data
-            if (!latest) return
+            if (!latest?.medis_id) {
+                toast.add({
+                    type: 'warning',
+                    description: 'Riwayat subjektif terakhir tidak ditemukan.',
+                })
+                return
+            }
 
             setPengkajian((prev) => ({
                 ...prev,
@@ -125,6 +134,8 @@ export function PengkajianKeperawatanSection({
             toast.add({ type: 'success', description: 'Subjektif terakhir berhasil ditarik.' })
         } catch {
             toast.add({ type: 'error', description: 'Gagal menarik subjektif terakhir.' })
+        } finally {
+            setIsPullingLatest(false)
         }
     }
 
@@ -166,29 +177,9 @@ export function PengkajianKeperawatanSection({
         }))
     }
 
-    function handleSimpanAlergi() {
-        if (!pengkajian.alergiNama.trim()) return
-
-        setPengkajian((prev) => ({
-            ...prev,
-            alergiList: [
-                ...prev.alergiList,
-                {
-                    id: crypto.randomUUID(),
-                    alergiInfo: prev.alergiNama.trim(),
-                    pemicu: prev.alergiPemicu.trim(),
-                    keterangan: prev.alergiKet.trim(),
-                },
-            ],
-            alergiNama: '',
-            alergiPemicu: '',
-            alergiKet: '',
-            isAddingAlergi: false,
-        }))
-    }
-
     const metodeTabValue =
-        Object.entries(METODE_TAB_VALUES).find(([, value]) => value === pengkajian.metodeAnamnesa)?.[0] ?? 'Autoanamnesis'
+        Object.entries(METODE_TAB_VALUES).find(([, value]) => value === pengkajian.metodeAnamnesa)?.[0] ??
+        'Autoanamnesis'
 
     return (
         <Card className="gap-0 py-0 shadow-none">
@@ -231,11 +222,11 @@ export function PengkajianKeperawatanSection({
                         type="button"
                         variant="outline"
                         size="xs"
-                        disabled={isFetching || !drId.trim()}
+                        disabled={isFetching || isPullingLatest || !drId.trim()}
                         onClick={() => void handleTarikSubjektifTerakhir()}
                         className="h-7 shrink-0 border-emerald-600 px-2.5 text-xs font-medium text-emerald-700"
                     >
-                        {isFetching ? 'Memuat...' : 'Subjektif terakhir'}
+                        {isPullingLatest ? 'Menarik...' : 'Subjektif terakhir'}
                     </Button>
                 </div>
             </CardHeader>
@@ -302,19 +293,28 @@ export function PengkajianKeperawatanSection({
                                 <Input
                                     aria-label="Nama penyakit dahulu"
                                     value={pengkajian.rpdPenyakit}
-                                    onChange={(e) => setPengkajian((prev) => ({ ...prev, rpdPenyakit: e.target.value }))}
+                                    onChange={(e) =>
+                                        setPengkajian((prev) => ({ ...prev, rpdPenyakit: e.target.value }))
+                                    }
                                     placeholder="Nama penyakit"
                                     className="h-8 text-xs"
                                 />
                                 <Input
                                     aria-label="Keterangan penyakit dahulu"
                                     value={pengkajian.rpdKeterangan}
-                                    onChange={(e) => setPengkajian((prev) => ({ ...prev, rpdKeterangan: e.target.value }))}
+                                    onChange={(e) =>
+                                        setPengkajian((prev) => ({ ...prev, rpdKeterangan: e.target.value }))
+                                    }
                                     placeholder="Keterangan"
                                     className="h-8 text-xs"
                                 />
                                 <div className="flex items-center gap-1.5">
-                                    <Button type="button" size="xs" onClick={handleSimpanRpd} className="h-8 bg-emerald-700 px-3 text-xs text-white hover:bg-emerald-800">
+                                    <Button
+                                        type="button"
+                                        size="xs"
+                                        onClick={handleSimpanRpd}
+                                        className="h-8 bg-emerald-700 px-3 text-xs text-white hover:bg-emerald-800"
+                                    >
                                         Simpan
                                     </Button>
                                     <Button
@@ -404,19 +404,28 @@ export function PengkajianKeperawatanSection({
                                 <Input
                                     aria-label="Nama penyakit keluarga"
                                     value={pengkajian.rpkPenyakit}
-                                    onChange={(e) => setPengkajian((prev) => ({ ...prev, rpkPenyakit: e.target.value }))}
+                                    onChange={(e) =>
+                                        setPengkajian((prev) => ({ ...prev, rpkPenyakit: e.target.value }))
+                                    }
                                     placeholder="Nama penyakit"
                                     className="h-8 text-xs"
                                 />
                                 <Input
                                     aria-label="Keterangan penyakit keluarga"
                                     value={pengkajian.rpkKeterangan}
-                                    onChange={(e) => setPengkajian((prev) => ({ ...prev, rpkKeterangan: e.target.value }))}
+                                    onChange={(e) =>
+                                        setPengkajian((prev) => ({ ...prev, rpkKeterangan: e.target.value }))
+                                    }
                                     placeholder="Keterangan"
                                     className="h-8 text-xs"
                                 />
                                 <div className="flex items-center gap-1.5">
-                                    <Button type="button" size="xs" onClick={handleSimpanRpk} className="h-8 bg-emerald-700 px-3 text-xs text-white hover:bg-emerald-800">
+                                    <Button
+                                        type="button"
+                                        size="xs"
+                                        onClick={handleSimpanRpk}
+                                        className="h-8 bg-emerald-700 px-3 text-xs text-white hover:bg-emerald-800"
+                                    >
                                         Simpan
                                     </Button>
                                     <Button
@@ -482,114 +491,12 @@ export function PengkajianKeperawatanSection({
                 {/* Baris 3: Riwayat Alergi Obat & Makanan & Informasi lain */}
                 <div className="grid grid-cols-1 divide-y md:grid-cols-2 md:divide-x md:divide-y-0">
                     <div className="space-y-2.5 p-3.5">
-                        <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-semibold text-foreground">Riwayat Alergi Obat &amp; Makanan</span>
-                            <div className="flex items-center gap-3">
-                                <button
-                                    type="button"
-                                    onClick={() => void refetch()}
-                                    className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 hover:underline"
-                                >
-                                    <Download className="size-3.5" />
-                                    Tarik data
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => setPengkajian((prev) => ({ ...prev, isAddingAlergi: true }))}
-                                    className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:underline"
-                                >
-                                    <Plus className="size-3.5" />
-                                    Tambah
-                                </button>
-                            </div>
-                        </div>
-
-                        {pengkajian.isAddingAlergi && (
-                            <div className="grid grid-cols-1 gap-2 rounded-md border p-2.5 sm:grid-cols-[1fr_1fr_1fr_auto_auto]">
-                                <Input
-                                    aria-label="Nama alergi"
-                                    value={pengkajian.alergiNama}
-                                    onChange={(e) => setPengkajian((prev) => ({ ...prev, alergiNama: e.target.value }))}
-                                    placeholder="Alergi / info"
-                                    className="h-8 text-xs"
-                                />
-                                <Input
-                                    aria-label="Pemicu alergi"
-                                    value={pengkajian.alergiPemicu}
-                                    onChange={(e) => setPengkajian((prev) => ({ ...prev, alergiPemicu: e.target.value }))}
-                                    placeholder="Pemicu / reaksi"
-                                    className="h-8 text-xs"
-                                />
-                                <Input
-                                    aria-label="Keterangan alergi"
-                                    value={pengkajian.alergiKet}
-                                    onChange={(e) => setPengkajian((prev) => ({ ...prev, alergiKet: e.target.value }))}
-                                    placeholder="Keterangan"
-                                    className="h-8 text-xs"
-                                />
-                                <div className="flex items-center gap-1.5">
-                                    <Button type="button" size="xs" onClick={handleSimpanAlergi} className="h-8 bg-emerald-700 px-3 text-xs text-white hover:bg-emerald-800">
-                                        Simpan
-                                    </Button>
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        size="icon-xs"
-                                        onClick={() => setPengkajian((prev) => ({ ...prev, isAddingAlergi: false }))}
-                                        aria-label="Tutup form alergi"
-                                        className="size-8 shrink-0"
-                                    >
-                                        <X className="size-3.5" />
-                                    </Button>
-                                </div>
-                            </div>
-                        )}
-
-                        <div className="overflow-hidden rounded-md border border-emerald-200/80">
-                            <table className="w-full text-left text-xs">
-                                <thead className="bg-emerald-50/70">
-                                    <tr className="border-b border-emerald-200/80 text-[11px] font-semibold text-emerald-800">
-                                        <th className="w-1/3 px-3 py-2 font-semibold">Alergi / Info</th>
-                                        <th className="w-1/3 px-3 py-2 font-semibold">Reaksi Alergi</th>
-                                        <th className="w-1/3 px-3 py-2 font-semibold">Keterangan</th>
-                                        {pengkajian.alergiList.length > 0 && <th className="w-8" />}
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {pengkajian.alergiList.length > 0 ? (
-                                        pengkajian.alergiList.map((item) => (
-                                            <tr key={item.id} className="border-b border-emerald-200/80 last:border-b-0">
-                                                <td className="px-3 py-2 font-medium">{item.alergiInfo}</td>
-                                                <td className="px-3 py-2 text-muted-foreground">{item.pemicu || '-'}</td>
-                                                <td className="px-3 py-2 text-muted-foreground">{item.keterangan || '-'}</td>
-                                                <td className="py-1.5 text-right">
-                                                    <Button
-                                                        type="button"
-                                                        variant="ghost"
-                                                        size="icon-xs"
-                                                        onClick={() =>
-                                                            setPengkajian((prev) => ({
-                                                                ...prev,
-                                                                alergiList: prev.alergiList.filter((r) => r.id !== item.id),
-                                                            }))
-                                                        }
-                                                        aria-label={`Hapus alergi ${item.alergiInfo}`}
-                                                    >
-                                                        <Trash2 className="size-3.5 text-destructive" />
-                                                    </Button>
-                                                </td>
-                                            </tr>
-                                        ))
-                                    ) : (
-                                        <tr>
-                                            <td colSpan={4} className="px-3 py-6 text-center text-xs text-muted-foreground">
-                                                Belum ada catatan alergi atau informasi lain
-                                            </td>
-                                        </tr>
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
+                        <FormAlergi
+                            value={pengkajian.alergi}
+                            onChange={(alergi) => setPengkajian((prev) => ({ ...prev, alergi }))}
+                            onFetch={() => void refetch()}
+                            isFetching={isFetching}
+                        />
                     </div>
 
                     <div className="flex flex-col space-y-2 p-3.5">
@@ -612,48 +519,56 @@ export function PengkajianKeperawatanSection({
                     <div className="space-y-2 p-3.5">
                         <span className="block text-xs font-semibold text-foreground">Alat bantu</span>
                         <div className="flex flex-wrap items-center gap-1.5">
-                            {(['Tidak', 'Tongkat', 'Kursi Roda'] as const).map((item) => (
-                                <label key={item} className="cursor-pointer">
-                                    <input
-                                        type="radio"
-                                        name="alat_bantu"
-                                        value={item}
-                                        checked={pengkajian.alatBantu === item}
-                                        onChange={() => setPengkajian((prev) => ({ ...prev, alatBantu: item }))}
-                                        className="peer sr-only"
-                                    />
-                                    <span className="inline-block rounded-md border border-border bg-background px-3 py-1 text-xs font-medium text-foreground transition-colors hover:bg-muted/50 peer-checked:border-emerald-700 peer-checked:bg-emerald-700 peer-checked:text-white">
+                            {(['Tidak', 'Tongkat', 'Kursi Roda'] as const).map((item) => {
+                                const isActive = pengkajian.alatBantu === item
+                                return (
+                                    <button
+                                        key={item}
+                                        type="button"
+                                        onClick={() => setPengkajian((prev) => ({ ...prev, alatBantu: item }))}
+                                        className={`cursor-pointer rounded-md border px-3 py-1 text-xs font-medium transition-colors ${
+                                            isActive
+                                                ? 'border-emerald-700 bg-emerald-700 text-white'
+                                                : 'border-border bg-background text-foreground hover:bg-muted/50'
+                                        }`}
+                                    >
                                         {item}
-                                    </span>
-                                </label>
-                            ))}
+                                    </button>
+                                )
+                            })}
                         </div>
                     </div>
 
                     <div className="flex flex-wrap items-start justify-between gap-2 p-3.5">
                         <div className="min-w-0 flex-1 space-y-2">
-                            <span className="block text-xs font-semibold text-foreground">Cacat tubuh dan status fungsional (ADL)</span>
+                            <span className="block text-xs font-semibold text-foreground">
+                                Cacat tubuh dan status fungsional (ADL)
+                            </span>
                             <div className="flex flex-wrap items-center gap-1.5">
-                                {(['Tidak', 'Ada'] as const).map((status) => (
-                                    <label key={status} className="cursor-pointer">
-                                        <input
-                                            type="radio"
-                                            name="status_adl"
-                                            value={status}
-                                            checked={pengkajian.cacatAdl === status}
-                                            onChange={() => setPengkajian((prev) => ({ ...prev, cacatAdl: status }))}
-                                            className="peer sr-only"
-                                        />
-                                        <span className="inline-block rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-muted/50 peer-checked:border-emerald-700 peer-checked:bg-emerald-700 peer-checked:text-white">
+                                {(['Tidak', 'Ada'] as const).map((status) => {
+                                    const isActive = pengkajian.cacatAdl === status
+                                    return (
+                                        <button
+                                            key={status}
+                                            type="button"
+                                            onClick={() => setPengkajian((prev) => ({ ...prev, cacatAdl: status }))}
+                                            className={`cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+                                                isActive
+                                                    ? 'border-emerald-700 bg-emerald-700 text-white'
+                                                    : 'border-border bg-background text-foreground hover:bg-muted/50'
+                                            }`}
+                                        >
                                             {status}
-                                        </span>
-                                    </label>
-                                ))}
+                                        </button>
+                                    )
+                                })}
                                 {pengkajian.cacatAdl === 'Ada' && (
                                     <Input
                                         aria-label="Keterangan kondisi atau ADL"
                                         value={pengkajian.cacatAdlKeterangan}
-                                        onChange={(e) => setPengkajian((prev) => ({ ...prev, cacatAdlKeterangan: e.target.value }))}
+                                        onChange={(e) =>
+                                            setPengkajian((prev) => ({ ...prev, cacatAdlKeterangan: e.target.value }))
+                                        }
                                         placeholder="Keterangan kondisi atau ADL"
                                         className="h-7 min-w-44 flex-1 text-xs shadow-none"
                                     />

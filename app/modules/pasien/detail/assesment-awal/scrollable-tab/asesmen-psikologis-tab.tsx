@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { Brain, ChevronUp } from 'lucide-react'
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
 import { Button } from '~/components/ui/button'
@@ -8,7 +8,6 @@ import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import { Separator } from '~/components/ui/separator'
 import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs'
-import { toast } from '~/components/ui/toast'
 import { api } from '~/lib/axios'
 import type { PsikososialResponse, PsikososialState } from './types'
 
@@ -71,7 +70,6 @@ export function AsesmenPsikologisSection({
     setObatDipakai,
     registerGetter,
 }: AsesmenPsikologisSectionProps) {
-    const queryClient = useQueryClient()
     const [psikososial, setPsikososial] = useState<PsikososialState>(INITIAL_PSIKOSOSIAL)
 
     useEffect(() => {
@@ -84,17 +82,26 @@ export function AsesmenPsikologisSection({
         staleTime: 60_000,
         refetchOnWindowFocus: false,
         queryFn: async ({ signal }) => {
-            const response = await api.get<PsikososialResponse>(
+            const response = await api.get<{ data?: PsikososialResponse } | PsikososialResponse>(
                 `/api/rawat_jalan/pasien/${pasienId}/asesmen_awal/psikososial`,
                 { params: { medis_id: medisId }, signal },
             )
-
-            return response.data
+            const payload = response.data
+            return payload && typeof payload === 'object' && 'data' in payload
+                ? (payload.data as PsikososialResponse)
+                : (payload as PsikososialResponse)
         },
     })
 
     useEffect(() => {
         if (!apiData) return
+
+        const ext = apiData as PsikososialResponse & {
+            riwayat_gangguan_jiwa?: boolean
+            riwayat_gangguan_jiwa_keterangan?: string | null
+            gangguan_jiwa_keterangan?: string | null
+            riwayat_keluarga_gangguan_jiwa?: boolean
+        }
 
         setPsikososial((prev) => ({
             ...prev,
@@ -109,44 +116,16 @@ export function AsesmenPsikologisSection({
             nilaiKebudayaanKhusus: Boolean(apiData.nilai_keyakinan),
             nilaiKebudayaanKhususKeterangan: apiData.nilai_keyakinan_keterangan ?? '',
             statusEkonomi: mapEkonomiFromApi(apiData.status_ekonomi),
-            riwayatGangguanJiwa: Boolean(apiData.gangguan_jiwa),
-            riwayatKeluargaGangguanJiwa: Boolean(apiData.keluarga_gangguan_jiwa),
+            riwayatGangguanJiwa: Boolean(ext.riwayat_gangguan_jiwa ?? apiData.gangguan_jiwa),
+            riwayatGangguanJiwaKeterangan:
+                ext.riwayat_gangguan_jiwa_keterangan ?? ext.gangguan_jiwa_keterangan ?? '',
+            riwayatKeluargaGangguanJiwa: Boolean(
+                ext.riwayat_keluarga_gangguan_jiwa ?? apiData.keluarga_gangguan_jiwa,
+            ),
         }))
         setRiwayatPengobatan(Boolean(apiData.riwayat_pengobatan))
         setObatDipakai(apiData.obat_dipakai ?? '')
     }, [apiData, setRiwayatPengobatan, setObatDipakai])
-
-    const saveMutation = useMutation({
-        mutationFn: async () => {
-            if (!pasienId || !medisId) return
-
-            await api.post(`/api/rawat_jalan/pasien/${pasienId}/asesmen_awal/psikososial`, {
-                medis_id: medisId,
-                ass_psikologis: psikososial.emosi.toLowerCase(),
-                masalah_perilaku: psikososial.masalahPerilaku,
-                masalah_perilaku_keterangan: psikososial.masalahPerilakuKeterangan,
-                gangguan_jiwa: psikososial.riwayatGangguanJiwa,
-                keluarga_gangguan_jiwa: psikososial.riwayatKeluargaGangguanJiwa,
-                hub_dengan_keluarga: psikososial.hubunganKeluargaBaik ? 'baik' : 'tidak baik',
-                tempat_tinggal: psikososial.tempatTinggal.toLowerCase(),
-                tempat_tinggal_keterangan: psikososial.tempatTinggalKeterangan,
-                status_ekonomi: psikososial.statusEkonomi.toLowerCase(),
-                bimbingan_spiritual: psikososial.bimbinganSpiritual,
-                bimbingan_ibadah: psikososial.bimbinganIbadah,
-                nilai_keyakinan: psikososial.nilaiKebudayaanKhusus,
-                nilai_keyakinan_keterangan: psikososial.nilaiKebudayaanKhususKeterangan,
-                riwayat_pengobatan: riwayatPengobatan,
-                obat_dipakai: obatDipakai,
-            })
-        },
-        onSuccess: () => {
-            void queryClient.invalidateQueries({ queryKey: ['asesmen-psikososial', pasienId, medisId] })
-            toast.add({ type: 'success', description: 'Asesmen psikososial berhasil disimpan.' })
-        },
-        onError: () => {
-            toast.add({ type: 'error', description: 'Gagal menyimpan asesmen psikososial.' })
-        },
-    })
 
     return (
         <Card className="gap-0 py-0 shadow-none">
@@ -170,19 +149,7 @@ export function AsesmenPsikologisSection({
             <CardContent className="grid grid-cols-1 divide-y p-0 lg:grid-cols-2 lg:divide-x lg:divide-y-0">
                 {/* Kolom Kiri */}
                 <div className="space-y-3 p-3">
-                    <div className="flex items-center justify-between gap-2">
-                        <span className="block text-xs font-medium text-foreground">Asesmen psikologis</span>
-                        <Button
-                            type="button"
-                            size="xs"
-                            variant="outline"
-                            disabled={!medisId || saveMutation.isPending}
-                            onClick={() => saveMutation.mutate()}
-                            className="h-7 px-2.5 text-xs"
-                        >
-                            {saveMutation.isPending ? 'Menyimpan...' : 'Simpan Psikososial'}
-                        </Button>
-                    </div>
+                    <span className="block text-xs font-medium text-foreground">Asesmen psikologis</span>
 
                     <div className="space-y-1.5">
                         <span className="block text-xs font-medium">Status emosional saat ini</span>
@@ -237,7 +204,9 @@ export function AsesmenPsikologisSection({
                     <Separator />
 
                     <div className="space-y-2.5">
-                        <span className="block text-xs font-medium text-foreground">Status psikososial dan ekonomi</span>
+                        <span className="block text-xs font-medium text-foreground">
+                            Status psikososial dan ekonomi
+                        </span>
 
                         <div className="flex items-center gap-2">
                             <Checkbox
