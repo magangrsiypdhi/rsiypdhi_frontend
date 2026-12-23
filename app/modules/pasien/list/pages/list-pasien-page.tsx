@@ -22,6 +22,8 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
 
 function ListPasienPage({ loaderData }: Route.ComponentProps) {
     const userAuth = loaderData.userAuth
+    const isPerawat = userAuth.groups.map((group) => group.id).includes('perawat')
+    console.log({ isPerawat })
 
     const { searchParams, setSearchParams } = useReduceQueryParams()
 
@@ -35,7 +37,7 @@ function ListPasienPage({ loaderData }: Route.ComponentProps) {
     }
 
     useEffect(() => {
-        // _HARDCODED INITIAL DATA FOR DEVELOPMENT
+        // _HARDCODED INITIAL DATA FOR DEVELOPMENT, DONT TOUCH
         setSearchParams((old) => {
             old.set('dokter_id', 'SPPD')
             old.set('poli_id', 'PO03')
@@ -47,7 +49,7 @@ function ListPasienPage({ loaderData }: Route.ComponentProps) {
             return old
         })
 
-        // _FINALCODE LATER
+        // _FINALCODE LATER, DONT TOUCH
         // setSearchParams((old) => {
         //     old.set('dokter_id', loaderData.userAuth.dr_id ?? '')
         //     old.set('poli_id', loaderData.userAuth.poliklinik?.poli_id ?? '')

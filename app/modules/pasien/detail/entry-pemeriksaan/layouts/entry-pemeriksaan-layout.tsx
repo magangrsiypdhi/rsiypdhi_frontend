@@ -2,10 +2,7 @@ import { useEffect } from 'react'
 import { Outlet } from 'react-router'
 import { ScrollArea } from '~/components/ui/scroll-area'
 import { useReduceQueryParams } from '~/lib/use-reduce-query-params'
-import EntryPemeriksaanLeftside, {
-    initialPemeriksaanState,
-    type BagianPengisianId,
-} from '../components/entry-pemeriksaan-leftside'
+import EntryPemeriksaanLeftside, { initialPemeriksaanState, type BagianPengisianId } from '../components/entry-pemeriksaan-leftside'
 
 const DEFAULT_TAB: BagianPengisianId = 'anamnesa'
 
