@@ -1,16 +1,16 @@
+import { useQuery } from '@tanstack/react-query'
 import { format } from 'date-fns'
 import { useEffect } from 'react'
 import { data } from 'react-router'
+import DatePicker from '~/components/ui/date-picker'
 import { api, getErrorOnCatch } from '~/lib/axios'
 import { requireUserAuth } from '~/lib/guards'
+import type { Dokter } from '~/lib/types'
 import { useReduceQueryParams } from '~/lib/use-reduce-query-params'
-import DatePicker from '~/components/ui/date-picker'
 import { DataTable } from '../components/tables/table'
 import type { Route } from './+types/list-pasien-page'
 import { PasienHeader } from './pasien-header'
 import { PerawatFilter } from './perawat-filter'
-import { useQuery } from '@tanstack/react-query'
-import type { Dokter } from '~/lib/types'
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
     try {
@@ -54,8 +54,8 @@ function ListPasienPage({ loaderData }: Route.ComponentProps) {
     })
 
     useEffect(() => {
-        // _HARDCODED INITIAL DATA FOR DEVELOPMENT, DONT TOUCH
         setSearchParams((old) => {
+            // _HARDCODE - DEVELOPMENT ONLY
             if (!isPerawat) {
                 old.set('dokter_id', 'SPPD')
                 old.set('poli_id', 'PO03')
@@ -66,29 +66,20 @@ function ListPasienPage({ loaderData }: Route.ComponentProps) {
                 old.set('per_page', '10')
             }
 
+            // _FINALCODE
+            // if (!isPerawat) {
+            //     old.set('dokter_id', userAuth.dokter?.dr_id || '')
+            //     old.set('poli_id', userAuth.default_poli || userAuth.dokter?.poli_id || '')
+            //     old.set('tanggal', format(new Date(), 'yyyy-MM-dd'))
+
+            //     old.set('status_periksa', 'semua')
+            //     old.set('page', '1')
+            //     old.set('per_page', '10')
+            // }
+
             return old
         })
-
-        // _FINALCODE LATER, DONT TOUCH
-        // setSearchParams((old) => {
-        //     old.set('dokter_id', loaderData.userAuth.dr_id ?? '')
-        //     old.set('poli_id', loaderData.userAuth.poliklinik?.poli_id ?? '')
-        //     old.set('tanggal', format(new Date(), 'yyyy-MM-dd'))
-
-        //     old.set('status_periksa', 'semua')
-        //     old.set('page', '1')
-        //     old.set('per_page', '10')
-        //     return old
-        // })
     }, [])
-
-    // if (isPerawat) {
-    //     return (
-    //         <div className="flex min-h-0 w-full flex-1 flex-col gap-3 p-3">
-    //             <PerawatFilter />
-    //         </div>
-    //     )
-    // }
 
     return (
         <div className="flex min-h-0 w-full flex-1 flex-col gap-3 p-3">

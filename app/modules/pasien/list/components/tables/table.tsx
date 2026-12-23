@@ -3,6 +3,7 @@ import { format } from 'date-fns'
 import { AlertCircleIcon, ChevronLeft, ChevronRight, Search, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, type SetURLSearchParams } from 'react-router'
+import { PasienListTableSkeleton } from '~/components/loading-skeletons'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { Input } from '~/components/ui/input'
@@ -285,15 +286,7 @@ export function DataTable(props: DataTableProps) {
 
                     <TableBody>
                         {isLoading ? (
-                            Array.from({ length: 6 }, (_, row) => (
-                                <TableRow key={row} className="animate-pulse">
-                                    {COLUMNS.map((column) => (
-                                        <TableCell key={column.label} className="px-3 py-3">
-                                            <div className={`h-4 rounded bg-muted ${column.skeleton}`} />
-                                        </TableCell>
-                                    ))}
-                                </TableRow>
-                            ))
+                            <PasienListTableSkeleton columns={COLUMNS} />
                         ) : rows.length === 0 ? (
                             <TableRow>
                                 <TableCell colSpan={COLUMNS.length} className="h-24 text-center text-sm text-muted-foreground">

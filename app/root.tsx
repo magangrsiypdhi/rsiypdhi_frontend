@@ -1,6 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router'
+import { AppHydrateSkeleton } from '~/components/loading-skeletons'
 import { ErrorPage } from '~/components/shared/error-page'
 import { Toaster } from '~/components/ui/toast'
 import { TooltipProvider } from '~/components/ui/tooltip'
@@ -45,12 +46,7 @@ export default function App() {
 }
 
 export function HydrateFallback() {
-    return (
-        <div className="flex min-h-svh flex-col items-center justify-center gap-3 p-6">
-            <img src="/rsiy-pdhi-logo-1.png" alt="Logo RSIY PDHI" className="h-14 w-auto object-contain" />
-            <p className="text-sm text-muted-foreground">Memuat aplikasi...</p>
-        </div>
-    )
+    return <AppHydrateSkeleton />
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
