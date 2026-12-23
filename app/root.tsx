@@ -1,5 +1,4 @@
 import { QueryClientProvider } from '@tanstack/react-query'
-import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router'
 import { AppHydrateSkeleton } from '~/components/loading-skeletons'
 import { ErrorPage } from '~/components/shared/error-page'
@@ -29,7 +28,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
                         <Scripts />
                         {/* <CurrentUserDebug /> */}
                     </TooltipProvider>
-                    <ReactQueryDevtools initialIsOpen={true} />
                 </QueryClientProvider>
             </body>
         </html>
