@@ -160,17 +160,6 @@ export function TindakanDiagnosaSection({
                             className="min-h-20 text-xs"
                         />
                     </div>
-
-                    <div className="space-y-1.5">
-                        <Label htmlFor="catatan-masalah" className="text-xs font-medium">
-                            Catatan masalah keperawatan
-                        </Label>
-                        <Input
-                            id="catatan-masalah"
-                            placeholder="Catatan tambahan masalah keperawatan"
-                            className="h-8 text-xs"
-                        />
-                    </div>
                 </div>
 
                 {/* Kanan: Diagnosis Keperawatan */}

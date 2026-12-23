@@ -5,7 +5,6 @@ import {
     useEffect,
     useMemo,
     useState,
-    type ComponentProps,
     type Dispatch,
     type SetStateAction,
 } from 'react'
@@ -28,7 +27,10 @@ import { Separator } from '~/components/ui/separator'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '~/components/ui/tabs'
 import { api } from '~/lib/axios'
 import { flaccGroups, nipsGroups, wongBakerOptions } from './consts'
-import { PengkajianNutrisiResikoJatuhHdModal } from './pengkajian-nutrisi-resiko-jatuh-hd'
+import {
+    PengkajianNutrisiResikoJatuhHdModal,
+    type HemodialisisAssessmentData,
+} from './pengkajian-nutrisi-resiko-jatuh-hd'
 import { PeresepanHdModal } from './peresepan-hd'
 import type {
     NyeriEdukasiState,
@@ -86,6 +88,24 @@ const INITIAL_NYERI_EDUKASI: NyeriEdukasiState = {
         legs: 0,
         stateOfArousal: 0,
     },
+}
+
+const INITIAL_ASESMEN_HD: HemodialisisAssessmentData = {
+    perubahan_bb: 'Tidak',
+    jumlah_penurunan_bb: '0.5-5',
+    intake_kurang: 'Tidak',
+    riwayat_jatuh: 'Tidak',
+    diagnosis_sekunder: 'Tidak',
+    alat_bantu_jalan: 'normal',
+    terapi_heparin: 'Tidak',
+    cara_berjalan: 'normal',
+    status_mental: 'sesuai',
+    skor_nutrisi: 0,
+    status_nutrisi: 'Tidak perlu konsultasi dengan ahli gizi',
+    skor_risiko_jatuh: 0,
+    kategori_risiko_jatuh: 'Tidak Berisiko',
+    intervensi_input: '',
+    daftar_intervensi: [],
 }
 
 function getHumptyDumptyEducation(isHighRisk: boolean): string {
@@ -218,7 +238,6 @@ function NyeriDanEdukasiFields({ nyeriEdukasi, setNyeriEdukasi }: NyeriDanEdukas
         <div className="space-y-3">
             <Separator />
 
-            {/* Keluhan Nyeri */}
             <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-medium text-foreground">Keluhan nyeri</span>
@@ -249,7 +268,6 @@ function NyeriDanEdukasiFields({ nyeriEdukasi, setNyeriEdukasi }: NyeriDanEdukas
                         </TabsList>
                     </Tabs>
 
-                    {/* MODAL METODE SKALA NYERI (NUMERIC, WONG-BAKER, FLACC, NIPS) */}
                     <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-4xl">
                         <DialogHeader className="flex flex-row items-start justify-between gap-2 space-y-0 pr-6">
                             <div className="space-y-0.5">
@@ -285,7 +303,6 @@ function NyeriDanEdukasiFields({ nyeriEdukasi, setNyeriEdukasi }: NyeriDanEdukas
                                 ))}
                             </TabsList>
 
-                            {/* 1. NUMERIC */}
                             <TabsContent value="Numeric" className="mt-0">
                                 <div className="flex items-center gap-3">
                                     <Input
@@ -305,7 +322,6 @@ function NyeriDanEdukasiFields({ nyeriEdukasi, setNyeriEdukasi }: NyeriDanEdukas
                                 </div>
                             </TabsContent>
 
-                            {/* 2. WONG-BAKER */}
                             <TabsContent value="Wong-Baker" className="mt-0">
                                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-6">
                                     {wongBakerOptions.map((item) => (
@@ -327,7 +343,6 @@ function NyeriDanEdukasiFields({ nyeriEdukasi, setNyeriEdukasi }: NyeriDanEdukas
                                 </div>
                             </TabsContent>
 
-                            {/* 3. FLACC */}
                             <TabsContent value="FLACC" className="mt-0">
                                 <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                                     {flaccGroups.map((group) => (
@@ -359,7 +374,6 @@ function NyeriDanEdukasiFields({ nyeriEdukasi, setNyeriEdukasi }: NyeriDanEdukas
                                 </div>
                             </TabsContent>
 
-                            {/* 4. NIPS */}
                             <TabsContent value="NIPS" className="mt-0">
                                 <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                                     {nipsGroups.map((group) => (
@@ -415,7 +429,6 @@ function NyeriDanEdukasiFields({ nyeriEdukasi, setNyeriEdukasi }: NyeriDanEdukas
                 </Dialog>
             </div>
 
-            {/* Kebutuhan Edukasi Pasien & Keluarga */}
             <div className="space-y-1.5">
                 <span className="block text-xs font-medium text-foreground">
                     Kebutuhan edukasi pasien &amp; keluarga
@@ -463,13 +476,17 @@ function NyeriDanEdukasiFields({ nyeriEdukasi, setNyeriEdukasi }: NyeriDanEdukas
 
 type RenderRisikoJatuhProps = {
     umur: Umur
-    poliId: PoliId
+    isHd: boolean
     risikoJatuh: RisikoJatuhState
     setRisikoJatuh: Dispatch<SetStateAction<RisikoJatuhState>>
     skriningGizi: SkriningGiziState
     setSkriningGizi: Dispatch<SetStateAction<SkriningGiziState>>
     nyeriEdukasi: NyeriEdukasiState
     setNyeriEdukasi: Dispatch<SetStateAction<NyeriEdukasiState>>
+    asesmenHd: HemodialisisAssessmentData
+    setAsesmenHd: Dispatch<SetStateAction<HemodialisisAssessmentData>>
+    onSaveHd: () => void
+    isSavingHd: boolean
     isGiziDewasa: boolean
     skorGizi: number
     hasilSkriningGizi: ReturnType<typeof getNutritionAssessment>
@@ -482,13 +499,17 @@ type RenderRisikoJatuhProps = {
 
 function RenderRisikoJatuh({
     umur,
-    poliId,
+    isHd,
     risikoJatuh,
     setRisikoJatuh,
     skriningGizi,
     setSkriningGizi,
     nyeriEdukasi,
     setNyeriEdukasi,
+    asesmenHd,
+    setAsesmenHd,
+    onSaveHd,
+    isSavingHd,
     isGiziDewasa,
     skorGizi,
     hasilSkriningGizi,
@@ -569,8 +590,7 @@ function RenderRisikoJatuh({
 
     return (
         <>
-            {/* KIRI: RISIKO JATUH / ASESMEN HD */}
-            {poliId === 'hd' ? (
+            {isHd ? (
                 <Card className="flex min-w-0 flex-col gap-0 py-0 shadow-none">
                     <CardHeader className="flex flex-row items-center justify-between gap-2 px-3 py-2.5">
                         <div className="flex items-center gap-2">
@@ -590,7 +610,12 @@ function RenderRisikoJatuh({
                                         Pengkajian Nutrisi dan Risiko Jatuh HD
                                     </Button>
                                 </DialogTrigger>
-                                <PengkajianNutrisiResikoJatuhHdModal />
+                                <PengkajianNutrisiResikoJatuhHdModal
+                                    value={asesmenHd}
+                                    onChange={setAsesmenHd}
+                                    onSave={onSaveHd}
+                                    isSaving={isSavingHd}
+                                />
                             </Dialog>
 
                             <Dialog>
@@ -739,7 +764,6 @@ function RenderRisikoJatuh({
                 </Card>
             )}
 
-            {/* KANAN: SKRINING GIZI */}
             <Card className="flex min-w-0 flex-col gap-0 py-0 shadow-none">
                 <CardHeader className="flex flex-row items-center justify-between gap-2 px-3 py-2.5">
                     <div className="flex items-center gap-2">
@@ -845,7 +869,7 @@ export function RisikoJatuhDewasaSection({
 
     const [skriningGizi, setSkriningGizi] = useState<SkriningGiziState>(INITIAL_SKRINING_GIZI)
     const [nyeriEdukasi, setNyeriEdukasi] = useState<NyeriEdukasiState>(INITIAL_NYERI_EDUKASI)
-    const [asesmenHd, setAsesmenHd] = useState<Record<string, unknown> | null>(null)
+    const [asesmenHd, setAsesmenHd] = useState<HemodialisisAssessmentData>(INITIAL_ASESMEN_HD)
 
     useEffect(() => {
         if (typeof resikoTinggi === 'boolean') {
@@ -947,8 +971,12 @@ export function RisikoJatuhDewasaSection({
             }))
         }
 
-        const hd = data.hemodialisis
-        if (hd) setAsesmenHd(hd)
+        if (data.hemodialisis) {
+            setAsesmenHd({
+                ...INITIAL_ASESMEN_HD,
+                ...(data.hemodialisis as Partial<HemodialisisAssessmentData>),
+            })
+        }
     }, [data, setRisikoJatuh])
 
     const saveResikoTinggiMutation = useMutation({
@@ -965,6 +993,26 @@ export function RisikoJatuhDewasaSection({
             void queryClient.invalidateQueries({ queryKey: ['risiko-jatuh-gizi', pasienId, medisId] })
         },
     })
+
+    const saveHdMutation = useMutation({
+        mutationFn: async () => {
+            if (!pasienId || !medisId) return
+
+            await api.post(`/api/rawat_jalan/pasien/${pasienId}/asesmen_awal/hd`, {
+                medis_id: medisId,
+                ...asesmenHd,
+            })
+        },
+        onSuccess: () => {
+            void queryClient.invalidateQueries({ queryKey: ['risiko-jatuh-gizi', pasienId, medisId] })
+            void queryClient.invalidateQueries({ queryKey: ['asesmen-lanjutan', pasienId, medisId] })
+        },
+    })
+
+    const isHd =
+        Boolean((data?.meta as { is_hd?: boolean } | undefined)?.is_hd) ||
+        String(poliId ?? '').trim().toLowerCase() === 'hd' ||
+        String(poliId ?? '').trim().toLowerCase().includes('hemodial')
 
     const isGiziDewasa = umur === 'dewasa'
 
@@ -995,7 +1043,7 @@ export function RisikoJatuhDewasaSection({
                 keterangan: hasilSkriningGizi.status,
                 kesimpulan: hasilSkriningGizi.conclusion,
             },
-            asesmenHd,
+            asesmenHd: isHd ? asesmenHd : null,
         }))
     }, [
         risikoJatuh,
@@ -1005,6 +1053,7 @@ export function RisikoJatuhDewasaSection({
         skorGizi,
         hasilSkriningGizi.status,
         hasilSkriningGizi.conclusion,
+        isHd,
         asesmenHd,
         registerGetter,
     ])
@@ -1016,17 +1065,25 @@ export function RisikoJatuhDewasaSection({
         [saveResikoTinggiMutation],
     )
 
+    const handleSaveHd = useCallback(() => {
+        saveHdMutation.mutate()
+    }, [saveHdMutation])
+
     return (
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
             <RenderRisikoJatuh
                 umur={umur}
-                poliId={poliId}
+                isHd={isHd}
                 risikoJatuh={risikoJatuh}
                 setRisikoJatuh={setRisikoJatuh}
                 skriningGizi={skriningGizi}
                 setSkriningGizi={setSkriningGizi}
                 nyeriEdukasi={nyeriEdukasi}
                 setNyeriEdukasi={setNyeriEdukasi}
+                asesmenHd={asesmenHd}
+                setAsesmenHd={setAsesmenHd}
+                onSaveHd={handleSaveHd}
+                isSavingHd={saveHdMutation.isPending}
                 isGiziDewasa={isGiziDewasa}
                 skorGizi={skorGizi}
                 hasilSkriningGizi={hasilSkriningGizi}

@@ -31,7 +31,10 @@ export default [
 
                         /** ASSESMENT-AWAL */
                         layout('modules/pasien/detail/assesment-awal/layouts/assesment-awal-layout.tsx', [
-                            route('assesment_awal', 'modules/pasien/detail/assesment-awal/pages/assesment-awal-page.tsx'),
+                            route(
+                                'assesment_awal',
+                                'modules/pasien/detail/assesment-awal/pages/assesment-awal-page.tsx',
+                            ),
                         ]),
 
                         /** SURAT */
@@ -41,7 +44,10 @@ export default [
 
                         /** ENTRY-PEMERIKSAAN */
                         layout('modules/pasien/detail/entry-pemeriksaan/layouts/entry-pemeriksaan-layout.tsx', [
-                            route('entry_pemeriksaan', 'modules/pasien/detail/entry-pemeriksaan/pages/entry-pemeriksaan-page.tsx'),
+                            route(
+                                'entry_pemeriksaan',
+                                'modules/pasien/detail/entry-pemeriksaan/pages/entry-pemeriksaan-page.tsx',
+                            ),
                         ]),
                     ]),
                 ]),

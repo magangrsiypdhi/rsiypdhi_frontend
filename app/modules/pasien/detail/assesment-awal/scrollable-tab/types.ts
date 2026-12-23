@@ -10,13 +10,6 @@ export type RiwayatItem = {
     keterangan: string
 }
 
-export type AlergiItem = {
-    id: string
-    alergiInfo: string
-    pemicu: string
-    keterangan: string
-}
-
 export type DiagnosaKepItem = {
     id: string
     kode: string
@@ -45,11 +38,7 @@ export type PengkajianKeperawatanState = {
     isAddingRpk: boolean
     rpkPenyakit: string
     rpkKeterangan: string
-    alergiList: AlergiItem[]
-    isAddingAlergi: boolean
-    alergiNama: string
-    alergiPemicu: string
-    alergiKet: string
+    alergi: string
     informasiLain: string
     metodeAnamnesa: 'Auto Anamnesa' | 'Allo Anamnesa'
     sumberAnamnesa: string
@@ -317,7 +306,11 @@ export type PsikososialResponse = {
     masalah_perilaku?: boolean
     masalah_perilaku_keterangan?: string
     gangguan_jiwa?: boolean
+    gangguan_jiwa_keterangan?: string
     keluarga_gangguan_jiwa?: boolean
+    riwayat_gangguan_jiwa?: boolean
+    riwayat_gangguan_jiwa_keterangan?: string
+    riwayat_keluarga_gangguan_jiwa?: boolean
     hub_dengan_keluarga?: string
     tempat_tinggal?: string
     tempat_tinggal_keterangan?: string

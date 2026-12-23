@@ -46,7 +46,9 @@ const INITIAL_SPIRITUAL: SpiritualState = {
 }
 
 function mapPosisiSholatFromApi(val?: string | null): SpiritualState['posisiSholat'] {
-    const normalized = String(val ?? '').trim().toLowerCase()
+    const normalized = String(val ?? '')
+        .trim()
+        .toLowerCase()
     if (normalized === 'berdiri') return 'Berdiri'
     if (normalized === 'duduk') return 'Duduk'
     return 'Berbaring'
@@ -65,11 +67,7 @@ function mapDiagnosisToApi(val: SpiritualState['diagnosisSpiritual']): string {
     return 'standar'
 }
 
-export function PengkajianSpiritualSection({
-    pasienId,
-    medisId,
-    registerGetter,
-}: PengkajianSpiritualSectionProps) {
+export function PengkajianSpiritualSection({ pasienId, medisId, registerGetter }: PengkajianSpiritualSectionProps) {
     const queryClient = useQueryClient()
     const [spiritual, setSpiritual] = useState<SpiritualState>(INITIAL_SPIRITUAL)
 
@@ -281,20 +279,6 @@ export function PengkajianSpiritualSection({
 
                 {/* Kolom Kanan: Asesmen Tambahan */}
                 <div className="space-y-3 p-3">
-                    <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-medium text-foreground">Asesmen tambahan</span>
-                        <Button
-                            type="button"
-                            size="xs"
-                            variant="outline"
-                            disabled={!medisId || saveMutation.isPending}
-                            onClick={() => saveMutation.mutate()}
-                            className="h-7 px-2.5 text-xs"
-                        >
-                            {saveMutation.isPending ? 'Menyimpan...' : 'Simpan Spiritual'}
-                        </Button>
-                    </div>
-
                     <div className="space-y-2 pt-0.5">
                         {TAMBAHAN_OPTIONS.map(([key, label]) => (
                             <div key={key} className="flex items-center gap-2">

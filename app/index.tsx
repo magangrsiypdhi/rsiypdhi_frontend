@@ -1,5 +1,4 @@
 import {
-    AlertCircleIcon,
     ArrowLeftRight,
     Calendar,
     CheckCircle2,
@@ -20,21 +19,20 @@ import { Link } from 'react-router'
 import { Separator } from '~/components/ui/separator'
 import { cn } from '~/lib/utils'
 import SideRays from './components/SideRays'
-import { Badge } from './components/ui/badge'
 import { Button } from './components/ui/button'
+import { Badge } from './components/ui/badge'
 
 type FilterTab = 'belum' | 'sudah' | 'mutasi' | 'semua'
 
 type MockPatientRow = {
     queue: string
-    antrian: number
     rm: string
     rmHighlight?: boolean
     name: string
     age: string
-    badges: Array<{ label: string; tone: 'amber' | 'teal' }>
+    badges: Array<{ label: string; tone: 'amber' | 'sky' }>
     address: string
-    payer: 'Umum' | 'BPJS'
+    payer: 'UMUM' | 'BPJS'
     status: 'Menunggu' | 'Selesai'
     isMutasi?: boolean
     note?: string
@@ -52,24 +50,22 @@ const SUMMARY_CARDS = [
 const MOCK_PATIENTS: MockPatientRow[] = [
     {
         queue: '1A',
-        antrian: 1,
         rm: '135157',
         rmHighlight: true,
         name: 'Caesari Hidayatun Nurrohmah, ...',
         age: '',
         badges: [
             { label: 'PRIORITAS', tone: 'amber' },
-            { label: 'BELUM TRIASE', tone: 'teal' },
+            { label: 'BELUM TRIASE', tone: 'sky' },
         ],
         address: 'Tegalsari 20, Pakembinangun, P...',
-        payer: 'Umum',
+        payer: 'UMUM',
         status: 'Menunggu',
         note: 'Catatan Dokter: Alergi : PRO ...',
         alertNote: true,
     },
     {
         queue: '2A',
-        antrian: 2,
         rm: '135158',
         name: 'Ahmad Fauzan Pratama',
         age: '(35 Th)',
@@ -82,7 +78,6 @@ const MOCK_PATIENTS: MockPatientRow[] = [
     },
     {
         queue: '3B',
-        antrian: 3,
         rm: '135160',
         rmHighlight: true,
         name: 'Muhammad Rizky Ramadhan',
@@ -95,18 +90,16 @@ const MOCK_PATIENTS: MockPatientRow[] = [
     },
     {
         queue: '4A',
-        antrian: 4,
         rm: '135161',
         name: 'Dewi Anggraini',
         age: '(31 Th)',
-        badges: [{ label: 'BELUM TRIASE', tone: 'teal' }],
+        badges: [{ label: 'BELUM TRIASE', tone: 'sky' }],
         address: 'Seturan, Caturtunggal, Depok, Sl...',
-        payer: 'Umum',
+        payer: 'UMUM',
         status: 'Selesai',
     },
     {
         queue: '5A',
-        antrian: 5,
         rm: '135162',
         rmHighlight: true,
         name: 'Budi Santoso',
@@ -120,7 +113,6 @@ const MOCK_PATIENTS: MockPatientRow[] = [
     },
     {
         queue: '6B',
-        antrian: 6,
         rm: '135164',
         name: 'Agus Setiawan',
         age: '(47 Th)',
@@ -132,18 +124,16 @@ const MOCK_PATIENTS: MockPatientRow[] = [
     },
     {
         queue: '7A',
-        antrian: 7,
         rm: '135165',
         name: 'Rina Marlina',
         age: '(26 Th)',
-        badges: [{ label: 'BELUM TRIASE', tone: 'teal' }],
+        badges: [{ label: 'BELUM TRIASE', tone: 'sky' }],
         address: 'Sinduadi, Mlati, Sleman',
-        payer: 'Umum',
+        payer: 'UMUM',
         status: 'Selesai',
     },
     {
         queue: '8B',
-        antrian: 8,
         rm: '135166',
         rmHighlight: true,
         name: 'Hendra Wijaya',
@@ -157,11 +147,10 @@ const MOCK_PATIENTS: MockPatientRow[] = [
     },
     {
         queue: '9A',
-        antrian: 9,
         rm: '135168',
         name: 'Eko Saputra',
         age: '(51 Th)',
-        badges: [{ label: 'BELUM TRIASE', tone: 'teal' }],
+        badges: [{ label: 'BELUM TRIASE', tone: 'sky' }],
         address: 'Kalasan, Sleman',
         payer: 'BPJS',
         status: 'Menunggu',
@@ -169,13 +158,12 @@ const MOCK_PATIENTS: MockPatientRow[] = [
     },
     {
         queue: '10A',
-        antrian: 10,
         rm: '135169',
         name: 'Putri Wulandari',
         age: '(29 Th)',
         badges: [],
         address: 'Moyudan, Sleman',
-        payer: 'Umum',
+        payer: 'UMUM',
         status: 'Selesai',
     },
 ]
@@ -199,7 +187,6 @@ function DashboardPreviewFrame() {
             if (!q) return true
             return (
                 row.queue.toLowerCase().includes(q) ||
-                String(row.antrian).includes(q) ||
                 row.rm.toLowerCase().includes(q) ||
                 row.name.toLowerCase().includes(q) ||
                 row.address.toLowerCase().includes(q) ||
@@ -437,15 +424,15 @@ function DashboardPreviewFrame() {
                                 </div>
                             </div>
 
-                            {/* Patient Queue Table (Tanpa Kolom Status) */}
+                            {/* Patient Queue Table */}
                             <div className="min-h-0 flex-1 overflow-hidden rounded-lg border border-neutral-200/85 bg-white">
-                                <div className="grid grid-cols-[44px_64px_minmax(150px,1.5fr)_minmax(110px,1.1fr)_68px_62px_minmax(130px,1.2fr)] items-center border-b border-neutral-200/80 bg-neutral-50/90 px-2.5 py-1.5 text-[10px] font-semibold text-neutral-700">
+                                <div className="grid grid-cols-[44px_62px_minmax(150px,1.5fr)_minmax(110px,1.1fr)_64px_76px_minmax(130px,1.2fr)] items-center border-b border-neutral-200/80 bg-neutral-50/90 px-2.5 py-1.5 text-[10px] font-semibold text-neutral-700">
                                     <span>Antri</span>
                                     <span>No. RM</span>
                                     <span>Nama Pasien</span>
                                     <span>Alamat</span>
                                     <span>Penjamin</span>
-                                    <span>Antrian</span>
+                                    <span>Status</span>
                                     <span>Catatan Klinis</span>
                                 </div>
 
@@ -457,7 +444,6 @@ function DashboardPreviewFrame() {
                                     <div className="divide-y divide-neutral-200/65 text-[10px]">
                                         {paginatedPatients.map((row) => {
                                             const isSelected = selectedRm === row.rm
-                                            const isSelesai = row.status === 'Selesai'
                                             return (
                                                 <button
                                                     key={row.rm}
@@ -466,31 +452,24 @@ function DashboardPreviewFrame() {
                                                         setSelectedRm((prev) => (prev === row.rm ? null : row.rm))
                                                     }
                                                     className={cn(
-                                                        'grid w-full cursor-pointer grid-cols-[44px_64px_minmax(150px,1.5fr)_minmax(110px,1.1fr)_68px_62px_minmax(130px,1.2fr)] items-center gap-1 px-2.5 py-1.5 text-left transition-colors',
+                                                        'grid w-full cursor-pointer grid-cols-[44px_62px_minmax(150px,1.5fr)_minmax(110px,1.1fr)_64px_76px_minmax(130px,1.2fr)] items-center gap-1 px-2.5 py-1.5 text-left transition-colors',
                                                         isSelected ? 'bg-teal-50/80' : 'hover:bg-neutral-50',
                                                     )}
                                                 >
-                                                    {/* Antri */}
-                                                    <span className="text-[10px] font-semibold text-neutral-700">
-                                                        {row.queue}
-                                                    </span>
-
-                                                    {/* No. RM */}
+                                                    <span className="font-semibold text-neutral-800">{row.queue}</span>
                                                     <span>
-                                                        {row.rmHighlight ? (
-                                                            <span className="inline-flex items-center rounded-md border border-amber-200/80 bg-amber-100/90 px-1.5 py-0.5 text-[9.5px] font-bold text-amber-900">
-                                                                {row.rm}
-                                                            </span>
-                                                        ) : (
-                                                            <span className="px-0.5 text-[9.5px] font-medium text-teal-700">
-                                                                {row.rm}
-                                                            </span>
-                                                        )}
+                                                        <span
+                                                            className={
+                                                                row.rmHighlight
+                                                                    ? 'inline-block rounded bg-amber-100/90 px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-amber-900'
+                                                                    : 'font-mono text-[9.5px] font-medium text-teal-700'
+                                                            }
+                                                        >
+                                                            {row.rm}
+                                                        </span>
                                                     </span>
-
-                                                    {/* Nama Pasien */}
                                                     <div className="min-w-0 pr-1">
-                                                        <p className="truncate font-medium text-neutral-800">
+                                                        <p className="truncate font-medium text-neutral-900">
                                                             {row.name}{' '}
                                                             {row.age && (
                                                                 <span className="font-normal text-neutral-500">
@@ -505,8 +484,8 @@ function DashboardPreviewFrame() {
                                                                         key={badge.label}
                                                                         className={
                                                                             badge.tone === 'amber'
-                                                                                ? 'rounded border border-amber-200/80 bg-amber-100 px-1 py-0.2 text-[8px] font-bold tracking-wide text-amber-800 uppercase leading-none'
-                                                                                : 'rounded border border-teal-200/80 bg-teal-50 px-1 py-0.2 text-[8px] font-medium tracking-wide text-teal-700 uppercase leading-none'
+                                                                                ? 'rounded bg-amber-100 px-1 py-0.2 text-[8px] font-semibold text-amber-800'
+                                                                                : 'rounded bg-sky-100 px-1 py-0.2 text-[8px] font-semibold text-sky-800'
                                                                         }
                                                                     >
                                                                         {badge.label}
@@ -515,54 +494,37 @@ function DashboardPreviewFrame() {
                                                             </div>
                                                         )}
                                                     </div>
-
-                                                    {/* Alamat */}
                                                     <span className="truncate text-neutral-600">{row.address}</span>
-
-                                                    {/* Penjamin */}
                                                     <span>
                                                         <span
                                                             className={
                                                                 row.payer === 'BPJS'
-                                                                    ? 'inline-flex items-center rounded-full border border-emerald-200/80 bg-emerald-50 px-2 py-0.5 text-[8.5px] font-medium text-emerald-700'
-                                                                    : 'inline-flex items-center rounded-full border border-slate-200/80 bg-slate-100 px-2 py-0.5 text-[8.5px] font-medium text-slate-600'
+                                                                    ? 'inline-block rounded bg-emerald-100/80 px-1.5 py-0.5 text-[8.5px] font-semibold text-emerald-800'
+                                                                    : 'inline-block rounded bg-neutral-100 px-1.5 py-0.5 text-[8.5px] font-semibold text-neutral-700'
                                                             }
                                                         >
                                                             {row.payer}
                                                         </span>
                                                     </span>
-
-                                                    {/* Antrian */}
                                                     <span>
                                                         <span
                                                             className={
-                                                                isSelesai
-                                                                    ? 'inline-flex items-center gap-1 rounded-full border border-teal-200/80 bg-teal-50 px-2 py-0.5 text-[8.5px] font-medium text-teal-700'
-                                                                    : 'inline-flex items-center gap-1 rounded-full border border-amber-200/80 bg-amber-50 px-2 py-0.5 text-[8.5px] font-medium text-amber-700'
+                                                                row.status === 'Menunggu'
+                                                                    ? 'inline-block rounded-full border border-amber-300/80 bg-amber-50 px-2 py-0.5 text-[8.5px] font-medium text-amber-700'
+                                                                    : 'inline-block rounded-full border border-neutral-200 bg-neutral-50 px-2 py-0.5 text-[8.5px] font-medium text-neutral-600'
                                                             }
                                                         >
-                                                            <span
-                                                                className={cn(
-                                                                    'size-1 rounded-full',
-                                                                    isSelesai ? 'bg-teal-500' : 'bg-amber-500',
-                                                                )}
-                                                            />
-                                                            {row.antrian}
+                                                            {row.status}
                                                         </span>
                                                     </span>
-
-                                                    {/* Catatan Klinis */}
                                                     <span
                                                         className={
                                                             row.alertNote
-                                                                ? 'inline-flex items-center gap-1 truncate font-medium text-red-600'
+                                                                ? 'truncate font-medium text-rose-600'
                                                                 : 'truncate text-neutral-600'
                                                         }
                                                     >
-                                                        {row.alertNote && (
-                                                            <AlertCircleIcon className="size-3 shrink-0 text-red-500" />
-                                                        )}
-                                                        <span className="truncate">{row.note ?? ''}</span>
+                                                        {row.alertNote ? `ⓘ ${row.note}` : (row.note ?? '')}
                                                     </span>
                                                 </button>
                                             )

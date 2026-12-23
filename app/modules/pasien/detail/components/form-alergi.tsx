@@ -48,9 +48,11 @@ function serializeAlergi(items: AlergiItem[]): string {
 interface FormAlergiProps {
     value: string
     onChange: (value: string) => void
+    onFetch?: () => void
+    isFetching?: boolean
 }
 
-export function FormAlergi({ value, onChange }: FormAlergiProps) {
+export function FormAlergi({ value, onChange, onFetch, isFetching = false }: FormAlergiProps) {
     const [isAddingAlergi, setIsAddingAlergi] = useState(false)
     const [alergiDraft, setAlergiDraft] = useState<{
         jenis: JenisAlergi
@@ -95,9 +97,10 @@ export function FormAlergi({ value, onChange }: FormAlergiProps) {
                 <div className="flex items-center gap-3">
                     <button
                         type="button"
-                        disabled
-                        title="Sumber data alergi belum tersedia"
-                        className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 disabled:cursor-not-allowed disabled:opacity-100"
+                        onClick={onFetch}
+                        disabled={!onFetch || isFetching}
+                        title={!onFetch ? 'Sumber data alergi belum tersedia' : undefined}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 hover:underline disabled:cursor-not-allowed disabled:opacity-60"
                     >
                         <ArrowDownToLine className="size-3.5" />
                         Tarik data
